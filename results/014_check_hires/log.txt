@@ -1,0 +1,33 @@
+== loras 768p / turbo
+loras/minimax/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_hyperflow_EMA600_pruned_r128_fro0995_turbo_lora.safetensors
+loras/minimax/minimax_h3_turbo_v4_step600.safetensors
+loras/minimax/minimax_h3_turbo_4step_10ErosMax_test4_pruned_curveproj1025_exp_v001-T8.safetensors
+loras/minimax/minimax_h3_turbo_4step.safetensors
+loras/minimax/pika_h3_flex_turbo_8step_hd_ref2va.safetensors
+loras/minimax/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_fl2v_lightx2v_turbo_4step_v0.1_comfy.safetensors
+loras/minimax/minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_fl2v_turbo_4step_v1.2_768p_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_ref2v_lightx2v_turbo_4step_v0.1_resized_avg_rank_20_bf16.safetensors
+loras/minimax/minimax_h3_PDMD_DMAD_4step_r256_add_fro1_turbo_lora.safetensors
+loras/minimax/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_fl2v_turbo_8step_v1.0_bf16.safetensors
+loras/minimax/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors
+loras/minimax/minimax_h3_turbo_4步加速ema_comfyui.safetensors
+loras/minimax/minimax_h3_turbo_4step_diffusion_model.safetensors
+loras/minimax/pika_h3_flex_turbo_8step_hd_fl2va.safetensors
+loras/minimax/minimax_h3_fl2v_lightx2v_turbo_4step_v1.0_768p_resized_avg_rank_31_bf16.safetensors
+== latent upscaler
+./latent_upscale_models/minimax_h3_latent_upscaler_3d_fp16.safetensors
+./latent_upscale_models/minimax_h3_latent_upscaler_3d_fp32.pth
+./latent_upscale_models/h3_clean_latent_upscaler_film_epoch200.safetensors
+./latent_upscale_models/minimax_h3_latent_upscaler_3d_bf16.safetensors
+./latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors
+== nodes
+MinimaxH3LatentUpscaler3D: {"MinimaxH3LatentUpscaler3D": {"input": {"required": {"latent": ["*", {"tooltip": "Input latent (image or video)."}], "model_name": ["COMBO", {"tooltip": "Minimax H3 upscale model.", "multiselect": false, "options": ["h3_clean_latent_upscaler_film_epoch200.safetensors", "h3_upscaler_lms_v0.1.safetensors", "h3_upscaler_lms_v0.1_fp32.safetensors", "h3_upscaler_sharpness_2000steps_v0.1_fp32.safetensors", "hunyuanvideo15_latent_upsampler_1080p.safetensors", "ltx-2-spatial-upscaler-x2-1.0.safetensors", "ltx-2-temporal-upscaler-x2-1.0.safetensors", "ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors", "l
+MMH3LatentUpscaleWithModelParams: {"MMH3LatentUpscaleWithModelParams": {"input": {"required": {"model_name": ["COMBO", {"tooltip": "The H3 latent upscale model file in the latent_upscale_models folder (e.g. minimax_h3_latent_upscaler_3d_*.safetensors). Only .safetensors is accepted - .pth/.pt/.ckpt pickle checkpoints are refused for security reasons. Loading a non-H3 upscale model may error.", "multiselect": false, "options": ["h3_clean_latent_upscaler_film_epoch200.safetensors", "h3_upscaler_lms_v0.1.safetensors", "h3_upscaler_lms_v0.1_fp32.safetensors", "h3_upscaler_sharpness_2000steps_v0.1_fp32.safetensors", "hunyuanvideo15
+RTXVideoSuperResolution: {"RTXVideoSuperResolution": {"input": {"required": {"images": ["IMAGE", {}], "resize_type": ["COMFY_DYNAMICCOMBO_V3", {"tooltip": "Choose to scale by a multiplier or to exact target dimensions.", "options": [{"key": "scale by multiplier", "inputs": {"required": {"scale": ["FLOAT", {"tooltip": "Scale factor (e.g., 2.0 doubles the size).", "default": 2.0, "min": 1.0, "max": 4.0, "step": 0.01}]}}}, {"key": "target dimensions", "inputs": {"required": {"width": ["INT", {"tooltip": "Target width in pixels.", "default": 1920, "min": 64, "max": 8192, "step": 8}], "height": ["INT", {"tooltip": "Target 
+memory.used [MiB], memory.total [MiB]
+801 MiB, 85651 MiB
