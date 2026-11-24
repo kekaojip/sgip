@@ -1,0 +1,181 @@
+{
+ "158": {
+  "class_type": "ZealmanH3ModelLoader",
+  "inputs": {
+   "unet_name": "minimax/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+   "weight_dtype": "default",
+   "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+   "clip_device": "default",
+   "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+   "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+   "attention": "comfy kitchen attention",
+   "lora_stack": "[{\"on\":true,\"lora\":\"minimax/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors\",\"strength\":1.0}]"
+  }
+ },
+ "154": {
+  "class_type": "MiniMaxLowVRAMAttention",
+  "inputs": {
+   "model": [
+    "158",
+    0
+   ],
+   "head_chunks": 4
+  }
+ },
+ "152": {
+  "class_type": "MiniMaxChunkFeedForward",
+  "inputs": {
+   "model": [
+    "154",
+    0
+   ],
+   "chunks": 4,
+   "seq_threshold": 4096
+  }
+ },
+ "133": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "model": [
+    "152",
+    0
+   ],
+   "scheduler": "beta",
+   "steps": 10,
+   "denoise": 1.0
+  }
+ },
+ "150": {
+  "class_type": "H3SigmaRefiner",
+  "inputs": {
+   "sigmas": [
+    "133",
+    0
+   ],
+   "extra_steps": 2,
+   "start_at_sigma": 0.65,
+   "end_at_sigma": 0.0,
+   "spacing": "cosine"
+  }
+ },
+ "132": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "137": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 20261124
+  }
+ },
+ "139": {
+  "class_type": "MiniMaxH3ImageToVideo",
+  "inputs": {
+   "clip": [
+    "158",
+    1
+   ],
+   "vae": [
+    "158",
+    2
+   ],
+   "prompt": "Anime style, 2D cel-shaded Japanese animation, clean line art, anime film look, bright cold clinic lighting.\nChen Du, a Chinese man in his mid-twenties, slim build, messy short black hair with a cowlick at the crown, calm half-lidded dark eyes, clean-shaven, wearing a loose charcoal-gray hoodie over a plain white T-shirt and dark gray sweatpants. His left hoodie sleeve is pushed up to the elbow.\nA small white medical testing room. Chen Du sits upright in a metal chair. A female nurse in light blue scrubs, a white surgical mask and a white cap stands beside him. A heart monitor on a cart is behind him.\nAll shots are static, on a tripod, with no camera movement whatsoever.\nShot 1, from 00:00.000, medium shot: the needle of the nurse's syringe is already in Chen Du's bare left forearm, and her thumb pushes the plunger, sending pale yellow liquid into his arm. Chen Du looks bored; at 00:01.500 he gives one small yawn.\nShot 2, from 00:03.000, close-up of Chen Du's face: at 00:03.300 his eyes slide sideways toward the nurse for a moment. At 00:04.300 his gaze goes unfocused and his eyelids droop half closed, and his neck and shoulders go stiff with a small rapid tremble. He thinks to himself, in a calm, slightly lazy voice, in an off-screen voiceover: <d>[Chinese]没办法。</d> while his lips remain completely closed.\nShot 3, from 00:06.000, medium shot: a doctor in a white coat places a clear oxygen mask over Chen Du's nose and mouth; Chen Du slumps in the chair. A young male staff member with a clipboard stands at the side, writing, and says in a soothing voice: <d>[Chinese]头晕无力是正常的，等几分钟就没事了。</d> At 00:08.200, above the oxygen mask, Chen Du's right eye opens a thin slit and glances at the staff member.\nThe clip has exactly two cuts, at 00:03.000 and 00:06.000, and no others. The camera never returns to a shot it has already left.\nSound: steady beeping of the heart monitor and muffled crowd murmur from the corridor throughout, a soft hiss of oxygen once the mask is on. No music.\nThe last frame of the clip is Chen Du in the oxygen mask with one eye peeking open.",
+   "width": 1280,
+   "height": 704,
+   "length": 243
+  }
+ },
+ "135": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "152",
+    0
+   ],
+   "conditioning": [
+    "139",
+    0
+   ]
+  }
+ },
+ "134": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "137",
+    0
+   ],
+   "guider": [
+    "135",
+    0
+   ],
+   "sampler": [
+    "132",
+    0
+   ],
+   "sigmas": [
+    "150",
+    0
+   ],
+   "latent_image": [
+    "139",
+    1
+   ]
+  }
+ },
+ "147": {
+  "class_type": "VRAMCleanup",
+  "inputs": {
+   "anything": [
+    "134",
+    0
+   ],
+   "offload_model": true,
+   "offload_cache": true
+  }
+ },
+ "131": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "147",
+    0
+   ],
+   "vae": [
+    "158",
+    2
+   ]
+  }
+ },
+ "130": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "147",
+    0
+   ],
+   "vae": [
+    "158",
+    3
+   ]
+  }
+ },
+ "92": {
+  "class_type": "ZealmanVideoOutput",
+  "inputs": {
+   "images": [
+    "131",
+    0
+   ],
+   "audio": [
+    "130",
+    0
+   ],
+   "frame_rate": 24.0,
+   "filename_prefix": "video/018_hd_shot2_coma",
+   "save_output": true
+  }
+ }
+}

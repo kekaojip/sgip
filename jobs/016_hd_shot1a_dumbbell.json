@@ -1,0 +1,181 @@
+{
+ "158": {
+  "class_type": "ZealmanH3ModelLoader",
+  "inputs": {
+   "unet_name": "minimax/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+   "weight_dtype": "default",
+   "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+   "clip_device": "default",
+   "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+   "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+   "attention": "comfy kitchen attention",
+   "lora_stack": "[{\"on\":true,\"lora\":\"minimax/minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors\",\"strength\":1.0}]"
+  }
+ },
+ "154": {
+  "class_type": "MiniMaxLowVRAMAttention",
+  "inputs": {
+   "model": [
+    "158",
+    0
+   ],
+   "head_chunks": 4
+  }
+ },
+ "152": {
+  "class_type": "MiniMaxChunkFeedForward",
+  "inputs": {
+   "model": [
+    "154",
+    0
+   ],
+   "chunks": 4,
+   "seq_threshold": 4096
+  }
+ },
+ "133": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "model": [
+    "152",
+    0
+   ],
+   "scheduler": "beta",
+   "steps": 10,
+   "denoise": 1.0
+  }
+ },
+ "150": {
+  "class_type": "H3SigmaRefiner",
+  "inputs": {
+   "sigmas": [
+    "133",
+    0
+   ],
+   "extra_steps": 2,
+   "start_at_sigma": 0.65,
+   "end_at_sigma": 0.0,
+   "spacing": "cosine"
+  }
+ },
+ "132": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "137": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 20261124
+  }
+ },
+ "139": {
+  "class_type": "MiniMaxH3ImageToVideo",
+  "inputs": {
+   "clip": [
+    "158",
+    1
+   ],
+   "vae": [
+    "158",
+    2
+   ],
+   "prompt": "Anime style, 2D cel-shaded Japanese animation, clean line art, anime film look, cool night tones with a warm desk lamp.\nChen Du, a Chinese man in his mid-twenties, slim build, messy short black hair with a cowlick at the crown, calm half-lidded dark eyes, clean-shaven, wearing a loose charcoal-gray hoodie over a plain white T-shirt and dark gray sweatpants.\nA small cluttered bedroom at night, lit by one desk lamp. Chen Du sits on the edge of a single bed. A black 20 kg dumbbell rests on the floor in the corner of the room.\nBoth shots are static, on a tripod, with no camera movement whatsoever.\nShot 1, from 00:00.000, medium shot from the side: Chen Du lifts his right hand, palm open, toward the corner. At 00:01.000 the dumbbell rises off the floor by itself and glides through the air across the room into his open palm, landing at 00:02.800 with a solid slap; his arm takes the weight without dipping.\nThe clip has exactly one cut, at 00:03.600, and no others.\nShot 2, from 00:03.600, close-up of his two hands and his face above them: both his hands already grip the steel bar of the dumbbell. His wrists turn inward and his thumbs press down, and the steel bar bends slowly into a smooth U shape like soft clay, finishing at 00:06.400. His face stays relaxed, his breathing slow; his eyebrows lift slightly in mild curiosity.\nSound: faint city traffic through the window throughout, a low hum while the dumbbell flies, a slap as it lands, then the creak and groan of twisting steel. No music.\nThe last frame of the clip is Chen Du looking down at the U-shaped dumbbell in his hands.",
+   "width": 1280,
+   "height": 704,
+   "length": 192
+  }
+ },
+ "135": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "152",
+    0
+   ],
+   "conditioning": [
+    "139",
+    0
+   ]
+  }
+ },
+ "134": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "137",
+    0
+   ],
+   "guider": [
+    "135",
+    0
+   ],
+   "sampler": [
+    "132",
+    0
+   ],
+   "sigmas": [
+    "150",
+    0
+   ],
+   "latent_image": [
+    "139",
+    1
+   ]
+  }
+ },
+ "147": {
+  "class_type": "VRAMCleanup",
+  "inputs": {
+   "anything": [
+    "134",
+    0
+   ],
+   "offload_model": true,
+   "offload_cache": true
+  }
+ },
+ "131": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "147",
+    0
+   ],
+   "vae": [
+    "158",
+    2
+   ]
+  }
+ },
+ "130": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "147",
+    0
+   ],
+   "vae": [
+    "158",
+    3
+   ]
+  }
+ },
+ "92": {
+  "class_type": "ZealmanVideoOutput",
+  "inputs": {
+   "images": [
+    "131",
+    0
+   ],
+   "audio": [
+    "130",
+    0
+   ],
+   "frame_rate": 24.0,
+   "filename_prefix": "video/016_hd_shot1a_dumbbell",
+   "save_output": true
+  }
+ }
+}
