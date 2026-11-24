@@ -1,0 +1,17 @@
+184:/root/miniconda3/bin/python /root/sgip/comfy_patched.py --port $PORT --listen 127.0.0.1 --enable-cors-header "*"
+[1m[33m[WARNING][0m Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory: '/root/ComfyUI/custom_nodes/ComfyUI-FeiHou-Toolbox/__init__.py'
+Traceback (most recent call last):
+    raise KeyError(key)
+KeyError: 'default'
+[relay-patch] skipped duplicate route HEAD /api/impact/get_items
+[relay-patch] skipped duplicate route GET /api/impact/get_items
+[relay-patch] skipped duplicate route HEAD /impact/get_items
+[relay-patch] skipped duplicate route GET /impact/get_items
+[32m[INFO][0m Starting server
+[32m[INFO][0m To see the GUI go to: http://127.0.0.1:6006
+== comfy up on 6006
+total 12
+drwxr-xr-x  2 root root 4096 Nov 24 12:10 .
+drwxr-xr-x 11 root root 4096 Nov 24 12:10 ..
+-rw-r--r--  1 root root  736 Nov 24 12:11 log.txt
