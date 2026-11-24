@@ -1,0 +1,14 @@
+comfy: http://127.0.0.1:6006
+prompt_id: 1a24fbdc-6374-4345-90cf-5ab359814762 node_errors: {}
+waiting... 0s
+waiting... 60s
+waiting... 120s
+waiting... 180s
+waiting... 240s
+waiting... 300s
+waiting... 360s
+waiting... 424s
+status: {"status_str": "success", "completed": true, "messages": [["execution_start", {"prompt_id": "1a24fbdc-6374-4345-90cf-5ab359814762", "timestamp": 1795494251122}], ["execution_cached", {"nodes": [], "prompt_id": "1a24fbdc-6374-4345-90cf-5ab359814762", "timestamp": 1795494251127}], ["execution_success", {"prompt_id": "1a24fbdc-6374-4345-90cf-5ab359814762", "timestamp": 1795494700503}]]}
+seconds: 454
+saved: 92_015_hd_shot3_bullets_00001_.mp4 4417254
+files saved: 1
