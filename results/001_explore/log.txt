@@ -1,0 +1,188 @@
+== comfy probe
+ComfyUI not found on ports [6006, 8188, 6008]
+== listening ports
+== comfy dirs
+/root/ComfyUI/
+/root/__pycache__/
+/root/autodl-tmp/
+/root/canvas/
+/root/miniconda3/
+/root/sgip/
+/root/tf-logs/
+/root/zealman-app/
+/root/并发/
+/root/ComfyUI
+== workflows (json with H3/minimax/t2v in name)
+/root/.triton/cache/JLWXBMZ46TTWKLY6C5UGWVKF32OWRZAJKFH3FF3IHYR62JKZEQNQ/_reduce_vc_kernel.json
+/root/.triton/cache/JLWXBMZ46TTWKLY6C5UGWVKF32OWRZAJKFH3FF3IHYR62JKZEQNQ/__grp___reduce_vc_kernel.json
+/root/.triton/cache/YEBQIFNDDGQXH3J6R47FC25VD4AGB3E2H62BXRTW4LFNSQ6XTZDQ/__grp___update.json
+/root/.triton/cache/YEBQIFNDDGQXH3J6R47FC25VD4AGB3E2H62BXRTW4LFNSQ6XTZDQ/_update.json
+/root/.triton/cache/64I3UQSJBDNHCKM5DJPKLF4C67YIFQ5YEFLPASDBPPDA6H3LFKYQ/_reduce_vc_kernel.autotune.json
+/root/.triton/cache/KGH3QXWNNHY52PHEZSK24JGXJEWAYLGVNKNISC6F763KSHHY63XA/_label_tile_prefix_kernel.json
+/root/.triton/cache/KGH3QXWNNHY52PHEZSK24JGXJEWAYLGVNKNISC6F763KSHHY63XA/__grp___label_tile_prefix_kernel.json
+/root/.triton/cache/CPRBUUOS4ADMNCQGLYVQ56LCHFLYM3SOXAOATK3H3UDVHQUPSMTQ/__grp___forward_int8_ptr.json
+/root/.triton/cache/CPRBUUOS4ADMNCQGLYVQ56LCHFLYM3SOXAOATK3H3UDVHQUPSMTQ/_forward_int8_ptr.json
+/root/.triton/cache/VSM66DBBOWGQ4YJ2WW5ILOIP5ID6ZHT675E7EQTRGEESILXXSH3A/__grp___forward_int8_ptr.json
+/root/.triton/cache/VSM66DBBOWGQ4YJ2WW5ILOIP5ID6ZHT675E7EQTRGEESILXXSH3A/_forward_int8_ptr.json
+/root/.triton/cache/LW34GG7NH3D34RMYG63KDXPEC4Q3XTZE7XNCKYBGAODAX6A3QBOA/_reduce_vc_kernel.autotune.json
+/root/.triton/cache/TPUI52OUDZSUIU5LEAUXMJDZ7O4QFB3FRRSXETL6MVZDWEPQH3BA/_reduce_kc_kernel.json
+/root/.triton/cache/TPUI52OUDZSUIU5LEAUXMJDZ7O4QFB3FRRSXETL6MVZDWEPQH3BA/__grp___reduce_kc_kernel.json
+/root/.triton/cache/L4E3WTV6XZCT4EXEBCEH32PHVDZ5XM5RJTE2WGFINISMQFLRYEYA/__grp___forward_int8_ptr.json
+/root/.triton/cache/L4E3WTV6XZCT4EXEBCEH32PHVDZ5XM5RJTE2WGFINISMQFLRYEYA/_forward_int8_ptr.json
+/root/.triton/cache/7O2D4MGH3552CV4UVXLXJOFDM7ICSWM54NWDRQWYIKAO2EDT2P3A/__grp___forward_int8_ptr.json
+/root/.triton/cache/7O2D4MGH3552CV4UVXLXJOFDM7ICSWM54NWDRQWYIKAO2EDT2P3A/_forward_int8_ptr.json
+/root/.triton/cache/PFG3AUYGY6TNNQCTCTIMGQOS54JLXNB3ZAGMHMSAMMQH3YND4VUA/_reduce_kv_kernel.json
+/root/.triton/cache/PFG3AUYGY6TNNQCTCTIMGQOS54JLXNB3ZAGMHMSAMMQH3YND4VUA/__grp___reduce_kv_kernel.json
+/root/.triton/cache/QZATJLF4YMBM3SV5YWD7ZYZZNZYWQIH3LQZV4N2SOGNOS75IF72Q/_reduce_kc_kernel.autotune.json
+/root/.triton/cache/LIDKD4BOICQGEROFKGOS7JGRPWPJH3OTZLEKDSB3LBYH334KSBBA/__grp___rms_norm_dual_scale_shift_kernel.json
+/root/.triton/cache/LIDKD4BOICQGEROFKGOS7JGRPWPJH3OTZLEKDSB3LBYH334KSBBA/_rms_norm_dual_scale_shift_kernel.json
+/root/.triton/cache/A5OB55Q6RC74NPDRJ4KXJ5NFWRH3C3RP3ILPAZXX3GHBMTWAXCNQ/_reduce_kc_kernel.json
+/root/.triton/cache/A5OB55Q6RC74NPDRJ4KXJ5NFWRH3C3RP3ILPAZXX3GHBMTWAXCNQ/__grp___reduce_kc_kernel.json
+/root/.triton/cache/TX7CQWSJ6PESAXUJ5AF5JCMPDTFWGRIGVD2QMQUVQ5AC6S5H32UQ/_q_quant_threshold_kernel.json
+/root/.triton/cache/TX7CQWSJ6PESAXUJ5AF5JCMPDTFWGRIGVD2QMQUVQ5AC6S5H32UQ/__grp___q_quant_threshold_kernel.json
+/root/.triton/cache/Q3VH4ICNY6HIRH6ZK7HHSHTAD5TVXTL3QBDBEYW52QZ64OH3KOSA/__grp__quant_per_block_int8_kernel.json
+/root/.triton/cache/Q3VH4ICNY6HIRH6ZK7HHSHTAD5TVXTL3QBDBEYW52QZ64OH3KOSA/quant_per_block_int8_kernel.json
+/root/.triton/cache/2PAD4FH3ZDMYPFVHTN7QAMUMBACPUNPVEA47W6VDALHUJYFL4SVQ/_reduce_kc_kernel.autotune.json
+/root/.triton/cache/SECOWIOVVLB4ZNXVD63RTBNT2UX6GWU6IDKWKYC4T2VTSZUBQABQ/__grp___forward_int8_ptr.json
+/root/.triton/cache/SECOWIOVVLB4ZNXVD63RTBNT2UX6GWU6IDKWKYC4T2VTSZUBQABQ/_forward_int8_ptr.json
+/root/.triton/cache/YS6IFDIJHTJ2SD5BVPVVXTUKTR645G37ZJH34SU6WCPKSPGUZFVA/_q_quant_threshold_kernel.json
+/root/.triton/cache/YS6IFDIJHTJ2SD5BVPVVXTUKTR645G37ZJH34SU6WCPKSPGUZFVA/__grp___q_quant_threshold_kernel.json
+/root/.triton/cache/4E3KIW46NMAAUNZHHHEH3YFDCVFFJGPI2E5VQKMUR5ME6432EVLQ/_reduce_kv_kernel.json
+/root/.triton/cache/4E3KIW46NMAAUNZHHHEH3YFDCVFFJGPI2E5VQKMUR5ME6432EVLQ/__grp___reduce_kv_kernel.json
+/root/.triton/cache/7SODHMJNNX25C2FAUEHGIXKIH3TLSMKQYTJXPG2DY6C5BRN5TAIQ/__grp___interval_mean_kernel.json
+/root/.triton/cache/7SODHMJNNX25C2FAUEHGIXKIH3TLSMKQYTJXPG2DY6C5BRN5TAIQ/_interval_mean_kernel.json
+/root/.triton/cache/3EVZSDNTOOT3IQZ55Y72T7NRZV5BRAMH3443PVMOFOCLNTUXHANA/_forward_int8.json
+/root/.triton/cache/3EVZSDNTOOT3IQZ55Y72T7NRZV5BRAMH3443PVMOFOCLNTUXHANA/__grp___forward_int8.json
+/root/.triton/cache/FV4QH3AEA3ZX6GVL7XPQ6KJSKAG2KUHK47ZSHPN2SZG2ZTUTWUNQ/__grp__quant_per_block_int8_kernel.json
+/root/.triton/cache/FV4QH3AEA3ZX6GVL7XPQ6KJSKAG2KUHK47ZSHPN2SZG2ZTUTWUNQ/quant_per_block_int8_kernel.json
+/root/.triton/cache/ZM36J3TLACPHMR46PGLTSEXNIZEHH3A3YETXBX24XI2MPXPDXVJA/_reduce_kc_kernel.json
+/root/.triton/cache/ZM36J3TLACPHMR46PGLTSEXNIZEHH3A3YETXBX24XI2MPXPDXVJA/__grp___reduce_kc_kernel.json
+/root/.triton/cache/7G2F5KS5F26Y6RVOQ4JYMK2FNNTOHYH372H7NIIZL5O6NWPCJGAA/__grp___forward_int8_ptr.json
+/root/.triton/cache/7G2F5KS5F26Y6RVOQ4JYMK2FNNTOHYH372H7NIIZL5O6NWPCJGAA/_forward_int8_ptr.json
+/root/.triton/cache/XR6A5WKWXVTSKO5533O7VGFUUC55U6TKKG44FPSJUSFKHH3JRBNA/__grp___forward_int8_ptr.json
+/root/.triton/cache/XR6A5WKWXVTSKO5533O7VGFUUC55U6TKKG44FPSJUSFKHH3JRBNA/_forward_int8_ptr.json
+/root/.triton/cache/2JWAVY3XTGX554XJX2XIH3ZZVJ6VK2J7M3SIQCNON7MYNPX3FKPQ/_cosine_proxy_node.json
+/root/.triton/cache/2JWAVY3XTGX554XJX2XIH3ZZVJ6VK2J7M3SIQCNON7MYNPX3FKPQ/__grp___cosine_proxy_node.json
+/root/.triton/cache/X2EJKTJLWMBPMCCPFN3DGHXW4R4CVOMNFJY6PQHVAOH3IX5SSYMA/_reduce_vc_kernel.json
+/root/.triton/cache/X2EJKTJLWMBPMCCPFN3DGHXW4R4CVOMNFJY6PQHVAOH3IX5SSYMA/__grp___reduce_vc_kernel.json
+/root/.triton/cache/NLM7SL5PTUQ7GLTJZYIK6ILCCIO3462SQVQMH3BMTZUR3FKPB6YQ/_reduce_kc_kernel.json
+/root/.triton/cache/NLM7SL5PTUQ7GLTJZYIK6ILCCIO3462SQVQMH3BMTZUR3FKPB6YQ/__grp___reduce_kc_kernel.json
+/root/.triton/cache/FFOKWE3XIMITCKMGWUVFMFGUICMYOL7IGYZXSH3W3N7CE3RL47QA/__grp___forward_int8_ptr.json
+/root/.triton/cache/FFOKWE3XIMITCKMGWUVFMFGUICMYOL7IGYZXSH3W3N7CE3RL47QA/_forward_int8_ptr.json
+/root/.triton/cache/YGFT25COCMSAMJYD24PY37WBQMP4ED7DKT5JH3ZCKHUEXZOIHIRQ/_reduce_kc_kernel.json
+/root/.triton/cache/YGFT25COCMSAMJYD24PY37WBQMP4ED7DKT5JH3ZCKHUEXZOIHIRQ/__grp___reduce_kc_kernel.json
+/root/.triton/cache/FHDGDFZ7JH3JIZP443ANL7LCO5FMRD3UNANEUTYQS473T46H5NFQ/_unit128.json
+/root/.triton/cache/FHDGDFZ7JH3JIZP443ANL7LCO5FMRD3UNANEUTYQS473T46H5NFQ/__grp___unit128.json
+== user workflows dir
+/root/ComfyUI/user/default/workflows
+total 32
+drwxr-xr-x 8 root root 4096 Nov 24 10:30 .
+drwxr-xr-x 9 root root 4096 Oct 23 12:34 ..
+drwxr-xr-x 2 root root 4096 Nov 24 10:30 A图像类
+drwxr-xr-x 2 root root 4096 Nov 24 10:30 B视频类
+drwxr-xr-x 2 root root 4096 Nov 24 10:30 M超分类
+drwxr-xr-x 2 root root 4096 Nov 24 10:30 N声音类
+drwxr-xr-x 2 root root 4096 Nov 24 10:30 U视频-H3专项
+drwxr-xr-x 2 root root 4096 Nov 24 10:30 Z功能类
+== models mentioning h3/minimax
+/root/ComfyUI/models/vae/minimax_h3_image_vae_fp16.safetensors
+/root/ComfyUI/models/vae/minimax_h3_video_vae_fp16.safetensors
+/root/ComfyUI/models/vae/minimax_h3_video_vae_int8_convrot.safetensors
+/root/ComfyUI/models/vae/MiniMax-H3-X2-Detail-v1.safetensors
+/root/ComfyUI/models/vae/minimax_h3_sol_vae_fp16.safetensors
+/root/ComfyUI/models/vae/p-h3-image_vae_bf16.safetensors
+/root/ComfyUI/models/vae/taeh3.safetensors
+/root/ComfyUI/models/vae/p-h3-image_vae_int8_convrot.safetensors
+/root/ComfyUI/models/vae/minimax_music3_dav.safetensors
+/root/ComfyUI/models/vae/minimax_h3_sol_vae_int8_convrot.safetensors
+/root/ComfyUI/models/vae/hyperVAEKrea2Minimax_v20MinimaxX2Upscale.safetensors
+/root/ComfyUI/models/vae/minimax_h3_video_vae_int8_convrot-v2.safetensors
+/root/ComfyUI/models/vae/minimax_h3_audio_vae_fp32.safetensors
+/root/ComfyUI/models/refmods/minimaxh3_emiliaclarke_v1_refmod.safetensors
+/root/ComfyUI/models/latent_upscale_models/minimax_h3_latent_upscaler_3d_fp16.safetensors
+/root/ComfyUI/models/latent_upscale_models/h3_upscaler_lms_v0.1_fp32.safetensors
+/root/ComfyUI/models/latent_upscale_models/h3_upscaler_lms_v0.1.safetensors
+/root/ComfyUI/models/latent_upscale_models/minimax_h3_latent_upscaler_3d_fp32.pth
+/root/ComfyUI/models/latent_upscale_models/h3_upscaler_sharpness_2000steps_v0.1_fp32.safetensors
+/root/ComfyUI/models/latent_upscale_models/h3_clean_latent_upscaler_film_epoch200.safetensors
+/root/ComfyUI/models/latent_upscale_models/minimax_h3_latent_upscaler_3d_bf16.safetensors
+/root/ComfyUI/models/latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors
+/root/ComfyUI/models/veda/minimax_h3_t2va_veda_8nfe_600step_preview_fp8.safetensors
+/root/ComfyUI/models/diffusion_models/minimax
+/root/ComfyUI/models/diffusion_models/minimax/MiniMax-H3-FL2VA-Q5_K_M.gguf
+/root/ComfyUI/models/diffusion_models/minimax/MiniMax-H3-FL2VA-Q5_0.gguf
+/root/ComfyUI/models/diffusion_models/minimax/minimax_h3_ref2va_hyperflow_flash_int8_convrot.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/minimax_h3_ref2va_nvfp4_mixed.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/minimax_h3_fastvideo_vsa_datafree_1300step_4step_int8_convrot.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/dasiwa_minimax_h3_ref2va_v3_pruned_hybrid_turbo_int8_row-wise_convrot_runtime_mixed.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/Cobijada_H3_Hybrid_Uncensored_pruned_hybrid_BF16_pruned.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/p-h3-image_w4a8.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/MiniMax-H3-Ref2VA-Q4_0.gguf
+/root/ComfyUI/models/diffusion_models/minimax/minimax_h3_ref2va_pruned_w4a8_mixed.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/DasiwaMinimaxH3_dasiwaHybridTurboV2_int8.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/MiniMax-H3-Ref2VA-Q5_0.gguf
+/root/ComfyUI/models/diffusion_models/minimax/nanfeng-h3-b25-49.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/10Eros_Max_h3_TURBO-hybrid_beta5_int8.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/10Eros_Max_h3_fl2va_pruned_int8_convrot.safetensors
+/root/ComfyUI/models/diffusion_models/minimax/minimax_h3_image_pruned_bf16.safetensors
+== autostart script head
+#!/bin/bash
+# Zealman-AutoDL 开机自动启动脚本
+# 入口：AutoDL 镜像开机命令 / 优云 /start.d/zealman-panel.sh / 晨羽平台开机脚本
+#   执行 bash /root/zealman-app/scripts/improved-autostart.sh；ComfyUI 由面板自启
+# 可重入：已在跑则退出；端口被占则等待，绝不 kill -9。
+
+set -e
+
+export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
+
+LOG_FILE="/tmp/zealman-app-improved-autostart.log"
+LOCK_FILE="/tmp/zealman-app-improved-autostart.lock"
+PANEL_HEALTH="http://127.0.0.1:6008/api/health"
+MERGED_LOG="/tmp/merged-service.log"
+APP_DIR="/root/zealman-app"
+
+log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S'): $1" | tee -a "$LOG_FILE"
+}
+
+health_ok() {
+    curl -s -o /dev/null --max-time 2 "$PANEL_HEALTH" 2>/dev/null
+}
+
+listen_pids() {
+    local pids=""
+    if command -v ss >/dev/null 2>&1; then
+        pids=$(ss -tlnpH 2>/dev/null | awk '/:6008 /{print}' | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u || true)
+    fi
+    if [ -z "$pids" ] && command -v lsof >/dev/null 2>&1; then
+        pids=$(lsof -t -i:6008 -sTCP:LISTEN 2>/dev/null || true)
+    fi
+    if [ -z "$pids" ] && command -v fuser >/dev/null 2>&1; then
+        pids=$(fuser -n tcp 6008 2>/dev/null | tr -s '[:space:]' '\n' | grep -E '^[0-9]+$' | sort -u || true)
+    fi
+    printf '%s' "$pids"
+}
+
+port_open() {
+    (echo >/dev/tcp/127.0.0.1/6008) >/dev/null 2>&1
+}
+
+# ── flock 互斥：官方开机 + 误触发的登录兜底不会并行杀进程 ──
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+    log "🔒 启动脚本已持锁，等待最多 25s..."
+    if ! flock -w 25 9; then
+        log "⚠️ 等待锁超时，退出以免互抢"
+        exit 0
+    fi
+fi
+
+if health_ok; then
+    log "✅ 主面板已在运行（画布服务将由用户点击时按需启动）"
+    exit 0
+fi
+
+# 健康检查失败但端口已在听：多半是刚拉起还没就绪，或另一份脚本正在启动。
+# 只等待，不杀。这是上次开机互杀的根因。
+PIDS="$(listen_pids)"
