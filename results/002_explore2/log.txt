@@ -1,0 +1,355 @@
+== processes
+root        815  0.3  0.0 427764 122960 ?       Sl   10:57   0:06 /root/miniconda3/bin/python /root/mi
+root        820  0.2  0.0 2487000 83828 ?       Sl   10:57   0:04 /root/miniconda3/bin/python /root/mi
+root        822  0.2  0.0 6450876 89284 ?       Sl   10:57   0:04 autopanel serve --work-dir=/root/aut
+root        846 62.6  0.0 1778424 342912 ?      Rl   10:57  20:00 node server.js
+root        931  0.0  0.0 30504436 12104 ?      Sl   10:57   0:01 /root/miniconda3/lib/python3.12/site
+== listening
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 00000000:1777 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 413959023 1 0000000000000000 100 0 0 10 0                 
+   1: 00000000:1778 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 414168016 1 0000000000000000 100 0 0 10 0                 
+   2: 00000000:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 414348656 1 0000000000000000 100 0 0 10 0                 
+   3: 00000000:22B8 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 413882854 1 0000000000000000 100 0 0 10 0                 
+   4: 0100007F:ABB3 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 413926976 1 0000000000000000 100 0 0 10 0                 
+   5: 070011AC:84EE 07361EAC:1B58 01 00000000:00000000 02:00080F87 00000000     0        0 414274179 2 0000000000000000 20 4 28 10 -1                
+   6: 070011AC:D624 710014AC:31FE 06 00000000:00000000 03:000014A4 00000000     0        0 0 3 0000000000000000                                      
+   7: 0100007F:22B8 0100007F:DD22 01 00000000:00000000 00:00000000 00000000     0        0 414715220 1 0000000000000000 20 4 25 10 -1                
+   8: 0100007F:22B8 0100007F:DD14 01 00000000:00000000 00:00000000 00000000     0        0 414715218 1 0000000000000000 20 4 23 10 -1                
+   9: 0100007F:BDCC 0100007F:22B8 01 00000000:00000000 02:000000A5 00000000     0        0 414677072 2 0000000000000000 20 4 0 10 -1                 
+  10: 070011AC:C5B2 710014AC:31FE 06 00000000:00000000 03:00001183 00000000     0        0 0 3 0000000000000000                                      
+  11: 070011AC:BDBC A0F3CD14:01BB 06 00000000:00000000 03:00000E84 00000000     0        0 0 3 0000000000000000                                      
+  12: 070011AC:AB10 710014AC:31FE 06 00000000:00000000 03:0000087E 00000000     0        0 0 3 0000000000000000                                      
+  13: 0100007F:CD56 0100007F:07E6 01 00000000:00000000 02:000000B0 00000000     0        0 414563228 2 0000000000000000 20 4 0 10 -1                 
+  14: 0100007F:DD14 0100007F:22B8 01 00000000:00000000 02:0000008C 00000000     0        0 414778501 2 0000000000000000 20 4 0 10 -1                 
+  15: 070011AC:9852 710014AC:31FE 06 00000000:00000000 03:0000004A 00000000     0        0 0 3 0000000000000000                                      
+  16: 0100007F:22B8 0100007F:DD26 01 00000000:00000000 00:00000000 00000000     0        0 414715222 1 0000000000000000 20 4 18 10 -1                
+  17: 0100007F:DD22 0100007F:22B8 01 00000000:00000000 02:000000A5 00000000     0        0 414808264 2 0000000000000000 20 4 0 10 -1                 
+  18: 0100007F:906A 0100007F:07E6 01 00000000:00000000 02:00000063 00000000     0        0 414472170 2 0000000000000000 20 4 0 10 -1                 
+  19: 070011AC:CC14 710014AC:31FE 06 00000000:00000000 03:00000B9F 00000000     0        0 0 3 0000000000000000                                      
+  20: 070011AC:DA8A A0F3CD14:01BB 04 00000061:00000000 01:0000001B 00000000     0        0 0 2 0000000000000000 36 4 15 10 -1                        
+  21: 070011AC:819C A0F3CD14:01BB 06 00000000:00000000 03:0000057A 00000000     0        0 0 3 0000000000000000                                      
+  22: 070011AC:833E 710014AC:31FE 06 00000000:00000000 03:0000036A 00000000     0        0 0 3 0000000000000000                                      
+  23: 070011AC:A520 CC00250A:1B58 01 00000000:00000000 02:00080F87 00000000     0        0 414346638 2 0000000000000000 20 4 24 10 555               
+  24: 0100007F:22B8 0100007F:BDCC 01 00000000:00000000 00:00000000 00000000     0        0 414239262 1 0000000000000000 20 4 1 10 -1                 
+  25: 0100007F:DD26 0100007F:22B8 01 00000000:00000000 02:0000082E 00000000     0        0 414326125 2 0000000000000000 20 4 0 10 -1                 
+== curl ports
+6006: 000
+6008: 200
+8188: 000
+8189: 000
+7860: 000
+3000: 000
+== panel health
+{"status":"ok","timestamp":"2026-11-24T03:29:05.345Z","uptime":1917.577600565}
+== autostart log
+2026-11-24 10:30:40: 🚀 启动 node server.js ...
+2026-11-24 10:30:40: 📌 主面板 PID: 854
+2026-11-24 10:30:43: ✅ 主面板启动成功（2533ms / poll=13）（画布按需启动）
+2026-11-24 10:54:44: 🚀 启动 node server.js ...
+2026-11-24 10:54:44: 📌 主面板 PID: 854
+2026-11-24 10:54:48: ✅ 主面板启动成功（3730ms / poll=17）（画布按需启动）
+2026-11-24 10:57:07: 🚀 启动 node server.js ...
+2026-11-24 10:57:07: 📌 主面板 PID: 846
+2026-11-24 10:57:10: ✅ 主面板启动成功（3237ms / poll=16）（画布按需启动）
+== merged log
+
+===== 2026-11-24 10:30:40 improved-autostart =====
+
+===== 2026-11-24 10:54:44 improved-autostart =====
+
+===== 2026-11-24 10:57:07 improved-autostart =====
+== zealman-app tree
+/root/zealman-app:
+total 780
+drwx------  17 root root   4096 Nov 19 01:37 .
+drwx------   1 root root   4096 Nov 24 11:07 ..
+lrwxrwxrwx   1 root root     42 Nov 19 01:37 apiimageprompt.yaml -> /.autodl/users/9/98101/apiimageprompt.yaml
+lrwxrwxrwx   1 root root     31 Jun 22 18:18 app.yaml -> /.autodl/users/9/98101/app.yaml
+drwxr-xr-x   7 root root   4096 Oct  3 20:53 assets
+drwxr-xr-x   4 root root   4096 Jun 22 18:18 comfyui-versions
+drwxr-xr-x   2 root root   4096 Nov 12 11:33 config
+-rw-r--r--   1 root root   2876 Nov 17 23:09 config.json
+drwxr-xr-x   4 root root   4096 Nov 19 01:37 data
+drwxr-xr-x   6 root root   4096 Nov 19 00:46 dist
+-rwxr-xr-x   1 root root   5867 Dec  7  2025 fix-script-permissions.sh
+drwxr-xr-x   2 root root   4096 Sep 28 22:36 html
+-rwxr-xr-x   1 root root  24118 Nov 19 00:46 manual-update-panel.sh
+-rw-r--r--   1 root root    666 Oct 26  2025 modelgo.yaml
+-rw-r--r--   1 root root    682 Oct 26  2025 modelgo1.yaml
+drwxr-xr-x   2 root root   4096 Oct 19 00:00 modellink
+drwxr-xr-x 239 root root  12288 Jun 22 22:52 node_modules
+-rw-r--r--   1 root root 154310 Nov 19 00:46 package-lock.json
+-rw-r--r--   1 root root   1610 Nov 19 00:46 package.json
+-rw-r--r--   1 root root    136 Nov 19 00:46 panel-version.json
+lrwxrwxrwx   1 root root     43 Nov 19 01:37 plugin-profiles.json -> /.autodl/users/9/98101/plugin-profiles.json
+-rw-r--r--   1 root root   3421 Oct 25 11:31 plugin-profiles9.json
+lrwxrwxrwx   1 root root     40 Nov 19 01:37 plugin-tiers.json -> /.autodl/users/9/98101/plugin-tiers.json
+-rw-r--r--   1 root root   5490 Nov 16 15:22 plugin-tiers9.json
+drwxr-xr-x   3 root root   4096 Sep  8 17:54 public
+lrwxrwxrwx   1 root root     47 Nov 19 01:37 quick-generate-home.yaml -> /.autodl/users/9/98101/quick-generate-home.yaml
+-rw-r--r--   1 root root   8190 Nov 17 23:29 quick-generate-home9.yaml
+drwxr-xr-x   2 root root   4096 Nov 12 13:02 quick-generate-models
+drwxr-xr-x   2 root root   4096 Oct 25 21:47 routes
+drwxr-xr-x   2 root root   4096 Nov 12 12:04 scripts
+-rw-r--r--   1 root root  73156 Nov 19 00:46 server.js
+-rw-rw-rw-   1 root root      0 Aug 27 17:30 server.log
+lrwxrwxrwx   1 root root     40 Oct 25 11:34 skill-canvas.json -> /.autodl/users/9/98101/skill-canvas.json
+lrwxrwxrwx   1 root root     40 Aug 24 21:22 skill-prompt.json -> /.autodl/users/9/98101/skill-prompt.json
+-rw-r--r--   1 root root  71400 Oct 25 11:31 skill-prompt9.json
+-rwxr-xr-x   1 root root   7140 Aug 18 14:43 start-comfyui-9cu.sh
+lrwxrwxrwx   1 root root     43 Nov 19 01:37 start-comfyui.sh -> /.autodl/users/9/98101/start-comfyui-9cu.sh
+-rwxr-xr-x   1 root root   7791 Nov 19 00:46 start-services.sh
+-rw-r--r--   1 root root    542 Sep 28  2025 tsconfig.json
+lrwxrwxrwx   1 root root     45 Nov 19 01:37 u-series-defaults.json -> /.autodl/users/9/98101/u-series-defaults.json
+-rw-r--r--   1 root root 103403 Nov 17 00:27 u-series-defaults9.json
+drwxr-xr-x   2 root root   4096 Nov 19 01:35 update
+lrwxrwxrwx   1 root root     44 Nov 19 01:37 update-models.list -> /.autodl/users/9/98101/update-models9.5.list
+-rwxr-xr-x   1 root root   3863 Nov 19 00:46 update-models.sh
+-rw-r--r--   1 root root   6986 Oct 11 00:27 update-models9.4.list
+-rwxr-xr-x   1 root root  39714 Nov 11 17:46 update-symlinks-9.48.sh
+lrwxrwxrwx   1 root root     46 Nov 19 01:37 update-symlinks.sh -> /.autodl/users/9/98101/update-symlinks-9.50.sh
+drwxr-xr-x   2 root root   4096 Nov 12 13:11 utils
+-rw-r--r--   1 root root   2049 Oct 22  2025 vite.config.js
+lrwxrwxrwx   1 root root     40 Nov 19 01:37 workflow-api.list -> /.autodl/users/9/98101/workflow-api.list
+-rw-r--r--   1 root root   3954 Nov 17 16:49 workflow-metadata.json
+-rw-r--r--   1 root root 148808 Nov 18 12:03 workflow-usage-stats.json
+lrwxrwxrwx   1 root root     36 Nov 19 01:37 workflow.list -> /.autodl/users/9/98101/workflow.list
+drwxr-xr-x   2 root root   4096 Nov 24 10:30 workflows
+
+/root/zealman-app/scripts:
+total 144
+drwxr-xr-x  2 root root  4096 Nov 12 12:04 .
+== how comfy is started
+/root/zealman-app/manual-update-panel.sh:67:  3) 升级只重启管理面板(6008)，不影响 ComfyUI(6006)
+/root/zealman-app/update-symlinks-9.48.sh:4:# 插件 zip|目录[|update|once|force]。workflow.list → ComfyUI；workflow-api.list → 面板 workflows。
+/root/zealman-app/update-symlinks-9.48.sh:9:CUSTOM_NODES_ZIP_DIR="/root/ComfyUI/custom_nodes"
+/root/zealman-app/update-symlinks-9.48.sh:14:  "ComfyUI-ZealmanSealed.zip|ComfyUI-ZealmanSealed|update"
+/root/zealman-app/update-symlinks-9.48.sh:18:  "ComfyUI-MOSS-Merge-Presets.zip|ComfyUI-MOSS-Merge-Presets|update"
+/root/zealman-app/update-symlinks-9.48.sh:19:  "ComfyUI-Viggle-Remake.zip|ComfyUI-Viggle-Remake|update"
+/root/zealman-app/update-symlinks-9.48.sh:20:  "ComfyUI-TaoMateHD.zip|ComfyUI-TaoMateHD|update"
+/root/zealman-app/update-symlinks-9.48.sh:21:  "ComfyUI-HyperFlow-Flash.zip|ComfyUI-HyperFlow-Flash|update"
+/root/zealman-app/update-symlinks-9.48.sh:26:WORKFLOW_BASE_DIR="/root/ComfyUI/user/default/workflows"
+/root/zealman-app/update-symlinks-9.48.sh:115:# SOURCE：AutoDL 实际路径；TARGET：ComfyUI 侧符号链接路径（ln -s SOURCE TARGET）
+/root/zealman-app/update-symlinks-9.48.sh:295:# 工作流：清单同步、删旧文件、复制到 ComfyUI
+/root/zealman-app/update-symlinks-9.48.sh:667:    cn_plugin_stage="$(mktemp -d "/root/ComfyUI/.plugin-update.${cn_plugin_name}.XXXXXX")"
+/root/zealman-app/update-symlinks-9.48.sh:777:COMFYUI_ROOT_DIR="/root/ComfyUI"
+/root/zealman-app/update-symlinks-9.48.sh:867:      log_info "ComfyUI 版本包已存在且内容一致，跳过: $vp_target"
+/root/zealman-app/update-symlinks-9.48.sh:872:        log_info "已同步 ComfyUI 版本包（最新）: $latest_comfy_zip -> $vp_target"
+/root/zealman-app/update-symlinks-9.48.sh:875:        log_error "同步 ComfyUI 版本包失败: $latest_comfy_zip -> $vp_target"
+/root/zealman-app/update-symlinks-9.48.sh:880:    log_info "共享目录未发现 ComfyUI 版本包（comfyui-<版本>.zip），跳过"
+/root/zealman-app/update-symlinks-9.48.sh:883:  log_warn "ComfyUI 版本包共享目录不存在，跳过: $COMFY_VERSION_SHARED_DIR"
+/root/zealman-app/update-symlinks-9.48.sh:996:DIALS_LINK="/root/ComfyUI/models/loras/H3-Dials.zip"
+/root/zealman-app/update-symlinks-9.48.sh:997:DIALS_DEST="/root/ComfyUI/models/loras"
+/root/zealman-app/update-symlinks-9.48.sh:1070:log_info "ComfyUI 版本包 — 同步: ${vp_copied} 个，跳过: ${vp_skipped} 个"
+/root/zealman-app/dist/M02-放大-SeedVR2+TTP高清放大.json:13:      "filename_prefix": "ComfyUI",
+/root/zealman-app/dist/C18-白玉AIO三采超高清写真生成.json:556:      "save_prefix": "ComfyUI",
+/root/zealman-app/dist/C18-白玉AIO三采超高清写真生成.json:657:      "filename_prefix": "ComfyUI",
+/root/zealman-app/dist/C18-白玉AIO三采超高清写真生成.json:994:      "72:save_prefix": "ComfyUI",
+/root/zealman-app/dist/C18-白玉AIO三采超高清写真生成.json:1011:      "83:filename_prefix": "ComfyUI",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:13:      "filename_prefix": "ComfyUI-close_up",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:26:      "filename_prefix": "ComfyUI-wide_shot",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:39:      "filename_prefix": "ComfyUI-45_right",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:52:      "filename_prefix": "ComfyUI-90_right",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:65:      "filename_prefix": "ComfyUI-aerial_view",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:78:      "filename_prefix": "ComfyUI-low_angle",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:91:      "filename_prefix": "ComfyUI-45_left",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:104:      "filename_prefix": "ComfyUI-90_left",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:1736:      "31:filename_prefix": "ComfyUI-close_up",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:1737:      "34:filename_prefix": "ComfyUI-wide_shot",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:1738:      "36:filename_prefix": "ComfyUI-45_right",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:1739:      "38:filename_prefix": "ComfyUI-90_right",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:1740:      "41:filename_prefix": "ComfyUI-aerial_view",
+/root/zealman-app/dist/B13-千问角色一键多角度_multiple_character_angles-v1.0.json:1741:      "43:filename_prefix": "ComfyUI-low_angle",
+== workflow lists
+-- /root/ComfyUI/user/default/workflows/A图像类/
+total 4352
+drwxr-xr-x 2 root root    4096 Nov 24 10:30 .
+drwxr-xr-x 8 root root    4096 Nov 24 10:30 ..
+-rw-r--r-- 1 root root   42723 Nov 24 10:30 A01-文生图-Qwen2512高清放大.json
+-rw-r--r-- 1 root root   46566 Nov 24 10:30 A02-H3-Image真人三视图.json
+-rw-r--r-- 1 root root  122506 Nov 24 10:30 A08-洗图-Qwen二次元转真人高清放大.json
+-rw-r--r-- 1 root root   26397 Nov 24 10:30 B05-编辑-Qwen2509人物多角度展示.json
+-rw-r--r-- 1 root root  325180 Nov 24 10:30 B13-千问角色一键多角度_multiple_character_angles-v1.0.json
+-rw-r--r-- 1 root root  142298 Nov 24 10:30 B15-Qwen自动生成多视图for循环.json
+-rw-r--r-- 1 root root   96223 Nov 24 10:30 B17-一键图片转360全景图.json
+-rw-r--r-- 1 root root   32349 Nov 24 10:30 B18-Qwen-Image-2.1基础版.json
+-rw-r--r-- 1 root root   61360 Nov 24 10:30 B19-Qwen-Image-2.1提示词优化clip版.json
+-rw-r--r-- 1 root root   19528 Nov 24 10:30 B20-Qwen-Image-2.1-Turbo高速编辑版.json
+-rw-r--r-- 1 root root   31292 Nov 24 10:30 C01-文生图-Zimage基础版.json
+-rw-r--r-- 1 root root   61447 Nov 24 10:30 C06-洗图-Zimage终极版自动洗图CN高清放大.json
+-rw-r--r-- 1 root root   37185 Nov 24 10:30 C08-图像黑兽DarkBeast-ZiT-V8-UltraSimple-Workflow-ComfyUI.json
+-rw-r--r-- 1 root root  188214 Nov 24 10:30 C09-图像黑兽DarkBeast-ZIT-Klein-V8-Hybrid-Workflow-ComfyUI.json
+-rw-r--r-- 1 root root   65284 Nov 24 10:30 C10-图像Moody-Zimage-Simple-Workflow-V4.json
+-rw-r--r-- 1 root root  200631 Nov 24 10:30 C11-Zimage双采-三采-双放大.json
+-rw-r--r-- 1 root root 1195287 Nov 24 10:30 C12-瑶光-动漫-MJ风格工作流.json
+-rw-r--r-- 1 root root   65629 Nov 24 10:30 C13-Z-image-动漫-小说-造影.json
+-rw-r--r-- 1 root root  101064 Nov 24 10:30 C18-白玉AIO三采超高清写真生成.json
+-rw-r--r-- 1 root root   62967 Nov 24 10:30 C19-人物设定三视图zimage双采.json
+-rw-r--r-- 1 root root   31664 Nov 24 10:30 D19-Flux2Klein9B超强一致换装.json
+-rw-r--r-- 1 root root   34388 Nov 24 10:30 D20-RAW-Adonis画质重建.json
+-rw-r--r-- 1 root root   27019 Nov 24 10:30 E03-文生图-二次元漫画模型.json
+-rw-r--r-- 1 root root   25715 Nov 24 10:30 E04-Anima-琉璃AIO动漫生图.json
+-rw-r--r-- 1 root root   29043 Nov 24 10:30 Q01-MOSS-Image-生图流.json
+-rw-r--r-- 1 root root   58808 Nov 24 10:30 Q02-Anima基础工作流.json
+-rw-r--r-- 1 root root  146564 Nov 24 10:30 R01-Ideogram4半自动文生图-V2.json
+-rw-r--r-- 1 root root  106865 Nov 24 10:30 R02-Ideogram4工作流带翻译节点-kjnodes区域提示词节点.json
+-rw-r--r-- 1 root root   79548 Nov 24 10:30 R03-image_ideogram4_t2i.json
+-rw-r--r-- 1 root root   17593 Nov 24 10:30 T01-Krea2文生图超强写实质感.json
+-rw-r--r-- 1 root root   71181 Nov 24 10:30 T02-白玉AIO-Krea2双采4K直出.json
+-rw-r--r-- 1 root root   98913 Nov 24 10:30 T03-Krea2三采流-全自动文生图全模式.json
+-rw-r--r-- 1 root root   74620 Nov 24 10:30 T04-Krea2-int8-角色设定三视图.json
+-rw-r--r-- 1 root root   67121 Nov 24 10:30 T05-krea2-leggings-瑜伽裤小姐姐-美学文生图.json
+-rw-r--r-- 1 root root   72686 Nov 24 10:30 T06-krea2-klein-包臀裙小姐姐.json
+-rw-r--r-- 1 root root   32269 Nov 24 10:30 T10-Krea2做剧图像4视图.json
+-rw-r--r-- 1 root root  112870 Nov 24 10:30 T11-DarkBeast-黑兽H3单采DirectorEdition短剧生产.json
+-rw-r--r-- 1 root root  109599 Nov 24 10:30 T13-RedCraft-Krea2-DUAL-MASO-Edition.json
+-rw-r--r-- 1 root root   52634 Nov 24 10:30 T14-Krea2-Zimage双娇真实皮肤质感.json
+-rw-r--r-- 1 root root   40376 Nov 24 10:30 T15-krea2-MJ风格工作流.json
+-rw-r--r-- 1 root root  158377 Nov 24 10:30 T16-krea2-MJ风格工作流V4.json
+-- /root/ComfyUI/user/default/workflows/B视频类/
+total 2108
+drwxr-xr-x 2 root root   4096 Nov 24 10:30 .
+drwxr-xr-x 8 root root   4096 Nov 24 10:30 ..
+-rw-r--r-- 1 root root  60518 Nov 24 10:30 G01-图生视频-Wan2.2万相基础版.json
+-rw-r--r-- 1 root root  60988 Nov 24 10:30 G01-图生视频-Wan2.2优化版.json
+-rw-r--r-- 1 root root  78804 Nov 24 10:30 G02-首尾帧-Wan2.2首尾帧视频.json
+-rw-r--r-- 1 root root 137231 Nov 24 10:30 G03-图生视频-Wan2.2SmoothMix.json
+-rw-r--r-- 1 root root  77907 Nov 24 10:30 G05-图生视频-Wan2.2-LightX2V最强动态.json
+-rw-r--r-- 1 root root  79167 Nov 24 10:30 G06-首尾帧-Wan2.2-LightX2V超动感.json
+-rw-r--r-- 1 root root  80214 Nov 24 10:30 G07-图生视频-Wan2.2-LightX2V进阶版.json
+-rw-r--r-- 1 root root  84020 Nov 24 10:30 G10-图生视频-Wan2.2SmoothMixV2.json
+-rw-r--r-- 1 root root  69402 Nov 24 10:30 H50-LTX2.5文生视频.json
+-rw-r--r-- 1 root root 100169 Nov 24 10:30 H51-LTX2.5图生视频.json
+-rw-r--r-- 1 root root  84145 Nov 24 10:30 H52-LTX2.5首尾帧视频.json
+-rw-r--r-- 1 root root  53858 Nov 24 10:30 H54-LTX2.5视频超分V1.json
+-rw-r--r-- 1 root root 118147 Nov 24 10:30 J03-对口型-InfiniteTalk官方流长视频无衰减.json
+-rw-r--r-- 1 root root  97057 Nov 24 10:30 J04-对口型-InfiniteTalk单人图像驱动.json
+-rw-r--r-- 1 root root  75188 Nov 24 10:30 J05-对口型-InfiniteTalk单人视频驱动.json
+-rw-r--r-- 1 root root  78292 Nov 24 10:30 J06-对口型-InfiniteTalk双人图像驱动.json
+-rw-r--r-- 1 root root 110360 Nov 24 10:30 J15-LTX2.3数字人文生图生自由切换版.json
+-rw-r--r-- 1 root root 113011 Nov 24 10:30 J16-LTX2.5数字人口播.json
+-rw-r--r-- 1 root root 123824 Nov 24 10:30 P03-动作迁移-Wan2.2Animate循环长视频V2.json
+-rw-r--r-- 1 root root 178775 Nov 24 10:30 P22-Scail2-TTP多参-内循环-面部强化.json
+-rw-r--r-- 1 root root 149359 Nov 24 10:30 P27-Scail2循环动作迁移-长视频.json
+-rw-r--r-- 1 root root  96580 Nov 24 10:30 P30-动作迁移-Wan2.2-Animate极速版V4.json
+-- /root/ComfyUI/user/default/workflows/M超分类/
+total 332
+drwxr-xr-x 2 root root  4096 Nov 24 10:30 .
+drwxr-xr-x 8 root root  4096 Nov 24 10:30 ..
+-rw-r--r-- 1 root root 18178 Nov 24 10:30 M01-放大-SUPIR高清放大.json
+-rw-r--r-- 1 root root 44461 Nov 24 10:30 M02-放大-SeedVR2-TTP高清放大.json
+-rw-r--r-- 1 root root 86824 Nov 24 10:30 M13-图像超分放大V2.json
+-rw-r--r-- 1 root root 52583 Nov 24 10:30 M14-Klein图像批量自动去水印.json
+-rw-r--r-- 1 root root 31194 Nov 24 10:30 M15-FlashVSR视频超分.json
+-rw-r--r-- 1 root root 21760 Nov 24 10:30 M17-RTX插帧视频超分.json
+-rw-r--r-- 1 root root 48485 Nov 24 10:30 M19-LTX2.5视频去字幕.json
+-rw-r--r-- 1 root root 15860 Nov 24 10:30 M20-RelayVSR视频高速超分.json
+-- /root/ComfyUI/user/default/workflows/N声音类/
+total 348
+drwxr-xr-x 2 root root   4096 Nov 24 10:30 .
+drwxr-xr-x 8 root root   4096 Nov 24 10:30 ..
+-rw-r--r-- 1 root root  46360 Nov 24 10:30 N01-多人声音克隆FishAudioS2pro.json
+-rw-r--r-- 1 root root  17334 Nov 24 10:30 N02-单人声音克隆FishAudioS2pro.json
+-rw-r--r-- 1 root root  23789 Nov 24 10:30 N03-双人声音克隆FishAudioS2pro.json
+-rw-r--r-- 1 root root  32143 Nov 24 10:30 N04-mmaudio.json
+-rw-r--r-- 1 root root  20402 Nov 24 10:30 N05-ACE-Step-音乐歌曲生成流.json
+-rw-r--r-- 1 root root  18148 Nov 24 10:30 N06-Qwen3TTS音频克隆.json
+-rw-r--r-- 1 root root  12691 Nov 24 10:30 N06-Qwen3TTS音频创造.json
+-rw-r--r-- 1 root root 110218 Nov 24 10:30 N07-stable-audio-3-medium.json
+-rw-r--r-- 1 root root  22200 Nov 24 10:30 N08-MiniMax_Music3基础工作流.json
+-rw-r--r-- 1 root root  27247 Nov 24 10:30 N09-yue2-音乐生成-支持翻唱.json
+-- /root/ComfyUI/user/default/workflows/U视频-H3专项/
+total 2200
+drwxr-xr-x 2 root root   4096 Nov 24 10:30 .
+drwxr-xr-x 8 root root   4096 Nov 24 10:30 ..
+-rw-r--r-- 1 root root  43203 Nov 24 10:30 U00-minimax_h3提示词QWEN3.8群主版.json
+-rw-r--r-- 1 root root  23839 Nov 24 10:30 U00-minimax_h3提示词QWEN3.8群主版V3.json
+-rw-r--r-- 1 root root  97114 Nov 24 10:30 U00-selflift群主随便耍耍版.json
+-rw-r--r-- 1 root root  33778 Nov 24 10:30 U01-minimax_h3_多图参考生视频官方无加速版.json
+-rw-r--r-- 1 root root  59942 Nov 24 10:30 U01-minimax_h3多图参考生视频加速版.json
+-rw-r--r-- 1 root root  57721 Nov 24 10:30 U02-minimax_h3_图生视频官方无加速版.json
+-rw-r--r-- 1 root root  35967 Nov 24 10:30 U02-minimax_h3首尾帧图生视频加速版.json
+-rw-r--r-- 1 root root  27078 Nov 24 10:30 U03-minimax_h3_文生视频官方无加速版.json
+-rw-r--r-- 1 root root  28430 Nov 24 10:30 U03-minimax_h3文生视频加速版.json
+-rw-r--r-- 1 root root  36415 Nov 24 10:30 U05-MiniMax-H3-一键视频换装.json
+-rw-r--r-- 1 root root  31375 Nov 24 10:30 U05-MiniMax-H3-数字人视频带货-多图生视频.json
+-rw-r--r-- 1 root root  42490 Nov 24 10:30 U06-minimax_h3_多图参考生视频V6.json
+-rw-r--r-- 1 root root  50430 Nov 24 10:30 U06-minimax_h3_多图参考生视频V9.json
+-rw-r--r-- 1 root root  60560 Nov 24 10:30 U08-MiniMax-H3-极速生成10S只要2分半.json
+-rw-r--r-- 1 root root  76790 Nov 24 10:30 U0X-H3群主无限版.json
+-rw-r--r-- 1 root root  61091 Nov 24 10:30 U11-Minimax-H3-图生视频-音频同步V2.json
+-rw-r--r-- 1 root root  88891 Nov 24 10:30 U17-MiniMax-H3-latent放大双采8步.json
+-rw-r--r-- 1 root root  69654 Nov 24 10:30 U21-H3视频生成双显卡加速-非双显卡勿用V2.json
+-rw-r--r-- 1 root root  58711 Nov 24 10:30 U22-MiniMaxH3-多参考生视频-优化版.json
+-rw-r--r-- 1 root root  69741 Nov 24 10:30 U22-MiniMaxH3终极篇-文武双全.json
+-rw-r--r-- 1 root root 118628 Nov 24 10:30 U24-文武双修版MiniMaxH3双采参考生视频V2.json
+-rw-r--r-- 1 root root 150638 Nov 24 10:30 U24-文武双修版MiniMaxH3双采参考生视频V927.json
+-rw-r--r-- 1 root root  52872 Nov 24 10:30 U25-Singularity-Vdn文戏版-单采极速参考生视频V2.json
+-rw-r--r-- 1 root root  66435 Nov 24 10:30 U28-selflift-Avatar-自动优化提示词版.json
+-rw-r--r-- 1 root root  80862 Nov 24 10:30 U30-Minimax-H3-Singularity超双采放大.json
+-rw-r--r-- 1 root root  92884 Nov 24 10:30 U30-Minimax-H3-Singularity超双采放大V2.json
+-rw-r--r-- 1 root root  43006 Nov 24 10:30 U31-H3动作替换迁移.json
+-rw-r--r-- 1 root root  57047 Nov 24 10:30 U32-Minimax-H3-1080P-高动态不糊-BUNNY-SelfLift.json
+-rw-r--r-- 1 root root 126289 Nov 24 10:30 U37-真-上下文无缝无色差长视频-SelfLift双采.json
+-rw-r--r-- 1 root root  95672 Nov 24 10:30 U41-H3无缝衔接无限时长工作流.json
+-rw-r--r-- 1 root root  69288 Nov 24 10:30 U42-H3多参一次跑出60秒非拼接流.json
+-rw-r--r-- 1 root root  47429 Nov 24 10:30 U45-RemakeH3视频编辑.json
+-rw-r--r-- 1 root root  53637 Nov 24 10:30 U46-RemakeH3视频替换.json
+-rw-r--r-- 1 root root  25956 Nov 24 10:30 U47-TaoMateHD数字人.json
+-rw-r--r-- 1 root root  50464 Nov 24 10:30 U48-P-H3图像编辑Singularity版.json
+-- /root/ComfyUI/user/default/workflows/Z功能类/
+total 496
+drwxr-xr-x 2 root root   4096 Nov 24 10:30 .
+drwxr-xr-x 8 root root   4096 Nov 24 10:30 ..
+-rw-r--r-- 1 root root  17997 Nov 24 10:30 Z01-工具-通用反推.json
+-rw-r--r-- 1 root root 123497 Nov 24 10:30 Z02-工具-通用替换模组.json
+-rw-r--r-- 1 root root  71563 Nov 24 10:30 Z03-工具-批量描述生成器.json
+-rw-r--r-- 1 root root  16745 Nov 24 10:30 Z04-设置-ComfyUI批量加载.json
+-rw-r--r-- 1 root root  18990 Nov 24 10:30 Z05-设置-ComfyUI视频帧数设置.json
+-rw-r--r-- 1 root root  42256 Nov 24 10:30 Z06-设置-API重复调用清缓存.json
+-rw-r--r-- 1 root root  14837 Nov 24 10:30 Z07-设置-最后一帧输出图像.json
+-rw-r--r-- 1 root root  12604 Nov 24 10:30 Z08-设置-视频补帧.json
+-rw-r--r-- 1 root root  46152 Nov 24 10:30 Z09-视频补帧-防丢帧-防偏色.json
+-rw-r--r-- 1 root root   9688 Nov 24 10:30 Z10-视频补帧-长视频.json
+-rw-r--r-- 1 root root  94548 Nov 24 10:30 Z11-XY图表测试工作流.json
+== copied
+total 2376
+drwxr-xr-x 2 root root   4096 Nov 24 11:29 .
+drwxr-xr-x 3 root root   4096 Nov 24 11:29 ..
+-rw-r--r-- 1 root root  69402 Nov 24 11:29 H50-LTX2.5文生视频.json
+-rw-r--r-- 1 root root 110360 Nov 24 11:29 J15-LTX2.3数字人文生图生自由切换版.json
+-rw-r--r-- 1 root root  43203 Nov 24 11:29 U00-minimax_h3提示词QWEN3.8群主版.json
+-rw-r--r-- 1 root root  23839 Nov 24 11:29 U00-minimax_h3提示词QWEN3.8群主版V3.json
+-rw-r--r-- 1 root root  97114 Nov 24 11:29 U00-selflift群主随便耍耍版.json
+-rw-r--r-- 1 root root  33778 Nov 24 11:29 U01-minimax_h3_多图参考生视频官方无加速版.json
+-rw-r--r-- 1 root root  59942 Nov 24 11:29 U01-minimax_h3多图参考生视频加速版.json
+-rw-r--r-- 1 root root  57721 Nov 24 11:29 U02-minimax_h3_图生视频官方无加速版.json
+-rw-r--r-- 1 root root  35967 Nov 24 11:29 U02-minimax_h3首尾帧图生视频加速版.json
+-rw-r--r-- 1 root root  27078 Nov 24 11:29 U03-minimax_h3_文生视频官方无加速版.json
+-rw-r--r-- 1 root root  28430 Nov 24 11:29 U03-minimax_h3文生视频加速版.json
+-rw-r--r-- 1 root root  36415 Nov 24 11:29 U05-MiniMax-H3-一键视频换装.json
+-rw-r--r-- 1 root root  31375 Nov 24 11:29 U05-MiniMax-H3-数字人视频带货-多图生视频.json
+-rw-r--r-- 1 root root  42490 Nov 24 11:29 U06-minimax_h3_多图参考生视频V6.json
+-rw-r--r-- 1 root root  50430 Nov 24 11:29 U06-minimax_h3_多图参考生视频V9.json
+-rw-r--r-- 1 root root  60560 Nov 24 11:29 U08-MiniMax-H3-极速生成10S只要2分半.json
+-rw-r--r-- 1 root root  76790 Nov 24 11:29 U0X-H3群主无限版.json
+-rw-r--r-- 1 root root  61091 Nov 24 11:29 U11-Minimax-H3-图生视频-音频同步V2.json
+-rw-r--r-- 1 root root  88891 Nov 24 11:29 U17-MiniMax-H3-latent放大双采8步.json
+-rw-r--r-- 1 root root  69654 Nov 24 11:29 U21-H3视频生成双显卡加速-非双显卡勿用V2.json
+-rw-r--r-- 1 root root  58711 Nov 24 11:29 U22-MiniMaxH3-多参考生视频-优化版.json
+-rw-r--r-- 1 root root  69741 Nov 24 11:29 U22-MiniMaxH3终极篇-文武双全.json
+-rw-r--r-- 1 root root 118628 Nov 24 11:29 U24-文武双修版MiniMaxH3双采参考生视频V2.json
+-rw-r--r-- 1 root root 150638 Nov 24 11:29 U24-文武双修版MiniMaxH3双采参考生视频V927.json
+-rw-r--r-- 1 root root  52872 Nov 24 11:29 U25-Singularity-Vdn文戏版-单采极速参考生视频V2.json
+-rw-r--r-- 1 root root  66435 Nov 24 11:29 U28-selflift-Avatar-自动优化提示词版.json
+-rw-r--r-- 1 root root  80862 Nov 24 11:29 U30-Minimax-H3-Singularity超双采放大.json
+-rw-r--r-- 1 root root  92884 Nov 24 11:29 U30-Minimax-H3-Singularity超双采放大V2.json
+-rw-r--r-- 1 root root  43006 Nov 24 11:29 U31-H3动作替换迁移.json
+-rw-r--r-- 1 root root  57047 Nov 24 11:29 U32-Minimax-H3-1080P-高动态不糊-BUNNY-SelfLift.json
+-rw-r--r-- 1 root root 126289 Nov 24 11:29 U37-真-上下文无缝无色差长视频-SelfLift双采.json
+-rw-r--r-- 1 root root  95672 Nov 24 11:29 U41-H3无缝衔接无限时长工作流.json
+-rw-r--r-- 1 root root  69288 Nov 24 11:29 U42-H3多参一次跑出60秒非拼接流.json
+-rw-r--r-- 1 root root  47429 Nov 24 11:29 U45-RemakeH3视频编辑.json
+-rw-r--r-- 1 root root  53637 Nov 24 11:29 U46-RemakeH3视频替换.json
+-rw-r--r-- 1 root root  25956 Nov 24 11:29 U47-TaoMateHD数字人.json
+-rw-r--r-- 1 root root  50464 Nov 24 11:29 U48-P-H3图像编辑Singularity版.json
