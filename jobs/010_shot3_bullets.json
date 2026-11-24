@@ -1,0 +1,181 @@
+{
+ "158": {
+  "class_type": "ZealmanH3ModelLoader",
+  "inputs": {
+   "unet_name": "minimax/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+   "weight_dtype": "default",
+   "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+   "clip_device": "default",
+   "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+   "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+   "attention": "comfy kitchen attention",
+   "lora_stack": "[{\"on\":true,\"lora\":\"minimax/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors\",\"strength\":1.0}]"
+  }
+ },
+ "154": {
+  "class_type": "MiniMaxLowVRAMAttention",
+  "inputs": {
+   "model": [
+    "158",
+    0
+   ],
+   "head_chunks": 4
+  }
+ },
+ "152": {
+  "class_type": "MiniMaxChunkFeedForward",
+  "inputs": {
+   "model": [
+    "154",
+    0
+   ],
+   "chunks": 4,
+   "seq_threshold": 4096
+  }
+ },
+ "133": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "model": [
+    "152",
+    0
+   ],
+   "scheduler": "beta",
+   "steps": 10,
+   "denoise": 1.0
+  }
+ },
+ "150": {
+  "class_type": "H3SigmaRefiner",
+  "inputs": {
+   "sigmas": [
+    "133",
+    0
+   ],
+   "extra_steps": 2,
+   "start_at_sigma": 0.65,
+   "end_at_sigma": 0.0,
+   "spacing": "cosine"
+  }
+ },
+ "132": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "137": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 20261124
+  }
+ },
+ "139": {
+  "class_type": "MiniMaxH3ImageToVideo",
+  "inputs": {
+   "clip": [
+    "158",
+    1
+   ],
+   "vae": [
+    "158",
+    2
+   ],
+   "prompt": "Anime style, 2D cel-shaded Japanese animation, clean line art, anime film look, dark night scene under one harsh flickering fluorescent tube.\nChen Du, a Chinese man in his mid-twenties, slim build, messy short black hair with a cowlick at the crown, calm half-lidded dark eyes, clean-shaven, wearing a loose charcoal-gray hoodie over a plain white T-shirt and dark gray sweatpants.\nZhao Sheng, a Chinese man in his fifties, gray crew cut, deep frown lines, wearing a dark navy windbreaker.\nA bare concrete room in a desert military facility at midnight. Chen Du sits on the edge of a narrow metal bed against the back wall. Six soldiers in black tactical gear and helmets stand in the open doorway, rifles raised and aimed into the room. Zhao Sheng stands in front of the soldiers.\nAll shots are static, on a tripod, with no camera movement whatsoever.\nShot 1, from 00:00.000, medium shot from beside Chen Du toward the doorway: Zhao Sheng looks straight at Chen Du and asks in a low, tense voice: <d>[Chinese]你就是传承者？</d>\nShot 2, from 00:02.800, close-up of Chen Du's face: he lifts his eyes toward the doorway and answers calmly with a faint smile: <d>[Chinese]嗯。</d>\nShot 3, from 00:05.000, wide shot from the side showing both the doorway and the bed: at 00:05.300 all the soldiers fire at once, bright muzzle flashes. Dozens of bullets stop dead in mid-air about one meter in front of Chen Du, hanging in a flat wall, and a faint golden ripple spreads through the air where they stop. At 00:07.200 the bullets drop straight down and bounce on the concrete floor. Chen Du stays seated, his hands resting on his knees.\nThe clip has exactly two cuts, at 00:02.800 and 00:05.000, and no others. The camera never returns to a shot it has already left.\nSound: a buzzing fluorescent tube in the silence before the shots, then a long burst of rifle fire with bullets whistling through the air, then a shower of metal bullets clinking and rolling on concrete. No music.\nThe last frame of the clip is Chen Du sitting calmly behind a floor scattered with bullets.",
+   "width": 864,
+   "height": 480,
+   "length": 243
+  }
+ },
+ "135": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "152",
+    0
+   ],
+   "conditioning": [
+    "139",
+    0
+   ]
+  }
+ },
+ "134": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "137",
+    0
+   ],
+   "guider": [
+    "135",
+    0
+   ],
+   "sampler": [
+    "132",
+    0
+   ],
+   "sigmas": [
+    "150",
+    0
+   ],
+   "latent_image": [
+    "139",
+    1
+   ]
+  }
+ },
+ "147": {
+  "class_type": "VRAMCleanup",
+  "inputs": {
+   "anything": [
+    "134",
+    0
+   ],
+   "offload_model": true,
+   "offload_cache": true
+  }
+ },
+ "131": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "147",
+    0
+   ],
+   "vae": [
+    "158",
+    2
+   ]
+  }
+ },
+ "130": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "147",
+    0
+   ],
+   "vae": [
+    "158",
+    3
+   ]
+  }
+ },
+ "92": {
+  "class_type": "ZealmanVideoOutput",
+  "inputs": {
+   "images": [
+    "131",
+    0
+   ],
+   "audio": [
+    "130",
+    0
+   ],
+   "frame_rate": 24.0,
+   "filename_prefix": "video/010_shot3_bullets",
+   "save_output": true
+  }
+ }
+}
