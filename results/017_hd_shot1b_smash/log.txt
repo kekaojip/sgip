@@ -1,0 +1,12 @@
+comfy: http://127.0.0.1:6006
+prompt_id: 49b2d115-ca6c-4b85-b7c3-b3a8c1c1beea node_errors: {}
+waiting... 0s
+waiting... 60s
+waiting... 120s
+waiting... 180s
+waiting... 240s
+waiting... 300s
+status: {"status_str": "success", "completed": true, "messages": [["execution_start", {"prompt_id": "49b2d115-ca6c-4b85-b7c3-b3a8c1c1beea", "timestamp": 1795495055438}], ["execution_cached", {"nodes": [], "prompt_id": "49b2d115-ca6c-4b85-b7c3-b3a8c1c1beea", "timestamp": 1795495055443}], ["execution_success", {"prompt_id": "49b2d115-ca6c-4b85-b7c3-b3a8c1c1beea", "timestamp": 1795495375287}]]}
+seconds: 323
+saved: 92_017_hd_shot1b_smash_00001_.mp4 2814635
+files saved: 1
