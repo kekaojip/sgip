@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 循环：拉取仓库 -> 执行 jobs/ 里没做过的任务 -> 结果写入 results/<任务名>/ -> 推回 GitHub
 cd "$(dirname "$0")" || exit 1
-INTERVAL=${RELAY_INTERVAL:-30}
+INTERVAL=${RELAY_INTERVAL:-4}
 git config user.name "autodl-relay"
 git config user.email "autodl-relay@users.noreply.github.com"
 log(){ echo "[$(date '+%F %T')] $*"; }

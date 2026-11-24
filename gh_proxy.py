@@ -33,10 +33,10 @@ def direct(host, port):
     return socket.create_connection((host, port), 10), b""
 
 
-routes = []
+# direct first: on AutoDL the proxy route keeps timing out, the direct one answers at once
+routes = [(direct, "ssh.github.com", 443), (direct, "github.com", 22)]
 if proxy:
     routes += [(via_proxy, "ssh.github.com", 443), (via_proxy, "github.com", 22)]
-routes += [(direct, "ssh.github.com", 443), (direct, "github.com", 22)]
 if os.environ.get("GH_ROUTES_TEST"):
     routes = [(direct, h, int(p)) for h, p in (x.split(":") for x in os.environ["GH_ROUTES_TEST"].split(","))]
 
