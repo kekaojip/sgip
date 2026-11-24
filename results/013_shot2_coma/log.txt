@@ -1,0 +1,9 @@
+comfy: http://127.0.0.1:6006
+prompt_id: 0e308f7a-87f8-49dc-a778-2fe238acff08 node_errors: {}
+waiting... 0s
+waiting... 60s
+waiting... 120s
+status: {"status_str": "success", "completed": true, "messages": [["execution_start", {"prompt_id": "0e308f7a-87f8-49dc-a778-2fe238acff08", "timestamp": 1795493991754}], ["execution_cached", {"nodes": [], "prompt_id": "0e308f7a-87f8-49dc-a778-2fe238acff08", "timestamp": 1795493991759}], ["execution_success", {"prompt_id": "0e308f7a-87f8-49dc-a778-2fe238acff08", "timestamp": 1795494165550}]]}
+seconds: 177
+saved: 92_013_shot2_coma_00001_.mp4 2282396
+files saved: 1
