@@ -34,6 +34,8 @@ git pull -q --rebase || log "first pull failed"
 write_status
 while true; do
   git pull -q --rebase || log "pull failed"
+  # 之前推送失败留下的结果，这里补推
+  if [ -n "$(git log --oneline @{u}..HEAD 2>/dev/null)" ]; then git push -q && log "pushed backlog" || log "backlog push failed"; fi
   for job in jobs/*; do
     [ -f "$job" ] || continue
     name=$(basename "$job"); id="${name%.*}"; out="results/$id"
