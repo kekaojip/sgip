@@ -1,0 +1,8 @@
+comfy: http://127.0.0.1:6006
+prompt_id: 46aafbbb-5ffe-483e-9423-b820282c3e06 node_errors: {}
+waiting... 0s
+waiting... 60s
+status: {"status_str": "success", "completed": true, "messages": [["execution_start", {"prompt_id": "46aafbbb-5ffe-483e-9423-b820282c3e06", "timestamp": 1795492126647}], ["execution_cached", {"nodes": ["158", "132", "137"], "prompt_id": "46aafbbb-5ffe-483e-9423-b820282c3e06", "timestamp": 1795492126652}], ["execution_success", {"prompt_id": "46aafbbb-5ffe-483e-9423-b820282c3e06", "timestamp": 1795492234257}]]}
+seconds: 109
+saved: 92_anime_test_00001_.mp4 1585443
+files saved: 1
