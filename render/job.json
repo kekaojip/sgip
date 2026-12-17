@@ -1,1 +1,1 @@
-{"name":"cs_cards","dir":"render/cs","cmd":"python3 cscard.py {a} {b} {o}","from":0,"to":3,"parts":1,"clean":false,"env":{}}
+{"name":"cs_town","dir":"render/cs","cmd":"python3 town.py {a} {b} {o}","from":0,"to":4,"parts":1,"clean":false,"env":{}}
