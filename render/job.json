@@ -1,0 +1,1 @@
+{"name":"test10s","dir":"render/film","cmd":"python3 film5.py seg {a} {b} {o}","from":500,"to":750,"parts":5,"clean":false,"env":{}}

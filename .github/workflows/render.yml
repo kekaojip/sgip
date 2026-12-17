@@ -1,0 +1,88 @@
+# 改 render/job.json 并推到 render 分支就会开渲；成片分段放到 render-out 分支
+name: render
+on:
+  push:
+    branches: [render]
+    paths: ['render/job.json']
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      name: ${{ steps.p.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 render/plan.py
+  seg:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        s: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: fonts
+        uses: actions/cache@v4
+        with:
+          path: fonts-cache
+          key: noto-cjk-black-1
+      - name: 装工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg librsvg2-bin gcc
+          python3 -m pip install -q --break-system-packages numpy opencv-python-headless Pillow
+          D=/usr/share/fonts/opentype/noto
+          if [ ! -f fonts-cache/NotoSansCJK-Black.ttc ]; then
+            sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra
+            mkdir -p fonts-cache && cp $D/NotoSansCJK-Black.ttc $D/NotoSerifCJK-Black.ttc fonts-cache/
+          fi
+          sudo mkdir -p $D && sudo cp -n fonts-cache/*.ttc $D/ && fc-cache -f
+      - name: 渲染
+        run: python3 render/one.py ${{ matrix.s.id }} ${{ matrix.s.a }} ${{ matrix.s.b }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.s.id }}
+          path: out/
+          retention-days: 1
+  collect:
+    needs: [plan, seg]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/film
+          merge-multiple: true
+      - name: 放到 render-out 分支
+        run: |
+          cp render/job.json /tmp/film/job.json; echo "${GITHUB_SHA}" > /tmp/film/sha.txt
+          git checkout -q --orphan render-out && git rm -rfq . && cp -r /tmp/film/. . && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "${{ needs.plan.outputs.name }}"
+          git push -qf origin render-out
+  failed:
+    needs: [plan, seg, collect]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: 把报错放到 render-log 分支
+        run: |
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" --jq '.jobs[]|select(.conclusion=="failure")|.id' | head -2); do gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" | tail -150 >> /tmp/log.txt; done
+          git checkout -q --orphan render-log && git rm -rfq . && cp /tmp/log.txt . && echo "$GITHUB_SHA" > sha.txt && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm log && git push -qf origin render-log
