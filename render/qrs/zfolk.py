@@ -22,7 +22,7 @@ def draw(g,who,x,y,k,o):
     def lg(a,b): i=g.id(); g.d.append(f'<linearGradient id="{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'); return f'url(#{i})'
     coat=dict(you=('#4fa3ad','#2f7482'),gong=('#6f8fb0','#4d6a8a'),hushi=('#7fb0cf','#4f80a3'),pang=('#e2734e','#b84a3a'),ban=('#5d6070','#3c3f4e'),hua=('#8a6fb0','#5f4a86'),nai=('#b07aa8','#7a4e7c'),jing=('#5a7196','#3b4d70'),jian=('#e6e0d0','#b5ab98'),zhi=('#8a7a5a','#5f5540'),pa=('#a85a4a','#703a34'))[who]
     pant=dict(you='#5b5348',gong='#56658a',hushi='#6a9ab8',pang='#c9b27a',ban='#4a4d5c',hua='#6d7a5a',nai='#bfc6a2',jing='#39445c',jian='#cfd0c4',zhi='#5d6a7a',pa='#4d5a70')[who]; shoe=dict(you='#8a5236',gong='#a8763e',hushi='#e9eeea',pang='#d9a441',ban='#33303a',hua='#d8503f',nai='#b86a6a',jing='#2c2a30',jian='#cfd0c4',zhi='#b9b596',pa='#33303a')[who]
-    C=lg(*coat); fat={'pang':1.36,'nai':1.42,'jing':1.42}.get(who,1.); low=who in('zhi','pa'); mute=[low]
+    C=lg(*coat); fat={'pang':1.36,'nai':1.42,'jing':1.42}.get(who,1.); lo_=o.get('lounge'); low=who in('zhi','pa') or lo_; mute=[low]
     # 腿
     s_=o.get('step',None); st=0 if s_ is None else math.sin(s_)
     G(f'rotate({o.get("lean",0)*DG:.2f})')
@@ -42,6 +42,7 @@ def draw(g,who,x,y,k,o):
         if hand=='spear': G('translate(1 43) rotate(%g)'%o.get('spa',-96)); P('M-2.800 -64h5.600v150h-5.600Z','#a97c4c',K,2); P('M-2.800 -20h5.600M-2.800 -10h5.600',None,K,1.2); P('M-9 84Q0 78 9 84L0 122Z','#cfd8da',K,2.2); P('M0 86v28',None,'#8b979c',1.6); P('M-5 72h10v12h-10Z','#d9c79a',K,1.6); P('M-5 76h10M-5 80h10',None,'#8a6a44',1.2); E()
         if hand=='wrench': G('translate(1 45) rotate(-8)'); P('M-4 -8h8v40q10 4 8 16l-6 -1v-7h-12v7l-6 1q-2 -12 8 -16Z','#b9c3c6',K,2); P('M0 0v28',None,'#8b979c',2); E()
         if hand=='torch': G('translate(0 47) rotate(-6)'); P('M-5 -6h10v24h-10Z','#3b4148',K,2); P('M-5 18h10l5 11h-20Z','#d8b13e',K,2); O(0,30,9,3,'#fff6cf',K,1.4); E()
+        if hand=='can': G('translate(2 46) rotate(%g)'%o.get('canr',60)); G('scale(-1 1)'); P('M-16 6L-16 44Q-16 48 -12 48H18Q22 48 22 44V8L14 -2H-8Z','#d8553f',K,2.3); P('M-10 16L16 40M16 16L-10 40',None,'#8f2f2a',3); P('M-10 -2v-7h20v7',None,K,3); P('M14 -2l9 -9l6 6l-8 9Z','#e0b040',K,1.8); E(); E()
         if z: P('M-6 38Q-9 46 -6 53l3 -5l1 8l4 -7l3 7l2 -8l4 4Q12 44 7 38Z',sk,K,2)
         else: O(1,43,8,8.600,WH,K,2.2); P('M-1 41q4 0 5 3',None,K,1,.6)
         E()
@@ -61,7 +62,8 @@ def draw(g,who,x,y,k,o):
         P('M-20 -97Q0 -109 18 -96L22 -72L28 -38Q0 -31 -28 -38L-21 -72Z',C,K,2.5); P('M-13 -54Q2 -60 18 -54L21 -42Q2 -36 -17 -42Z',mix(coat[1],'#ffffff',.08),K,1.7); P('M-10 -54l-5 11M15 -54l4 11',None,K,1.2,.7); P('M-9 -98Q0 -88 12 -98',None,K,2); P('M-3 -92v14M7 -92v11',None,'#f3ead6',2.6); P('M-3 -92v14M7 -92v11',None,K,.7,.6)
         P('M-24 -96L-18 -100L23 -58L20 -50Z','#6b4a34',K,1.8); P('M-14 -90l3 -3M-4 -80l3 -3M6 -70l3 -3',None,'#d9b36a',1.8)
         P('M-26 -44Q0 -36 26.500 -44L28 -37Q0 -29 -28 -37Z','#6b4a34',K,1.8); P('M0 -42h9v8h-9Z','#d8b56c',K,1.5)
-        G('translate(-17 -38) rotate(12)'); P('M-3 -8h6v22q7 3 6 11l-4 -1v-5h-10v5l-4 1q-1 -8 6 -11Z','#b9c3c6',K,1.6); E()
+        if o.get('handR')=='wrench': mute[0]=True
+        G('translate(-17 -38) rotate(12)'); P('M-3 -8h6v22q7 3 6 11l-4 -1v-5h-10v5l-4 1q-1 -8 6 -11Z','#b9c3c6',K,1.6); E(); mute[0]=low
     if z and who in('gong','hua','pang'): P('M-16 -80l10 -3l5 8l-5 11l-11 -3Z','#7a2c2c',op=.5); P('M4 -56q8 -2 9 6q-4 8 -10 4Z','#7a2c2c',op=.45)
     if fr: arm(16*fat,o.get('armR',-1.35),o.get('handR'),False)
     arm(-17*fat,o.get('armL',-1.15 if z else .2),o.get('handL'),True)
@@ -77,8 +79,23 @@ def draw(g,who,x,y,k,o):
         P('M-96 -8Q-84 -20 -62 -22L-58 -6Q-78 2 -96 -8Z','#7a2c2c',K,2); P('M-92 -9l-10 -2M-90 -5l-9 4',None,K,2); P('M-70 -6Q-72 -34 -38 -40Q0 -50 24 -36Q30 -16 18 -6Q-20 2 -70 -6Z',C,K,2.6); P('M-70 -22l6 4l-5 5l6 5',None,K,1.8); P('M-40 -26l12 3M-30 -14l14 2',None,K,1.3,.6)
         for d,c_ in (('M4 -30Q34 -44 56 -8',sk2),('M-10 -22Q8 -6 34 -6',sk)): P(d,None,K,14); P(d,None,c_,9.5)
         for x_ in (58,38): P(f'M{x_-6} -9l14 -1l3 4l-5 0l3 4l-6 -1l-1 3l-8 -3Z',sk,K,1.8)
+    if lo_: # 躺在折叠椅上，脚翘在油桶上
+        b_=o.get('bounce',0.)
+        P('M54 -30h34v30h-34Z','#d8553f',K,2.3); P('M60 -24l22 18M82 -24l-22 18',None,'#8f2f2a',2.6); P('M60 -30v-5h14v5',None,K,2.6)
+        for d in ('M-36 -58L20 -1','M30 -27L-30 -1'): P(d,None,K,8); P(d,None,'#b9c3c6',4.4)
+        G(f'translate(0 {b_*5:.1f})')
+        ARM0=len(out)
+        for d,c_ in (('M-34 -82Q-70 -92 -66 -112Q-60 -126 -44 -122',coat[1]),): P(d,None,K,19); P(d,None,c_,14)
+        ARM1=len(out)
+        P('M-54 -84L-44 -90L-8 -32L32 -34L34 -25L-14 -22Z','#e9ddc0',K,2.3); P('M-48 -82L-12 -26M-12 -26L33 -29',None,'#c8493e',4)
+        if o.get('empty'): E(); E(); g.add(f'<g transform="translate({x} {y}) scale({k})">'+''.join(out).replace(''.join(out[ARM0:ARM1]),'')+'</g>'); return
+        for d,f_ in (('M2 -36Q26 -62 40 -50L64 -38',0),('M4 -32Q30 -54 46 -44L72 -38',4)): P(d,None,K,15.5); P(d,None,pant,11)
+        for x_ in (63,73): P(f'M{x_-6} -31L{x_-5} -52Q{x_+3} -57 {x_+7} -50L{x_+9} -31Z',shoe,K,2.2); P(f'M{x_-6} -31h15',None,'#f3ead6',2)
+        P('M-46 -74Q-40 -94 -20 -86Q4 -66 16 -44Q16 -28 2 -26Q-18 -26 -26 -40Z',C,K,2.5); P('M-38 -84L6 -34',None,K,8); P('M-38 -84L6 -34',None,'#6b4a34',5); P('M-16 -30Q4 -34 14 -42',None,'#6b4a34',5)
+        E()
     # 头
-    G(f'translate({dict(zhi=44,pa=30).get(who,4 if z else 0)} {dict(zhi=-84,pa=-62).get(who,-135)}) rotate({o.get("tilt",.1 if z else 0)*DG:.2f})'); i=g.id(); a3=(mix(sk,'#ffffff',.28),sk,sk2) if z else ('#fffdf4','#f7f2e6','#dfd3c0')
+    if lo_: P('M-10 -84Q26 -86 22 -108Q18 -122 4 -120',None,K,19); P('M-10 -84Q26 -86 22 -108Q18 -122 4 -120',None,coat[0],14)
+    G(f'translate({-24 if lo_ else dict(zhi=44,pa=30).get(who,4 if z else 0)} {-120+5*o.get("bounce",0.) if lo_ else dict(zhi=-84,pa=-62).get(who,-135)}) rotate({o.get("tilt",.1 if z else 0)*DG:.2f})'); i=g.id(); a3=(mix(sk,'#ffffff',.28),sk,sk2) if z else ('#fffdf4','#f7f2e6','#dfd3c0')
     g.d.append(f'<radialGradient id="{i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="46" fx="-14" fy="-14"><stop offset="0" stop-color="{a3[0]}"/><stop offset=".68" stop-color="{a3[1]}"/><stop offset="1" stop-color="{a3[2]}"/></radialGradient>'); F=f'url(#{i})'
     H='#2d2a33'; hl='#80808f'
     def tuft(x,y,a,l,w,c=H): G(f'translate({x} {y}) rotate({a})'); P(f'M{-w} 6Q{-w*.5} {-l*.6} {w*.5} {-l}Q{w*.9} {-l*.4} {w} 6Z',c,K,2); E()

@@ -142,7 +142,8 @@ def rail(w,P,t,h=1.0,st=1.0): # 沿折线的护栏
         a,b=np.array(a,float),np.array(b,float); n=max(1,round(np.linalg.norm(b-a)/st))
         for i in range(n+1): c=a+(b-a)*i/n; beam(w,c,c+[0,h,0],.05,.05,t,(1,0,0))
         for y in (h,h*.55): beam(w,a+[0,y,0],b+[0,y,0],.045,.045,t)
-def build():
+def build(open_=False):
+    R.seed(31)
     w=World(sun=(-.50,.62,-.60),amb=.70,dif=.46); pl=t_wood('zplank',2.4,.3,'#b58a5c',vert=False); po=t_wood('zpost',.2,3,'#8f6846'); st=metal('steel',2,.3,'#7f8b90',.4,True,.3,1.2); rs=metal('pipe',2,.5,'#8a6a58',9,True,1.4,1.2); yl=metal('yel',1,.5,'#e0a52e',9,True,.4,1.6); dk=metal('dark',.6,.6,'#4b4f58',9,True,.4,1.6)
     sd=bake('zfar',300,300,lambda g:(g.fill(rc(0,0,300,300),'#93805c'),[g.fill(np.array([[x+70*math.cos(t),y+26*math.sin(t)] for t in np.linspace(0,6.28,14)]),k,.4,12) for x,y,k in zip(R.uniform(0,300,10),R.uniform(0,300,10),['#7d7550','#a8926a']*5)]),1); w.grid(lambda a,b:(-120+240*a,-.04,140-190*b),1,1,sd,fl=2)
     w.quad([(-24,0,28),(16,0,28),(16,0,-12),(-24,0,-12)],ground(),fl=2)
@@ -163,11 +164,15 @@ def build():
         for y in (.16,.5,.84): fr(g,0,H_*y-12,W_,24,'#5d7a6c',2.2)
         for a,b in (((10,H_*.2),(W_-10,H_*.46)),((10,H_*.80),(W_-10,H_*.54))): g.ln(np.array([a,b],float),13,LC,1,0,0); g.ln(np.array([a,b],float),8,'#5d7a6c',1,0,0)
     lf=metal('leaf',1.48,2.5,'#7fa08c',.16,True,1.2,1.3,leaf)
-    for s in (-1,1): w.quad([(GX+min(s*1.5,0)+.01,2.62,WZ-.04),(GX+max(s*1.5,0)-.01,2.62,WZ-.04),(GX+max(s*1.5,0)-.01,.1,WZ-.04),(GX+min(s*1.5,0)+.01,.1,WZ-.04)],lf); w.quad([(GX+max(s*1.5,0)-.01,2.62,WZ+.04),(GX+min(s*1.5,0)+.01,2.62,WZ+.04),(GX+min(s*1.5,0)+.01,.1,WZ+.04),(GX+max(s*1.5,0)-.01,.1,WZ+.04)],lf)
+    if open_:
+        for s in (-1,1): # 白天门敞着，往院里开
+            a,b=GX+s*1.5,GX+s*1.36; w.quad([(a,2.62,WZ+.05),(b,2.62,WZ+1.5),(b,.1,WZ+1.5),(a,.1,WZ+.05)],lf); w.quad([(b,2.62,WZ+1.5),(a,2.62,WZ+.05),(a,.1,WZ+.05),(b,.1,WZ+1.5)],lf)
+    else:
+      for s in (-1,1): w.quad([(GX+min(s*1.5,0)+.01,2.62,WZ-.04),(GX+max(s*1.5,0)-.01,2.62,WZ-.04),(GX+max(s*1.5,0)-.01,.1,WZ-.04),(GX+min(s*1.5,0)+.01,.1,WZ-.04)],lf); w.quad([(GX+max(s*1.5,0)-.01,2.62,WZ+.04),(GX+min(s*1.5,0)+.01,2.62,WZ+.04),(GX+min(s*1.5,0)+.01,.1,WZ+.04),(GX+max(s*1.5,0)-.01,.1,WZ+.04)],lf)
     def chain(g):
         for i in range(9): x=14+i*19; g.shp(np.array([[x+13*math.cos(t),34+8*math.sin(t)+6*math.sin(i*.8)] for t in np.linspace(0,6.28,14)]),'#c3c8ca',2.6,LC)
         g.ln(np.array([[84+16*math.cos(t),56+18*math.sin(t)] for t in np.linspace(3.2,6.2,12)]),7,LC,1,0,0); fr(g,62,56,46,40,'#e0b040',3); g.fill(rc(81,70,8,14),LC)
-    w.quad([(GX-.34,1.62,WZ-.07),(GX+.34,1.62,WZ-.07),(GX+.34,1.24,WZ-.07),(GX-.34,1.24,WZ-.07)],bake('chain',182,104,chain,2,3),fl=2,key=-.03)
+    if not open_: w.quad([(GX-.34,1.62,WZ-.07),(GX+.34,1.62,WZ-.07),(GX+.34,1.24,WZ-.07),(GX-.34,1.24,WZ-.07)],bake('chain',182,104,chain,2,3),fl=2,key=-.03)
     def sg(g,W_,H_): fr(g,8,8,W_-16,H_-16,'#e9ddc0',3); txt(g,W_/2,H_*.70,H_*.52,'镇自来水厂','#a8342c','#e9ddc0',sp=8);
     w.box(GX+2.5,GX+6.1,1.0,1.85,WZ-.22,WZ-.15,metal('sign',3.6,.85,'#e9ddc0',9,True,.3,1.6,sg))
     # 水塔：四根水泥柱、横梁、铁网走道、铁皮水箱
@@ -182,7 +187,7 @@ def build():
     for i in (-1,0):
         for j in (-1,0): w.quad([(TX0+i*D,BH,TZ0+(j+1)*D),(TX0+(i+1)*D,BH,TZ0+(j+1)*D),(TX0+(i+1)*D,BH,TZ0+j*D),(TX0+i*D,BH,TZ0+j*D)],ms,fl=2)
     for s in (-1,0,1): beam(w,(TX0+s*(D-.05),BH-.1,TZ0-D),(TX0+s*(D-.05),BH-.1,TZ0+D),.12,.2,st); beam(w,(TX0-D,BH-.1,TZ0+s*(D-.05)),(TX0+D,BH-.1,TZ0+s*(D-.05)),.12,.2,st)
-    q=D-.06; rail(w,[(TX0-1.5,BH,TZ0-q),(TX0+q,BH,TZ0-q),(TX0+q,BH,TZ0+q),(TX0-q,BH,TZ0+q),(TX0-q,BH,TZ0-1.1)],yl)
+    q=D-.06; rail(w,[(TX0+1.2,BH,TZ0-q),(TX0+q,BH,TZ0-q),(TX0+q,BH,TZ0+q),(TX0-q,BH,TZ0+q),(TX0-q,BH,TZ0-.6)],yl)
     def tk(g,W_,H_):
         for y in (.33,.66): g.ln(np.array([[0,H_*y],[W_,H_*y]]),5,LC,.8,0,0); [g.fill(np.array([[x+4*math.cos(t),H_*y-11+4*math.sin(t)] for t in np.linspace(0,6.28,8)]),LC,.8) for x in np.arange(10,W_,30)]
         for k in (.03,.53,1.03): txt(g,W_*k,H_*.60,H_*.25,'节约用水','#f3ead2','#4a2c28',sp=10)
@@ -216,11 +221,13 @@ def build():
     # 电线、发电机、开关
     wl=bake('wire',40,10,lambda g:g.fill(rc(0,0,40,10),'#c8493e'),1)
     for s,sd in ((H1,-1),(H2,1)): beam(w,bp(s,sd*.8,.05),bp(s,-.3*1,-.02),.03,.03,wl); beam(w,bp(s,-.3,-.02),bp(LEN,-.3,-.02),.03,.03,wl)
-    x,z=TX0+1.0,TZ0-2.72; 
+    x,z=1.02,9.15; 
     def gn(g,W_,H_): fr(g,W_*.08,H_*.2,W_*.5,H_*.6,'#3d4147',2.4); [g.ln(np.array([[W_*.1,H_*(.28+.1*i)],[W_*.56,H_*(.28+.1*i)]]),3,'#8a9096',1,0,0) for i in range(5)]; g.shp(np.array([[W_*.78+18*math.cos(t),H_*.36+18*math.sin(t)] for t in np.linspace(0,6.28,16)]),'#f3ead2',2.4,LC); g.ln(np.array([[W_*.78,H_*.36],[W_*.83,H_*.28]]),3,'#c8493e',1,0,0); fr(g,W_*.68,H_*.62,W_*.2,H_*.16,'#c8493e',2)
-    w.box(x-.55,x+.55,BH+.06,BH+.72,z-.3,z+.3,metal('gen',1.1,.66,'#c8493e',9,True,.4,2,gn),yl); tube(w,(x+.3,BH+.72,z),(x+.3,BH+1.0,z),.05,dk)
+    def safe(g): fr(g,6,6,208,128,'#e0b040',4); fr(g,18,18,184,104,'#f3ead2',2.4); txt(g,110,64,44,'绝 对','#c8342c'); txt(g,110,110,44,'安 全','#c8342c'); [g.shp(np.array([[a+5*math.cos(t),b+5*math.sin(t)] for t in np.linspace(0,6.28,10)]),'#8d979b',1.6,LC) for a,b in ((13,13),(207,13),(13,127),(207,127))]
+    sb=bake('safe',220,140,safe,3); bx,bz=.82,7.42; beam(w,(bx,BH,bz+.05),(bx,BH+1.62,bz+.05),.08,.08,po,(1,0,0)); w.quad([(bx-.55,BH+1.66,bz),(bx+.55,BH+1.66,bz),(bx+.55,BH+.96,bz),(bx-.55,BH+.96,bz)],sb); w.quad([(bx+.55,BH+1.66,bz+.02),(bx-.55,BH+1.66,bz+.02),(bx-.55,BH+.96,bz+.02),(bx+.55,BH+.96,bz+.02)],pl)
+    n0=len(w.T); gx=metal('gen',1.1,.66,'#c8493e',9,True,.4,2,gn); w.box(x-.5,x+.5,BH+.08,BH+.74,z-.5,z+.5,gx,gx,yl); [tube(w,(x+i*.42,BH+.04,z-.55),(x+i*.42,BH+.04,z+.55),.045,dk) for i in (-1,1)]; tube(w,(x+.3,BH+.72,z+.35),(x+.3,BH+1.05,z+.35),.05,dk); tube(w,(x+.2,BH+.72,z-.28),(x+.2,BH+.80,z-.28),.09,yl); w.gen=w.T[n0:]; del w.T[n0:]; w.gp=(x,z)
     def sw(g,W_,H_): [(fr(g,W_*(.1+.45*i),H_*.14,W_*.35,H_*.72,'#e9ddc0',2.2),fr(g,W_*(.2+.45*i),H_*.22,W_*.15,H_*.36,c,2),g.fill(rc(W_*(.22+.45*i),H_*.68,W_*.11,H_*.08),'#3f9a72')) for i,c in ((0,'#c8493e'),(1,'#3f8a9a'))]
-    sx=TX0-1.35; w.box(sx-.3,sx+.3,BH+.72,BH+1.12,TZ0-q-.1,TZ0-q+.02,metal('switch',.6,.4,'#4b4f58',9,True,.2,3,sw))
+    sx=TX0+2.1; w.box(sx-.3,sx+.3,BH+.72,BH+1.12,TZ0-q-.1,TZ0-q+.02,metal('switch',.6,.4,'#4b4f58',9,True,.2,3,sw))
     # 泵房：平顶砖房，铁窗，管子
     def wins(g,W_,H_):
         for x in (.08,.30,.72): fr(g,W_*x,H_*.28,W_*.15,H_*.36,'#c9bda0',3); g.fill(rc(W_*x+10,H_*.28+10,W_*.15-20,H_*.36-20),'#2c2a36'); [g.ln(np.array([[W_*x+W_*.15*k,H_*.28],[W_*x+W_*.15*k,H_*.64]]),6,'#c9bda0',1,0,0) for k in (.33,.66)]; g.ln(np.array([[W_*x,H_*.46],[W_*(x+.15),H_*.46]]),6,'#c9bda0',1,0,0); g.shp(np.array([[W_*x+14,H_*.30],[W_*x+52,H_*.30],[W_*x+22,H_*.42]]),'#9fb9bd',1.6,LC)
@@ -294,7 +301,7 @@ def icons(g,T,SA):
     x=1470; A=np.array([[x-92,y-10],[x+62,y-150]],float); g.ln(A,16,LC,1,0,0,0); g.ln(A,10,'#a97c4c',1,0,0,0); g.shp(np.array([[x+40,y-150],[x+66,y-124],[x+108,y-196]],float),'#cfd8da',3.4,LC); g.ln(np.array([[x+58,y-142],[x+98,y-186]],float),3,'#8b979c',1,0,0); [g.ln(np.array([[x+26+i*8,y-136-i*7],[x+44+i*8,y-118-i*7]],float),4,'#e9ddc0',1,0,0) for i in range(3)]; lab(x,y+30,'长矛','漏过来的靠它推')
     x=1720; th=np.linspace(math.pi,2*math.pi,20); C=np.stack([x-20+42*np.cos(th),y-118+46*np.sin(th)],1); g.ln(C,22,LC,1,0,0,0); g.ln(C,14,'#b9c3c6',1,0,0,0); fr(g,x-84,y-120,128,104,'#e0b040',4); g.shp(np.array([[x-20+13*math.cos(t),y-76+13*math.sin(t)] for t in np.linspace(0,6.28,16)]),LC,0); g.fill(rc(x-26,y-74,12,32),LC); K2='#d8d2c0'; g.ln(np.array([[x+84,y-90],[x+84,y-20]],float),13,LC,1,0,0,0); g.ln(np.array([[x+84,y-90],[x+84,y-20]],float),7,K2,1,0,0,0); g.shp(np.array([[x+84+22*math.cos(t),y-112+22*math.sin(t)] for t in np.linspace(0,6.28,20)]),K2,3.4,LC); g.fill(np.array([[x+84+9*math.cos(t),y-112+9*math.sin(t)] for t in np.linspace(0,6.28,14)]),'#b9b9a2'); fr(g,x+84,y-38,22,9,K2,2.4); fr(g,x+84,y-22,18,9,K2,2.4); lab(x,y+30,'门锁和钥匙','坏事就坏在它')
 if __name__=='__main__':
-    w=build(); V=View(ss=1.5,span=58.,so=(-2,4,6)); V.clean=True
+    w=build(); w.T+=w.gen; V=View(ss=1.5,span=58.,so=(-2,4,6)); V.clean=True
     for a in sys.argv[1:]:
         t0=time.time(); out=[]
         if a in('全','标尺'):
