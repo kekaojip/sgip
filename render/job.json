@@ -1,1 +1,1 @@
-{"name":"ep5full","dir":"render/film","cmd":"python3 film5.py seg {a} {b} {o}","from":0,"to":8287,"parts":18,"clean":false,"env":{}}
+{"name":"qrs_still","dir":"render/qrs","cmd":"python3 still.py {a} {b} {o}","from":0,"to":4,"parts":1,"clean":false,"env":{}}
