@@ -1,1 +1,1 @@
-{"name":"qrs_ep1_open","dir":"render/qrs","cmd":"python3 ep1.py film {a} {b} {o}","from":0,"to":368,"parts":8,"clean":false,"env":{}}
+{"name":"cs_cards","dir":"render/cs","cmd":"python3 cscard.py {a} {b} {o}","from":0,"to":3,"parts":1,"clean":false,"env":{}}
