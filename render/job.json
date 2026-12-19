@@ -1,1 +1,1 @@
-{"name": "pet2d_duel", "dir": "render/pet2d", "cmd": "python3 duel.py {a} {b} {o}", "from": 0, "to": 320, "parts": 18, "clean": false, "env": {}}
+{"name": "sp01_sheet", "dir": "render/sp01", "cmd": "python3 sp.py sheet {a} {b} {o}", "from": 0, "to": 28, "parts": 4, "clean": false, "env": {"AT": ".6"}}
