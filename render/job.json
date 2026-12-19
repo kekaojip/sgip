@@ -1,1 +1,1 @@
-{"name":"pet3d","dir":"render/pet3d","cmd":"python3 seg.py {a} {b} {o}","from":0,"to":200,"parts":18,"clean":false,"env":{}}
+{"name":"pet3d_walk","dir":"render/pet3d","cmd":"python3 walktest.py {a} {b} {o}","from":0,"to":165,"parts":15,"clean":false,"env":{}}

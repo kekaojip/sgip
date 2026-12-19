@@ -215,7 +215,7 @@ class Person:
             if ro:d=unit(WRI(sd)-ELB(sd));M=M@rig(_about(d,R_(ro[0])*sd)@_about([0,0,1.],R_(ro[1])*sd),np.zeros(3))
             ex.append((s.hands[o.get(nm,'relax'),sd],'body',M));s.last[nm]=M
             if o.get('hold'+nm[-1]):ex+=[(m,k,M@grip(sd)) for m,k in o['hold'+nm[-1]]]
-        s.a.extra(ex);s.last.update(head=B[2]@np.r_[hmap(HC[None])[0],1],chest=B[1]@np.r_[CHE+[0,.12,0],1],tip={q:(s.last['hand'+q]@np.r_[unit(WRI(g_)-ELB(g_))*.16,1])[:3] for q,g_ in(('R',1),('L',-1))});return s
+        s.a.extra(ex);s.last.update(B=B,head=B[2]@np.r_[hmap(HC[None])[0],1],chest=B[1]@np.r_[CHE+[0,.12,0],1],tip={q:(s.last['hand'+q]@np.r_[unit(WRI(g_)-ELB(g_))*.142,1])[:3] for q,g_ in(('R',1),('L',-1))});return s
     def inst(s,M):return s.a.inst(M)
 def _about(d,a):d=unit(d);K=np.array([[0,-d[2],d[1]],[d[2],0,-d[0]],[-d[1],d[0],0]]);return np.eye(3)+math.sin(a)*K+(1-math.cos(a))*K@K
 def grip(sd): # 手里的东西：东西自己沿 +y 长，握点在原点，转成从拳眼那头伸出去

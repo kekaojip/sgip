@@ -1,5 +1,6 @@
 # 样片：少年走来，回头等貂，两个一起亮招。8 秒 200 帧。新片照这个写：path/act 写人，pet 写宠物，cam 写镜头，after 写特效
 from actor import *;from actor import _inst;from desert import *;import desert as ds
+from gait import walk,STEP
 from fx import Glow,speedlines,proj
 FPS=25;DUR=8.;ez=lambda x:(lambda q:q*q*q*(q*(q*6-15)+10))(min(1.,max(0.,x)))
 def spr(t,a,d,ov=5.5):u=(t-a)/d;return 0. if u<=0 else 1-math.exp(-5.*u)*math.cos(ov*u)   # 到位时冲过头一点再回来
@@ -11,25 +12,16 @@ def key(t,K): # 关键点 [(秒,值)] 之间平滑过去
 blink=lambda t,T:max([0.]+[max(0.,1-abs(t-b)/.085) for b in T])
 WIND=lambda t:np.array([-.30-.18*math.sin(t*.9+.5),.0,.12])
 # 走：按走过的路程算步子，脚踩住不滑
-STEP=.31;V=.80;STOP=2.75;YAW=math.pi-.40+.42
+V=.78;STOP=2.75;YAW=math.pi-.40+.42
 def dist(t):b=STOP;a=b-.5;return V*t if t<a else V*a+V*((min(t,b)-a)-(min(t,b)-a)**2/(2*(b-a)))
 END=np.array([.063,5.56]);DIR=np.array([math.sin(YAW),math.cos(YAW)]);LEN=dist(9)
-def feet(d,wk,stance=.0): # 左右脚 (x,y,z,俯)
-    o=[]
-    for b in(0,1):
-        u=(d/(2*STEP)+b*.5)%1;a=STEP*wk
-        if u<.5:z=a*(1-4*u)/1;y=0;p=-16*wk*max(0,1-u/.10)+26*wk*max(0,(u-.36)/.14)**1.5
-        else:h=(u-.5)*2;z=-a*math.cos(math.pi*h);y=.075*wk*math.sin(math.pi*h)**1.2;p=wk*(26*(1-h)**2-16*h**2+22*math.sin(math.pi*h)*(1-h))
-        o.append([0,y,z*.5*1.0,p])
-    return o
 def act(t):
-    d=dist(t);v=max(0,(dist(t+.02)-dist(t-.02))/.04);wk=min(1.,v/.6);ph=math.pi*d/STEP;c=math.cos(ph);fR,fL=feet(d,wk)
+    d=dist(t);v=max(0,(dist(t+.02)-dist(t-.02))/.04);wk=ez(v/.62);o=walk(d-LEN,wk);A=lambda k,x:o.__setitem__(k,o.get(k,0)+x)
     lb=ez((t-3.05)/.40)*(1-ez((t-4.75)/.40));he=ez((t-2.95)/.32)*(1-ez((t-4.65)/.34));a=5.35;st=ez((t-a)/.30);j=spr(t,a+.22,.40)+ant(t,a,.24);br=math.sin(t*2.1)*(1-wk)
     x,z=END-DIR*(LEN-d);w=WIND(t)*(1+1.6*st);cy,sy=math.cos(YAW),math.sin(YAW);toL=lambda q:np.array([q[0]*cy-q[2]*sy,q[1],q[0]*sy+q[2]*cy])
-    o=dict(wind=toL(w)+[0,0,-.55*wk],hipy=(.016*math.cos(2*ph)-.014)*wk-.055*st+.003*br,hiproll=2.5*math.sin(ph)*wk,hipyaw=6*c*wk,twist=-11*c*wk+15*lb+18*st*j,lean=5*wk+1.0*br+6*st,headyaw=5*c*wk+22*he-16*st*j,headup=-2*wk+1.5*math.cos(2*ph+.6)*wk-9*he+3*st,tilt=6*he*math.sin((t-3.2)*3)*.6,
-        pony=(6*math.sin(ph-.9)*wk+14*(spr(t,3.05,.5)-spr(t,4.7,.5)),8*math.cos(2*ph-.8)*wk+10*(spr(t,STOP-.1,.5)-1)*(t>STOP-.1)*0),shrug=.12*br)
-    sR,sL=-c*wk,c*wk
-    o['armR']=(4+30*sR+86*j-0*st,14+10*j,18+14*wk+10*max(0,sR)*wk+12*j,0);o['armL']=(4+30*sL+10*lb-18*st,14+26*st,18+14*wk+10*max(0,sL)*wk+78*st,55*st)
+    o['wind']=toL(w)+[0,0,-.55*wk];A('hipy',-.055*st+.003*br);A('twist',15*lb+18*st*j);A('lean',br+6*st);A('headyaw',22*he-16*st*j);A('headup',-9*he+3*st);A('tilt',6*he*math.sin((t-3.2)*3)*.6)
+    o['pony']=(o['pony'][0]+14*(spr(t,3.05,.5)-spr(t,4.7,.5)),o['pony'][1]);o['shrug']=.12*br
+    aR,aL=o['armR'],o['armL'];o['armR']=(aR[0]+86*j,aR[1]+10*j,aR[2]+12*j,aR[3]);o['armL']=(aL[0]+10*lb-18*st,aL[1]+26*st,aL[2]+78*st,aL[3]+55*st);fR,fL=list(o['footR']),list(o['footL'])
     fR[0]+=.045*st;fR[2]+=.11*st;fL[0]-=.05*st;fL[2]-=.10*st;hop=math.sin(math.pi*min(1,max(0,(t-a)/.30)));fR[1]+=.04*hop;o.update(footR=tuple(fR),footL=tuple(fL))
     o['handR']='relax' if t<a+.16 else 'jue';o['handL']='relax' if t<a+.10 else 'fist'
     o['mood']='calm' if t<4.0 else 'happy' if t<4.85 else 'calm' if t<a+.1 else 'angry';o['blink']=blink(t,(1.2,3.06,4.0,4.86,a+.1));o['look']=(.5*he,-.5*he)
@@ -51,9 +43,9 @@ def pet(t):
 def prints(t):
     o=[];D_=dist(t)
     for i in range(-6,30):
-        d=i*STEP
-        if d>D_-STEP*.4:break
-        p=END-DIR*(LEN-d-STEP*.0);sd=1 if i%2==0 else -1;o.append((p[0]+DIR[1]*sd*.075,p[1]-DIR[0]*sd*.075,DIR[0],DIR[1]))
+        k=i-math.ceil(LEN/STEP);d=LEN+k*STEP;
+        if d>D_-STEP*.15:break
+        p=END-DIR*(LEN-d-STEP*.56);sd=1 if k%2==0 else -1;o.append((p[0]+DIR[1]*sd*.075,p[1]-DIR[0]*sd*.075,DIR[0],DIR[1]))
     return np.array(o or [(99,99,0,1)],F)
 def cam(t):
     k=ez(t/3.4);k2=ez((t-5.1)/.9);M=np.array([END[0],H(*END),END[1]])+[-.20,0,0];ya=-.40+.16*(1-k)-.03*k2-.004*max(0,t-6);dist_=5.0-1.15*k-.55*k2-.03*max(0,t-6);c=M-np.array([math.sin(ya),0,math.cos(ya)])*dist_;hg=.75-.35*k2;foc=1750;cy=.88+.06*k2;c[1]+=hg
