@@ -151,11 +151,11 @@ def xd_build():
     w.box(-1.7,-.5,.56,.72,2.4,2.9,t_quilt('xdpil',1.2,.5,'#f2f2f2'),fl=2) # 枕头
     w.box(-.1,.45,0,.55,2.3,2.85,t_wood('xdstand',.55,.55,'#e6e0d4',False),fl=2) # 床头柜
     def spk(g): W_,H_=.16*U,.2*U; g.shp(cr([[6,10,1],[W_-6,10,1],[W_-4,H_-6,1],[4,H_-6,1]],5,True),g.lg([(0,'#5a5f66'),(1,'#2f3237')],0,0,W_,0),2,'#1a1c20'); g.shp(El(W_/2,10,W_/2-6,5),'#3a3e44',1.5,'#1a1c20'); g.ln(El(W_/2,10,W_/2-9,3.4),2.6,'#7fd6ff',1,0,0); [g.ln(np.array([[8.,y],[W_-8,y]]),1,'#4a4e55',.6,0,0) for y in range(18,int(H_)-8,4)]
-    S['spk']=(bake('xdspk',.16*U,.2*U,spk,3),.3,.375)
+    w.box(.04,.26,.55,.8,2.44,2.66,t_wood('xdspkb',.22,.25,'#3d4148',False),fl=2); w.box(.06,.24,.8,.814,2.46,2.64,t_wood('xdspkr',.18,.18,'#8fe0ff',False,edge=False),fl=32) # 小音箱，顶上一圈亮灯
     S['phone']=(bake('xdphone',.16*U,.06*U,lambda g:g.shp(R4(3,3,.16*U-3,.06*U-3),'#1c1e22',2,'#000'),3),.16,.03)
     S['nlamp']=(bake('xdnlamp',.24*U,.4*U,lambda g:(g.shp(cr([[10,10,1],[.24*U-10,10,1],[.24*U-2,.18*U,1],[2,.18*U,1]],3,True),'#f3e6c8',2,'#8a7a5c'),g.ln(np.array([[.12*U,.18*U],[.12*U,.38*U]]),5,'#8a7a5c',1,0,0),g.shp(El(.12*U,.39*U,22,5),'#8a7a5c',1,'#5a4a3c')),2),.24,.4)
     return w,S
-def xd_props(w,S,cam): o=[]; put(w,S,'spk',.05,2.45,cam,o,y=.55,fl=32,key=-.05); put(w,S,'phone',.3,2.45,cam,o,y=.55,fl=0,key=-.06); put(w,S,'nlamp',.3,2.7,cam,o,y=.55,fl=0,key=-.04); return o
+def xd_props(w,S,cam): o=[]; put(w,S,'phone',.36,2.4,cam,o,y=.55,fl=0,key=-.06); put(w,S,'nlamp',.3,2.7,cam,o,y=.55,fl=0,key=-.04); return o
 SETS8['XD']=(xd_build,xd_props)
 XDL=dict(IN,amb=(.58,.48,.44),lamps=[(.15,.8,2.5,.40,.30,.14,1.8),(1.0,1.4,2.8,.30,.22,.16,2.0)],bright=1.0)
 XWL=dict(IN,amb=(.48,.36,.30),lamps=[(LX2,.95,LZ2,.30,.56,.92,3.6),(.95,1.5,ZB-.4,.26,.18,.12,2.6)],bright=1.02) # 夜里：蓝的暗底，床头一盏油灯的暖光，窗口一点冷月光
