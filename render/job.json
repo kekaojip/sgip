@@ -1,1 +1,1 @@
-{"name": "sp01_sheet6", "dir": "render/sp01", "cmd": "python3 sp.py sheet {a} {b} {o}", "from": 0, "to": 28, "parts": 4, "clean": false, "env": {"AT": ".6"}}
+{"name": "sp01_full", "dir": "render/sp01", "cmd": "python3 sp.py seg {a} {b} {o}", "from": 0, "to": 6077, "parts": 18, "clean": true, "env": {}}

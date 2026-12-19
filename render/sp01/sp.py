@@ -308,5 +308,7 @@ if __name__ == '__main__':
     if a == 'one':
         for t in sys.argv[3:]: cv2.imwrite(f'{sys.argv[2]}_{float(t):05.2f}.jpg', frame(float(t)), [1, 92])
     if a == 'seg':
-        from world import film
-        n0, n1 = int(sys.argv[2]), int(sys.argv[3]); film(sys.argv[4]+'.mp4', lambda i: frame((n0+i)/25), n1-n0)
+        import subprocess; from world import film
+        n0, n1 = int(sys.argv[2]), int(sys.argv[3]); o = sys.argv[4]
+        lib6.TWIN[0] = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r 25 -i - -c:v libx264 -preset veryfast -crf 20 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p {o}_clean.mp4'.split(), stdin=subprocess.PIPE)
+        film(o+'.mp4', lambda i: frame((n0+i)/25), n1-n0); lib6.TWIN[0].stdin.close(); lib6.TWIN[0].wait()
