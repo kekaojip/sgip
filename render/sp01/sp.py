@@ -21,21 +21,23 @@ def jolt(c, t0, amp, k=8.):
     s = c.T-t0; 0 <= s < .6 and c.post(lambda V: V.out.__setitem__(slice(None), cv2.warpAffine(V.out, np.float32([[1, 0, amp*math.exp(-s*k)*math.sin(int(c.T*25)*2.4)], [0, 1, amp*.8*math.exp(-s*k)*math.sin(int(c.T*25)*3.1+1)]]), (1920, 1080), borderMode=cv2.BORDER_REFLECT)))
 SHX, SHZ = -.45, 2.05  # 沈师姐蹲在屋中那根梁上（梁面 BM1）
 YX, YZ = -.5, 2.0      # 你跪在床边，朝左掀着床单说话
-LDX, LDZ = -.15, 1.85  # 她跳下来落脚的地方：离脚垫半步
+LDX, LDZ = .15, 1.95   # 她跳下来落脚的地方：离脚垫半步，在你右边
 CH = T(1, .49)         # 「噌」
 KA = -.33, 2.15        # 床边凳子（在床尾和床头小几之间）
-FOOT = (-1.27, .56, 1.82)  # 你躺着时脚踝的位置
+FOOT = (-1.0, .52, 1.8)  # 链子从被子底下你脚踝那儿出来
 BX = -1.27             # 躺着时人在床的正中
 def drain(c, x, z, t0, v0, v1, d=.55, y=2.15): # 条从 v0 掉到 v1
     u = min(1, max(0, (c.T-t0)/d)); n = round(v0+(v1-v0)*ease(u)); bar(c, n, x, z, y)
     0 < u < 1 and c.F(lambda F, J: [F.dot(*(J(x+(i/13-.5)*.5, y+.05, z)[0]+J(0, 1, z)[1]*np.array([.2*math.sin(i*2.1)*s_, .6*s_*s_-.2*s_])), J(0, 1, z)[1]*.02*(1-s_*.6), AMB if i % 2 else CREAM, 1-s_, False) for i in range(14) for s_ in [min(1, max(0, u*1.5-i/28))] if 0 < s_ < 1])
 def bar(c, n, x, z, y, a=1.25): c.B(n, x, z, y=y, a=a)
-def lying(c, zf=1.75, **o): M(c, 'you', BX, zf, y=.5, rot=-1.57, **o) # 躺在床上：脚在 zf，头朝床头
-def sitbed(c, **o): M(c, 'you', -1.25, 2.6, y=.48, sit=True, **o)  # 在床上坐起来
+def sitbed(c, **o): M(c, 'you', -1.25, 3.05, y=.48, sit=True, **o)  # 靠着床头坐在床上
+def lying(c, zf=1.75, **o): quiltover(c, 1.72, 2.8, .64); sitbed(c, **o) # 被子盖到腿上，人靠着床头半坐
+def foot(c, a=1.): # 蒙着头时，被子外面伸出来的那只右脚
+    a > .01 and c.F(lambda F, J: (lambda p, k: (F.dot(p[0], p[1], k*.075, INKC, a, False), F.dot(p[0], p[1], k*.065, (240, 246, 250), a, False), [F.dot(p[0]-k*.05+k*.025*i, p[1]-k*.06, k*.018, (240, 246, 250), a, False) for i in range(5)]))(*J(-1.15, .66, 1.66)))
 def flap(c, k): # 剑尖挑起的那一角床单
     if k <= 0: return
     x1 = BD[1]+.04; c.w.quad([(x1, .51, 1.72), (x1, .51, 2.3), (x1+.32*k, .5-.3*k, 2.3), (x1+.32*k, .5-.3*k, 1.72)], tex('T_xwsheet.png'), (0, 0, .3, .7), fl=2, out=c.out)
-SIDE = lambda d=0., h=1.15, f=1000: look_at(1.7-d*.6, h, 2.55, -.85, .78, 2.6, f*.8)  # 从屋子右边看床
+SIDE = lambda d=0., h=1.15, f=1000: look_at(1.7-d*.5, h, 2.6, -.8, .85, 2.62, f*.64)  # 从屋子右边看床：左边是凳子上的师姐，右边是靠着床头的你  # 从屋子右边看床
 # ===== 1 床边说话 → 噌 → 镜头往后往上拉，梁上蹲着沈师姐 =====
 @tk(0, 0, 3, 1, 'XW', XWL, [(0, 0, look_at(.95, .55, .55, -.9, .45, 2.7, 1150), 2.6),
                            (1, .55, look_at(.96, .57, .5, -.9, .48, 2.7, 1150), 2.6),
@@ -53,7 +55,7 @@ def _(c):
       eyes='half', look=(-3, 3), mouth=say(c, (3, 0, 1), e='flat'), lean=.06)
     bar(c, 100, SHX, SHZ, BM1+1.85, 2.0)
 # ===== 2 她翻身落地，剑尖挑起床单；你趴下去看 =====
-@tk(4, 0, 4, 1, 'XW', XWL, [(4, 0, look_at(1.2, 1.3, -.9, -.45, 1.3, 2.1, 850), 3.4), (4, 1, look_at(1.0, .95, -.5, -.55, .6, 2.1, 950), 2.9)])
+@tk(4, 0, 4, 1, 'XW', XWL, [(4, 0, look_at(.1, 1.35, -1.2, -.2, 1.3, 2.0, 850), 3.3), (4, 1, look_at(.0, 1.0, -.9, -.25, .7, 2.0, 950), 3.0)])
 def _(c):
     f = c.T; lamp(c); u = min(1, max(0, c.at(4, 0)/.7)); e = ease(u)
     x = SHX+(LDX-SHX)*e; z = SHZ+(LDZ-SHZ)*e; y = BM1*(1-e)+.5*math.sin(math.pi*e)
@@ -63,7 +65,7 @@ def _(c):
     M(c, 'you', YX, YZ, flip=True, hy=34 if lo else 22, lean=.95 if lo else .05, armR=-.6, eR=-.2, eyes='open' if lo else 'wide', look=(-3, 3) if lo else (0, -3), mouth='o' if not lo else 'flat')
     bar(c, 100, x, z, y+1.85 if u < 1 else 2.15)
 # ===== 3 床底：两双鞋、一只袜子、万小山的饭碗 =====
-@tk(5, 0, 6, 1, 'XWU', XWU_L, [(5, 0, look_at(-.05, .2, 2.5, -1.6, .17, 2.6, 820), .9), (6, 1, look_at(-.15, .2, 2.55, -1.6, .17, 2.75, 900), 1.1)])
+@tk(5, 0, 6, 1, 'XWU', XWU_L, [(5, 0, look_at(-.05, .2, 2.05, -1.6, .17, 2.35, 820), .9), (6, 1, look_at(-.15, .2, 2.1, -1.6, .17, 2.5, 900), 1.1)])
 def _(c):
     c.P('bowl', -1.05, 3.0, 1.3, fl=0, key=-.05)
     s = c.at(6, .1); 0 < s < 2.5 and c.F(lambda F, J: gl_(F, J, -1.05, .1, 3.0, .35, .5*math.sin(min(1, s/2.5)*math.pi), GOLD))
@@ -90,18 +92,18 @@ def _(c):
 @tk(12, 0, 17, 1, 'XW', XWL, [(12, 0, look_at(-.3, .4, .4, -.3, .1, 2.3, 1000), 1.9), (13, .6, look_at(-.28, .42, .45, -.3, .12, 2.3, 1000), 1.85), (14, 0, look_at(-.35, 1.0, -.5, -.45, .95, 2.0, 900), 2.5), (15, 1, look_at(-.35, 1.02, -.45, -.45, .95, 2.0, 900), 2.45), (16, .3, look_at(-.3, .4, .5, -.25, .1, 2.4, 1050), 1.9), (17, 1, look_at(-.25, .35, .7, -.2, .08, 2.45, 1150), 1.75)])
 def _(c):
     f = c.T; lamp(c)
-    reach = has(c, 13, 0, .6); z = LDZ+.3*ease(c.at(13, .4)/.25)+.3*ease(c.at(16, .3)/.6)
+    reach = has(c, 13, 0, .6); st = ease(c.at(13, .4)/.25); z = LDZ+.3*st+.25*ease(c.at(16, .3)/.6); x = LDX-.15*st-.2*ease(c.at(16, .3)/.6)
     M(c, 'you', -.72, 2.0, chair=True, lean=.35 if reach else 0, armR=-1.0 if reach else -.3, eR=-.1, eyes='wide' if c.at(13, .55) > 0 and f < T(14) else 'open', mouth=say(c, (15, 0, 1)), look=(2, 2) if f < T(14) else (2, 0))
-    M(c, 'shen', LDX, z, flip=True, eyes='half', look=(-3, 2), mouth=say(c, (14, 0, 1)), armL=-.5*has(c, 16, 0, 1), eL=-.4, tilt=.06*has(c, 14, 0, 1), hy=4*has(c, 16, .2, .5))
+    M(c, 'shen', x, z, flip=True, eyes='half', look=(-3, 2), mouth=say(c, (14, 0, 1)), armL=-.5*has(c, 16, 0, 1), eL=-.4, tilt=.06*has(c, 14, 0, 1), hy=4*has(c, 16, .2, .5))
     cuff(c, -.42, .07, 2.0); lock = c.at(17, .1) > 0
-    chain(c, (-.42, .07, 2.0), (LDX+.03, .06, z) if lock else (-.3, .015, 2.6), .03)
-    cuff(c, LDX+.03, .06, z) if lock else cuff(c, -.3, .02, 2.62, .9, 1.)
-    s = c.at(17, .1); 0 < s < .4 and c.F(lambda F, J: burst(F, J, LDX+.03, .1, z, s/.4, 1, .25, 8, (255, 220, 150)))
-    bar(c, 100, LDX, z, 2.15)
+    chain(c, (-.42, .07, 2.0), (x+.03, .06, z) if lock else (-.3, .015, 2.6), .03)
+    cuff(c, x+.03, .06, z) if lock else cuff(c, -.3, .02, 2.62, .9, 1.)
+    s = c.at(17, .1); 0 < s < .4 and c.F(lambda F, J: burst(F, J, x+.03, .1, z, s/.4, 1, .25, 8, (255, 220, 150)))
+    bar(c, 100, x, z, 2.15)
 # ===== 7 她拖着链子走到桌边：还剩一截 =====
 @tk(18, 0, 19, 1, 'XW', XWL, [(18, 0, look_at(1.4, 1.5, -1.3, -.6, .8, 1.0, 760), 4.), (19, 1, look_at(1.2, 1.45, -1.1, -.75, .9, .4, 820), 3.)])
 def _(c):
-    f = c.T; lamp(c); x, z, _, w, d = way(c, (18, 0, LDX, 2.15), (18, .9, -.55, -.05))
+    f = c.T; lamp(c); x, z, _, w, d = way(c, (18, 0, -.2, 2.5), (18, .9, -.55, -.05))
     M(c, 'you', -.72, 2.0, chair=True, eyes='open', look=(-1, 0), mouth='flat', armR=-.2)
     M(c, 'shen', x, z, walk=w, flip=d < 0 or z < .1, eyes='half', mouth=say(c, (19, 0, 1)), armR=-.9*has(c, 19, .2, 1), eR=-.6, look=(-2, 3) if has(c, 19, 0, .3) else (0, 0))
     chain(c, (-.42, .07, 2.0), (x+.03, .06, z), .0); stool(c, SX, SZ)
@@ -111,7 +113,7 @@ def _(c):
 def _(c):
     f = c.T; lamp(c); x, z, _, w, d = way(c, (20, 0, -.2, .9), (20, .45, KA[0], KA[1]))
     sx, sz = (x-.05, z-.32) if f < T(20, .45) else KA
-    stool(c, sx, sz); quiltover(c)
+    stool(c, sx, sz)
     lying(c, eyes='open', look=(2, -1), mouth='flat')
     seated = f > T(20, .5)
     M(c, 'shen', x if not seated else KA[0], z if not seated else KA[1], walk=w and not seated, chair=seated, eyes='happy' if has(c, 21, 0, .5) else 'half', mouth=say(c, (21, 0, 1)), armR=-1.2*has(c, 20, .6, 1), eR=-.4, lean=.15*has(c, 21, .5, 1), look=(2, 0))
@@ -134,13 +136,13 @@ def _(c):
     M(c, 'shen', SHX, SHZ, y=BM1, hy=30, flip=True, eyes='half' if n < 7 else 'open', look=(-3, 3), mouth='flat', armR=-.4, armL=-.9, eL=-.7, tilt=.04*math.sin(c.t*.7))
     c.post(lambda V: counter(V, n, 7, '第几晚'))
 # ===== 11 穿越前：床头的小音箱 =====
-@tk(28, 0, 29, 1, 'XD', XDL, [(28, 0, look_at(1.3, .9, 1.2, .1, .65, 2.55, 1150), 1.4), (29, 1, look_at(1.15, .85, 1.45, .1, .65, 2.55, 1250), 1.2)], fade=.35)
+@tk(28, 0, 29, 1, 'XD', XDL, [(28, 0, look_at(1.4, 1.15, .5, -.4, .8, 2.6, 850), 2.4), (29, 1, look_at(1.2, .95, 1.2, .12, .68, 2.5, 1150), 1.4)], fade=.35)
 def _(c):
     c.post(memfx); s = c.t; c.F(lambda F, J: gl_(F, J, .15, .76, 2.55, .07, .35+.15*math.sin(s*2), (255, 220, 120)))
 # ===== 12 「小爱同学，关灯。」她一低头把灯吹了 =====
 @tk(30, 0, 31, 1, 'XW', XWL, [(30, 0, SIDE(.1, 1.15, 1050), 2.4), (31, 1, SIDE(.25, 1.1, 1100), 2.3)], fade=.3)
 def _(c):
-    f = c.T; blow = c.at(31, .45); lamp(c, blow < 0); stool(c, *KA); quiltover(c)
+    f = c.T; blow = c.at(31, .45); lamp(c, blow < 0); stool(c, *KA)
     lying(c, eyes='half', mouth=say(c, (30, 0, 1)), look=(0, -2))
     M(c, 'shen', KA[0], KA[1], chair=True, lean=.35*ease(c.at(31, .1)/.35), eyes='half', mouth='o' if 0 < c.at(31, .3) < .4 else 'flat', look=(3, 1))
     chain(c, FOOT, (KA[0]+.05, .06, KA[1]), .1); bar(c, 100, KA[0], KA[1], 1.95)
@@ -148,7 +150,7 @@ def _(c):
 # ===== 13 屋里一黑：「前六晚，灯都是我吹的」 =====
 @tk(32, 0, 34, 1, 'XW', XWD, [(32, 0, SIDE(.25, 1.1, 1100), 2.3), (34, 1, SIDE(.45, 1.05, 1180), 2.1)])
 def _(c):
-    f = c.T; lamp(c, False); stool(c, *KA); quiltover(c)
+    f = c.T; lamp(c, False); stool(c, *KA)
     lying(c, eyes='open', mouth='flat', look=(-2, 0) if f > T(33) else (0, -2))
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='half', mouth=say(c, (34, 0, 1), e='frown'), look=(3, 1), tilt=-.06*has(c, 34, .5, 1))
     chain(c, FOOT, (KA[0]+.05, .06, KA[1]), .1); bar(c, 100, KA[0], KA[1], 1.95)
@@ -165,7 +167,7 @@ def _(c):
 # ===== 15 「你最后那声，听着有点委屈。」 =====
 @tk(38, 0, 38, 1, 'XW', XWD, [(38, 0, SIDE(.45, 1.05, 1180), 2.1), (38, 1, SIDE(.55, 1.0, 1220), 2.0)], fade=.3)
 def _(c):
-    lamp(c, False); stool(c, *KA); quiltover(c); lying(c, eyes='half', mouth='flat', look=(-2, 0))
+    lamp(c, False); stool(c, *KA); lying(c, eyes='half', mouth='flat', look=(-2, 0))
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='half', mouth=say(c, (38, 0, 1)), look=(3, 1), lean=.1)
     chain(c, FOOT, (KA[0]+.05, .06, KA[1]), .1); bar(c, 100, KA[0], KA[1], 1.95)
 # ===== 16 你点上灯，跟她解释小爱是件会说话的法器 =====
@@ -176,10 +178,10 @@ def _(c):
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='open', mouth='flat', look=(-3, 0), tilt=.05*math.sin(c.t*.9))
     chain(c, (-1.0, .5, 2.6), (KA[0]+.05, .06, KA[1]), .1); bar(c, 100, KA[0], KA[1], 1.95)
 # ===== 17 蒙头装睡；她隔着被子拍你的右脚；上个月你还磨牙 =====
-@tk(40, 0, 44, 1, 'XW', XWL, [(40, 0, SIDE(.1, 1.2, 1000), 2.5), (41, 0, look_at(.7, .9, 1.4, -1.1, .55, 2.0, 1050), 1.9), (43, 1, look_at(.6, .95, 1.5, -1.0, .6, 2.1, 1100), 1.8), (44, 1, SIDE(.2, 1.15, 1050), 2.4)])
+@tk(40, 0, 44, 1, 'XW', XWL, [(40, 0, SIDE(.1, 1.2, 1000), 2.5), (41, 0, look_at(1.4, 1.0, .7, -.9, .55, 2.0, 900), 2.4), (43, 1, look_at(1.35, 1.0, .8, -.9, .6, 2.1, 950), 2.3), (44, 1, SIDE(.2, 1.15, 1050), 2.4)])
 def _(c):
     f = c.T; lamp(c); zf = 1.75+.25*ease(c.at(44, .3)/.4)
-    stool(c, *KA); quiltover(c, 1.95, 3.45, .76); lying(c, zf, eyes='closed', mouth='flat')
+    stool(c, *KA); quiltover(c, 1.72, 3.5, .82); foot(c, 1-ease(c.at(44, .3)/.3))
     x, z, _, w, d = way(c, (40, .3, KA[0], KA[1]), (40, .7, -.4, 1.75), (44, .6, -.4, 1.75), (44, .95, KA[0], KA[1]))
     sit_ = T(40, .3) > f or f > T(44, .95)
     M(c, 'shen', x, z, walk=w, flip=False, chair=sit_, armR=-1.0*has(c, 40, .7, 1)+(-.2*math.sin(c.t*14))*has(c, 40, .75, 1), eR=-.4, eyes='half', mouth=say(c, (41, 0, 1), (43, 0, 1)), look=(-3, 2) if not sit_ else (3, 0))
@@ -225,7 +227,7 @@ def _(c):
     0 < sl < .6 and c.F(lambda F, J: gl_(F, J, KA[0]+.1, .8-.7*sl/.6, KA[1], .1, .4, (220, 230, 240)))
     bar(c, 95, KA[0], KA[1], 1.95)
 # ===== 23 头顶刚花掉的五格，一格一格长回来；拽住袖口：再喊一遍 =====
-@tk(63, 0, 67, 1, 'XW', XWL, [(63, 0, look_at(.8, 1.6, 1.2, -.53, 1.9, 2.23, 1100), 1.6), (64, 0, SIDE(.5, 1.15, 1200), 2.1), (67, 1, SIDE(.6, 1.1, 1300), 1.95)])
+@tk(63, 0, 67, 1, 'XW', XWL, [(63, 0, look_at(1.0, 1.6, 1.3, -.53, 1.9, 2.23, 1000), 1.9), (64, 0, SIDE(.5, 1.15, 1200), 2.1), (67, 1, SIDE(.6, 1.1, 1300), 1.95)])
 def _(c):
     f = c.T; lamp(c); stool(c, *KA)
     turn = has(c, 64, 0, .5)
@@ -245,7 +247,7 @@ def _(c):
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='half', mouth=say(c, (71, 0, 1)), look=(3, 0), armR=-.9*has(c, 71, 0, 1), eR=-.3)
     chain(c, (-1.0, .5, 2.6), (KA[0]+.05, .06, KA[1]), .1+.25*has(c, 69, 0, 1)); bar(c, 100, KA[0], KA[1], 1.95)
 # ===== 25 万小山指你，你举手；「那么高你都能把人哄下来？」 =====
-@tk(72, 0, 76, 1, 'XWO', XWDAWN, [(72, 0, look_at(1.3, 1.3, -.7, -.4, 1.2, 2.2, 850), 3.4), (75, 0, look_at(1.3, 1.1, -.6, -.4, 1.9, 2.2, 820), 3.5), (76, 1, look_at(1.2, 1.15, -.4, -.4, 2.0, 2.2, 850), 3.3)])
+@tk(72, 0, 76, 1, 'XWO', XWDAWN, [(72, 0, look_at(.3, 1.4, -1.7, -.2, 1.2, 2.0, 850), 3.7), (75, 0, look_at(.3, 1.2, -1.6, -.2, 1.9, 2.0, 820), 3.8), (76, 1, look_at(.25, 1.25, -1.4, -.2, 2.0, 2.0, 850), 3.6)])
 def _(c):
     f = c.T; lamp(c, False); stool(c, *KA)
     sitbed(c, eyes='half' if has(c, 73, 0, 1) else 'open', mouth=say(c, (74, 0, 1)), armR=-2.6 if has(c, 73, .3, 1) or has(c, 74, .3, 1) else -.3, eR=-.1, look=(3, -3) if has(c, 74, .3, 1) else (3, 0))
@@ -253,7 +255,7 @@ def _(c):
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='happy' if f > T(76) else 'half', mouth='smile' if f > T(76) else 'flat', look=(3, 0))
     chain(c, (-1.0, .5, 2.6), (KA[0]+.05, .06, KA[1]), .1); bar(c, 100, KA[0], KA[1], 1.95)
 # ===== 26 太阳一出来，锁开了 =====
-@tk(77, 0, 77, 1, 'XW', XWDAWN, [(77, 0, look_at(.9, .6, .6, -.4, .25, 2.2, 1000), 2.1), (77, 1, look_at(.85, .58, .7, -.4, .25, 2.2, 1050), 2.0)])
+@tk(77, 0, 77, 1, 'XW', XWDAWN, [(77, 0, look_at(-.3, .55, .4, -.35, .2, 2.2, 950), 1.8), (77, 1, look_at(-.3, .52, .5, -.35, .2, 2.2, 1000), 1.7)])
 def _(c):
     f = c.T; lamp(c, False); stool(c, *KA); sitbed(c, eyes='open', look=(2, 2))
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='half', look=(-1, 2), mouth='flat')

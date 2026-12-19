@@ -140,15 +140,24 @@ def memfx(V,a=1.): # 回忆：褪色、偏暖、四角发白
 def xd_build():
     w=World(sun=(-.35,.85,-.4)); S=things()
     w.quad([(-2,0,3),(2,0,3),(2,0,-1),(-2,0,-1)],t_wood('xdfloor',4,4,'#b89a78',False,planks=12),fl=2)
-    w.quad([(-2,2.7,3),(2,2.7,3),(2,0,3),(-2,0,3)],bake('xdwall',4*U,2.7*U,lambda g:(g.fill(rect(4*U,2.7*U),'#d9dbe0'),g.fill(np.array([[0,2.55*U],[4*U,2.55*U],[4*U,2.7*U],[0,2.7*U]]),'#bfc2c8')),1.),fl=2)
-    w.box(-2,-.2,0,.45,1.0,3.0,t_quilt('xdbed',1.8,2.,'#c9d3dc'),fl=2) # 床
+    def wall(g):
+        W_,H_=4*U,2.7*U; g.fill(rect(W_,H_),'#d6d9de'); g.fill(np.array([[0,H_-.12*U],[W_,H_-.12*U],[W_,H_],[0,H_]]),'#b9bcc2')
+        g.shp(R4(2.55*U,.55*U,3.55*U,1.6*U),g.lg([(0,'#1c2440'),(1,'#33406a')],0,.55*U,0,1.6*U),5,'#e8e8ec') # 窗外是夜里的楼
+        for i in range(26): x=2.6*U+r.uniform(0,.9*U); y=.95*U+r.uniform(0,.6*U); g.fill(R4(x,y,x+9,y+12),['#ffd98a','#fff2c8','#9fd0ff'][r.randint(3)],.85)
+        g.ln(np.array([[3.05*U,.55*U],[3.05*U,1.6*U]]),5,'#e8e8ec',1,0,0); g.shp(R4(2.35*U,.45*U,2.6*U,1.75*U),'#7f8fa8',2,'#4a5568'); g.shp(R4(3.5*U,.45*U,3.75*U,1.75*U),'#7f8fa8',2,'#4a5568') # 窗帘
+        g.shp(R4(.6*U,.7*U,1.3*U,1.45*U),'#f4efe6',4,'#6a6a70'); g.shp(R4(.68*U,.78*U,1.22*U,1.37*U),'#e9b98a',1,'#6a6a70'); g.ln(cr([[.75*U,1.3*U],[.9*U,1.0*U],[1.05*U,1.2*U],[1.18*U,.95*U]],4),4,'#5a7f9a',1,0,0) # 墙上一幅小画
+    w.quad([(-2,2.7,3),(2,2.7,3),(2,0,3),(-2,0,3)],bake('xdwall2',4*U,2.7*U,wall,1.),fl=2)
+    w.box(-2,-.2,0,.42,.9,3.0,t_wood('xdbedf',1.8,.42,'#e6e0d4',False),fl=2); w.box(-1.95,-.25,.42,.56,.95,2.95,t_quilt('xdbed2',1.7,2.,'#a9c1d6'),fl=2) # 床和被子
+    w.box(-1.7,-.5,.56,.72,2.4,2.9,t_quilt('xdpil',1.2,.5,'#f2f2f2'),fl=2) # 枕头
     w.box(-.1,.45,0,.55,2.3,2.85,t_wood('xdstand',.55,.55,'#e6e0d4',False),fl=2) # 床头柜
     def spk(g): W_,H_=.16*U,.2*U; g.shp(cr([[6,10,1],[W_-6,10,1],[W_-4,H_-6,1],[4,H_-6,1]],5,True),g.lg([(0,'#5a5f66'),(1,'#2f3237')],0,0,W_,0),2,'#1a1c20'); g.shp(El(W_/2,10,W_/2-6,5),'#3a3e44',1.5,'#1a1c20'); g.ln(El(W_/2,10,W_/2-9,3.4),2.6,'#7fd6ff',1,0,0); [g.ln(np.array([[8.,y],[W_-8,y]]),1,'#4a4e55',.6,0,0) for y in range(18,int(H_)-8,4)]
-    S['spk']=(bake('xdspk',.16*U,.2*U,spk,3),.16,.2)
+    S['spk']=(bake('xdspk',.16*U,.2*U,spk,3),.2,.25)
+    S['phone']=(bake('xdphone',.16*U,.06*U,lambda g:g.shp(R4(3,3,.16*U-3,.06*U-3),'#1c1e22',2,'#000'),3),.16,.03)
+    S['nlamp']=(bake('xdnlamp',.24*U,.4*U,lambda g:(g.shp(cr([[10,10,1],[.24*U-10,10,1],[.24*U-2,.18*U,1],[2,.18*U,1]],3,True),'#f3e6c8',2,'#8a7a5c'),g.ln(np.array([[.12*U,.18*U],[.12*U,.38*U]]),5,'#8a7a5c',1,0,0),g.shp(El(.12*U,.39*U,22,5),'#8a7a5c',1,'#5a4a3c')),2),.24,.4)
     return w,S
-def xd_props(w,S,cam): o=[]; put(w,S,'spk',.15,2.55,cam,o,y=.55,fl=32,key=-.05); return o
+def xd_props(w,S,cam): o=[]; put(w,S,'spk',.12,2.5,cam,o,y=.55,fl=32,key=-.05); put(w,S,'phone',.3,2.45,cam,o,y=.55,fl=0,key=-.06); put(w,S,'nlamp',.3,2.7,cam,o,y=.55,fl=0,key=-.04); return o
 SETS8['XD']=(xd_build,xd_props)
-XDL=dict(IN,amb=(.62,.50,.42),lamps=[(.15,.8,2.55,.42,.30,.12,1.6)],bright=1.0)
+XDL=dict(IN,amb=(.58,.48,.44),lamps=[(.15,.8,2.5,.40,.30,.14,1.8),(1.0,1.4,2.8,.30,.22,.16,2.0)],bright=1.0)
 XWL=dict(IN,amb=(.48,.36,.30),lamps=[(LX2,.95,LZ2,.30,.56,.92,3.6),(.95,1.5,ZB-.4,.26,.18,.12,2.6)],bright=1.02) # 夜里：蓝的暗底，床头一盏油灯的暖光，窗口一点冷月光
 XWD=dict(IN,amb=(.30,.22,.20),lamps=[(.95,1.5,ZB-.4,.34,.22,.14,3.4)],bright=1.0) # 灯吹了：只剩窗口的月光
 XWDAWN=dict(IN,amb=(.74,.70,.72),lamps=[(.95,1.6,ZB-.3,.36,.52,.74,4.6)],bright=1.03) # 天刚亮
