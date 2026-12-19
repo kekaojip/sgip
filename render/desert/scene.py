@@ -242,7 +242,7 @@ def build():
     # 地面：扇形极坐标网格
     cx,cz=1.,-24.; r=1.5*np.exp(np.linspace(0,math.log(1900/1.5),1500)); a=np.linspace(-1.25,1.25,1500)
     X=cx+r[:,None]*np.sin(a)[None]; Z=cz+r[:,None]*np.cos(a)[None]; Y=hgt(X,Z); V=np.stack([X,Y,Z],-1).reshape(-1,3); T=gridT(1500,1500)
-    N=np.tile([0.,1,0],(len(V),1)); S.terr=add(part(V,T,(1,1,1),N=N),1)
+    S.terr=add(part(V,T,(1,1,1)),1)
     st=[(S.terr,xf((0,0,0)),(1,1,1),0)]
     put=lambda m,x,z,yaw,s,tint=(1,1,1),sway=0,dy=0: st.append((m,xf((x,H(x,z)+dy,z),yaw,s),tint,sway))
     cac=[add(cactus(3,4.4,3),0),add(cactus(8,3.4,2,48),0),add(cactus(9,2.6,1,48),0)]

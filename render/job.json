@@ -1,1 +1,1 @@
-{"name":"desert10s","dir":"render/desert","cmd":"python3 seg.py {a} {b} {o}","from":0,"to":250,"parts":18,"clean":false,"env":{}}
+{"name":"desert10s_v2","dir":"render/desert","cmd":"python3 seg.py {a} {b} {o}","from":0,"to":250,"parts":18,"clean":false,"env":{}}

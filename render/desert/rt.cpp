@@ -110,7 +110,7 @@ static V shade(V o,V d,const Hit&H,float px,unsigned&rs){
  V G=nrm(cross(mv(I.M,M.v[t[1]]-M.v[t[0]]),mv(I.M,M.v[t[2]]-M.v[t[0]])));if(dot(G,d)>0)G=G*-1;
  if(dot(N,G)<0)N=N*-1;
  float dist=H.t,spec=0,fl=0;
- if(M.mat==1){float e=max(.04f,dist*.0025f);float h0=hfun(P.x,P.z);N=nrm({(hfun(P.x-e,P.z)-hfun(P.x+e,P.z))/(2*e),1,(hfun(P.x,P.z-e)-hfun(P.x,P.z+e))/(2*e)});(void)h0;
+ if(M.mat==1){
   float gz=max(.03f,fabsf(dot(N,d)));float fp=dist*px/gz;
   float big=ns(P.x*.05f+3,P.z*.05f+8);
   float wv=(fbm(P.x*.13f,P.z*.13f,2)-.4f)*3.4f;V R=nrm(V{.45f,0,.89f});
@@ -170,11 +170,11 @@ void render(int W,int H,const float*cam,float f,float time,int nf,const float*fp
  vector<V> b((V*)out,(V*)out+W*H);vector<unsigned char> mk(W*H,0),m2;
 #pragma omp parallel for
  for(int y=1;y<H-1;y++)for(int x=1;x<W-1;x++){int i=y*W+x;V c=b[i];float m=0;int dif=0;for(int dy=-1;dy<2;dy++)for(int dx=-1;dx<2;dx++){int j=i+dy*W+dx;V q=b[j]-c;m=max(m,fabsf(q.x)+fabsf(q.y)+fabsf(q.z));dif|=ids[j]!=ids[i];}
-  mk[i]=m>thr*5?2:(m>thr||dif)?1:0;}
+  mk[i]=m>thr*5?2:(dif||m>(ids[i]==0?thr*2.2f:ids[i]<0?thr*1.5f:thr))?1:0;}
  m2=mk;
 #pragma omp parallel for
  for(int y=3;y<H-3;y++)for(int x=3;x<W-3;x++)if(mk[y*W+x]<2){bool h=false;for(int dy=-3;dy<4&&!h;dy++)for(int dx=-3;dx<4;dx++)if(mk[(y+dy)*W+x+dx]==2&&ids[(y+dy)*W+x+dx]==0&&ids[y*W+x]==0){h=true;break;}if(h)m2[y*W+x]=2;}
 #pragma omp parallel for schedule(dynamic,8)
- for(int y=0;y<H;y++)for(int x=0;x<W;x++){int i=y*W+x;if(!m2[i])continue;int n=m2[i]==2?extra:extra/2;unsigned rs=(unsigned)(hsh(x+5000,y)*16777216.f)*2654435761u+x;V s{0,0,0};int id;float off=hsh(x,y);SN=n;SO=off*7.3f;
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){int i=y*W+x;if(!m2[i])continue;int n=m2[i]==2?extra:5;unsigned rs=(unsigned)(hsh(x+5000,y)*16777216.f)*2654435761u+x;V s{0,0,0};int id;float off=hsh(x,y);SN=n;SO=off*7.3f;
   for(int k=0;k<n;k++){SK=(k*5)%n;float u=(k+.5f)/n,v=k*.618034f+off;v-=floorf(v);s=s+smp(x+u,y+v,rs,id);}SK=-1;((V*)out)[i]=s*(1.f/n);}
 }}
