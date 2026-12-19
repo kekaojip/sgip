@@ -1,1 +1,1 @@
-{"name":"desert3d","dir":"render/desert3d","cmd":"python3 seg.py {a} {b} {o}","from":0,"to":250,"parts":18,"clean":false,"env":{}}
+{"name":"pet3d","dir":"render/pet3d","cmd":"python3 seg.py {a} {b} {o}","from":0,"to":200,"parts":18,"clean":false,"env":{}}
