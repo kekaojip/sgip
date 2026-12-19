@@ -43,7 +43,7 @@ SIDE = lambda d=0., h=1.15, f=1000: look_at(1.7-d*.5, h, 2.6, -.8, .85, 2.62, f*
                            (1, .55, look_at(.96, .57, .5, -.9, .48, 2.7, 1150), 2.6),
                            (2, .45, look_at(1.0, 1.3, -1.35, -.45, 2.55, 2.2, 900), 4.0),
                            (3, 0, look_at(.97, 1.32, -1.28, -.44, 2.57, 2.2, 910), 3.9),
-                           (3, 1, look_at(.9, 1.35, -1.1, -.42, 2.6, 2.2, 940), 3.7)], every=.3)
+                           (3, 1, look_at(.9, 1.35, -1.1, -.42, 2.72, 2.2, 940), 3.7)], every=.3)
 def _(c):
     f = c.T; up = f > CH+.12; lamp(c)
     M(c, 'you', YX, YZ, flip=True, hy=30 if not up else 22, lean=.45 if not up else .05, armR=-1.2 if not up else -.35, eR=-.1, armL=-.5 if not up else -.2, tilt=.06 if not up else 0,
@@ -65,12 +65,12 @@ def _(c):
     M(c, 'you', YX, YZ, flip=True, hy=34 if lo else 22, lean=.95 if lo else .05, armR=-.6, eR=-.2, eyes='open' if lo else 'wide', look=(-3, 3) if lo else (0, -3), mouth='o' if not lo else 'flat')
     bar(c, 100, x, z, y+1.85 if u < 1 else 2.15)
 # ===== 3 床底：两双鞋、一只袜子、万小山的饭碗 =====
-@tk(5, 0, 6, 1, 'XWU', XWU_L, [(5, 0, look_at(-.05, .2, 2.05, -1.6, .17, 2.35, 820), .9), (6, 1, look_at(-.15, .2, 2.1, -1.6, .17, 2.5, 900), 1.1)])
+@tk(5, 0, 6, 1, 'XWU', XWU_L, [(5, 0, look_at(-.05, .2, 1.95, -1.6, .17, 2.2, 1050), .9), (6, 1, look_at(-.15, .2, 2.0, -1.6, .17, 2.35, 1120), 1.1)])
 def _(c):
     c.P('bowl', -1.05, 3.0, 1.3, fl=0, key=-.05)
     s = c.at(6, .1); 0 < s < 2.5 and c.F(lambda F, J: gl_(F, J, -1.05, .1, 3.0, .35, .5*math.sin(min(1, s/2.5)*math.pi), GOLD))
 # ===== 4 猜反了；好感条半个月前就满了 =====
-@tk(7, 0, 9, 1, 'XW', XWL, [(7, 0, look_at(.9, 1.1, .1, -.4, 1.2, 2.0, 950), 3.0), (8, .2, look_at(.9, 1.2, .1, -.35, 1.4, 2.0, 950), 3.0), (9, 0, look_at(.6, 1.6, .1, -.2, 1.95, 1.85, 1000), 1.9), (9, 1, look_at(.55, 1.6, .2, -.2, 2.0, 1.85, 1050), 1.8)])
+@tk(7, 0, 9, 1, 'XW', XWL, [(7, 0, look_at(.9, 1.1, .1, -.4, 1.2, 2.0, 950), 3.0), (8, .2, look_at(.9, 1.2, .1, -.35, 1.4, 2.0, 950), 3.0), (9, 0, look_at(-.2, 1.55, -.5, -.15, 1.9, 1.95, 900), 2.4), (9, 1, look_at(-.2, 1.58, -.4, -.15, 1.95, 1.95, 930), 2.35)])
 def _(c):
     f = c.T; lamp(c)
     M(c, 'you', YX, YZ, flip=True, hy=12, armR=-.3, eyes='half' if has(c, 7, .55, 1) else 'open', look=(0, -4) if has(c, 7, .3, .55) else (2, 0), mouth='flat', tilt=-.05*has(c, 7, .55, 1))
@@ -187,7 +187,7 @@ def _(c):
     M(c, 'shen', x, z, walk=w, flip=False, chair=sit_, armR=-1.0*has(c, 40, .7, 1)+(-.2*math.sin(c.t*14))*has(c, 40, .75, 1), eR=-.4, eyes='half', mouth=say(c, (41, 0, 1), (43, 0, 1)), look=(-3, 2) if not sit_ else (3, 0))
     chain(c, FOOT, (x+.05, .06, z), .1); bar(c, 100, x, z, 1.95 if sit_ else 2.15)
 # ===== 18 坐起来，花五格换个准话：进屋先敲门，不许走窗户 =====
-@tk(45, 0, 49, 1, 'XW', XWL, [(45, 0, SIDE(.2, 1.15, 1050), 2.4), (46, .5, SIDE(.35, 1.2, 1120), 2.2), (47, .3, look_at(1.0, 1.3, 1.2, -.6, 1.1, 3.0, 950), 2.6), (49, 1, SIDE(.3, 1.2, 1100), 2.3)])
+@tk(45, 0, 49, 1, 'XW', XWL, [(45, 0, SIDE(.2, 1.15, 1050), 2.4), (46, .5, SIDE(.35, 1.2, 1120), 2.2), (47, .3, look_at(1.5, 1.3, .9, -.6, 1.1, 2.9, 850), 2.8), (49, 1, SIDE(.3, 1.2, 1100), 2.3)])
 def _(c):
     f = c.T; lamp(c); stool(c, *KA)
     sitbed(c, eyes='open', mouth=say(c, (46, 0, 1)), armR=-1.6*has(c, 46, 0, .6), eR=-.3, handR=people.fing(1) if has(c, 46, 0, .6) else None, look=(3, 0))
@@ -251,11 +251,11 @@ def _(c):
 def _(c):
     f = c.T; lamp(c, False); stool(c, *KA)
     sitbed(c, eyes='half' if has(c, 73, 0, 1) else 'open', mouth=say(c, (74, 0, 1)), armR=-2.6 if has(c, 73, .3, 1) or has(c, 74, .3, 1) else -.3, eR=-.1, look=(3, -3) if has(c, 74, .3, 1) else (3, 0))
-    M(c, 'wan', 1.0, .8, flip=True, eyes='open' if f < T(75) else 'wide', mouth=say(c, (76, 0, 1)), armR=-1.5*has(c, 72, .3, 1), eR=-.1, look=(-3, -4) if f > T(75) else (-3, 0), tilt=-.15*(f > T(75)))
+    M(c, 'wan', 1.2, 1.2, flip=True, eyes='open' if f < T(75) else 'wide', mouth=say(c, (76, 0, 1)), armR=-1.5*has(c, 72, .3, 1), eR=-.1, look=(-3, -4) if f > T(75) else (-3, 0), tilt=-.15*(f > T(75)))
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='happy' if f > T(76) else 'half', mouth='smile' if f > T(76) else 'flat', look=(3, 0))
     chain(c, (-1.0, .5, 2.6), (KA[0]+.05, .06, KA[1]), .1); bar(c, 100, KA[0], KA[1], 1.95)
 # ===== 26 太阳一出来，锁开了 =====
-@tk(77, 0, 77, 1, 'XW', XWDAWN, [(77, 0, look_at(-.3, .55, .4, -.35, .2, 2.2, 950), 1.8), (77, 1, look_at(-.3, .52, .5, -.35, .2, 2.2, 1000), 1.7)])
+@tk(77, 0, 77, 1, 'XW', XWDAWN, [(77, 0, look_at(-.2, .35, 1.25, -.3, .1, 2.15, 1000), .95), (77, 1, look_at(-.2, .34, 1.3, -.3, .1, 2.15, 1050), .9)])
 def _(c):
     f = c.T; lamp(c, False); stool(c, *KA); sitbed(c, eyes='open', look=(2, 2))
     M(c, 'shen', KA[0], KA[1], chair=True, eyes='half', look=(-1, 2), mouth='flat')
