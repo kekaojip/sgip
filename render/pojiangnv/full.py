@@ -80,7 +80,7 @@ sh('养毛',tk(mk(chieff,2),mk(chieff,1),7.),'第二天他跟大伙说  都别�
 sh('狗没了',[Layer(collars)],'黑狗杀完了杀黄狗|家家都听他的',(420,620,1.3),(1180,640,1.3),tail=.4,**DY); fx('狗没了',.8,'drag',.4,v=.14); fx('狗没了',0,'wind',5.,v=.2)
 # ===== 八 =====
 fl=lambda t:dict(y=3*np.sin(t*7),x=2*np.sin(t*11))
-sh('来抓我',[Layer(night,.6),Layer(mob,1,lambda t:dict(s=.62+.09*t,y=-4*abs(np.sin(t*4)),px=800,py=700))],'奶奶偷了钥匙  从柴房跑出去|带着全村人来抓我',(800,480,1.),(800,520,1.12),fade=(.4,0),shake=lambda t:1.4,**WD); fx('来抓我',0,'crowd',7.5,v=.36); fx('来抓我',0,'fire',7.5,v=.16); fx('来抓我',.3,'hoofs',7.,5,v=.22); fx('来抓我',.2,'latch',v=.2)
+sh('来抓我',[Layer(night,.6),Layer(mk(mob,dx=-115),1,lambda t:dict(s=.62+.09*t,x=115,y=-4*abs(np.sin(t*4)),px=685,py=700))],'奶奶偷了钥匙  从柴房跑出去|带着全村人来抓我',(800,480,1.),(800,520,1.12),fade=(.4,0),shake=lambda t:1.4,**WD); fx('来抓我',0,'crowd',7.5,v=.36); fx('来抓我',0,'fire',7.5,v=.16); fx('来抓我',.3,'hoofs',7.,5,v=.22); fx('来抓我',.2,'latch',v=.2)
 sh('地窖',[Layer(cellup),Layer(cellw,1,lambda t:dict(y=8*np.sin(t))),Layer(hatch_l,1,lambda t:dict(y=-560*(1-seg(t,3.7,4.5))),show=aft(3.7))],'牧秀把我塞进地窖|自己站在院子里等',(800,450,1.),(800,400,1.15),tail=1.2,light=(800,400,700,520,.3,1.03)); fx('地窖',0,'crowd',5.4,v=.12); fx('地窖',3.7,'creak',.7,v=.36); fx('地窖',4.45,'latch',v=.6)
 sh('绑走',[Layer(night,.6),Layer(mob,.9,fl),Layer(post)],'村长说她就是羊王|绑走  晚上烧',(800,470,1.),(800,430,1.32),tail=.5,**WD); fx('绑走',0,'crowd',5.,v=.42); fx('绑走',0,'fire',5.,v=.24)
 sh('再搜搜',[Layer(bg,.6),Layer(tree,.8),Layer(closedh),Layer(grann,1,lambda t:dict(rot=1.4*np.sin(t*8),px=930,py=770))],'人一下都走光了|奶奶还在院里喊|说再搜搜  那孩子肯定在',(800,460,1.),(900,540,1.25),**WD); fx('再搜搜',0,'crowd',2.4,v=.12); fx('再搜搜',0,'wind',7.,v=.18)
