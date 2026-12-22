@@ -1,1 +1,1 @@
-{"name": "xingzhe", "dir": "render/xingzhe", "cmd": "python3 seg.py {a} {b} {o}", "from": 0, "to": 250, "parts": 18, "clean": false, "env": {}}
+{"name": "zhayan", "dir": "render/zhayan", "cmd": "python3 ani.py seg {a} {b} {o}", "from": 0, "to": 585, "parts": 18, "clean": false, "env": {}}
