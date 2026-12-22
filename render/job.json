@@ -1,1 +1,1 @@
-{"name":"jie95","dir":"render/jie95","cmd":"python3 st375.py {a} {b} {o}.mp4","from":0,"to":225,"parts":18,"clean":false,"env":{"NOSUB":"1"}}
+{"name":"pojiangnv","dir":"render/pojiangnv","cmd":"python3 full.py seg {a} {b} {o}","from":0,"to":10900,"parts":18,"clean":false,"env":{}}
