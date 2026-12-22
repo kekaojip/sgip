@@ -1,1 +1,1 @@
-{"name": "zhayan", "dir": "render/zhayan", "cmd": "python3 ani.py seg {a} {b} {o}", "from": 0, "to": 585, "parts": 18, "clean": false, "env": {}}
+{"name": "huorou", "dir": "render/huorou", "cmd": "python3 film.py {a} {b} {o}.mp4", "from": 0, "to": 225, "parts": 18, "clean": false, "env": {}}
