@@ -121,7 +121,13 @@ sh('红绳',[Layer(mk(lambda im:(ewef(im,red=False),ropef(im))),show=lambda t:no
 P=film.P
 FPS=24; CUM=[0]
 SPEED=1.16   # 整体语速；配音到了改成每镜各自的 s.k
-for s in P: s.k=SPEED; s.real=s.dur/s.k; CUM.append(CUM[-1]+s.real)
+import os,json
+TM=json.load(open('timing.json')) if os.path.exists('timing.json') and not os.environ.get('NOVO') else None   # 有配音时间表就按它走
+for i,s in enumerate(P):
+    s.k=SPEED; s.real=s.dur/s.k; s.A=np.array([[0,0],[s.real,s.dur]])
+    if TM: assert TM['shots'][i][0]==s.name; s.A=np.array(TM['shots'][i][2]); s.real=s.A[-1,0]; s.k=s.dur/s.real
+    s.loc=(lambda r,s=s:float(np.interp(r,s.A[:,0],s.A[:,1]))); s.at=(lambda t,s=s:float(np.interp(t,s.A[:,1],s.A[:,0]))+max(0,t-s.dur)/s.k)
+    CUM.append(CUM[-1]+s.real)
 TOTAL=round(CUM[-1]*FPS)
 def seg_render(a,b,out):
     cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{OW}x{OH}','-r',str(FPS),'-i','-','-vf','hqdn3d=2:1.5:3:3','-c:v','libx264','-preset','medium','-crf','22','-g','48','-pix_fmt','yuv420p',out+'.mp4']
@@ -130,7 +136,7 @@ def seg_render(a,b,out):
         x,y=round(CUM[i]*FPS),round(CUM[i+1]*FPS)
         if y<=a or x>=b: continue
         s.build()
-        for n in range(max(a,x),min(b,y)): p.stdin.write(s.frame(min((n-x)/FPS*s.k,s.dur),FPS,n-x).tobytes())
+        for n in range(max(a,x),min(b,y)): p.stdin.write(s.frame(min(s.loc((n-x)/FPS),s.dur),FPS,n-x).tobytes())
         s.free()
     p.stdin.close(); assert p.wait()==0
 import subprocess

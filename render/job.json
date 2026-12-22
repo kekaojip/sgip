@@ -1,1 +1,1 @@
-{"name":"pojiangnv","dir":"render/pojiangnv","cmd":"python3 full.py seg {a} {b} {o}","from":0,"to":10900,"parts":18,"clean":false,"env":{}}
+{"name":"pojiangnv","dir":"render/pojiangnv","cmd":"python3 full.py seg {a} {b} {o}","from":0,"to":8212,"parts":18,"clean":false,"env":{}}

@@ -26,13 +26,16 @@ fx('直立',0,'wind',5.6,v=.22); fx('直立',.3,'creak',1.5,v=.15); fx('直立',
 fx('奶奶',0,'wind',7.6,v=.12); fx('奶奶',D['奶奶']-1.05,'wood',1.5,v=.5,r=(2.8,.5))
 IX={s.name:i for i,s in enumerate(P)}; assert len(IX)==len(P)
 TOT=CUM[-1]; E=[]
+FIT=('scratch','whet','drag','pour','heart','rustle','creak')   # 跟着画面长短走的声音
 for n,at,k,a,v,r,p in ev:
-    s=P[IX[n]]; o=at/s.k; a=list(a)
-    if k in LONG: a[0]=max(.5,min(a[0]/s.k,s.real-o+.35)) if a else None
-    if s.fade[1] and k in LONG: a[0]=max(.5,s.real-o)
+    s=P[IX[n]]; o=s.at(at); a=list(a)
+    if k in LONG and a:
+        a[0]=max(.5,s.real-o if s.fade[1] else min(s.at(at+a[0])-o,s.real-o+.35))
+    elif k in FIT and a: a[0]=max(.3,min(s.at(at+a[0])-o,s.real-o+.25))
     E.append((CUM[IX[n]]+o,space(F[k](*a),r[0],r[1],p),v))
 # 空气底噪：很轻，免得特写时像断音
 for i in range(int(TOT//28)+1): E.append((i*28-(1.2 if i else 0),space(norm(band(nz(int(30*SR)),70,340,2)*env(int(30*SR),1.6,1.6)),1.2,.3),.035))
-at=lambda n,o:CUM[IX[n]]+o/P[IX[n]].k
-mixdown(TOT,E,sys.argv[1],cuts=[(at('巴掌',1.2),at('巴掌',1.47)),(at('直立',0)-.18,at('直立',.05)),(at('奶奶也是',1.2),at('奶奶也是',1.46)),(at('不响了',1.),at('不响了',P[IX['不响了']].dur))])
+at=lambda n,o:CUM[IX[n]]+P[IX[n]].at(o)
+VO=sys.argv[2] if len(sys.argv)>2 else None
+mixdown(TOT,E,sys.argv[1],voice=VO,duck=.72,cuts=[(at('巴掌',1.2),at('巴掌',1.47)),(at('直立',0)-.18,at('直立',.05)),(at('奶奶也是',1.2),at('奶奶也是',1.46)),(at('不响了',1.),at('不响了',P[IX['不响了']].dur))])
 print(len(E),'个声音',round(TOT,1),'秒')
