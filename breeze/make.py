@@ -14,7 +14,9 @@ def call(path, body, raw=False):
             if k == 3: sys.exit(f'连不上 {e.reason}')
         time.sleep(float(os.environ.get('WAIT', 4)) * (k + 1))
 log = {}
-if J['mode'] == 'design':
+if J['mode'] == 'list':
+    log['mine'] = [{k: v.get(k) for k in ('voice_id', 'name', 'origin', 'description', 'created_at_unix')} for v in json.loads(urllib.request.urlopen(urllib.request.Request(B + '/v1/voices?voice_type=personal', headers={'xi-api-key': K}), timeout=60).read())['voices']]
+elif J['mode'] == 'design':
     for w, v in J['voices'].items():
         r = call('/v1/voice-previews/design', dict(voice_description=v['desc'], text=v['text'], guidance_scale=v.get('g', 3.), preview_count=3))
         for i, p in enumerate(r['previews'], 1): open(f'{O}/{w}{i}.audio', 'wb').write(base64.b64decode(p['audio_base_64'])); log[f'{w}{i}'] = p['generated_voice_id']
