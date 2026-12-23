@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+"""《这段我看过》的人和道具：穿越者（现代衣服、短发）、窗口大姐、卖板凳的大妈、韩立、大厅窗口、号纸、长队、风油精"""
+import math,numpy as np,cv2
+import people,soft
+from leng import *
+from leng import _svg,_big,_svgn
+C=people.CAST
+def _c(n,cloth,light,hair='#2b2a30',cut='luan',top='hood',**k): C[n]=dict(dict(cloth='#4a5264',light='#5c6478',belt='#3f4656',tie=hair,hair=hair,cut=cut,top=top,c1=cloth,c2=light),**k)
+_c('ni','#6f86a8','#8fa5c4')                                   # 你：灰蓝卫衣，乱短发
+_c('cy1','#d9704a','#ee946c',top='tee',cut='mao',cap='#3a5f9a'); _c('cy2','#5f8f5a','#7fae78',top='gezi',cut='ping',glass=1); _c('cy3','#e39ab0','#f3bccb',cut='wei',hair='#4a3028')
+_c('cy4','#3a4258','#525b76',top='xifu',cut='ping'); _c('cy5','#e8c95a','#f4dd86',top='shui',cut='luan',hair='#3a322c'); _c('cy6','#8a6fb0','#a98fcb',cut='wei',hair='#2a2630',glass=1)
+_c('dajie','#34507c','#4a6a9a',top='zhifu',cut='juan',hair='#5a3a2c',glass=1); _c('dama','#b5523f','#d0735c',top='weiqun',cut='jin',hair='#6b625a')
+C['hanli']=dict(cloth='#3f6f86',light='#5d8da2',belt='#26404e',hair='#25262b',tie='#26404e',tan=.34)
+QUE=('cy1','cy2','cy3','cy4','cy5','cy6')
+_bun=soft.bun
+def bun(P,O,c,ink,k,st):
+    if st==1 and c.get('tan'): O(0,0,41,40,'#b07c48',op=c['tan'])
+    cut=c.get('cut')
+    if not cut: return _bun(P,O,c,ink,k,st)
+    h=c['hair']; x=3.5*k
+    if st==0:
+        if cut=='juan': [O(38*math.cos(a)+x*0,-10+33*math.sin(a),17,16,h) for a in np.linspace(math.pi*.92,math.pi*2.08,9)]; O(-40,8,13,14,h); O(40,8,13,14,h)
+        if cut=='wei': P('M-30 -22C-62 -30 -66 6 -52 34C-46 20 -40 10 -34 2Z',h); O(-38,-14,5,8,'#e2604a')
+        if cut in('luan','ping'): O(-1,-6,42.5,38,h)
+        if cut=='luan': P('M-24 -36L-30 -56L-12 -46L-6 -66L4 -49L18 -63L18 -44L34 -50L30 -28Z',h)
+        return
+    # 前面的头发：顺着头顶一整片，刘海各不一样
+    base='M-41 6C-48 -46 -18 -52 2 -51C34 -50 47 -24 40 6'
+    fr=dict(luan=f'L36 -8L{27+x} -17L{20+x} -7L{10+x} -20L{0+x} -8L{-11+x} -20L{-20+x} -7L{-29+x} -16L-36 -2Z',ping=f'C38 -12 30 -20 {x} -21C-28 -20 -36 -12 -41 6Z',wei=f'C36 -18 22 -24 {6+x} -25C-6 -14 -24 -8 -37 -4Z',juan=f'C38 -14 26 -22 {8+x} -24C{-6+x} -12 -26 -8 -38 0Z',mao=f'L37 -12Q0 -22 -37 -12Z',jin='L38 -14Q0 -26 -38 -14Z')[cut]
+    P(base+fr,h)
+    if cut=='luan': P('M-12 -48L-20 -62L-3 -52L4 -65L12 -50L25 -58L24 -44Z',h); P('M-26 -34Q-12 -46 6 -44',None,'#8f959f',1.4,.55)
+    if cut=='ping': P('M-27 -34Q-10 -47 14 -43',None,'#8f959f',1.4,.5)
+    if cut=='juan': [O(-30+i*12,-36-9*math.sin((i+.6)/6*math.pi),11,10,h) for i in range(6)]; [P(f'M{-32+i*12} {-38-9*math.sin((i+.6)/6*math.pi):.0f}q5 -6 10 0',None,'#a06a4c',1.5,.8) for i in range(6)]
+    if cut=='wei': P('M-24 -36Q-8 -47 12 -44',None,'#a58a78',1.4,.6)
+    if cut=='mao': f=c['cap']; P('M-42 -12C-46 -50 -16 -56 0 -56C28 -56 46 -40 42 -12Q0 -24 -42 -12Z',f); P(f'M{-6+x} -19Q{30+x} -26 {52+x} -8Q{30+x} -12 {2+x} -11Z','#2c4a7c'); P('M-28 -36Q-14 -50 4 -50',None,'#8fb0dc',2,.7)
+    if cut=='jin': f='#d8b44a'; P('M-43 0C-48 -48 -18 -56 0 -56C30 -56 48 -34 43 0C40 -16 24 -27 0 -27S-40 -16 -43 0Z',f); [O(-26+i*13,-41-6*math.sin((i+.5)/5*math.pi),2.6,2.6,'#fff6dc',op=.9) for i in range(5)]; P('M-40 -4L-58 6L-48 12Z',f); P('M-41 0L-52 22L-42 16Z','#b8943a')
+    if c.get('glass'): [O(n*15.4+x*1.1,4,10.5,10,None,'#2a2c34',2) for n in(-1,1)]; P(f'M{-5+x*1.1} 3h10',None,'#2a2c34',2)
+soft.bun=bun
+def dress(who):
+    c=C[who]; a,b,t=c['c1'],c['c2'],c['top']
+    def f(P,O,ink,G,E): # 盖在长衫上的现代上衣
+        B='M-20 -99Q0 -108 18 -98Q25 -74 23 -46Q0 -40 -23 -46Q-25 -76 -20 -99Z'; P(B,a); P('M-20 -99Q0 -108 18 -98Q22 -86 22 -74Q0 -92 -19 -62Q-24 -78 -20 -99Z',b,op=.75)
+        if t=='hood': P('M-19 -99Q-2 -84 17 -98Q10 -76 -2 -78Q-14 -78 -19 -99Z',b); P('M-7 -84v13M5 -84v13',None,'#f4f1e8',1.8); P('M-14 -62h26l4 13h-34Z',b); P('M-23 -49Q0 -43 23 -49V-44Q0 -38 -23 -44Z',b)
+        if t=='tee': [P(f'M-23 {y}Q0 {y+6} 23 {y}',None,'#fbf3e4',4.5) for y in(-84,-70,-56)]
+        if t=='gezi': [P(f'M{x_} -99V-45',None,'#dfe8d2',2,.8) for x_ in(-14,-4,6,15)]; [P(f'M-23 {y}Q0 {y+5} 23 {y}',None,'#2f4a3a',2.4,.8) for y in(-88,-74,-60)]; P('M-8 -101L0 -88L8 -101Z','#fbf7ee')
+        if t=='xifu': P('M-9 -102L0 -66L9 -102Z','#fbf7ee'); P('M-3 -96L3 -96L4 -74L0 -68L-4 -74Z','#c8453a'); P('M-9 -102L-16 -90L0 -62L16 -90L9 -102L0 -68Z',b)
+        if t=='shui': [O(x_,y,3,3,'#fffaf0',op=.95) for x_,y in((-14,-86),(-3,-76),(10,-88),(14,-68),(-12,-62),(2,-56),(-18,-72))]; P('M0 -100V-45',None,'#c9a63a',1.6)
+        if t=='zhifu': P('M-10 -102L0 -88L10 -102L6 -80L0 -84L-6 -80Z','#e8534a'); P('M0 -84V-45',None,'#223a5c',1.6); P('M7 -76h10v5h-10Z','#e8c65a')
+        if t=='weiqun': P('M-14 -86H12L17 -44H-19Z','#f0e6d0'); P('M-14 -86L-17 -100M12 -86L15 -99',None,'#f0e6d0',3); P('M-9 -66h16v12h-16Z','#dcc79c')
+    return f
+for w in ('ni','dajie','dama')+QUE: people.LOOK[w]=dict(beltItems=dress(w))
+def slip(n): # 手里的号纸
+    def f(P,O,ink,G,E): P('M-13 34L14 36L12 66L-14 64Z','#fffdf4'); P('M-13 34L14 36L13.6 42L-13.4 40Z','#e2503e'); P('M-7 48l13 .8M-8 55l15 .9',None,'#5a6474',3)
+    return people._n(f,'slip'+str(n))
+def booth(led='3702'): # 办事窗口，1240x1300，玻璃镂空
+    T=lambda x,y,s,t,f='#fff',a='middle',w=700:f'<text x="{x}" y="{y}" font-family="Noto Sans CJK SC" font-weight="{w}" font-size="{s}" text-anchor="{a}" fill="{f}">{t}</text>'
+    d='<defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#eef3f2"/><stop offset="1" stop-color="#b9c8cf"/></linearGradient><linearGradient id="k" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe7ea"/><stop offset="1" stop-color="#8fa3b0"/></linearGradient><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".35" stop-color="#d8f0f4" stop-opacity=".10"/><stop offset="1" stop-color="#bfe0ea" stop-opacity=".22"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="14"/></filter></defs>'
+    p='<path fill-rule="evenodd" d="M40 60Q40 30 70 30H1170Q1200 30 1200 60V1300H40ZM190 330V850H1050V330Z" fill="url(#w)"/><path d="M1130 30H1170Q1200 30 1200 60V1300H1130Z" fill="#8fa3b0" opacity=".55"/><path d="M190 330H1050V352H214V850H190Z" fill="#6d818f"/><path d="M1050 330V850H1034V346Z" fill="#fff" opacity=".7"/><rect x="190" y="330" width="860" height="520" fill="url(#g)"/><path d="M300 340L430 340L250 700L214 700V520Z" fill="#fff" opacity=".20"/>'
+    p+=''.join(f'<circle cx="{620+x*26}" cy="{690+y*26}" r="7" fill="#4c6270"/>' for x in range(-2,3) for y in range(-1,2))+'<path d="M480 850Q480 790 540 790H700Q760 790 760 850Z" fill="#33424e"/>'
+    p+='<rect x="110" y="846" width="1020" height="70" rx="14" fill="#f6f4ee"/><path d="M110 892H1130V902Q1130 916 1116 916H124Q110 916 110 902Z" fill="#a9b6bd"/><rect x="130" y="916" width="980" height="384" fill="url(#k)"/><rect x="190" y="975" width="860" height="270" rx="16" fill="#fff" opacity=".28"/>'+T(620,1095,64,'穿越有风险','#3c5668')+T(620,1185,64,'下凡需谨慎','#3c5668')
+    p+='<rect x="210" y="86" width="820" height="200" rx="22" fill="#1c1416"/><rect x="226" y="102" width="788" height="168" rx="14" fill="#2c1012"/><g opacity=".6" filter="url(#b)">'+T(620,218,92,f'请 {led} 号','#ff3a2a')+'</g>'+T(620,218,92,f'请 {led} 号','#ff6a4e')
+    p+='<g transform="translate(118 420)"><rect width="56" height="250" rx="8" fill="#e2503e"/>'+''.join(T(28,62+i*62,44,ch) for i,ch in enumerate('二号口'))+'</g>'
+    p+='<g transform="translate(850 760)"><rect x="0" y="60" width="96" height="34" rx="8" fill="#7a2f28"/><rect x="28" y="10" width="40" height="56" rx="14" fill="#b5483c"/><circle cx="48" cy="4" r="24" fill="#d9604e"/></g>'
+    return d+p
+def _st(q): q=q.copy(); a=q[...,3:]; q[...,:3]=np.where(a>0,q[...,:3]/np.maximum(a,1)*255,0); return np.clip(q,0,255).astype(np.uint8)
+def put_booth(c,x,z,h=4.2): c.w.bill(tex('booth',lambda:_st(_svg('booth',1240,1300,booth()))),x,z,h*1240/1300,h,c.cam,y=0,fl=1,L=(1.02,0),out=c.out)
+def inside(c,x,z,h=4.2): c.w.bill(tex('booin',lambda:_st(_svg('booin',900,560,'<defs><linearGradient id="q" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fb0ae"/><stop offset="1" stop-color="#4f6d74"/></linearGradient></defs><rect width="900" height="560" fill="url(#q)"/><rect x="60" y="50" width="250" height="330" rx="6" fill="#d8c9a4"/>'+''.join(f'<path d="M72 {90+i*52}H298" stroke="#a08a5c" stroke-width="5"/>' for i in range(6))+''.join(f'<rect x="{76+i*27%210}" y="{58+(i%6)*52}" width="20" height="30" fill="{("#c95a48","#4a7a9a","#e0b04a")[i%3]}"/>' for i in range(22))+'<circle cx="760" cy="120" r="62" fill="#fffaf0"/><circle cx="760" cy="120" r="62" fill="none" stroke="#39505a" stroke-width="10"/><path d="M760 120V78M760 120L792 138" stroke="#39505a" stroke-width="8" stroke-linecap="round"/>'))),x,z,h*.72,h*.44,c.cam,y=h*.33,fl=1,L=(1.0,0),out=c.out)
+def chairs(c,x,z,n=3,w=2.2): c.w.bill(tex('yizi',lambda:_st(_svg('yizi',900,420,''.join(f'<g transform="translate({30+i*290} 0)"><path d="M20 20Q130 0 240 20L228 190H32Z" fill="#4f8fc0"/><path d="M20 20Q130 0 240 20L238 44Q130 26 22 44Z" fill="#86bce2"/><path d="M10 200H250L262 250H-2Z" fill="#3f7aa8"/></g>' for i in range(3))+'<path d="M20 250H880V272H20Z" fill="#59656e"/><path d="M110 270H134V400H110ZM770 270H794V400H770Z" fill="#59656e"/>'))),x,z,w,w*420/900,c.cam,y=0,fl=1,L=(1.02,0),out=c.out)
+def oil(c,x,y,s,u=1.): # 风油精：绿玻璃、黄盖子、白标签，自己画的无牌子
+    b='<defs><linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#0f5a34"/><stop offset=".22" stop-color="#4fd18a"/><stop offset=".55" stop-color="#17874c"/><stop offset="1" stop-color="#0a4226"/></linearGradient><linearGradient id="y" x1="0" x2="1"><stop offset="0" stop-color="#c98a14"/><stop offset=".3" stop-color="#ffe27a"/><stop offset="1" stop-color="#b87a10"/></linearGradient></defs><ellipse cx="250" cy="760" rx="190" ry="26" fill="#000" opacity=".28"/><path d="M196 200H304V262Q400 290 400 372V690Q400 756 334 756H166Q100 756 100 690V372Q100 290 196 262Z" fill="url(#v)"/><path d="M118 420H382V690Q382 738 334 738H166Q118 738 118 690Z" fill="#0c6a3a" opacity=".55"/><path d="M134 340Q150 300 196 286" stroke="#d6ffe6" stroke-width="16" fill="none" stroke-linecap="round" opacity=".85"/><path d="M130 380V680" stroke="#c8ffe0" stroke-width="12" stroke-linecap="round" opacity=".6"/><rect x="168" y="56" width="164" height="150" rx="18" fill="url(#y)"/>'+''.join(f'<path d="M{182+i*17} 70V194" stroke="#a87010" stroke-width="4" opacity=".55"/>' for i in range(9))+'<rect x="152" y="430" width="196" height="222" rx="10" fill="#fdfbf0"/><rect x="152" y="430" width="196" height="50" rx="10" fill="#e2503e"/><text x="250" y="468" font-family="Noto Sans CJK SC" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">清凉</text><text x="250" y="560" font-family="Noto Serif CJK SC" font-weight="900" font-size="58" text-anchor="middle" fill="#14663a">风油精</text><path d="M190 600Q250 570 310 600Q250 640 190 600Z" fill="#2f9a5a"/>'
+    q=_svg('oil',500,800,b); im=cv2.warpAffine(q,np.float32([[s,0,x-250*s],[0,s,y-420*s]]),(1920,1080),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR)*u; c.post(lambda V:ov(V,im,0,0))

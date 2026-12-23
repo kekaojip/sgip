@@ -51,6 +51,8 @@ static Sf surf_(const Hit&H,V d,float px){const Inst&I=IN[H.inst];const Mesh&M=M
   float e=max(.05f,fp*.5f);float h0=wv(P.x,P.z,fp);N=nrm(V{-(wv(P.x+e,P.z,fp)-h0)/e,1.f,-(wv(P.x,P.z+e,fp)-h0)/e});a=V{.012f,.035f,.05f}+V{.03f,.06f,.07f}*ss(.05f,.30f,h0);S.f0=.025f;S.gl=-1;
  }else if(m==55){float g=fbm(P.x*2.3f,P.z*2.3f+P.y,4);a=a*(.6f+.7f*g)*(.75f+.5f*hsh(floorf(op.x*5.f),floorf(op.z*3.3f)));a=mix(a,V{.12f,.15f,.07f},.5f*ss(.52f,.7f,fbm(P.x*.8f+7,P.z*.8f,4)));S.f0=.045f;S.gl=40;  // 瓦
  }else if(m==56){float g=fbm(P.x*.4f,P.z*.4f,4),k=fbm(P.x*6,P.z*6,4);a=mix(V{.13f,.17f,.055f},V{.27f,.28f,.11f},ss(.3f,.65f,g))*(.55f+.95f*k);auto B=[&](float x,float z){return .05f*fbm(x*6,z*6,4)+.02f*fbm(x*30,z*30,2)*fd(.03f);};float e=.012f,b=B(P.x,P.z);N=nrm(N+V{-(B(P.x+e,P.z)-b)/e,0,-(B(P.x,P.z+e)-b)/e}*.7f);
+ }else if(m==58){ // 抛光地砖：八十厘米一块，细缝，能映出屋里的东西
+  float u=P.x/.8f,v=P.z/.8f;float fx=fabsf(u-floorf(u)-.5f)*.8f,fz=fabsf(v-floorf(v)-.5f)*.8f;float e=.4f-max(fx,fz);int i=floorf(u),j=floorf(v);a=a*(.93f+.09f*hsh(i+7,j+3))*(.95f+.10f*fbm(P.x*1.7f+i*3,P.z*1.7f+j*5,4));a=a*(1-.38f*ss(.006f,.002f,e)*fd(.02f));S.f0=.07f;S.gl=30;S.tr=0;S.em={0,0,0};
  }else if(m==57){auto f=[&](V p){return n3(p*180.f)*.5f+n3(p*42.f);};bump3(f,P,.004f,.0016f*fd(.02f));a=a*(.88f+.22f*n3(P*8)); // 布
  }
  S.a=a;S.N=N;return S;}
@@ -60,7 +62,7 @@ struct Rn{unsigned s;float operator()(){s=s*747796405u+2891336453u;unsigned w=((
 static bool occ(V p,V l,float t){Hit h;h.t=t;return isect(p,l,.002f,h,true);}
 static V direct(V P,V N,V d,const Sf&S,Rn&r,bool prim){V c{0,0,0};V X=nrm(cross(fabsf(Q.sun.y)<.95f?V{0,1,0}:V{1,0,0},Q.sun)),Y=cross(Q.sun,X);float q=Q.srad*sqrtf(r()),f=6.2832f*r();V l=nrm(Q.sun+X*(q*cosf(f))+Y*(q*sinf(f)));float nl=dot(N,l);if(S.tr>0)nl=nl>0?nl:-nl*S.tr*1.6f;
  if(nl>0&&lum(Q.sc)>0&&!occ(P,l,1500)){c=c+Q.sc*nl;}
- for(auto&K:LS){V o{r()*2-1,r()*2-1,r()*2-1};V p=K.p+nrm(o)*(K.r*r());V w=p-P;float d2=dot(w,w),dd=sqrtf(d2);w=w*(1/dd);float n=dot(N,w);if(S.tr>0)n=n>0?n:-n*S.tr;if(n<=0)continue;float k=n/(d2+K.r*K.r*.5f);if(k*lum(K.c)<.002f)continue;if(!occ(P,w,dd-K.r*1.05f))c=c+K.c*k;}
+ int nL=LS.size(),i0=0,i1=nL;float kL=1;if(!prim&&nL>4){i0=min(nL-1,(int)(r()*nL));i1=i0+1;kL=nL;}for(int iL=i0;iL<i1;iL++){auto&K=LS[iL];V o{r()*2-1,r()*2-1,r()*2-1};V p=K.p+nrm(o)*(K.r*r());V w=p-P;float d2=dot(w,w),dd=sqrtf(d2);w=w*(1/dd);float n=dot(N,w);if(S.tr>0)n=n>0?n:-n*S.tr;if(n<=0)continue;float k=n/(d2+K.r*K.r*.5f);if(k*lum(K.c)<.002f)continue;if(!occ(P,w,dd-K.r*1.05f))c=c+K.c*(k*kL);}
  return c;}
 static V spec(V P,V N,V d,const Sf&S){V c{0,0,0};if(S.f0<=0||S.gl<=0)return c;float F=S.f0+(1-S.f0)*powf(cl(1+dot(d,N)),5.f)*.6f;V h=nrm(Q.sun-d);if(lum(Q.sc)>0&&dot(N,Q.sun)>0&&!occ(P,Q.sun,1500))c=c+Q.sc*(powf(cl(dot(N,h)),S.gl)*F*(S.gl+8)*.04f);for(auto&K:LS){V w=K.p-P;float d2=dot(w,w);w=w*(1/sqrtf(d2));V g=nrm(w-d);if(dot(N,w)>0)c=c+K.c*(powf(cl(dot(N,g)),S.gl)*F*(S.gl+8)*.04f*cl(dot(N,w))/d2);}V r=d-N*(2*dot(d,N));Hit R;R.t=1e6f;R.inst=-1;if(S.gl>=40&&!hitf(P,r,.003f,R))c=c+skq(r,false)*(F*.6f);return c;}
 // a=反照率*透过率, i=落在面上的光, s=其他(天、雾、高光、发光)
@@ -71,6 +73,7 @@ static void path(V o,V d,float px,Rn&r,V&A,V&Ii,V&Sc,V&Nn,float&dep){A={0,0,0};I
  if(!hit){Sc=Sc+skq(d)*T;return;}
  V hz=mix(Q.fog,skq(nrm(V{d.x,max(.02f,d.y*.6f),d.z}),false),.55f);Sc=Sc+hz*(T*fz);T*=1-fz;Sf S=surf_(H,d,px);Nn=S.N;V P=o+d*H.t;P=P+S.N*(.004f+H.t*.0004f);if(S.gl<0){ // 水
   V R=d-S.N*(2*dot(d,S.N));R.y=fabsf(R.y)+.01f;R=nrm(R);float F=S.f0+(1-S.f0)*powf(cl(1+dot(d,S.N)),5.f);Hit h;h.t=1e6f;h.inst=-1;V c=hitf(P,R,.02f,h)?V{.02f,.025f,.03f}:skq(R,false);for(auto&K:LS){V w=K.p-P;float d2=dot(w,w);w=nrm(w);c=c+K.c*(powf(cl(dot(R,w)),90.f)*1.6f/(1+d2*.05f));}Sc=Sc+(S.a*lum(Q.hor)*2.f+c*F)*T;return;}
+ if(MS[IN[H.inst].m].mat==58){V R=d-S.N*(2*dot(d,S.N));R=nrm(R+V{r()-.5f,0,r()-.5f}*.05f);float F=.085f+.62f*powf(cl(1+dot(d,S.N)),4.f);Hit h;h.t=1e6f;h.inst=-1;V c=skq(R,false);if(hitf(P,R,.003f,h)){Sf q=surf_(h,R,.004f);V hp=P+R*h.t+q.N*.004f;c=clampv(q.em,2.5f)+q.a*(direct(hp,q.N,R,q,r,false)+skq(q.N,false)*(.5f*Q.amb));}Sc=Sc+clampv(c,2.5f)*(F*T);}
  A=S.a*T;Sc=Sc+(S.em+clampv(spec(P,S.N,d,S),2.f))*T;Ii=direct(P,S.N,d,S,r,true);V th{1,1,1};V p=P,n=S.N;float tr=S.tr;
  for(int b=0;b<3;b++){V X=nrm(cross(fabsf(n.y)<.9f?V{0,1,0}:V{1,0,0},n)),Y=cross(n,X);float u=r(),f=6.2832f*r(),q=sqrtf(u);V l=nrm(X*(q*cosf(f))+Y*(q*sinf(f))+n*sqrtf(1-u));if(tr>0&&r()<tr*.6f)l=l*-1;Hit h;h.t=1e6f;h.inst=-1;if(!hitf(p,l,.002f,h)){Ii=Ii+th*skq(l,false)*Q.amb;break;}
   if(l.y<0&&Q.cden>0){float tc=(Q.ctop-p.y)/l.y;if(tc>0&&tc<h.t){Ii=Ii+th*(Q.fog*.8f);break;}}

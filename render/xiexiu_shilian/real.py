@@ -133,15 +133,17 @@ def mood(c):
             for j in range(8):
                 a=j*.7854-t*.35;p0,k=J(2.48*math.cos(a),1.9+2.48*math.sin(a),9.2);b=a+t*.2;F_.glow(*p0,k*.18,(210,245,150),.5*q);[F_.rib([p0+k*.085*np.array([math.cos(b+u),math.sin(b+u)]),p0+k*.085*np.array([math.cos(b+u+2.4)*.3,math.sin(b+u+2.4)*.3]),p0+k*.085*np.array([math.cos(b+u+3.1),math.sin(b+u+3.1)])],k*.022,(245,255,230),.95*q,False,ta=.2,tb=.2) for u in(0,1.57)]
     c.F(g)
+SETLIT={} # 新场景用哪套光，changjing.py 往里加
+SHOPX={}
 def install(film):
     S0={}
     def bld(k):
         def f():
-            s=R3.LITS[{'TJ':'TJ','PK':'PK','QJ':'QJ','HAI':'SEA','HSH':'HSN','CKD':'CKD','GK':'DAY','CJG':'CJL','CJY':'CJN','DG':'DGL','KZ':'KZL'}[k]][0][:3];w=World(sun=tuple(s) if s[1]<.95 else (-.25,.9,-.35));w.flat=True
+            s=R3.LITS[{'TJ':'TJ','PK':'PK','QJ':'QJ','HAI':'SEA','HSH':'HSN','CKD':'CKD','GK':'DAY','CJG':'CJL','CJY':'CJN','DG':'DGL','KZ':'KZL',**SETLIT}[k]][0][:3];w=World(sun=tuple(s) if s[1]<.95 else (-.25,.9,-.35));w.flat=True
             return w,film.things_()
         return f
     lib6.SETS6={k:(bld(k),lambda w,S,c:[]) for k in R3.SC};r0=lib6.raw
     def raw(i,t):
         if not isinstance(getattr(kit,'V',None),RView): kit.V=RView()
-        s=film.SH[i];li=s['li'];world.SHOP[0]=dict(TJ=.66,PK=.66,DAY=.66,QJ=.64,CKD=.66,HSN=.55,QJN=.22,TJN=.28,SEA=.24).get('TJN' if li is film.TJN else NAME[id(li)],.16);cur.update(set=s['set'],lit='TJN' if li is film.TJN else NAME[id(li)],T=t);kit.V.t0=s['t0'];return r0(i,t)
+        s=film.SH[i];li=s['li'];world.SHOP[0]=dict(TJ=.66,PK=.66,DAY=.66,QJ=.64,CKD=.66,HSN=.55,QJN=.22,TJN=.28,SEA=.24,**SHOPX).get('TJN' if li is film.TJN else NAME[id(li)],.16);cur.update(set=s['set'],lit='TJN' if li is film.TJN else NAME[id(li)],T=t);kit.V.t0=s['t0'];return r0(i,t)
     lib6.raw=raw;lib6.huaye=lambda *a:None

@@ -1,1 +1,1 @@
-{"name": "he1", "dir": "render/xiexiu_shilian", "cmd": "bash seg.sh film_he.py {a} {b} {o}", "from": 0, "to": 705, "parts": 18, "clean": false, "env": {"SPP": "16", "BGS": "1", "BEATS": "b_he.json", "STORY": "s_he.json"}}
+{"name": "kg1tu", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_kg.py {a} {o}", "from": 0, "to": 4, "parts": 4, "clean": false, "env": {"SPP": "24", "BGS": "1", "BEATS": "b_kg.json", "STORY": "s_kg.json", "AT": "2 6 10 14"}}

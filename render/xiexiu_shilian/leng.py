@@ -182,7 +182,7 @@ def stamp(s):
 
 def _svg(k,w,h,body,sc=1.):
     if k not in _big:
-        q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert','-z',str(sc)],input=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'+body+'</svg>').encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; _big[k]=q
+        q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert','-z',str(sc)],input=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'+body+'</svg>').encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q=q if q.shape[2]==4 else np.dstack([q,np.full(q.shape[:2],255,np.float32)]); q[...,:3]*=q[...,3:]/255; _big[k]=q
     return _big[k]
 _W='#cfe4f5'
 def _ln(d,w=4,f='none',o=1,dash=''): return f'<path d="{d}" stroke="{_W}" stroke-width="{w}" fill="{f}" opacity="{o}" stroke-linecap="round" stroke-linejoin="round"'+(f' stroke-dasharray="{dash}"' if dash else '')+'/>'
