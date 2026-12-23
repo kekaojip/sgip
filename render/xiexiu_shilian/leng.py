@@ -314,6 +314,42 @@ def porridge(c,x,y,s,crew=(),rot=0.,oar=0.,a=1.,steam=1.,sil=0.,shade=0.): # 会
 def ov2(cv,q): a=1-q[...,3:]/255; cv*=a; cv+=q
 def _svgn(w,h,body): # 不进缓存的 _svg，给每帧都变的东西用
     q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert'],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{body}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; return q
+# ---------- 吐槽大脸：后面那个人一本正经，受不了的人从镜头前面顶进来，嘴掉出脸外 ----------
+_TR=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=.2,eR=-.3,sL=.1,eL=-.3,iR=.1,iL=-.1,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
+def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0~1。kind: hou 吼 / ku 哭着吼 / wu 无语
+    # 他说过第一版「很恐怖」：尖牙、发黑的脸、皱纹、血红大嘴都不许再有。脸要干净明亮，头保持圆的。
+    K='#3a2c2c'; P=[]; p=lambda d,f='none',w=0,k=K,op=1,x='':P.append(f'<path d="{d}" fill="{f}" stroke="{k if w else 'none'}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{op}" {x}/>')
+    e=lambda x,y,a,b,f,w=0,k=K,op=1,r=0:P.append(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f}" stroke="{k if w else 'none'}" stroke-width="{w}" opacity="{op}" transform="rotate({r} {x} {y})"/>')
+    if kind=='wu':
+        for x,a in ((-24,25),(48,23)): P.append(f'<clipPath id="w{a}"><path d="M{x-a-4} -8H{x+a+4}V40H{x-a-4}Z"/></clipPath><g clip-path="url(#w{a})">'); e(x,2,a,22,'#ffffff',4); e(x+5,2,6,7,K); P.append('</g>'); p(f'M{x-a-3} -8H{x+a+3}',w=6)
+        p('M-46 -26L-6 -28M30 -29L70 -24',w=5); p('M-2 48Q14 40 26 47T50 45',w=5)
+        p('M84 -52Q66 -26 74 -14Q86 -6 94 -18Q96 -34 84 -52Z','#bfe8f8',2.4,'#6fb2d2'); return ''.join(P)
+    for x,a,b,r in ((-26,27,22,-6),(50,24,20,6)): e(x,-10,a,b,'#ffffff',4,r=r)
+    p('M-58 -40Q-34 -50 -10 -34M34 -36Q58 -52 80 -36',w=6)
+    y1=(46 if kind!='lou' else 74)+(34 if kind!='lou' else 40)*o; M=f'M-20 26Q16 14 54 22Q64 24 62 34L56 {y1-8:.0f}Q54 {y1+4:.0f} 40 {y1+4:.0f}H2Q-12 {y1+4:.0f} -15 {y1-8:.0f}L-28 38Q-30 28 -20 26Z'
+    if kind=='lou': p(f'M-60 40Q-46 {y1+20:.0f} 18 {y1+22:.0f}Q74 {y1+20:.0f} 82 40Z','#f6e2d0')
+    P.append(f'<clipPath id="mo"><path d="{M}"/></clipPath><g clip-path="url(#mo)">'); p(M,'#a8443f'); e(18,y1+4,30,(y1-26)*.42,'#f7a6a0'); p('M-40 10H76V33Q18 26 -40 38Z','#ffffff'); P.append('</g>'); p(M,w=4)
+    if kind=='ku': [(p(f'M{x-8} 8Q{x-14} 50 {x-11+d} 86Q{x-12+d} 104 {x+d} 104Q{x+12+d} 104 {x+11+d} 86Q{x+8} 50 {x+8} 8Z','#bfe8f8',2.2,'#7fc0dc'),p(f'M{x} 22Q{x-3} 60 {x+d} 92',w=3,k='#ffffff')) for x,d in ((-38,-4),(64,4))]
+    else: p('M-86 -62Q-104 -36 -96 -24Q-84 -16 -76 -28Q-74 -44 -86 -62Z','#bfe8f8',2.4,'#6fb2d2')
+    return ''.join(P)
+def _tucao(who,lv,cry,rig,kw): # cry 这里是 kind
+    k=('tc',who,lv,cry,str(rig),str(kw))
+    if k not in _big:
+        sc=3.4; q=dict(people.LOOK.get(who,{}),eyes='none',mouth='none',**kw); q['rig']=dict(_TR,**(rig or {})); t=soft.image(who,q,0,0,1.,0,((.45,.55,.70),(.70,.72,.75),(.20,.23,.25),(.06,.06,.06)),sc).astype(np.float32); R=41*300/185*sc; cx,cy=230*sc,(366-135*300/185)*sc
+        w,h=t.shape[1],t.shape[0]; e=_svgn(w,h,f'<g transform="translate({cx+R*.035:.1f} {cy:.1f}) scale({R/100:.4f})">{_tface(lv/4,cry)}</g>'); _big[k]=(t*(1-e[...,3:]/255)+e,cx,cy,R)
+    return _big[k]
+def tucao(c,who,t0,x=1480,y=430,r=330,tilt=-9,left=True,kind='hou',say=None,rig=None,**kw): # 头心 (x,y)，头半径 r 像素；left 朝左吼。say(秒)→嘴张多大 0~1；说完会自己抖
+    u=c.T-t0
+    if u<0: return
+    o=say(u) if say else (.78+.22*math.sin(u*23)); im,cx,cy,R=_tucao(who,int(round(max(0,min(1,o))*4)),kind,rig,kw); s=r/R; k=min(1,u/.16); inn=(1-k)**2*900-34*math.sin(min(1,max(0,(u-.16)/.22))*math.pi); d=1 if left else -1
+    a=math.radians(tilt*d+1.3*math.sin(u*31)); C_,S_=math.cos(a)*s,math.sin(a)*s; X=x+d*inn+5*math.sin(u*47); Y=y+.35*max(0,inn)+4*math.sin(u*39); A=np.float32([[-C_*d if left else C_,-S_,0],[-S_ if left else S_,C_,0]]) if left else np.float32([[C_,-S_,0],[S_,C_,0]])
+    A[0,2]=X-A[0,0]*cx-A[0,1]*cy; A[1,2]=Y-A[1,0]*cx-A[1,1]*cy; c.post(lambda V:ov(V,cv2.warpAffine(im,A,(1920,1080),flags=cv2.INTER_AREA),0,0))
+def shine(c,x,y,rx,ry,t0=0.,n=7,seed=3,col=(255,255,255)): # 一本正经营业的人身边冒的小亮星
+    r=np.random.RandomState(seed); L=[(x+rx*math.cos(a+r.uniform(-.3,.3)),y+ry*math.sin(a+r.uniform(-.3,.3)),r.uniform(.6,1.3),r.uniform(0,6)) for a in np.linspace(math.pi*.95,math.pi*2.05,n)]
+    def f(V):
+        for X,Y,s,p in L:
+            z=s*46*max(0.,.55+.45*math.sin((c.T-t0)*7+p)); i=z*.17; cv2.fillPoly(V.out,[np.int32([(X,Y-z),(X+i,Y-i),(X+z*.72,Y),(X+i,Y+i),(X,Y+z),(X-i,Y+i),(X-z*.72,Y),(X-i,Y-i)])],col,cv2.LINE_AA)
+    c.post(f)
 import os,kit3
 hudof=lambda t:None
 def run(mod): # 装好引擎，按命令行干活：n | at 图 秒… | grid 图 起 止 隔 | one 图 秒 | seg 起帧 止帧 前缀
