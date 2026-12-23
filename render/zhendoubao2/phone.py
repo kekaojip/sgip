@@ -61,12 +61,12 @@ class Chat:
         for t, k, tx in s.msgs: im, w, h = s.bubble(k, tx); s.I.append((t, k, im, 58 if k in ('ai', 'sms', 'note') else PW - 64 - w, y, w, h)); y += h + 28
     def __call__(s, fr, t, sh):
         if s.I is None: s.prep()
-        fr[:] = (fr * (1 - s.dim)).astype(np.uint8); z = s.z[0] + (s.z[1] - s.z[0]) * clamp(t / max(.1, sh.dur)); dy = 180 * (1 - clamp(t / .2)) ** 3 if s.enter and s.fall is None else 0; rot = s.rot
+        fr[:] = (fr * (1 - s.dim * .35)).astype(np.uint8); z = s.z[0] + (s.z[1] - s.z[0]) * clamp(t / max(.1, sh.dur)); dy = 180 * (1 - clamp(t / .2)) ** 3 if s.enter and s.fall is None else 0; rot = s.rot
         if s.fall is not None and t > s.fall: q = t - s.fall; dy += 900 * q * q * 2.2; rot += 40 * q
         a = math.radians(rot + .4 * math.sin(t * 1.1)); c_, s_ = math.cos(a) * z, math.sin(a) * z; cx, cy = s.x, s.y + dy + 420
         def put(im, x, y, q=1., ax=0., ay=0.):
             X, Y = x - s.PW / 2, y - 420; _put(fr, im, np.array([[c_ * q, -s_ * q, cx + c_ * X - s_ * Y - (c_ * ax - s_ * ay) * q], [s_ * q, c_ * q, cy + s_ * X + c_ * Y - (s_ * ax + c_ * ay) * q]], F))
-        yt.spot(fr, cx, cy + 60, 980, (110, 200, 215), s.glow); hold = s.sleeve and (s.fall is None or t < s.fall)
+        yt.spot(fr, cx, cy + 60, 980, (110, 200, 215), s.glow * .4); hold = s.sleeve and (s.fall is None or t < s.fall)
         hold and put(s.Fi, s.PW - 170, 560); put(s.B, 0, 0)
         for b, k, im, x, y, w, h in s.I:
             d = s.dots if k == 'ai' else 0
@@ -84,8 +84,8 @@ def back(kind='ying', x=430, y=760, R=430, bl=5., rim='#c98a4a', side=1):
         if key not in _BK:
             def d(g):
                 c = '#111015' if kind != 'yingn' else '#5a564f'; hr = '#17181b' if kind != 'yingo' else '#4a4a4c'
-                g.shp(cr([(40, 900, 1), (90, 640), (250, 520), (400, 470), (550, 520), (710, 640), (760, 900, 1)], 8, True), LG(g, mix(c, '#ffffff', .10), '#050507', 100, 480, 640, 860), 12, K); kind != 'yingn' and g.ln(cr([(255, 525), (400, 560), (545, 525)], 7), 20, '#7a5a26')
-                g.shp(cr([(400, 90), (590, 170), (640, 330), (570, 480), (400, 530), (230, 480), (160, 330), (210, 170)], 9, True), LG(g, mix(hr, '#ffffff', .12), '#070709', 180, 100, 600, 480), 12, K)
+                g.shp(cr([(40, 900, 1), (90, 640), (250, 520), (400, 470), (550, 520), (710, 640), (760, 900, 1)], 8, True), LG(g, mix(c, '#ffffff', .22), mix(c, '#ffffff', .03), 100, 480, 640, 860), 12, K); kind != 'yingn' and g.ln(cr([(255, 525), (400, 560), (545, 525)], 7), 20, '#7a5a26')
+                g.shp(cr([(400, 90), (590, 170), (640, 330), (570, 480), (400, 530), (230, 480), (160, 330), (210, 170)], 9, True), LG(g, mix(hr, '#ffffff', .24), mix(hr, '#ffffff', .04), 180, 100, 600, 480), 12, K)
                 for q in (-1, 1): g.shp(cr([(400 + q * 236, 300), (400 + q * 268, 288), (400 + q * 276, 330), (400 + q * 250, 372), (400 + q * 228, 366)], 6, True), LG(g, '#a8a29a' if q == side else '#4c4a50', '#3a383c', 400 + q * 280, 290, 400 + q * 220, 370), 10, K)
                 for i in range(5): u = (i - 2) / 2; g.ln(cr([(400 + u * 60, 150), (400 + u * 175, 300), (400 + u * 100, 480)], 7), 3, '#26282c', .5)
                 g.ln(cr([(596, 180), (640, 330), (572, 476)] if side > 0 else [(204, 180), (160, 330), (228, 476)], 8), 9, rim, .75)

@@ -12,16 +12,17 @@ for k, (f, z, r) in list(pup.TUNE.items()): pup.TUNE[k] = (f * 1.05, max(z, .92)
 
 # 每个场景的光：key 光从哪来；kc 亮面；sh 暗面；rim 硬边光；rs 边光在哪边
 LT = dict(
-    hall=dict(key=(-.8, -.45), kc=(1.08, .94, .79), sh=(.44, .39, .41), rim=(255, 178, 92), rs=1, ra=.9),
-    throne=dict(key=(-.4, .7), kc=(1.06, .86, .66), sh=(.36, .32, .35), rim=(255, 170, 84), rs=1, ra=.9),
-    study=dict(key=(.8, .15), kc=(1.10, .84, .58), sh=(.24, .28, .38), rim=(130, 180, 240), rs=-1, ra=.85),
-    dan=dict(key=(.55, .8), kc=(1.12, .78, .50), sh=(.30, .29, .30), rim=(255, 128, 52), rs=1, ra=.95),
-    field=dict(key=(.7, -.6), kc=(.92, .86, .74), sh=(.38, .37, .37), rim=(255, 226, 170), rs=1, ra=.8),
-    wall=dict(key=(.8, -.4), kc=(1.05, .87, .66), sh=(.44, .40, .42), rim=(255, 206, 140), rs=1, ra=.8),
-    dune=dict(key=(-.9, -.3), kc=(1.02, .72, .52), sh=(.38, .29, .33), rim=(255, 168, 88), rs=-1, ra=1.),
-    car=dict(key=(-.9, -.25), kc=(1.04, .76, .54), sh=(.34, .27, .29), rim=(255, 160, 80), rs=-1, ra=.9),
-    carn=dict(key=(-.9, -.3), kc=(.60, .70, .86), sh=(.20, .23, .31), rim=(130, 175, 235), rs=-1, ra=.8),
-    mod=dict(key=(.9, .1), kc=(.66, .96, 1.04), sh=(.22, .25, .37), rim=(210, 120, 185), rs=-1, ra=.7))
+    hall=dict(key=(-.8, -.5), kc=(1.05, 1.0, .94), sh=(.80, .74, .72), rim=(255, 214, 150), rs=1, ra=.45),
+    throne=dict(key=(-.6, -.4), kc=(1.05, .99, .92), sh=(.78, .72, .70), rim=(255, 205, 140), rs=1, ra=.45),
+    study=dict(key=(.8, -.1), kc=(1.05, .97, .86), sh=(.68, .71, .80), rim=(190, 215, 250), rs=-1, ra=.4),
+    dan=dict(key=(.55, .6), kc=(1.08, .95, .80), sh=(.74, .72, .72), rim=(255, 180, 100), rs=1, ra=.5),
+    field=dict(key=(.7, -.6), kc=(1.0, .98, .92), sh=(.72, .72, .74), rim=(255, 236, 200), rs=1, ra=.4),
+    wall=dict(key=(.8, -.4), kc=(1.06, .99, .88), sh=(.76, .73, .76), rim=(255, 230, 180), rs=1, ra=.4),
+    dune=dict(key=(-.9, -.3), kc=(1.05, .92, .80), sh=(.76, .66, .70), rim=(255, 200, 130), rs=-1, ra=.55),
+    car=dict(key=(-.9, -.25), kc=(1.05, .95, .83), sh=(.74, .66, .66), rim=(255, 200, 130), rs=-1, ra=.45),
+    carn=dict(key=(-.9, -.3), kc=(.86, .93, 1.0), sh=(.52, .57, .68), rim=(170, 205, 245), rs=-1, ra=.45),
+    mod=dict(key=(.9, .1), kc=(.90, 1.0, 1.02), sh=(.60, .63, .74), rim=(225, 170, 210), rs=-1, ra=.35))
+LIT = lambda v, k: 1 - (1 - v) * k      # 老数值按这个比例提亮
 _PL = {}
 
 
@@ -46,12 +47,13 @@ def sprite(sh, m, tq, sc):
     st = m.state(tq); st['sq'] = 1 + (st['sq'] - 1) * .5; f = 1 if m.facing(tq) > 0 else -1; q = 1. if sc < 3.4 else 3.4 / sc       # 特写不必画满
     im, x0, y0 = pup.draw(st, m.who, m.holdR, m.holdL, m.fR, m.fL, sc=sc * q, crop=True); s2 = sc * q; fx, fy = figs.FX * s2 - x0, figs.FY * s2 - y0; im = np.ascontiguousarray(im)
     if f < 0: im = np.ascontiguousarray(im[:, ::-1]); fx = im.shape[1] - fx
-    L = dict(LT[sh.lt], **m.L); raw = im; im = relight(im, s2, soft=.20, **L)
+    L = dict(LT[sh.lt], **{k: v for k, v in m.L.items() if k in ('key', 'rs')}); raw = im; im = relight(im, s2, soft=.34, **L)
     if m.gray: g = im[..., :3].mean(-1, keepdims=True); im[..., :3] = (im[..., :3] * (1 - m.gray) + g * m.gray).astype(np.uint8)
     dk = m.dark if isinstance(m.dark, (int, float)) else float(track(m.dark, tq)[0])
+    dk = LIT(dk, .3) if isinstance(m.dark, (int, float)) else dk
     if dk != 1: im[..., :3] = (im[..., :3] * dk).astype(np.uint8)
     if m.glow:
-        gx, gy, r, a = m.glow; k = 300 / 185 * s2; cx, cy = fx + f * gx * k, fy + gy * k; yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(F); d = np.clip(1 - np.hypot(xx - cx, yy - cy) / (r * k), 0, 1) ** 1.35 * a; im[..., :3] = np.minimum(im[..., :3] + raw[..., :3] * d[..., None] * np.float32(m.gc[::-1]) / 255 * .85, im[..., 3:]).astype(np.uint8)
+        gx, gy, r, a = m.glow; k = 300 / 185 * s2; cx, cy = fx + f * gx * k, fy + gy * k; yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(F); d = np.clip(1 - np.hypot(xx - cx, yy - cy) / (r * k), 0, 1) ** 1.35 * a; im[..., :3] = np.minimum(im[..., :3] + raw[..., :3] * d[..., None] * np.float32(m.gc[::-1]) / 255 * .40, im[..., 3:]).astype(np.uint8)
     if m.bl: b = max(1, int(m.bl * q * 3)); im = cv2.copyMakeBorder(im, b, b, b, b, cv2.BORDER_CONSTANT); im = cv2.GaussianBlur(im, (0, 0), m.bl * q); fx += b; fy += b
     return im, fx, fy, q
 
@@ -76,10 +78,10 @@ def _put4(d, im, M): d[:] = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR
 class Shot:
     """一个镜头。bg=[(秒,(cx,cy,放大))…] 底图取景(底图像素)；zoom=(起,止) 人物层慢推；lt 用哪套光；ex 底图亮度；bb 底图虚化"""
     def __init__(s, name, dur, pl, bg, men=(), zoom=(1., 1.05), lt=None, ex=1., bb=0., fx=(), shake=(), title=None, fade=0., vig=.62, chat=None, zc=(960, 560), post=(), tint=(1, 1, 1), props=(), lead=.12, tail=.10):
-        s.__dict__.update(locals()); s.men = list(men); s.lt = lt or pl.rstrip('0123456789'); s.subs = []; s.fx = list(fx)
+        s.__dict__.update(locals()); s.men = list(men); s.ex = LIT(ex, .22) if ex < 1 else 1.; s.vig = vig * .38; s.tint = tuple(LIT(v, .4) for v in tint); s.lt = lt or pl.rstrip('0123456789'); s.subs = []; s.fx = list(fx)
     def prep(s):
         im, z, mt = plate(s.pl); im = (im.astype(F) * s.ex * np.float32(s.tint)[::-1]).clip(0, 255).astype(np.uint8)
-        if s.bb: im = cv2.GaussianBlur(im, (0, 0), s.bb)
+        if s.bb: im = cv2.GaussianBlur(im, (0, 0), s.bb * .45)
         s.im = im; s.Z = z; s.MT = mt; s.L = [1]
         for m in s.men: m.build(s.dur + .2); m.K = None
     def sway(s, t):
@@ -156,7 +158,7 @@ def dust(t0, x, y, r=90, n=12, col=(190, 165, 130), life=.9, seed=1, a=.6):
 
 
 # ---------------------------------------------------------------- 片名：粗黑体，血红，压在画面底下
-def title_img(txt, size=350, col=(196, 26, 20)):
+def title_img(txt, size=350, col=(226, 30, 22)):
     f = _font('sans', size); gap = -size * .035; w = int(sum(f.getlength(c) + gap for c in txt)) + 160; h = int(size * 1.5); m = Image.new('L', (w, h), 0); d = ImageDraw.Draw(m); x = 80
     for c in txt: d.text((x, 0), c, font=f, fill=255, stroke_width=5, stroke_fill=255); x += f.getlength(c) + gap
     a = np.array(m).astype(F); n = lambda c, s: yt.noise(h, w, c, s); yy, xx = np.mgrid[0:h, 0:w].astype(F); a = cv2.remap(a, xx + n(30, 3) * 1.6, yy + n(30, 4) * 1.6, cv2.INTER_LINEAR); wear = np.clip((n(5, 7) * .5 + n(40, 8) * .9 + n(2, 9) * .25 + 1.55) * 1.6, 0, 1); ink = a / 255 * wear
