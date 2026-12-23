@@ -17,7 +17,9 @@ def _(c): # 2 心里崩，脸上不崩
 def _(c): # 3 一个传一个，传到最后是只鹤
     pond(c,960,640,420,86); he(c,960,640,620,rig=dict(sR=-1.75,eR=-.7,sL=1.75,eL=.7)); shine(c,960,330,330,250,T(2))
     chuan(c,[('cy4',330,330,140,'ku',False,RIG_BAO),('dajie',1700,310,150,'hou',True,RIG_ZHI),('ni',300,790,205,'hou',False,RIG_ZHI),('dama',1590,800,195,'ku',True,RIG_BAO)],T(2)+.2,.2); crane(c,1190,1290,760,T(2)+1.)
-@tk(3,0,3,1,'CKD',CKD,[(3,0,R_(0,1.6,1.,0,1.6,7,1100),6)])
+@tk(3,0,4,0,'CKD',CKD,[(3,0,R_(0,1.6,1.,0,1.6,7,1100),6)])
 def _(c): # 4 高人也有今天
     c.post(lambda V:V.out.__setitem__(slice(None),V.out)); jing(c,True,empty=True); diao(c); put_(c,xiao('ni',560,'wu'),560,330,1090); tucao(c,'shizu',T(3)+.4,x=1330,y=600,r=275,kind='ku',rig=RIG_BAO)
+@tk(4,0,4,1,'KONG',KGL,[(4,0,R_(0,1.5,.2,0,1.5,6.4,1300),6)])
+def _(c): lian(c,'ni','hanli',T(4)) # 查脸色用
 if __name__=='__main__': run(sys.modules[__name__])

@@ -73,8 +73,15 @@ def relight(q,head,u,Ld,amb,sun,rim): # 平面小人鼓起来，吃场景里的�
     global GRN
     if GRN is None:r=np.random.default_rng(3);GRN=cv2.GaussianBlur(r.normal(0,1,(1600,1600)).astype(F),(0,0),1.0)*2.+cv2.resize(cv2.GaussianBlur(r.normal(0,1,(200,200)).astype(F),(0,0),1.6),(1600,1600),interpolation=cv2.INTER_CUBIC)*2.2
     wh=(q[...,:3].min(2)>.80*q[...,3]).astype(F);g=1+GRN[:h,:w]*.013*(1-.95*wh);c=q[...,:3]*li*g[...,None]
+    if SKIN: # 皮肤单独打光：用户 2026-12-24 说「角色的脸都黑黑的」。直接乘场景光，暗面只剩五六成，还发灰。这里只留一点场景的颜色，暗面往暖色走，不往黑走
+        A=np.array(amb,F);S=np.array(sun,F);key=float((A+S*.75).mean());k=float(sm(.25,.45,key))
+        if k>0:
+            u3=q[...,:3]/np.maximum(al,1e-3);b_,g_,r_=u3[...,0],u3[...,1],u3[...,2];hd=(((X_-head[0])**2+(Y_-head[1])**2)<(R_*1.14)**2);sk=((r_>.80)&(r_-b_>.045)&(r_-b_<.24)&(r_>=g_)&(g_>b_)&(g_>.74))|((b_>.80)&(r_-b_>.012)&(r_-b_<.12)&(r_>=g_-.004)&(g_>=b_-.004))|(hd&(r_>.62)&(r_-b_>.08)&(r_-b_<.36)&(g_>b_+.02)&(r_>g_+.02));sk=cv2.GaussianBlur(sk.astype(F),(0,0),.8*u)[...,None]*k
+            v=cv2.resize((t[...,0]*.72+up[...,0]*.28).astype(F),(w,h),interpolation=cv2.INTER_LINEAR);v=sm(.12,.80,v)[...,None];hi=float(np.clip(.86+.17*key,.95,1.04));T_=(A+S*.75);T_=(T_/T_.mean())**.30
+            c2=np.minimum(q[...,:3]*hi*(np.array((.80,.865,.925),F)*(1-v)+v)*T_*(1+(g-1)*.5)[...,None],al);c=c*(1-sk)+c2*sk
     return np.dstack([np.minimum(np.maximum(c,0),al),al])
 GRN=None
+SKIN=True
 def image(who,o,psi,pitch,sq,bend,light,sc=2.0):
     """返回 BGRA8 预乘。light=(方向,环境,主光,边光)，BGR"""
     g=Ink(1);b=person(g,who,o,psi,pitch,o.get('sit'));svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(CW*sc)}" height="{round(CH*sc)}" viewBox="0 0 {CW} {CH}"><defs>{"".join(g.d)}</defs>{b}</svg>'

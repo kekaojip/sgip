@@ -1,1 +1,1 @@
-{"name": "sr1", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_sr.py {a} {o}", "from": 0, "to": 4, "parts": 4, "clean": false, "env": {"SPP": "9", "BGS": ".8", "BEATS": "b_sr.json", "STORY": "s_sr.json", "AT": "1.9 4.4 6.9 9.4"}}
+{"name": "sr2", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_sr.py {a} {o}", "from": 0, "to": 5, "parts": 5, "clean": false, "env": {"SPP": "9", "BGS": ".8", "BEATS": "b_sr.json", "STORY": "s_sr.json", "AT": "1.9 4.4 6.9 9.4 11.9"}}
