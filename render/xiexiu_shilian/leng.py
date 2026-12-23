@@ -270,6 +270,49 @@ def gate(c,x=0.,z=7.6,y=0.,h=4.6): # 上古石门，立在场景里
     if 'gt' not in _big:
         w_,h_=900,1000; a=_stone(w_,h_,12,(138,146,152)); k=np.zeros((h_,w_),np.float32); cv2.rectangle(k,(60,60),(w_-60,h_),1,14); cv2.line(k,(w_//2,60),(w_//2,h_),1,12); [cv2.circle(k,(w_//2+n*170,520),92,1,9,cv2.LINE_AA) for n in (-1,1)]; [cv2.rectangle(k,(w_//2+n*170-120,150),(w_//2+n*170+120,370),1,8) for n in (-1,1)]; [cv2.rectangle(k,(w_//2+n*170-120,680),(w_//2+n*170+120,940),1,8) for n in (-1,1)]; k=cv2.GaussianBlur(k,(0,0),1.5); a=a*(1-.5*k[...,None])+np.roll(k,(5,5),(0,1))[...,None]*34; al=np.zeros((h_,w_),np.uint8); cv2.rectangle(al,(10,70),(w_-10,h_),255,-1); cv2.ellipse(al,(w_//2,80),(w_//2-10,72),0,180,360,255,-1,cv2.LINE_AA); _big['gt']=np.dstack([np.clip(a,0,255),al]).astype(np.uint8)
     real.blob(c,x-.5,0,z-.1,h*1.15); c.w.bill(tex('shimen',lambda:_big['gt']),x,z,h*.9,h,c.cam,y=y,fl=36,L=(1.,0),out=c.out)
+
+# ================= 画风三级跳：圆滚滚的鹤 → 半写实 → 真鹤 =================
+def _lay(c,q,k=1.,sh=0.): # 贴一张 1920x1080 预乘图，带一点推近和抖
+    z=k; dx=sh*math.sin(c.T*83); M=np.float32([[z,0,(1-z)*900+dx],[0,z,(1-z)*480+dx*.6]]); im=q if abs(z-1)<1e-3 and not sh else cv2.warpAffine(q,M,(1920,1080),flags=cv2.INTER_LINEAR); c.post(lambda V:ov(V,im,0,0))
+def dim(c,k=.42,blur=9): # 把背景压暗糊掉，只留主角
+    def f(V): q=cv2.GaussianBlur(cv2.resize(V.out,(480,270)),(0,0),blur); V.out[:]=cv2.convertScaleAbs(cv2.resize(q,(1920,1080)),alpha=k)
+    c.post(f)
+def crane2(c,t0): # 第二档：线条硬朗、影子两层、眯着眼
+    b='<path d="M1010 1100C1030 900 1010 760 940 660C1000 560 1180 520 1230 640C1300 790 1300 960 1330 1100Z" fill="#eef0ec"/><path d="M1010 1100C1030 900 1010 760 930 650C860 600 800 590 770 560C860 540 960 560 1040 640C1120 740 1130 900 1140 1100Z" fill="#2a2b31"/><path d="M1250 690C1300 820 1300 960 1330 1100H1240C1250 960 1262 820 1250 690Z" fill="#b9c2c8"/><path d="M760 470C760 330 900 250 1040 280C1190 310 1260 430 1240 560C1230 640 1150 660 1080 640C980 610 880 620 800 570C770 550 760 510 760 470Z" fill="#f3f4ef"/><path d="M790 372C850 280 960 250 1056 282C1130 304 1182 350 1206 404C1120 350 1010 340 930 356C880 366 830 392 806 420Z" fill="#c8352a"/><path d="M930 262C1010 256 1100 290 1160 344C1080 306 990 296 900 308Z" fill="#e8604c"/><path d="M1190 420C1250 480 1250 600 1190 640C1230 560 1220 480 1190 420Z" fill="#b9c2c8"/><path d="M764 440C820 420 900 440 960 500C1010 560 1010 610 1080 640C980 620 880 620 800 570C770 550 758 500 764 440Z" fill="#2a2b31"/><path d="M786 430C640 430 420 470 250 520C420 560 640 574 790 560Z" fill="#c9a24e"/><path d="M790 506C640 512 420 520 250 520C420 560 640 574 790 560Z" fill="#8f6d2e"/><path d="M250 520C430 514 640 510 800 508" stroke="#3a2c18" stroke-width="6" fill="none"/><path d="M640 470q40 -8 70 2" stroke="#3a2c18" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M860 440C890 414 950 410 990 436C960 462 900 466 860 440Z" fill="#fbf4dc"/><circle cx="928" cy="437" r="19" fill="#9a4a1c"/><circle cx="928" cy="437" r="9" fill="#161214"/><circle cx="921" cy="430" r="5" fill="#fff"/><path d="M850 436C886 398 956 396 1000 430" stroke="#1c1a1e" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M836 392C890 368 960 374 1006 402" stroke="#8c2a22" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M1010 470l34 14M1004 492l30 22" stroke="#aeb6bb" stroke-width="6" stroke-linecap="round"/><g fill="#f4efe2" stroke="#cdbb93" stroke-width="2"><circle cx="300" cy="524" r="9"/><circle cx="352" cy="516" r="12"/><circle cx="410" cy="526" r="8"/><circle cx="520" cy="514" r="11"/></g>'
+    u=c.T-t0; _lay(c,_svg('he2',1920,1080,b),1+.22*math.exp(-u*15)+.02*u)
+def crane3(c,t0): # 第三档：真鹤
+    if 'he3' not in _big: import zhenhe; _big['he3']=zhenhe.make()
+    u=c.T-t0; _lay(c,_big['he3'],1.06+.30*math.exp(-u*14)+.022*u)
+
+# ================= 同音实物：飞舟 / 飞粥 =================
+def _bowl(front): # 画布 1200x760，碗口中心 (600,250)，半宽 470
+    if not front: return '<ellipse cx="600" cy="250" rx="470" ry="104" fill="#e8eef2"/><ellipse cx="600" cy="258" rx="440" ry="90" fill="#f6ecd2"/><path d="M200 246C340 190 860 186 1000 246C860 214 340 216 200 246Z" fill="#fffaf0"/>'+''.join(f'<ellipse cx="{600+400*math.cos(i*2.4)*((i%9)/9)**.5:.0f}" cy="{260+76*math.sin(i*2.4)*((i%9)/9)**.5:.0f}" rx="9" ry="4.5" fill="#fffdf6" stroke="#e2d2a8" stroke-width="1.5" transform="rotate({i*37%180} {600+400*math.cos(i*2.4)*((i%9)/9)**.5:.0f} {260+76*math.sin(i*2.4)*((i%9)/9)**.5:.0f})"/>' for i in range(90))+'<g fill="#5f9a3e">'+''.join(f'<rect x="{x}" y="{y}" width="26" height="8" rx="4" transform="rotate({r} {x} {y})"/>' for x,y,r in ((300,262,20),(520,312,-30),(700,214,40),(860,280,-15),(420,226,10)))+'</g>'
+    arc=lambda y,a:' '.join(f'M{x} {y+a*(1-((x-600)/430)**2):.0f}q26 -34 52 0q-26 30 -52 0' for x in range(214,960,92))
+    return '<path d="M130 250C130 480 330 640 440 664H760C870 640 1070 480 1070 250C1000 372 200 372 130 250Z" fill="#f4f8fa"/><path d="M1070 250C1070 480 870 640 760 664H640C820 610 960 480 985 322C1030 302 1060 280 1070 250Z" fill="#c4d2de"/><path d="M130 250C200 372 1000 372 1070 250L1068 280C990 404 210 404 132 280Z" fill="#3a6cae"/><path d="'+arc(424,54)+'" stroke="#3a6cae" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M438 640H762L742 712H458Z" fill="#e2eaf0"/><path d="M640 640H762L742 712H650Z" fill="#b4c4d2"/><path d="M452 690H748" stroke="#3a6cae" stroke-width="8"/><path d="M190 372C220 470 290 548 360 592" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>'
+def porridge(c,x,y,s,crew=(),rot=0.,oar=0.,a=1.,steam=1.,sil=0.,shade=0.): # 会飞的一大碗粥。(x,y) 碗口中心，crew=[(谁,碗里横向位置,露出多高,表情dict)…]；sil 1 是逆光剪影
+    def f(V):
+        if shade: m=np.zeros((270,480),np.float32); cv2.ellipse(m,(int((x+90*s)/4),int((y+462*s)/4)),(int(330*s/4),int(46*s/4)),0,0,360,.62*shade,-1); V.out[:]=(V.out*(1-cv2.resize(cv2.GaussianBlur(m,(0,0),4),(1920,1080)))[...,None]).astype(np.uint8)
+        cv=np.zeros((1080,1920,4),np.float32); K=lambda q:np.float32([[s,0,x-600*s],[0,s,y-250*s]])
+        def add(im,M=None): ov2(cv,cv2.warpAffine(im,M,(1920,1080),flags=cv2.INTER_AREA if s<.8 else cv2.INTER_LINEAR) if M is not None else im)
+        add(_svg('zhou0',1200,760,_bowl(0)),K(0))
+        for w,px,up,o in crew: # 只露出上半截，下半截泡在粥里
+            H=590; im=bodyfig(w,H,o.get('rig'),lt=LTW,**{k:v for k,v in o.items() if k!='rig'}); im=im.astype(np.float32); al=np.where(im[...,3].max(1)>40)[0]; top=al[0]; cut=int(top+up); cx=soft.FX*H/300; hh,ww=im.shape[:2]; yy,xx=np.mgrid[0:hh,0:ww].astype(np.float32); im*=np.clip((cut-26*np.minimum(1,((xx-cx)/110)**2)-yy)/5,0,1)[...,None]; rp=_svgn(400,90,'<ellipse cx="200" cy="45" rx="150" ry="30" fill="#fffaf0" stroke="#dccb9c" stroke-width="4"/>'); add(rp,np.float32([[s,0,x+px*s-200*s],[0,s,y+(8-45)*s]])); add(im,np.float32([[s,0,x+px*s-cx*s],[0,s,y+22*s-cut*s]]))
+        for n,sx in ((-1,215),(1,985)): # 两根筷子当桨
+            r=n*(34+16*math.sin(oar+n*.6)); b=f'<g transform="rotate({r:.1f} {sx} 262)"><path d="M{sx-13} -190h26l-7 720h-12Z" fill="#b5532f"/><path d="M{sx+2} -190h11l-7 720h-6Z" fill="#8a3a20"/><path d="M{sx-13} -190h26v60h-26Z" fill="#e2b04a"/></g>'
+            add(_svgn(1200,1100,b),K(0))
+        add(_svg('zhou1',1200,760,_bowl(1)),K(0))
+        if rot: cv=cv2.warpAffine(cv,cv2.getRotationMatrix2D((x,y+200*s),rot,1),(1920,1080),flags=cv2.INTER_LINEAR)
+        if a<1: cv*=a
+        if sil: cv[...,:3]=cv[...,:3]*(1-sil)+cv[...,3:]/255*np.array((38,58,84),np.float32)*sil
+        ov(V,cv,0,0)
+        if steam: # 热气
+            m=np.zeros((270,480),np.float32)
+            for i in range(7): u=(c.T*.45+i*.143)%1; px=x+(-330+110*i)*s+30*s*math.sin(c.T*2+i*2+u*5); py=y-40*s-330*s*u; cv2.ellipse(m,(int(px/4),int(py/4)),(max(1,int((26+50*u)*s/4)),max(1,int((60+40*u)*s/4))),0,0,360,.55*math.sin(math.pi*u),-1)
+            m=cv2.resize(cv2.GaussianBlur(m,(0,0),max(1.5,7*s)),(1920,1080))[...,None]*steam; V.out[:]=np.clip(V.out*(1-m)+252*m,0,255).astype(np.uint8)
+    c.post(f)
+def ov2(cv,q): a=1-q[...,3:]/255; cv*=a; cv+=q
+def _svgn(w,h,body): # 不进缓存的 _svg，给每帧都变的东西用
+    q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert'],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{body}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; return q
 import os,kit3
 hudof=lambda t:None
 def run(mod): # 装好引擎，按命令行干活：n | at 图 秒… | grid 图 起 止 隔 | one 图 秒 | seg 起帧 止帧 前缀
