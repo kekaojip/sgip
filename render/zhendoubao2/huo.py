@@ -2,12 +2,12 @@
 """炭笔火柴人：蛋形脸、毛边粗线、长条身、细胳膊细腿。坐标：脚底 0，向上为负；脸心 HY，脸半径约 41"""
 import math, zlib, numpy as np, cv2, subprocess
 K = '#0c0b0c'; HY = -196.; U = 1.62; CW, CH, FX, FY = 760, 640, 380, 560
-sm_ = lambda P, n=60, closed=False: _cr(np.asarray(P, float), n, closed)
+sm_ = lambda P, n=60, closed=False: _cr(np.asarray(P, float), n * 2, closed)
 def _cr(P, n, closed):
     m = len(P); t = np.linspace(0, m if closed else m - 1, n, endpoint=not closed); i = np.floor(t).astype(int); u = (t - i)[:, None]; g = (lambda k: P[(i + k) % m]) if closed else (lambda k: P[np.clip(i + k, 0, m - 1)]); a, b, c, d = g(-1), g(0), g(1), g(2); return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3)
 def nz(n, k, sd, closed=False):
     r = np.random.RandomState(sd); m = max(3, k); v = r.uniform(-1, 1, m); x = np.linspace(0, m, n, endpoint=False) if closed else np.linspace(0, m - 1, n); i = x.astype(int); u = x - i; u = u * u * (3 - 2 * u); return v[i % m] * (1 - u) + v[(i + 1) % m] * u
-def res(P, step=2.2, closed=False):
+def res(P, step=1.3, closed=False):
     P = np.asarray(P, float); Q = np.vstack([P, P[:1]]) if closed else P; d = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; n = max(6, int(d[-1] / step)); s = np.linspace(0, d[-1], n, endpoint=not closed); return np.stack([np.interp(s, d, Q[:, k]) for k in (0, 1)], 1)
 def pth(P, z=True): return 'M' + 'L'.join(f'{x:.2f} {y:.2f}' for x, y in P) + ('Z' if z else '')
 sd_ = lambda s: zlib.crc32(s.encode()) % 100000
@@ -21,13 +21,13 @@ class Pen:
         s.d.append(f'<linearGradient id="{i}" gradientUnits="userSpaceOnUse" x1="{box[0]}" y1="{box[1]}" x2="{box[2]}" y2="{box[3]}">{st}</linearGradient>' if kind == 'l' else f'<radialGradient id="{i}" gradientUnits="userSpaceOnUse" cx="{box[0]}" cy="{box[1]}" r="{box[2]}">{st}</radialGradient>'); return f'url(#{i})'
     def line(s, P, w, c=K, wob=.7, t0=.55, t1=.55, op=1, seed=None, dry=.22):
         """毛边笔触：粗细会变，边缘发毛"""
-        q = seed or s.sd(); P = res(P); n = len(P); T = np.gradient(P, axis=0); T /= np.maximum(1e-6, np.hypot(*T.T))[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); P = P + N * (nz(n, n // 9 + 3, q) * wob)[:, None]; u = np.linspace(0, 1, n); tp = np.minimum(1, t0 + (1 - t0) * np.minimum(1, u * 6)) * np.minimum(1, t1 + (1 - t1) * np.minimum(1, (1 - u) * 6)); a = w / 2 * tp * (1 + dry * nz(n, n // 6 + 3, q + 1)) + .16 * nz(n, n // 2 + 3, q + 2) * min(1.4, w / 4); b = w / 2 * tp * (1 + dry * nz(n, n // 7 + 3, q + 3)) + .16 * nz(n, n // 2 + 3, q + 4) * min(1.4, w / 4)
-        cap = lambda p, r, th: [p + r * np.array([math.cos(th + h), math.sin(th + h)]) for h in np.linspace(-1.2, 1.2, 5)]; th0 = math.atan2(-T[0, 1], -T[0, 0]); th1 = math.atan2(T[-1, 1], T[-1, 0])
+        q = seed or s.sd(); P = res(P); n = len(P); T = np.gradient(P, axis=0); T /= np.maximum(1e-6, np.hypot(*T.T))[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); wob *= .12; dry *= .15; w *= .9; P = P + N * (nz(n, n // 14 + 3, q) * wob)[:, None]; u = np.linspace(0, 1, n); tp = np.minimum(1, t0 + (1 - t0) * np.minimum(1, u * 6)) * np.minimum(1, t1 + (1 - t1) * np.minimum(1, (1 - u) * 6)); a = w / 2 * tp * (1 + dry * nz(n, n // 6 + 3, q + 1)); b = w / 2 * tp * (1 + dry * nz(n, n // 7 + 3, q + 3))
+        cap = lambda p, r, th: [p + r * np.array([math.cos(th + h), math.sin(th + h)]) for h in np.linspace(-1.5, 1.5, 11)]; th0 = math.atan2(-T[0, 1], -T[0, 0]); th1 = math.atan2(T[-1, 1], T[-1, 0])
         L = np.vstack([P + N * a[:, None], cap(P[-1], (a[-1] + b[-1]) / 2, th1)[::-1], (P - N * b[:, None])[::-1], cap(P[0], (a[0] + b[0]) / 2, th0)[::-1]]); s.o.append(f'<path d="{pth(L)}" fill="{c}" opacity="{op}"/>')
     def blob(s, P, f, w=0, c=K, wob=.8, op=1):
         """闭合形：填色 + 毛边描线（线头不对齐，像一笔绕回来）"""
-        q = s.sd(); P = res(P, closed=True); n = len(P); T = np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.maximum(1e-6, np.hypot(*T.T))[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); P = P + N * (nz(n, max(4, n // 10), q, True) * wob)[:, None]; s.o.append(f'<path d="{pth(P)}" fill="{f}" opacity="{op}"/>')
-        if w: k = q % n; Q = np.roll(P, -k, 0); s.line(np.vstack([Q, Q[:max(3, n // 14)] + .5]), w, c, wob=.25, t0=.5, t1=.4, seed=q + 9)
+        q = s.sd(); P = res(P, closed=True); n = len(P); T = np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.maximum(1e-6, np.hypot(*T.T))[:, None]; N = np.stack([-T[:, 1], T[:, 0]], 1); P = P + N * (nz(n, max(4, n // 16), q, True) * wob * .10)[:, None]; s.o.append(f'<path d="{pth(P)}" fill="{f}" opacity="{op}"/>')
+        if w: k = q % n; Q = np.roll(P, -k, 0); s.o.append(f'<path d="{pth(Q)}" fill="none" stroke="{c}" stroke-width="{w * .9:.2f}" stroke-linejoin="round"/>')
     def raw(s, t): s.o.append(t)
 
 
@@ -92,7 +92,7 @@ def mood(s):
     return dict(shock=max(0., min(1., (s['es'] - 1.08) * 5)), rage=max(0., min(1., (s['ba'] - .55) * 2.5)), glee=max(0., min(1., (s['sm'] - .85) * 4)) * (s['ba'] < .5))
 def face(g, s, c, k):
     M = mood(s); sh, rg, gl = M['shock'], M['rage'], M['glee']; x = 11 * k; y = 3 - (12 if s['pitch'] > 0 else 16) * s['pitch'] - 5 * sh; lx = s['lx'] * 1.3; eo = s['eo']; sq = 1 - .14 * abs(k); W = 17 + 2 * sh; br, ba = s['br'], s['ba']; sly = c.get('sly')
-    if gl > .4: [g.blob(el(x + n * 27, y + 15, 7, 4.2), '#ff9b8c', op=.8) for n in (-1, 1)]
+    if gl > .4: [g.blob(el(max(-29, min(29, x * .6 + n * 25)), y + 15, 6, 4), '#ff9b8c', op=.8) for n in (-1, 1)]
     for n in (-1, 1):
         ex = x + n * W * sq + (1.2 if n * k > 0 else 0); w = 1 - .12 * max(0, n * k)
         if eo < .25: h = 7 * max(0, -eo); g.line(sm_([(ex - 9 * w, y + 2), (ex, y - h), (ex + 9 * w, y + 2)], 14), 4.2)
@@ -137,7 +137,7 @@ def draw(s, who, holdR=None, holdL=None, sc=3., phone_glow=0):
         S = np.array([q * 15., -142.]); L1, L2 = 32., 32.; d = lambda t: np.array([-math.sin(t), math.cos(t)]); E_ = S + d(a) * L1; W_ = E_ + d(a + e) * L2; P = sm_([B(S), B(E_), B(W_)], 26); g.line(P, 13.5, K, wob=.5, t0=1, t1=.8); g.line(P[1:-3], 7.4, mixc(c['c'], '#1a1030', .10), wob=.4, t0=1, t1=.9); h = B(W_ + d(a + e) * 4); th = a + e + lean
         def hand(): g.blob(sm_([h + R(th) @ np.array(p) for p in ((-6, -5), (6, -5), (8.5, 4), (3, 11), (-4, 11), (-8.5, 4))], 30, True), K, 0, wob=.9); g.line([h + R(th) @ np.array((6, -1)), h + R(th) @ np.array((11, 4))], 5, K)
         if hold:
-            if hold is not phone: hand()
+            hand()
             g.raw(f'<g transform="translate({h[0]:.2f} {h[1]:.2f}) rotate({math.degrees(th) + (180 if getattr(hold, '__name__', '') in ('swordh', 'dagger') else 0):.2f}) translate(0 -44)">'); n0 = len(g.o)
             if hold is phone: phone(g)
             else:
@@ -145,7 +145,6 @@ def draw(s, who, holdR=None, holdL=None, sc=3., phone_glow=0):
                 def O_(x, y, a_, b_, f=None, b=None, w=1, op=1): g.raw(f'<ellipse cx="{x}" cy="{y}" rx="{a_}" ry="{b_}" fill="{f or "none"}" stroke="{b or "none"}" stroke-width="{w * 1.5 if b else 0:.2f}" opacity="{op}"/>')
                 hold(P_, O_, K, lambda q_: g.raw(f'<g transform="{q_}">'), lambda: g.raw('</g>'))
             g.raw('</g>')
-            if hold is phone: hand()
         else: hand()
     back = s['aL'] < -1.9; eR, eL = s['eR'], s['eL']; aR, aL = s['aR'] - eR * .5, s['aL'] - eL * .5
     arm(-1, aL, eL, holdL)

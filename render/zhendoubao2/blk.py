@@ -4,7 +4,7 @@ F = np.float32
 def nzz(h, w, c, s): r = np.random.RandomState(s); return cv2.resize(r.normal(0, 1, (h // c + 3, w // c + 3)).astype(F), (w, h), interpolation=cv2.INTER_CUBIC)
 def blocks(im, sat=.72, lev=9, con=1.18, tone=(.0, 0, 0), dark=1., seed=1, line=.55, warm=1.):
     h, w = im.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(F); im = cv2.bilateralFilter(im, 9, 40, 9); im = cv2.pyrMeanShiftFiltering(cv2.pyrMeanShiftFiltering(im, 16, 26, maxLevel=2), 18, 28, maxLevel=2); im = cv2.medianBlur(im, 9)
-    n1, n2 = nzz(h, w, 9, seed), nzz(h, w, 9, seed + 1); im = cv2.remap(im, xx + n1 * .5, yy + n2 * .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    n1, n2 = nzz(h, w, 9, seed), nzz(h, w, 9, seed + 1); im = cv2.remap(im, xx + n1 * 0, yy + n2 * 0, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     L = cv2.cvtColor(im.astype(F) / 255, cv2.COLOR_BGR2LAB); l = L[..., 0]; l = np.clip((l - 46) * con + 46, 0, 100) * dark; tx = nzz(h, w, 120, seed + 2) * .10; hh = 0
     st = 100 / lev; q = (l + (tx + hh) * st * .33) / st; b = np.floor(q); fr = q - b; q = (b + 1 / (1 + np.exp(-(fr - .5) * 26))) * st; L[..., 0] = np.clip(q * .55 + l * .45, 0, 100)
     ab = L[..., 1:] * sat; ab = np.round(ab / 5 + 0) * 5 * .7 + ab * .3; L[..., 1:] = ab + F(tone[1:]); hi = np.clip((l - 80) / 14, 0, 1) * warm; L[..., 2] = np.maximum(L[..., 2], hi * 26); o = cv2.cvtColor(L, cv2.COLOR_LAB2BGR)
