@@ -334,18 +334,40 @@ def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0
     if kind=='ku': [(p(f'M{x-8} 8Q{x-14} 50 {x-11+d} 86Q{x-12+d} 104 {x+d} 104Q{x+12+d} 104 {x+11+d} 86Q{x+8} 50 {x+8} 8Z','#bfe8f8',2.2,'#7fc0dc'),p(f'M{x} 22Q{x-3} 60 {x+d} 92',w=3,k='#ffffff')) for x,d in ((-38,-4),(64,4))]
     else: p('M-86 -62Q-104 -36 -96 -24Q-84 -16 -76 -28Q-74 -44 -86 -62Z','#bfe8f8',2.4,'#6fb2d2')
     return ''.join(P)
+SIG={} # 每个人自己的崩法：SIG['谁']=f(kind,o)，返回画在脸上的 SVG，头半径 100。眼镜的已经写好，别的在各自的角色文件里登记
+_LEFT=[False] # 现在画的是不是要左右翻过来贴：牌子上有字的要自己先反一次
+def _sig(who,kind,o):
+    if who in SIG: return SIG[who](kind,o)
+    if not people.CAST.get(who,{}).get('glass') or kind=='sheng': return ''
+    if kind=='wu': return '<g stroke="#2a2c34" stroke-width="4.5" fill="none" stroke-linecap="round" transform="rotate(5) translate(4 34)"><circle cx="-26" cy="8" r="25"/><circle cx="48" cy="8" r="25"/><path d="M-1 6h24M73 4L92 -8"/></g>' # 滑到脸上
+    return f'<g transform="translate(6 {-92-30*o:.0f}) rotate(-17)" stroke="#2a2c34" stroke-width="5" stroke-linecap="round" fill="#dff3fa" fill-opacity=".55"><circle cx="-30" cy="0" r="25"/><circle cx="34" cy="0" r="25"/><path d="M-5 -2h14M59 -4L84 8M-55 -4L-78 6" fill="none"/><path d="M-44 -14L-28 -2L-36 8L-20 18M24 -18L36 -4L30 14" stroke-width="2.6" fill="none"/></g><path d="M-34 -84L-40 -100M8 -88V-106M48 -82L58 -98" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' # 被吼飞，还裂了
 def _tucao(who,lv,cry,rig,kw): # cry 这里是 kind
-    k=('tc',who,lv,cry,str(rig),str(kw))
+    k=('tc',who,lv,cry,str(rig),str(kw),who=='dama' and _LEFT[0])
     if k not in _big:
-        sc=3.4; q=dict(people.LOOK.get(who,{}),eyes='none',mouth='none',**kw); q['rig']=dict(_TR,**(rig or {})); t=soft.image(who,q,0,0,1.,0,((.45,.55,.70),(.70,.72,.75),(.20,.23,.25),(.06,.06,.06)),sc).astype(np.float32); R=41*300/185*sc; cx,cy=230*sc,(366-135*300/185)*sc
-        w,h=t.shape[1],t.shape[0]; e=_svgn(w,h,f'<g transform="translate({cx+R*.035:.1f} {cy:.1f}) scale({R/100:.4f})">{_tface(lv/4,cry)}</g>'); _big[k]=(t*(1-e[...,3:]/255)+e,cx,cy,R)
+        sc=3.4; q=dict(people.LOOK.get(who,{}),eyes='none',mouth='none',**kw); q['rig']=dict(_TR,**(rig or {})); _g=people.CAST[who].get('glass'); _g and people.CAST[who].__setitem__('glass',0 if cry!='sheng' else _g); t=soft.image(who,q,0,0,1.,0,((.45,.55,.70),(.70,.72,.75),(.20,.23,.25),(.06,.06,.06)),sc).astype(np.float32); _g and people.CAST[who].__setitem__('glass',_g); R=41*300/185*sc; cx,cy=230*sc,(366-135*300/185)*sc
+        w,h=t.shape[1],t.shape[0]; e=_svgn(w,h,f'<g transform="translate({cx+R*.035:.1f} {cy:.1f}) scale({R/100:.4f})">{_tface(lv/4,cry)}{_sig(who,cry,lv/4)}</g>'); _big[k]=(t*(1-e[...,3:]/255)+e,cx,cy,R)
     return _big[k]
 def tucao(c,who,t0,x=1480,y=430,r=330,tilt=-9,left=True,kind='hou',say=None,rig=None,calm=False,**kw): # 头心 (x,y)，头半径 r 像素；left 朝左吼。say(秒)→嘴张多大 0~1；说完会自己抖
     u=c.T-t0
     if u<0: return
-    o=say(u) if say else (.78+.22*math.sin(u*23)); im,cx,cy,R=_tucao(who,int(round(max(0,min(1,o))*4)),kind,rig,kw); s=r/R; k=min(1,u/.16); inn=(1-k)**2*900-34*math.sin(min(1,max(0,(u-.16)/.22))*math.pi); d=1 if left else -1
+    o=say(u) if say else (.78+.22*math.sin(u*23)); _LEFT[0]=left; im,cx,cy,R=_tucao(who,int(round(max(0,min(1,o))*4)),kind,rig,kw); s=r/R; k=min(1,u/.16); inn=(1-k)**2*900-34*math.sin(min(1,max(0,(u-.16)/.22))*math.pi); d=1 if left else -1
     z=0. if calm else 1.; a=math.radians(tilt*d+z*1.3*math.sin(u*31)); C_,S_=math.cos(a)*s,math.sin(a)*s; X=x+d*inn+z*5*math.sin(u*47); Y=y+.35*max(0,inn)+z*4*math.sin(u*39); A=np.float32([[-C_*d if left else C_,-S_,0],[-S_ if left else S_,C_,0]]) if left else np.float32([[C_,-S_,0],[S_,C_,0]])
     A[0,2]=X-A[0,0]*cx-A[0,1]*cy; A[1,2]=Y-A[1,0]*cx-A[1,1]*cy; c.post(lambda V:ov(V,cv2.warpAffine(im,A,(1920,1080),flags=cv2.INTER_AREA),0,0))
+def xin(c,who,x,y,r,t0,kind='ku',tail=(0,0),**k): # 心里崩、脸上不崩：头上冒一个想法泡，泡里是同一个人在崩。tail 是他头顶的位置
+    u=c.T-t0
+    if u<0: return
+    z=1-(1-min(1,u/.22))**3; W,H=r*1.62*z,r*1.36*z; w=3*math.sin(c.T*3)
+    B=[(x+W*.86*math.cos(a)+w,y+H*.84*math.sin(a),r*.46*z) for a in np.linspace(0,6.2832,12)[:-1]]; T_=[(tail[0]+(x-tail[0])*q,tail[1]+(y+H*.8-tail[1])*q,r*s_*z) for q,s_ in ((.10,.055),(.34,.085),(.60,.13))]
+    def f(V):
+        m=np.zeros((1080,1920),np.uint8); [cv2.circle(m,(int(X),int(Y)),max(1,int(R)),255,-1,cv2.LINE_AA) for X,Y,R in B+T_]; cv2.ellipse(m,(int(x+w),int(y)),(int(W*1.02),int(H*1.02)),0,0,360,255,-1,cv2.LINE_AA); e=cv2.dilate(m,np.ones((9,9),np.uint8)); q=e[...,None]/255.; V.out[:]=(V.out*(1-q)+np.array((96,78,70))*q).astype(np.uint8); q=m[...,None]/255.; V.out[:]=(V.out*(1-q)+np.array((250,246,236))*q).astype(np.uint8)
+        g=_F2(c); tucao(g,who,t0-1,x=x+w,y=y-r*.16,r=r*.60*z,kind=kind,**k); o=V.out.copy(); [h_(V) for h_ in g.L]; V.out[:]=(o*(1-q)+V.out*q).astype(np.uint8)
+    c.post(f)
+class _F2:
+    def __init__(s,c): s.T=c.T; s.t=c.t; s.L=[]
+    def post(s,f): s.L.append(f)
+def chuan(c,L,t0,gap=.28): # 一个传一个：L=[(谁,x,y,r,kind,朝左,rig)…]，隔 gap 秒冒一个，先冒的在后面
+    for i,(w,x,y,r,k,l,g) in enumerate(L): tucao(c,w,t0+i*gap,x=x,y=y,r=r,kind=k,left=l,rig=g,tilt=-7 if i%2 else -11)
+RIG_ZHI=dict(sR=-2.0,eR=-.2,sL=.3,eL=-.3); RIG_BAO=dict(sR=-2.3,eR=-.7,sL=2.3,eL=.7) # 伸手指人；抱头
 def shine(c,x,y,rx,ry,t0=0.,n=7,seed=3,col=(255,255,255)): # 一本正经营业的人身边冒的小亮星
     r=np.random.RandomState(seed); L=[(x+rx*math.cos(a+r.uniform(-.3,.3)),y+ry*math.sin(a+r.uniform(-.3,.3)),r.uniform(.6,1.3),r.uniform(0,6)) for a in np.linspace(math.pi*.95,math.pi*2.05,n)]
     def f(V):

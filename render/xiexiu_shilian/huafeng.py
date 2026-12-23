@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """画风突变四招：xian 没画完的线稿、ana 没戴眼镜的 3D、jing 水镜揭晓、lian 精细脸配省略脸、he 河神"""
 import math,numpy as np,cv2
-import people,soft
+import people,soft,xzl,leng
 from leng import *
 from leng import _svg,_big,_tucao,_svgn
 from chuanyue import _c,T2,dress,slip
@@ -51,14 +51,16 @@ def _hand():
     r=''; L=(('2','♠'),('A','♥'),('K','♣'),('K','♠'),('Q','♦'),('J','♥'),('J','♣'),('10','♠'),('9','♥'),('8','♦'),('6','♣'),('5','♠'),('4','♥'))
     for i,(a,b) in enumerate(L): r+=_cardx(650+i*60,520,a,b)
     return r
-def _desk(): # 石桌、泡面、外卖盒、几块灵石
+def _desk(on): # 石桌、泡面、外卖盒、几块灵石。没揭晓时桌上空着，泡面先露出来就漏底了
     s='<rect x="0" y="800" width="1920" height="280" fill="#2a2f38"/><rect x="0" y="800" width="1920" height="16" fill="#59636f"/>'
+    if not on: return s
     s+='<g transform="translate(236 640)"><ellipse cx="80" cy="222" rx="92" ry="16" fill="#0006"/><path d="M6 40H154L136 214Q80 230 24 214Z" fill="#d8482e"/><path d="M12 92H148L141 168Q80 182 19 168Z" fill="#fff4da"/><ellipse cx="80" cy="40" rx="76" ry="17" fill="#f6ead0"/><ellipse cx="80" cy="42" rx="64" ry="12" fill="#c98a3c"/><path d="M22 34Q60 -34 150 4L144 34Q90 44 22 34Z" fill="#f2f2ea"/><path d="M34 30Q70 -14 142 10" stroke="#c4c6c0" stroke-width="4" fill="none"/>'+T2(80,142,44,'辟谷面','#b4301e',fam='Noto Serif CJK SC')+'</g>'
     s+='<g transform="translate(60 742)"><path d="M0 40L176 30L190 96L14 108Z" fill="#e9ebe6"/><path d="M0 40L176 30L158 4L22 12Z" fill="#fbfcf8"/><path d="M30 16L236 58M40 8L242 46" stroke="#d9b98a" stroke-width="7" stroke-linecap="round"/></g>'
     for x,y,k in ((1500,800,1.),(1570,822,.8),(1440,826,.7)): s+=f'<g transform="translate({x} {y}) scale({k})"><path d="M0 0L30 -34L62 -8L50 30L12 32Z" fill="#7fe0d2"/><path d="M0 0L30 -34L30 4L12 32Z" fill="#c6fbf0"/></g>'
     return s
 people.CAST['shizu']=dict(cloth='#5a3f7a',light='#8a69ad',belt='#e8c65a',hair='#dfe3e8',tie='#e8b93a')
-def jing(c,on,who='shizu',ava=('cy5','dama','cy2')): # on False：水镜一片强光，像在布大阵；True：看清了，在打牌
+people.LOOK['shizu']=dict(faceExtra=xzl.beardw)
+def jing(c,on,who='shizu',ava=('cy5','dama','cy2'),empty=False): # on False：水镜一片强光，像在布大阵；True：看清了，在打牌
     c.post(lambda V:V.out.__setitem__(slice(None),cv2.convertScaleAbs(cv2.GaussianBlur(V.out,(0,0),7),alpha=.40,beta=2)))
     lay_=lambda k,b:c.post(lambda V:ov(V,_svg(k,1920,1080,b),0,0)); lay_('mir%d'%on,_mirror(on))
     if on:
@@ -67,8 +69,10 @@ def jing(c,on,who='shizu',ava=('cy5','dama','cy2')): # on False：水镜一片�
     def glow(V):
         if 'jg' not in _big: m=np.zeros((270,480),np.float32); cv2.rectangle(m,(100,10),(380,176),1.,-1); _big['jg']=cv2.resize(cv2.GaussianBlur(m,(0,0),34),(1920,1080))[...,None]
         V.out[:]=np.clip(V.out+_big['jg']*np.array((120,116,70) if not on else (70,84,40),np.float32)*(.8 if not on else .5),0,255).astype(np.uint8)
-    lay_('desk',_desk()); c.post(glow); put_(c,bodyfig(who,860,dict(sR=-.75,eR=-.9,sL=.75,eL=.9) if on else dict(sR=-2.2,eR=-.4,sL=2.2,eL=.4),rear=True,faceExtra=NF),860,960,1395,dark_=.80 if on else .42)
+    lay_('desk%d'%on,_desk(on)); c.post(glow); empty or put_(c,bodyfig(who,860,dict(sR=-.75,eR=-.9,sL=.75,eL=.9) if on else dict(sR=-2.2,eR=-.4,sL=2.2,eL=.4),rear=True,faceExtra=NF),860,960,1395,dark_=.80 if on else .42)
 # ---------- 两种脸同框 ----------
+def diao(c,t='灵气不足，已掉线'): # 水镜上弹出来的掉线框
+    c.post(lambda V:ov(V,_svg('diao'+t,1920,1080,'<rect x="430" y="70" width="1060" height="610" rx="26" fill="#000" opacity=".55"/><rect x="660" y="250" width="600" height="210" rx="22" fill="#fffaf0"/><rect x="660" y="250" width="600" height="16" rx="8" fill="#d8402e"/>'+T2(960,340,46,t,'#3a2c2c')+'<rect x="850" y="376" width="220" height="60" rx="30" fill="#e58a2c"/>'+T2(960,418,34,'重新闭关','#fff')),0,0))
 def lian(c,who1,who2,t0): # 左边青筋暴起、每根睫毛都画了；右边只剩三笔
     plain(c,(38,44,40),(58,70,60))
     bigface(_Fake(c),who1,t0,mouth=False); t,cx,cy=_big[('bf',who1)]; s=390/560
@@ -90,13 +94,21 @@ def bottle(c,x,y,s,kind,t=0.): # 金瓶子、银瓶子、小绿瓶
     A,B,D={'jin':('#fff3b0','#f0b92e','#a86a10'),'yin':('#ffffff','#c9d3dc','#76838f'),'lv':('#dcffe4','#46c47a','#14663a')}[kind]
     b=f'<defs><linearGradient id="b{kind}" x1="0" x2="1"><stop offset="0" stop-color="{D}"/><stop offset=".25" stop-color="{A}"/><stop offset=".55" stop-color="{B}"/><stop offset="1" stop-color="{D}"/></linearGradient><radialGradient id="g{kind}"><stop offset="0" stop-color="{A}" stop-opacity=".85"/><stop offset="1" stop-color="{A}" stop-opacity="0"/></radialGradient></defs><circle cx="250" cy="250" r="245" fill="url(#g{kind})"/>'+''.join(f'<path d="M{250+150*math.cos(a):.0f} {250+150*math.sin(a):.0f}L{250+(225+18*(i%2))*math.cos(a):.0f} {250+(225+18*(i%2))*math.sin(a):.0f}" stroke="{A}" stroke-width="7" stroke-linecap="round" opacity=".8"/>' for i,a in enumerate(np.linspace(0,6.283,19)[:-1]))+f'<path d="M224 150H276V190Q340 214 340 290Q340 372 250 374Q160 372 160 290Q160 214 224 190Z" fill="url(#b{kind})"/><path d="M216 140Q250 128 284 140V160H216Z" fill="url(#b{kind})"/><path d="M230 104H270L276 136H224Z" fill="{D}"/><path d="M186 270Q194 226 226 212" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" opacity=".9"/><path d="M168 306Q250 334 332 306" stroke="{D}" stroke-width="5" fill="none" opacity=".6"/>'
     q=_svg('bt'+kind,500,500,b); Y=y+10*math.sin(c.T*2.2+x); im=cv2.warpAffine(q,np.float32([[s,0,x-250*s],[0,s,Y-250*s]]),(1920,1080),flags=cv2.INTER_AREA); c.post(lambda V:ov(V,im,0,0))
-def he(c,x,y,h,kind='sheng',rig=None): # 河神从潭里冒出半截，头上顶一片荷叶。(x,y) 水面中心
+def _hey(k,o): # 河神的崩法：荷叶被吼得弹起来
+    y=-70-(0 if k in('wu','sheng') else 62*o)
+    return f'<g transform="translate(0 {y:.0f}) rotate({0 if y==-70 else 13})"><path d="M-128 6Q-116 -40 -52 -50Q0 -76 62 -48Q120 -38 130 8Q96 34 62 16Q34 36 4 18Q-30 38 -58 16Q-96 32 -128 6Z" fill="#3f9150"/><path d="M-118 2Q-104 -34 -50 -44Q0 -66 56 -42Q20 -30 0 -34Q-60 -28 -118 2Z" fill="#7cc46c"/><path d="M0 -36Q-50 -20 -92 12M0 -36Q-10 -8 -12 18M0 -36Q36 -14 48 14M0 -36Q70 -22 110 6" stroke="#2c6e3c" stroke-width="4" fill="none"/></g>'
+def _hanli(k,o): # 韩立的崩法：发带崩断，两截飞出去
+    return '' if k in('wu','sheng') else f'<path d="M-22 -112q-26 -10 -44 6q-8 8 -20 2M26 -116q24 -20 46 -8q10 6 22 -4" stroke="#7fd0e8" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-34 -134l-12 -16M0 -156v-20M36 -136l14 -16" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
+def _dama(k,o): # 大妈的崩法：崩了也不耽误卖板凳
+    return '' if k=='wu' else '<g transform="translate(-120 -84) rotate(-10)"><path d="M0 20V96" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/><rect x="-46" y="-44" width="92" height="68" rx="5" fill="#d9a45c" stroke="#8a5a34" stroke-width="4"/>'+('<g transform="scale(-1 1)">' if leng._LEFT[0] else '<g>')+T2(0,-14,27,'板凳','#5a2a14',fam='Noto Serif CJK SC')+T2(0,15,27,'三文！','#c0301e',fam='Noto Serif CJK SC')+'</g></g>'
+SIG.update(heshen=_hey,hanli=_hanli,dama=_dama)
+def he(c,x,y,h,kind='sheng',rig=None): # 荷叶由 SIG 画
+    return _he(c,x,y,h,kind,rig)
+def _he(c,x,y,h,kind,rig): # 河神从潭里冒出半截，头上顶一片荷叶。(x,y) 水面中心
     ft=y+h*.30; im=xiao('heshen',h,kind,rig); k=h/300
     def f(V):
         dy=5*math.sin(c.T*1.7); m=np.zeros((1080,1920,4),np.float32); ov2(m,cv2.warpAffine(im,np.float32([[1,0,x-soft.FX*k],[0,1,ft-soft.FY*k+dy]]),(1920,1080))); m[int(y):]*=0; ov(V,m,0,0)
-    c.post(f); hx,hy,R=x,ft-h*HY,h*HR
-    leaf=f'<g transform="translate({hx} {hy-R*.70:.0f}) scale({R/100:.3f})"><path d="M-128 6Q-116 -40 -52 -50Q0 -76 62 -48Q120 -38 130 8Q96 34 62 16Q34 36 4 18Q-30 38 -58 16Q-96 32 -128 6Z" fill="#3f9150"/><path d="M-118 2Q-104 -34 -50 -44Q0 -66 56 -42Q20 -30 0 -34Q-60 -28 -118 2Z" fill="#7cc46c"/><path d="M0 -36Q-50 -20 -92 12M0 -36Q-10 -8 -12 18M0 -36Q36 -14 48 14M0 -36Q70 -22 110 6" stroke="#2c6e3c" stroke-width="4" fill="none"/><path d="M0 -40Q6 -62 -6 -78" stroke="#2c6e3c" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="-70" cy="-8" rx="9" ry="6" fill="#e6fff6"/><ellipse cx="66" cy="-14" rx="7" ry="5" fill="#e6fff6"/></g>'
-    c.post(lambda V:ov(V,_svg('leaf%d%d'%(x,h),1920,1080,leaf),0,int(5*math.sin(c.T*1.7))))
+    c.post(f)
 def xiao(who,h,kind,rig=None): # 用 tucao 那套脸画一个平常大小的人
     k=('xi',who,h,kind,str(rig))
     if k not in _big: im,cx,cy,R=_tucao(who,3,kind,rig,{}); f=h/300/3.4; _big[k]=cv2.resize(im,None,fx=f,fy=f,interpolation=cv2.INTER_AREA)

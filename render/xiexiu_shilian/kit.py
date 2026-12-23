@@ -4,7 +4,8 @@ import sys,json,gc,os
 from sets3 import *
 from world import _tx
 from people import blade,hold,fing,hilt,broom,vase
-BT=json.load(open(os.environ.get('BEATS','beats.json')))['shots']; E_=[b['end'] for b in BT]; CUES=json.load(open(os.environ.get('STORY','story.json')))['cues']; TOTAL=E_[-1]
+_J=lambda f:json.load(open(f,encoding='utf-8')) if os.path.exists(f) else json.load(open('pian.json',encoding='utf-8'))[f] # 样片的时间表都收在 pian.json 里，名字照旧
+BT=_J(os.environ.get('BEATS','beats.json'))['shots']; E_=[b['end'] for b in BT]; CUES=_J(os.environ.get('STORY','story.json'))['cues']; TOTAL=E_[-1]
 _MP=[tuple(zip(*b.get('map',[[0,0],[1,1]]))) for b in BT] # 镜头里写的比例按旧稿算，配音回来后逐小句对到新时间
 def T(b,f=0.):
     b=min(b,len(E_)-1); a=E_[b-1] if b else 0.
