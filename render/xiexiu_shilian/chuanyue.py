@@ -6,7 +6,7 @@ from leng import *
 from leng import _svg,_big,_svgn
 C=people.CAST
 def _c(n,cloth,light,hair='#2b2a30',cut='luan',top='hood',**k): C[n]=dict(dict(cloth=cloth,light=light,belt=cloth,tie=hair,hair=hair,cut=cut,top=top,c1=cloth,c2=light),**k)
-_c('ni','#6f86a8','#8fa5c4')                                   # 你：灰蓝卫衣，乱短发
+_c('ni','#d9532c','#ee7a44',hair='#33262a',cut='song',top='wei') # 你：橘红连帽卫衣、青绿双肩包、蓬松短发。用户嫌灰蓝那版「差劲，像贴图」：跟天一个色，衣服没褶子没厚度
 _c('cy1','#d9704a','#ee946c',top='tee',cut='mao',cap='#3a5f9a'); _c('cy2','#5f8f5a','#7fae78',top='gezi',cut='ping',glass=1); _c('cy3','#e39ab0','#f3bccb',cut='wei',hair='#4a3028')
 _c('cy4','#3a4258','#525b76',top='xifu',cut='ping'); _c('cy5','#e8c95a','#f4dd86',top='shui',cut='luan',hair='#3a322c'); _c('cy6','#8a6fb0','#a98fcb',cut='wei',hair='#2a2630',glass=1)
 _c('dajie','#34507c','#4a6a9a',top='zhifu',cut='juan',hair='#5a3a2c',glass=1); _c('dama','#b5523f','#d0735c',top='weiqun',cut='jin',hair='#6b625a')
@@ -21,10 +21,12 @@ def bun(P,O,c,ink,k,st):
     if st==0:
         if cut=='juan': [O(38*math.cos(a)+x*0,-10+33*math.sin(a),17,16,h) for a in np.linspace(math.pi*.92,math.pi*2.08,9)]; O(-40,8,13,14,h); O(40,8,13,14,h)
         if cut=='wei': P('M-30 -22C-62 -30 -66 6 -52 34C-46 20 -40 10 -34 2Z',h); O(-38,-14,5,8,'#e2604a')
-        if cut in('luan','ping'): O(-1,-6,42.5,38,h)
+        if cut in('luan','ping','song'): O(-1,-6,42.5,38,h)
+        if cut=='song': P('M-34 -22C-38 -42 -26 -54 -10 -57C0 -62 14 -64 27 -60C21 -58 18 -56 16 -54C26 -55 36 -51 42 -43C37 -44 34 -43 32 -41L36 -20Z',h)
         if cut=='luan': P('M-24 -36L-30 -56L-12 -46L-6 -66L4 -49L18 -63L18 -44L34 -50L30 -28Z',h)
         return
     # 前面的头发：顺着头顶一整片，刘海各不一样
+    if cut=='song': return song(P,x,h)
     base='M-41 6C-48 -46 -18 -52 2 -51C34 -50 47 -24 40 6'
     fr=dict(luan=f'L36 -8L{27+x} -17L{20+x} -7L{10+x} -20L{0+x} -8L{-11+x} -20L{-20+x} -7L{-29+x} -16L-36 -2Z',ping=f'C38 -12 30 -20 {x} -21C-28 -20 -36 -12 -41 6Z',wei=f'C36 -18 22 -24 {6+x} -25C-6 -14 -24 -8 -37 -4Z',juan=f'C38 -14 26 -22 {8+x} -24C{-6+x} -12 -26 -8 -38 0Z',mao=f'L37 -12Q0 -22 -37 -12Z',jin='L38 -14Q0 -26 -38 -14Z')[cut]
     P(base+fr,h)
@@ -35,7 +37,34 @@ def bun(P,O,c,ink,k,st):
     if cut=='mao': f=c['cap']; P('M-42 -12C-46 -50 -16 -56 0 -56C28 -56 46 -40 42 -12Q0 -24 -42 -12Z',f); P(f'M{-6+x} -19Q{30+x} -26 {52+x} -8Q{30+x} -12 {2+x} -11Z','#2c4a7c'); P('M-28 -36Q-14 -50 4 -50',None,'#8fb0dc',2,.7)
     if cut=='jin': f='#d8b44a'; P('M-43 0C-48 -48 -18 -56 0 -56C30 -56 48 -34 43 0C40 -16 24 -27 0 -27S-40 -16 -43 0Z',f); [O(-26+i*13,-41-6*math.sin((i+.5)/5*math.pi),2.6,2.6,'#fff6dc',op=.9) for i in range(5)]; P('M-40 -4L-58 6L-48 12Z',f); P('M-41 0L-52 22L-42 16Z','#b8943a')
     if c.get('glass'): [O(n*15.4+x*1.1,4,10.5,10,None,'#2a2c34',2) for n in(-1,1)]; P(f'M{-5+x*1.1} 3h10',None,'#2a2c34',2)
+def song(P,x,h): # 蓬松短发：一缕压一缕，亮的在上暗的在下，不用锯齿
+    d,m,l='#1f171b','#4d383a','#7d5b52'
+    P(f'M-42 8C-50 -44 -20 -53 2 -52C36 -51 49 -24 41 8C40 -2 38 -8 {33+x*.4} -13C{30+x} -7 {25+x} -5 {21+x} -6C{24+x} -11 {24+x} -16 {22+x} -20C{15+x} -10 {4+x} -5 {-6+x} -5C{-1+x} -11 {1+x} -16 {0+x} -21C{-8+x} -10 {-18+x} -4 {-28+x*.6} -3C{-25+x*.6} -8 {-25+x*.6} -12 {-26+x*.6} -15C-33 -9 -38 0 -42 8Z',h)
+    P(f'M{22+x} -20C{15+x} -10 {4+x} -5 {-6+x} -5C{6+x} -10 {14+x} -20 16 -34C22 -30 24 -26 {22+x} -20Z',m,op=.9); P(f'M{0+x} -21C{-8+x} -10 {-18+x} -4 {-28+x*.6} -3C{-16+x} -9 {-10+x} -20 -8 -35C-2 -31 {1+x} -27 {0+x} -21Z',m,op=.9); P(f'M{33+x*.4} -13C{30+x} -7 {25+x} -5 {21+x} -6C{28+x*.6} -11 {30+x*.5} -20 28 -32C34 -27 36 -20 {33+x*.4} -13Z',m,op=.75)
+    P('M-10 -57C0 -62 14 -64 27 -60C14 -58 4 -54 -4 -47C-2 -52 -4 -55 -10 -57ZM8 -52C20 -55 36 -51 42 -43C30 -46 20 -46 10 -43C12 -46 11 -49 8 -52Z',m,op=.9)
+    P('M-31 -28C-27 -40 -16 -47 -3 -48C-13 -43 -22 -37 -27 -27ZM6 -40C16 -42 25 -39 31 -31C23 -35 15 -36 7 -35Z',l,op=.7)
 soft.bun=bun
+_tails=soft.tails
+def _nt(R): # 现代人没有腰带，后面不拖古装飘带
+    f,_=_tails(R); return (lambda P,c,ink,layer:None if c.get('cut') else f(P,c,ink,layer)),None
+soft.tails=_nt
+def _raw(G,E,s): G('">'+s+'<g transform="'); E(); E()
+def weiyi(c): # 立体卫衣：明暗用渐变铺，帽子堆在脖子后面，领口、口袋、罗纹都有厚度
+    lg=lambda i,x0,y0,x1,y1,*q:f'<linearGradient id="{i}" gradientUnits="userSpaceOnUse" x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}">'+''.join(f'<stop offset="{o}" stop-color="{k}" stop-opacity="{a}"/>' for o,k,a in q)+'</linearGradient>'
+    D='<defs>'+lg('wa',-26,-80,27,-62,(0,'#a93a20',1),(.38,'#d9532c',1),(.72,'#f07a44',1),(1,'#e0602f',1))+lg('wb',0,-104,0,-76,(0,'#5a1a14',.62),(1,'#5a1a14',0))+lg('wc',0,-60,0,-40,(0,'#7a2414',0),(1,'#7a2414',.38))+lg('wd',0,-66,0,-48,(0,'#f58e58',1),(1,'#d5532c',1))+lg('we',-24,-100,22,-84,(0,'#b8431f',1),(.6,'#ee7a44',1),(1,'#ffa069',1))+lg('wf',0,-48,0,-38,(0,'#c4482a',1),(1,'#8f2f1c',1))+'</defs>'
+    def f(P,O,ink,G,E):
+        T='M-21 -98Q0 -106 18 -97C24 -84 25 -72 26 -62L29 -44Q0 -34 -29 -44L-25 -62C-25 -74 -25 -86 -21 -98Z'; _raw(G,E,D); P(T,'url(#wa)')
+        P('M-23 -84C-16 -76 -12 -70 -11 -62C-16 -68 -21 -71 -25 -71ZM22 -86C17 -80 14 -76 13 -70C18 -74 22 -76 25 -76Z','#8f2f1c',op=.5) # 腋下两道褶
+        P('M-27 -53C-21 -51 -17 -52 -14 -55C-17 -57 -22 -58 -26 -58ZM27 -54C22 -51 18 -52 15 -54C19 -57 23 -58 26 -58Z','#8f2f1c',op=.42)
+        P('M8 -90C15 -84 18 -78 19 -70C14 -76 9 -80 3 -82Z','#ffb27c',op=.55); P(T,'url(#wb)'); P(T,'url(#wc)')
+        P('M-15 -46L-12.5 -62Q0 -66 13.5 -62L17 -46Q0 -41 -15 -46Z','#7d2716',op=.55); P('M-15 -48L-12.5 -64Q0 -68 13.5 -64L17 -48Q0 -43 -15 -48Z','url(#wd)'); P('M-12.5 -64L-15 -48M13.5 -64L17 -48',None,'#7d2716',1.7,.75); P('M-12 -65.3Q0 -69.3 13 -65.3',None,'#ffc08c',1.2,.8) # 袋鼠兜
+        P('M-29.5 -47Q0 -37 29.5 -47L29.5 -40Q0 -30 -29.5 -40Z','url(#wf)'); [P(f'M{x} {-46+4.6*(1-(x/29.5)**2):.1f}v5.2',None,'#6d2114',1.,.55) for x in range(-26,28,4)] # 罗纹下摆
+        for a,b in (('M-17.5 -99C-19 -88 -20 -78 -19 -64','M-18.4 -90h.1'),('M14.5 -98C18.5 -88 19.5 -78 19 -64','M16.4 -90h.1')): P(a,None,'#0f4a4c',6.4,.9); P(a,None,'#1f8a86',4.8); P(a,None,'#5cc4b4',1.1,.7) # 书包带
+        P('M-24 -99C-20 -107 18 -108 22 -98C23 -90 10 -80 -1 -78C-13 -80 -25 -90 -24 -99Z','#7d2716',op=.55); P('M-24 -102C-20 -110 18 -111 22 -101C23 -93 10 -83 -1 -81C-13 -83 -25 -93 -24 -102Z','url(#we)'); P('M-15 -100C-8 -95 6 -95 13 -100C10 -92 5 -88 -1 -87C-8 -88 -13 -92 -15 -100Z','#5f1c12'); P('M-20 -95C-14 -87 -7 -84 -1 -83',None,'#ffc08c',1.3,.6) # 堆起来的帽子
+        for x,y in ((-6,-70),(5,-72)): P(f'M{x} -86C{x-1.4} -80 {x+.8} -76 {x} {y}',None,'#7d2716',3.2,.5); P(f'M{x-.6} -86.5C{x-2} -80 {x+.2} -76 {x-.6} {y}',None,'#fff8ea',2.3); P(f'M{x-.6} {y}v3.4',None,'#d9e0e0',3.)
+    return f
+def bao(P,O,ink,G,E): # 后面的双肩包，从身子左边露出来一块
+    P('M-37 -92C-38 -100 -24 -102 -16 -100L-14 -46C-24 -42 -36 -43 -37 -50Z','#176a69'); P('M-37 -90C-37 -97 -30 -99 -24 -99L-26 -45C-32 -44 -36 -46 -37 -50Z','#2a9a93',op=.8); P('M-36 -66L-18 -64L-18 -48L-35 -49Z','#0f4a4c',op=.55)
 def dress(who):
     c=C[who]; a,b,t=c['c1'],c['c2'],c['top']
     def f(P,O,ink,G,E): # 盖在长衫上的现代上衣
@@ -48,7 +77,13 @@ def dress(who):
         if t=='zhifu': P('M-10 -102L0 -88L10 -102L6 -80L0 -84L-6 -80Z','#e8534a'); P('M0 -84V-45',None,'#223a5c',1.6); P('M7 -76h10v5h-10Z','#e8c65a')
         if t=='weiqun': P('M-14 -86H12L17 -44H-19Z','#f0e6d0'); P('M-14 -86L-17 -100M12 -86L15 -99',None,'#f0e6d0',3); P('M-9 -66h16v12h-16Z','#dcc79c')
     return f
-for w in ('ni','dajie','dama')+QUE: people.LOOK[w]=dict(beltItems=dress(w))
+for w in ('dajie','dama')+QUE: people.LOOK[w]=dict(beltItems=dress(w))
+people.LOOK['ni']=dict(beltItems=weiyi(C['ni']),back=bao)
+def beimian(P,O,ink,G,E): # 背面：整个双肩包
+    _wy(P,O,ink,G,E); P('M-20 -99C-14 -106 14 -106 19 -98C24 -84 24 -66 22 -50Q0 -42 -22 -50C-24 -66 -25 -86 -20 -99Z','#0f4a4c'); P('M-19 -100C-13 -107 13 -107 18 -99C22 -86 22 -68 20 -52Q0 -45 -20 -52C-22 -68 -23 -86 -19 -100Z','#1f8a86'); P('M-16 -99C-10 -104 4 -104 9 -100C2 -92 -10 -84 -19 -82C-20 -90 -19 -95 -16 -99Z','#5cc4b4',op=.5); P('M-14 -74Q0 -78 14 -74L15 -55Q0 -50 -15 -55Z','#176a69'); P('M-14 -74Q0 -78 14 -74',None,'#8fe0d0',1.4,.8); P('M-19 -84Q0 -78 20 -84',None,'#0f4a4c',1.6)
+_wy=people.LOOK['ni']['beltItems']; _ps=soft.person
+def _per(g,who,o,*a): return _ps(g,who,dict(o,beltItems=beimian,back=None) if who=='ni' and o.get('rear') else o,*a)
+soft.person=_per
 def slip(n): # 手里的号纸
     def f(P,O,ink,G,E): P('M-13 34L14 36L12 66L-14 64Z','#fffdf4'); P('M-13 34L14 36L13.6 42L-13.4 40Z','#e2503e'); P('M-7 48l13 .8M-8 55l15 .9',None,'#5a6474',3)
     return people._n(f,'slip'+str(n))

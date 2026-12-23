@@ -34,5 +34,5 @@ def hu(*a): _hu(*a); wo(*a)
 @tk(0,0,0,1,'PK',PKN,[(0,0,R_(-1.30,.80,1.55,.72,1.62,6.6,1200),5)])
 def _(c):
     c.M('xzl2',-.42,6.56,chair=True,eyes='closed',mouth='none',tilt=.10,armR=-.35,eR=-.9,armL=.35,eL=.9,faceExtra=people._n(hu,'huwo'))
-    c.M('ni',.88,6.1,eyes='wide',mouth='o',look=(4,-4),armR=-.2,armL=.2,brow=.5)
+    c.M('ni',.88,6.1,eyes='wide',mouth='o',look=(4,-4),armR=-1.55,eR=-.35,armL=.45,eL=.25,brow=.6,lean=-.05)
 if __name__=='__main__': run(sys.modules[__name__])
