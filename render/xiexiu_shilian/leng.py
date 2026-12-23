@@ -96,7 +96,7 @@ def _eyes(mouth=True): # 突然变精细的五官，画在同一颗圆头上，�
     return raster(g.svg(1300,1000,'translate(650 480)')).astype(np.float32)
 def bigface(c,who,t0,mouth=True): # 圆头还是那颗，五官换成精细的
     if ('bf',who) not in _big:
-        o=dict(armR=.1,armL=-.1,eyes='none',mouth='none'); p=dict(people.LOOK.get(who,{}),**o); p.pop('beltItems',None); p['rig']=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=.2,eR=-.3,sL=.1,eL=-.3,iR=.1,iL=-.1,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
+        o=dict(armR=.1,armL=-.1,eyes='none',mouth='none'); p=dict(people.LOOK.get(who,{}),**o); people.CAST.get(who,{}).get('top') or p.pop('beltItems',None); p['rig']=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=.2,eR=-.3,sL=.1,eL=-.3,iR=.1,iL=-.1,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
         t=soft.image(who,p,3.,0,1.,0,((.62,.5,.55),(.50,.50,.52),(.42,.46,.50),(.3,.3,.3)),3.4); Z=560/(41*300/185*3.4); t=cv2.resize(t,None,fx=Z,fy=Z,interpolation=cv2.INTER_CUBIC).astype(np.float32); cx,cy=230*3.4*Z,(366-135*300/185)*3.4*Z; e=_eyes(mouth); e[...,:3]*=e[...,3:]/255; X,Y=int(cx-650+14),int(cy-480+20); d=t[Y:Y+1000,X:X+1300]; m=d[...,3:]/255; a=e[...,3:]/255*m; d[...,:3]=d[...,:3]*(1-a)+e[...,:3]*m; yy,xx=np.mgrid[0:t.shape[0],0:t.shape[1]].astype(np.float32); sh=np.clip(((xx-cx)*-.80+(yy-cy)*.60)/560-.34,0,1)[...,None]; t[...,:3]*=1-np.array([.26,.36,.38])*np.clip(sh*22,0,1); _big[('bf',who)]=(t,cx,cy)
     t,cx,cy=_big[('bf',who)]; u=c.T-t0; z=1.0+.32*math.exp(-u*16)+.035*u; h,w=t.shape[:2]
     def f(V):
@@ -316,10 +316,12 @@ def _svgn(w,h,body): # 不进缓存的 _svg，给每帧都变的东西用
     q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert'],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{body}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; return q
 # ---------- 吐槽大脸：后面那个人一本正经，受不了的人从镜头前面顶进来，嘴掉出脸外 ----------
 _TR=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=.2,eR=-.3,sL=.1,eL=-.3,iR=.1,iL=-.1,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
-def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0~1。kind: hou 吼 / ku 哭着吼 / wu 无语
+def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0~1。kind: hou 吼 / ku 哭着吼 / wu 无语 / sheng 省略脸
     # 他说过第一版「很恐怖」：尖牙、发黑的脸、皱纹、血红大嘴都不许再有。脸要干净明亮，头保持圆的。
     K='#3a2c2c'; P=[]; p=lambda d,f='none',w=0,k=K,op=1,x='':P.append(f'<path d="{d}" fill="{f}" stroke="{k if w else 'none'}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{op}" {x}/>')
     e=lambda x,y,a,b,f,w=0,k=K,op=1,r=0:P.append(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f}" stroke="{k if w else 'none'}" stroke-width="{w}" opacity="{op}" transform="rotate({r} {x} {y})"/>')
+    if kind=='sheng': # 省略脸：离得很开的两道弯线，一张小到快没有的嘴
+        p('M-58 6Q-44 -8 -26 2M52 0Q68 -10 86 2',w=6.5); p('M12 62Q20 58 29 61L22 74Q17 77 14 72Z','#c4574f',2.6); return ''.join(P)
     if kind=='wu':
         for x,a in ((-24,25),(48,23)): P.append(f'<clipPath id="w{a}"><path d="M{x-a-4} -8H{x+a+4}V40H{x-a-4}Z"/></clipPath><g clip-path="url(#w{a})">'); e(x,2,a,22,'#ffffff',4); e(x+5,2,6,7,K); P.append('</g>'); p(f'M{x-a-3} -8H{x+a+3}',w=6)
         p('M-46 -26L-6 -28M30 -29L70 -24',w=5); p('M-2 48Q14 40 26 47T50 45',w=5)
@@ -338,11 +340,11 @@ def _tucao(who,lv,cry,rig,kw): # cry 这里是 kind
         sc=3.4; q=dict(people.LOOK.get(who,{}),eyes='none',mouth='none',**kw); q['rig']=dict(_TR,**(rig or {})); t=soft.image(who,q,0,0,1.,0,((.45,.55,.70),(.70,.72,.75),(.20,.23,.25),(.06,.06,.06)),sc).astype(np.float32); R=41*300/185*sc; cx,cy=230*sc,(366-135*300/185)*sc
         w,h=t.shape[1],t.shape[0]; e=_svgn(w,h,f'<g transform="translate({cx+R*.035:.1f} {cy:.1f}) scale({R/100:.4f})">{_tface(lv/4,cry)}</g>'); _big[k]=(t*(1-e[...,3:]/255)+e,cx,cy,R)
     return _big[k]
-def tucao(c,who,t0,x=1480,y=430,r=330,tilt=-9,left=True,kind='hou',say=None,rig=None,**kw): # 头心 (x,y)，头半径 r 像素；left 朝左吼。say(秒)→嘴张多大 0~1；说完会自己抖
+def tucao(c,who,t0,x=1480,y=430,r=330,tilt=-9,left=True,kind='hou',say=None,rig=None,calm=False,**kw): # 头心 (x,y)，头半径 r 像素；left 朝左吼。say(秒)→嘴张多大 0~1；说完会自己抖
     u=c.T-t0
     if u<0: return
     o=say(u) if say else (.78+.22*math.sin(u*23)); im,cx,cy,R=_tucao(who,int(round(max(0,min(1,o))*4)),kind,rig,kw); s=r/R; k=min(1,u/.16); inn=(1-k)**2*900-34*math.sin(min(1,max(0,(u-.16)/.22))*math.pi); d=1 if left else -1
-    a=math.radians(tilt*d+1.3*math.sin(u*31)); C_,S_=math.cos(a)*s,math.sin(a)*s; X=x+d*inn+5*math.sin(u*47); Y=y+.35*max(0,inn)+4*math.sin(u*39); A=np.float32([[-C_*d if left else C_,-S_,0],[-S_ if left else S_,C_,0]]) if left else np.float32([[C_,-S_,0],[S_,C_,0]])
+    z=0. if calm else 1.; a=math.radians(tilt*d+z*1.3*math.sin(u*31)); C_,S_=math.cos(a)*s,math.sin(a)*s; X=x+d*inn+z*5*math.sin(u*47); Y=y+.35*max(0,inn)+z*4*math.sin(u*39); A=np.float32([[-C_*d if left else C_,-S_,0],[-S_ if left else S_,C_,0]]) if left else np.float32([[C_,-S_,0],[S_,C_,0]])
     A[0,2]=X-A[0,0]*cx-A[0,1]*cy; A[1,2]=Y-A[1,0]*cx-A[1,1]*cy; c.post(lambda V:ov(V,cv2.warpAffine(im,A,(1920,1080),flags=cv2.INTER_AREA),0,0))
 def shine(c,x,y,rx,ry,t0=0.,n=7,seed=3,col=(255,255,255)): # 一本正经营业的人身边冒的小亮星
     r=np.random.RandomState(seed); L=[(x+rx*math.cos(a+r.uniform(-.3,.3)),y+ry*math.sin(a+r.uniform(-.3,.3)),r.uniform(.6,1.3),r.uniform(0,6)) for a in np.linspace(math.pi*.95,math.pi*2.05,n)]

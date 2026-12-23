@@ -1,1 +1,1 @@
-{"name": "tc1", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_tc.py {a} {o}", "from": 0, "to": 4, "parts": 4, "clean": false, "env": {"SPP": "9", "BGS": ".8", "BEATS": "b_tc.json", "STORY": "s_tc.json", "AT": "1.8 4.8 7.8 10.8"}}
+{"name": "hf1", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_hf.py {a} {o}", "from": 0, "to": 6, "parts": 6, "clean": false, "env": {"SPP": "9", "BGS": ".8", "BEATS": "b_hf.json", "STORY": "s_hf.json", "AT": "1.5 3.5 5.5 7.5 9.5 11.4"}}
