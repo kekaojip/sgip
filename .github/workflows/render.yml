@@ -30,6 +30,10 @@ jobs:
         s: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: debs
+          key: debs-v1
       - id: fonts
         uses: actions/cache@v4
         with:
@@ -40,12 +44,19 @@ jobs:
           # 偶尔有机器连软件源会一直干等，限时重来
           try(){ for n in 1 2 3 4; do sudo timeout -k 5 "$1" "${@:2}" && return 0; echo "第 $n 次没装成，重来"; sudo pkill -9 apt-get || true; sudo dpkg --configure -a || true; sleep 2; done; return 1; }
           A="-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=30"
-          try 60 apt-get $A update -qq
-          try 100 apt-get $A install -y -qq --no-install-recommends ffmpeg librsvg2-bin gcc g++
+          # 装过一次就把安装包存进缓存，以后直接装，不再连软件源
+          if ls debs/*.deb >/dev/null 2>&1 && sudo timeout 90 dpkg -i debs/*.deb >/dev/null 2>&1 && ffmpeg -version >/dev/null 2>&1 && rsvg-convert --version && g++ --version >/dev/null; then echo 用缓存装好了
+          else
+            sudo dpkg --configure -a || true; rm -rf debs
+            try 60 apt-get $A update -qq
+            sudo rm -f /var/cache/apt/archives/*.deb
+            try 100 apt-get $A install -y -qq --no-install-recommends ffmpeg librsvg2-bin gcc g++
+            mkdir -p debs; cp /var/cache/apt/archives/*.deb debs/ 2>/dev/null || true; ls debs | wc -l
+          fi
           timeout 150 python3 -m pip install -q --timeout 20 --retries 5 --break-system-packages numpy opencv-python-headless Pillow scipy
           D=/usr/share/fonts/opentype/noto
           if [ ! -f fonts-cache/NotoSansCJK-Black.ttc ]; then
-            try 200 apt-get $A install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra
+            try 60 apt-get $A update -qq; try 200 apt-get $A install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra
             mkdir -p fonts-cache && cp $D/NotoSansCJK-Black.ttc $D/NotoSerifCJK-Black.ttc fonts-cache/
           fi
           sudo mkdir -p $D && sudo cp -n fonts-cache/*.ttc $D/ && fc-cache -f
