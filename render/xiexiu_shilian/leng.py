@@ -84,14 +84,14 @@ def speed(c,a=1.,col=(255,255,255),n=90,r0=.62): # 集中线
         for i in range(n): t=s.uniform(0,6.2832); w=s.uniform(.002,.012); r=s.uniform(r0,r0+.25); A,B=1250,1250; P=[(960+A*math.cos(t-w),540+B*math.sin(t-w)),(960+A*math.cos(t+w),540+B*math.sin(t+w)),(960+A*r*math.cos(t),540+B*r*.72*math.sin(t))]; cv2.fillPoly(m,[np.int32(P)],255,cv2.LINE_AA)
         q=m[...,None].astype(np.float32)/255*a; V.out[:]=(V.out*(1-q)+np.array(col,np.float32)*q).astype(np.uint8)
     c.post(f)
-def _eyes(mouth=True): # 突然变精细的五官，画在同一颗圆头上，头心(0,0) 半径 560
+def _eyes(mouth=True): # 不画皱纹、眼袋。突然变精细的五官，画在同一颗圆头上，头心(0,0) 半径 560
     g=G(); K='#1c171b'; S='#c79a7c'; D='#a8765a'
     g.p('M6 -70Q46 70 92 118Q30 150 -26 126Q8 60 6 -70Z','#dcb79c',op=.9)
     for n,x in ((-1,-196),(1,236)):
-        e=f'M{x-122} 6Q{x-60} -70 {x+16} -76Q{x+84} -66 {x+124} -6Q{x+60} 44 {x-20} 50Q{x-86} 42 {x-122} 6Z'; g.p(f'M{x-150} 70Q{x} 132 {x+150} 60Q{x+40} 100 {x-150} 70Z',S,op=.5); g.p(e,'#fffdf8'); g.clip(e); g.p(f'M{x-140} -90H{x+140}V-26Q{x} -58 {x-140} -16Z','#c4bccb'); X=x+4; g.a(f'<circle cx="{X}" cy="-14" r="58" fill="#2a2024"/><circle cx="{X}" cy="-8" r="47" fill="#4f3a30"/>'); [g.p(f'M{X+22*math.cos(q):.0f} {-8+22*math.sin(q):.0f}L{X+45*math.cos(q):.0f} {-8+45*math.sin(q):.0f}',w=4.5,k='#a9825e') for q in np.linspace(.15,3.,12)]; g.a(f'<circle cx="{X}" cy="-14" r="22" fill="#0c090b"/><ellipse cx="{X+21}" cy="-40" rx="15" ry="19" fill="#fff"/><circle cx="{X-22}" cy="14" r="8" fill="#bfe6f2"/>'); g.end()
-        g.ln([(x-134,14),(x-64,-74),(x+16,-84),(x+134,-2)],25,K,.4,.4); [g.ln([(x+n*q,-52+abs(q-100)*.5),(x+n*(q+34),-74+abs(q-100)*.5)],9,K,.05,.9) for q in (92,108,120)]; g.ln([(x-84,44),(x-16,62),(x+72,40)],9,D); g.ln([(x-96,-104),(x,-128),(x+100,-94)],9,D)
+        e=f'M{x-122} 6Q{x-60} -70 {x+16} -76Q{x+84} -66 {x+124} -6Q{x+60} 44 {x-20} 50Q{x-86} 42 {x-122} 6Z'; g.p(e,'#fffdf8'); g.clip(e); g.p(f'M{x-140} -90H{x+140}V-26Q{x} -58 {x-140} -16Z','#c4bccb'); X=x+4; g.a(f'<circle cx="{X}" cy="-14" r="58" fill="#2a2024"/><circle cx="{X}" cy="-8" r="47" fill="#4f3a30"/>'); [g.p(f'M{X+22*math.cos(q):.0f} {-8+22*math.sin(q):.0f}L{X+45*math.cos(q):.0f} {-8+45*math.sin(q):.0f}',w=4.5,k='#a9825e') for q in np.linspace(.15,3.,12)]; g.a(f'<circle cx="{X}" cy="-14" r="22" fill="#0c090b"/><ellipse cx="{X+21}" cy="-40" rx="15" ry="19" fill="#fff"/><circle cx="{X-22}" cy="14" r="8" fill="#bfe6f2"/>'); g.end()
+        g.ln([(x-134,14),(x-64,-74),(x+16,-84),(x+134,-2)],25,K,.4,.4); [g.ln([(x+n*q,-52+abs(q-100)*.5),(x+n*(q+34),-74+abs(q-100)*.5)],9,K,.05,.9) for q in (92,108,120)]
         g.ln([(x-n*108,-128),(x-n*10,-186),(x+n*142,-176)],54,K,.4,.85); [g.ln([(x+n*u,-150-u*.06),(x+n*(u+44),-184-u*.05)],6,'#6b5d60') for u in (-60,-24,14,54,90)]
-    g.ln([(-10,-150),(4,-112),(-6,-70)],9,D); g.ln([(50,-148),(38,-112),(46,-74)],9,D); g.ln([(30,90),(88,122),(24,140)],14,D,.5,.3); mouth and (g.ln([(-60,258),(34,244),(132,264)],17,K,.25,.25), g.ln([(4,300),(40,306),(80,300)],8,S))
+    g.ln([(30,90),(88,122),(24,140)],14,D,.5,.3); mouth and (g.ln([(-60,258),(34,244),(132,264)],17,K,.25,.25), None)
     for x in (-420,400): [g.ln([(x+i*24-40,150+i*4),(x+i*24-62,206+i*4)],6,S) for i in range(5)]
     return raster(g.svg(1300,1000,'translate(650 480)')).astype(np.float32)
 def bigface(c,who,t0,mouth=True): # 圆头还是那颗，五官换成精细的
