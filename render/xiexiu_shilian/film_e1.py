@@ -38,7 +38,7 @@ def _(c): P(c,'ni',.80,5.0,**TIAN); beams(c,.55); dutch(c,5,1.12)
 def _(c): # 镜头一拉开，人人都是天命之子
     for x,z,w in ((7.3,10.4,'cy6'),(-4.8,10.2,'cy2'),(2.3,9.7,'cy2'),(-.2,9.7,'cy6'),(5.2,7.4,'cy1'),(-3.4,6.9,'cy4'),(3.05,6.4,'cy3'),(-1.05,6.3,'cy5'),(1.0,5.3,'ni')): c.M(w,x,z,y=float(g2(x,z)),**TIAN)
 @J('PO',POL,R_(-1.9,3.1,-1.2,1.6,2.15,10,1020),'前面还有 3701 人',7)
-def _(c): dui(c,5.6); c.M('dama',3.95,6.9,y=gy(6.9),flip=True,eyes='happy',mouth='grin',armR=-1.9,eR=-.6); c.M('ni',.35,3.6,y=0,rear=True,faceExtra=NF,armR=-.2,armL=.2)
+def _(c): dui(c,5.6); c.M('dama',3.95,6.9,y=gy(6.9),flip=True,eyes='happy',mouth='grin',armR=-1.9,eR=-.6); c.M('ni',.35,3.6,y=0,rear=True,beltItems=None,faceExtra=NF,armR=-.2,armL=.2)
 @J('PO',POL,R_(.95,1.45,1.35,.98,1.18,5.2,1330),'你不是韩立吗？！你也排队？',5)
 def _(c): dui(c,7.0); P(c,'hanli',1.62,5.2,'sheng',armR=-.8,eR=-.8,handR=slip(1)); P(c,'ni',.28,5.0,'jing',.8,armR=-1.65,eR=-.1,armL=.45,eL=.5)
 @J('PO',POL,R_(1.85,1.42,2.95,1.50,1.30,5.2,1400),'三千七百零一号。不插队',4)
@@ -91,7 +91,7 @@ def _(c): c.M('ni',-.95,7.0,y=0,**biao('ni','jing',.6,True),**KAN)
 def _(c): c.M('ni',-.1,4.35,y=0,**{**biao('ni',None,0,True),'eyes':'strain','mouth':'teeth'},brow=1,armR=-.3,armL=.3); fount(c,1013,590,1.45,c.T,84); bw(c); seal(c,c.T-c.t+.1,'早说过',1500,330)
 # ---------- 七、柜台里面 ----------
 @J('DTB',DTBL,R_(-1.12,1.86,9.40,-1.06,1.42,7.6,980),'盖章很累：大胜',2)
-def _(c): c.M('cy1',1.5,5.0,y=0,eyes='half',mouth='flat'); c.M('cy5',.45,6.0,y=0,eyes='open',mouth='smile',handR=slip(1),armR=-.9,eR=-.7); c.M('dajie',-1.90,8.28,y=.10,rear=True,faceExtra=NF,armR=-.9,eR=-.6,armL=.9,eL=.6)
+def _(c): c.M('cy1',1.5,5.0,y=0,eyes='half',mouth='flat'); c.M('cy5',.45,6.0,y=0,eyes='open',mouth='smile',handR=slip(1),armR=-.9,eR=-.7); c.M('dajie',-1.90,8.28,y=.10,rear=True,beltItems=None,faceExtra=NF,armR=-.9,eR=-.6,armL=.9,eL=.6)
 J.end=True
 @J('DT2',DT2L,R_(-.75,1.62,5.0,-1.12,1.42,8.45,1500),'下一位')
 def _(c): c.M('dajie',-1.1,8.45,y=.18,tilt=.12,eyes='closed',mouth='smile',armR=-.9,eR=-1.1)
