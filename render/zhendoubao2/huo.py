@@ -138,7 +138,7 @@ def draw(s, who, holdR=None, holdL=None, sc=3., phone_glow=0):
         def hand(): g.blob(sm_([h + R(th) @ np.array(p) for p in ((-6, -5), (6, -5), (8.5, 4), (3, 11), (-4, 11), (-8.5, 4))], 30, True), K, 0, wob=.9); g.line([h + R(th) @ np.array((6, -1)), h + R(th) @ np.array((11, 4))], 5, K)
         if hold:
             if hold is not phone: hand()
-            g.raw(f'<g transform="translate({h[0]:.2f} {h[1]:.2f}) rotate({math.degrees(th):.2f}) translate(0 -44)">'); n0 = len(g.o)
+            g.raw(f'<g transform="translate({h[0]:.2f} {h[1]:.2f}) rotate({math.degrees(th) + (180 if getattr(hold, '__name__', '') in ('swordh', 'dagger') else 0):.2f}) translate(0 -44)">'); n0 = len(g.o)
             if hold is phone: phone(g)
             else:
                 def P_(d_, f=None, b=None, w=1, op=1): g.raw(f'<path d="{d_}" fill="{f or "none"}" stroke="{b or "none"}" stroke-width="{w * 1.5 if b else 0:.2f}" opacity="{op}" stroke-linecap="round" stroke-linejoin="round"/>')
