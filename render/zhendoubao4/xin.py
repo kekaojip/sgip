@@ -191,7 +191,7 @@ def split(vL, vR, exL='happy', exR='happy', on=((0, 0),)):
     """左右各一部手机，同一张脸"""
     A, B = bao.Bao(exL, vo=vL, x=500, rot=-3, sleeve='#3d3a5c', trim='#e2382b', z=(.98, 1.0)), bao.Bao(exR, vo=vR, x=1430, rot=3, sleeve='#6fae3f', trim='#e9e2c4', z=(.98, 1.0))
     def f(fr, t, sh):
-        k = [q for a, q in on if t >= a][-1]; L = np.full_like(fr, (126, 70, 66)); L[:] = F((150, 96, 84)).astype(np.uint8); A(L, t, sh); R = np.full_like(fr, 0); R[:] = F((96, 160, 112)).astype(np.uint8); B(R, t, sh)
+        k = ([on[0][1]] + [q for a, q in on if t >= a])[-1]; L = np.full_like(fr, (126, 70, 66)); L[:] = F((150, 96, 84)).astype(np.uint8); A(L, t, sh); R = np.full_like(fr, 0); R[:] = F((96, 160, 112)).astype(np.uint8); B(R, t, sh)
         if k == 0: R = cv2.convertScaleAbs(R, alpha=.5)
         if k == 1: L = cv2.convertScaleAbs(L, alpha=.5)
         M = np.zeros((H, W), np.uint8); cv2.fillPoly(M, [np.int32([[1010, 0], [W, 0], [W, H], [910, H]])], 255, cv2.LINE_AA); m = M[..., None].astype(F) / 255; fr[:] = (L * (1 - m) + R * m).astype(np.uint8); cv2.line(fr, (1010, 0), (910, H), (255, 255, 255), 22, cv2.LINE_AA)
