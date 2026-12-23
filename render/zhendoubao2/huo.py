@@ -37,13 +37,13 @@ def mixc(a, b, t): h = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5
 
 # 人：c 衣服 h 头发 t 点缀 hat 帽子 tall 袍子长短
 WHO = dict(
-    ying=dict(c='#2b2a2f', h='#2a2829', t='#8c1f1b', hat='mian', beard='king', robe=1, belt='#a8812f'), yingn=dict(c='#a9a294', h='#2f2c2c', t='#7a221d', hat='bun', beard='king', robe=1, belt='#7a221d'),
-    yingo=dict(c='#9b9486', h='#85827e', t='#6c2420', hat='bun', beard='old', robe=1, belt='#6c2420'), jing=dict(c='#5a6540', h='#2b2725', t='#9b937c', hat='wild', beard='', robe=.55, belt='#3a2c22'),
-    wang=dict(c='#5d5148', h='#c9c5bc', t='#8b2a22', hat='helm', beard='white', robe=.6, belt='#2b2420', arm=1), lixin=dict(c='#6d4a33', h='#2b2725', t='#8b2a22', hat='helm', beard='', robe=.6, belt='#2b2420', arm=1),
-    bing=dict(c='#54504b', h='#2b2725', t='#6e2a24', hat='helm', beard='', robe=.5, belt='#2b2420', arm=1), bing2=dict(c='#6a5a48', h='#2b2725', t='#8d8672', hat='wild', beard='', robe=.5, belt='#2b2420', arm=1),
-    fang=dict(c='#3f6660', h='#3d3a3a', t='#c0a35a', hat='tall', beard='goat', robe=1, belt='#27413d'), zhao=dict(c='#54406a', h='#2a2829', t='#2c2038', hat='guan', beard='', robe=1, belt='#2c2038', sly=1),
-    chen=dict(c='#4d565c', h='#2f2d2e', t='#25292c', hat='guan', beard='', robe=1, belt='#25292c'), chen2=dict(c='#6b6156', h='#8b877f', t='#332e29', hat='guan', beard='white', robe=1, belt='#332e29'),
-    hai=dict(c='#b3642c', h='#2b2523', t='#7d2a1c', hat='twin', beard='', robe=.7, belt='#7d2a1c'), xuesheng=dict(c='#3f6f94', h='#33302f', t='#24425a', hat='boy', beard='', robe=.0, belt=None))
+    ying=dict(c='#3d3a5c', h='#2a2829', t='#e2382b', hat='mian', beard='king', robe=1, belt='#f4b731'), yingn=dict(c='#fbf0d2', h='#2f2c2c', t='#e2382b', hat='bun', beard='king', robe=1, belt='#e2382b'),
+    yingo=dict(c='#f3e6c6', h='#85827e', t='#c9453a', hat='bun', beard='old', robe=1, belt='#c9453a'), jing=dict(c='#6fae3f', h='#2b2725', t='#e9e2c4', hat='wild', beard='', robe=.55, belt='#5a3a22'),
+    wang=dict(c='#c0503c', h='#c9c5bc', t='#f4b731', hat='helm', beard='white', robe=.6, belt='#4a2c22', arm=1), lixin=dict(c='#e07a2c', h='#2b2725', t='#e2382b', hat='helm', beard='', robe=.6, belt='#4a2c22', arm=1),
+    bing=dict(c='#4f8fc4', h='#2b2725', t='#e2382b', hat='helm', beard='', robe=.5, belt='#2f4a66', arm=1), bing2=dict(c='#8aa35a', h='#2b2725', t='#f0ead2', hat='wild', beard='', robe=.5, belt='#4f5c34', arm=1),
+    fang=dict(c='#1fa79a', h='#3d3a3a', t='#ffd24a', hat='tall', beard='goat', robe=1, belt='#0f6a62'), zhao=dict(c='#8a4fc0', h='#2a2829', t='#ffd24a', hat='guan', beard='', robe=1, belt='#4f2a78', sly=1),
+    chen=dict(c='#4c86b8', h='#2f2d2e', t='#24405e', hat='guan', beard='', robe=1, belt='#24405e'), chen2=dict(c='#c98a48', h='#8b877f', t='#6a3f1c', hat='guan', beard='white', robe=1, belt='#6a3f1c'),
+    hai=dict(c='#ff9a2e', h='#2b2523', t='#e2382b', hat='twin', beard='', robe=.7, belt='#e2382b'), xuesheng=dict(c='#ff6a55', h='#33302f', t='#ffffff', hat='boy', beard='', robe=.0, belt=None))
 
 WHO['yingb'] = dict(WHO['ying'], sword=1)
 
@@ -69,8 +69,6 @@ def hair_front(g, c, k, who):
     else:   # 往后梳，露额头
         O = [(43 * math.cos(a), -2 + 47 * math.sin(a)) for a in np.linspace(math.pi * .97, math.pi * 2.03, 20)]; I = [(37 + x * .2, 0), (32 + x * .5, -14), (20 + x, -25), (2 + x, -29), (-17 + x, -25), (-31 + x * .5, -14), (-37 + x * .2, 0)]; g.blob(np.array(O + I), h, 6, wob=.5)
         for i in range(4): u = -1 + i * .66; g.line(sm_([(u * 10, -47), (u * 24, -40), (u * 34, -26)], 20), 1.6, D, op=.55)
-    r = np.random.RandomState(sd_(who) + 5)      # 喷点高光
-    for _ in range(46): a = r.uniform(math.pi * 1.12, math.pi * 1.75); q = r.uniform(33, 43) if t in ('wild', 'boy') else r.uniform(37, 44); g.raw(f'<circle cx="{q * math.cos(a):.1f}" cy="{-3 + q * 1.06 * math.sin(a):.1f}" r="{r.uniform(.4, 1.3):.2f}" fill="{mixc(h, "#ffffff", .38)}" opacity="{r.uniform(.3, .8):.2f}"/>')
 
 
 def hat(g, c, k):
@@ -80,45 +78,52 @@ def hat(g, c, k):
         g.blob([(-46 + x * .5, -60), (47 + x * .5, -64), (56 + x, -75), (-38 + x, -72)], '#332f33', 5.4, wob=.9); g.line([(-44 + x * .5, -60.5), (46 + x * .5, -64)], 2.2, c['belt'], op=.9)
         for i in range(6):
             X = -40 + i * 16.4 + x * .6; y0 = -58 - i * .6; L = 27 + 2 * math.sin(i * 2.1); g.line([(X, y0), (X + .8, y0 + L)], 1.3, '#1a1718')
-            for j in range(4): g.blob(el(X + .3, y0 + 5 + j * 6.7, 2.5, 2.7, 9), ('#b89f6a', '#7d211b', '#6f7a63', '#b89f6a')[(j + i) % 4], 1.4, wob=.3)
+            for j in range(4): g.blob(el(X + .3, y0 + 5 + j * 6.7, 2.5, 2.7, 9), ('#ffd24a', '#f0452f', '#46c2a8', '#ffffff')[(j + i) % 4], 1.4, wob=.3)
     elif t == 'guan':
         g.blob(sm_([(-31 + x, -29), (-30 + x, -50), (-20 + x, -73), (4 + x, -78), (25 + x, -70), (32 + x, -50), (33 + x, -29), (0 + x, -36)], 60, True), '#201e20', 6); g.line(sm_([(-32 + x, -31), (0 + x, -38), (33 + x, -31)], 20), 6, c['t']); g.line([(-8 + x, -70), (-10 + x, -44)], 1.8, '#4a474a'); g.line([(12 + x, -70), (14 + x, -44)], 1.8, '#4a474a')
     elif t == 'helm':
-        g.blob(sm_([(-45, -4), (-44, -30), (-28, -52), (0, -60), (28, -52), (44, -30), (45, -4), (37, -2), (33 + x * .5, -20), (0 + x, -25), (-33 + x * .5, -20), (-37, -2)], 90, True), '#5e5c5a', 6); g.line(sm_([(-38, -20), (0 + x * .4, -30), (38, -20)], 20), 3, '#2a2928'); [g.line([(q * 12, -56 + abs(q) * 3), (q * 17, -30 + abs(q) * 3)], 1.8, '#3b3a39') for q in (-2, -1, 0, 1, 2)]; g.line(sm_([(0, -60), (-3, -72), (-15, -80), (-28, -76)], 20), 6, c['t'], t1=.2)
-        r = np.random.RandomState(4); [g.raw(f'<circle cx="{r.uniform(-30, 8):.1f}" cy="{r.uniform(-52, -34):.1f}" r="{r.uniform(.4, 1.2):.2f}" fill="#aaa7a2" opacity=".6"/>') for _ in range(26)]
+        g.blob(sm_([(-45, -4), (-44, -30), (-28, -52), (0, -60), (28, -52), (44, -30), (45, -4), (37, -2), (33 + x * .5, -20), (0 + x, -25), (-33 + x * .5, -20), (-37, -2)], 90, True), '#9fb0bd', 6); g.line(sm_([(-38, -20), (0 + x * .4, -30), (38, -20)], 20), 3, '#2a2928'); [g.line([(q * 12, -56 + abs(q) * 3), (q * 17, -30 + abs(q) * 3)], 1.8, '#3b3a39') for q in (-2, -1, 0, 1, 2)]; g.line(sm_([(0, -60), (-3, -72), (-15, -80), (-28, -76)], 20), 6, c['t'], t1=.2)
     elif t == 'tall':
         g.blob([(-23 + x, -36), (-18 + x, -92), (20 + x, -94), (26 + x, -37), (0 + x, -41)], '#2f4c48', 6); g.line([(-24 + x, -39), (0 + x, -44), (27 + x, -40)], 5, c['t']); g.blob(el(2 + x, -66, 9, 9), '#d8d3c6', 3); g.blob(sm_([(2 + x, -75), (10 + x, -66), (2 + x, -57), (6 + x, -66)], 20, True), K)
     elif t == 'bing2': pass
 
 
+def mood(s):
+    return dict(shock=max(0., min(1., (s['es'] - 1.08) * 5)), rage=max(0., min(1., (s['ba'] - .55) * 2.5)), glee=max(0., min(1., (s['sm'] - .85) * 4)) * (s['ba'] < .5))
 def face(g, s, c, k):
-    x = 11 * k; y = 5 + 8 * s['pitch'] * -1 * -1 * (-1) + s['ly']; y = 5 - 12 * s['pitch'] if s['pitch'] > 0 else 5 - 16 * s['pitch']; lx = s['lx'] * 1.1; eo, es = s['eo'], s['es']; sq = 1 - .14 * abs(k); W = 16.5
-    br, ba = s['br'], s['ba']; hot = min(1., max(0, es - 1.1) * 4 + max(0, abs(br) - .4) + max(0, ba - .3)); sly = c.get('sly')
+    M = mood(s); sh, rg, gl = M['shock'], M['rage'], M['glee']; x = 11 * k; y = 3 - (12 if s['pitch'] > 0 else 16) * s['pitch'] - 5 * sh; lx = s['lx'] * 1.3; eo = s['eo']; sq = 1 - .14 * abs(k); W = 17 + 2 * sh; br, ba = s['br'], s['ba']; sly = c.get('sly')
+    if gl > .4: [g.blob(el(x + n * 27, y + 15, 7, 4.2), '#ff9b8c', op=.8) for n in (-1, 1)]
     for n in (-1, 1):
         ex = x + n * W * sq + (1.2 if n * k > 0 else 0); w = 1 - .12 * max(0, n * k)
-        if eo < .25:
-            h = 4.5 * max(0, -eo); g.line(sm_([(ex - 7 * w, y + 1), (ex, y - h + 1), (ex + 7 * w, y + 1)], 14), 3.3)
-        elif es > 1.12: g.blob(el(ex, y - 1, 7.4 * w * es ** .3, 9.4 * es ** .4), '#f4f3f0', 2.4, wob=.6); g.blob(el(ex + lx, y - .5, 2.5, 3.2, 10), K, wob=.4)
-        else: g.blob(el(ex + lx * .7, y, 4.9 * w, (8.2 if not sly else 5.6) * min(1, eo + .1), 16), K, wob=1.)
-        # 眉毛
-        yb = y - 14 - 5 * br - (2 if es > 1.12 else 0); inn, out = (ex - n * 8, ex + n * 9); tl = 4.6 * ba + (1.6 if sly else .5) - 2.6 * max(0, br) * (1 if ba < .2 else 0); g.line([(inn, yb + tl), ((inn + out) / 2, yb - .6), (out, yb - tl * .7)], 3.5, t0=.8, t1=.3)
-        # 眼袋
-        g.line(sm_([(ex - 5.5 * w, y + 11.5), (ex, y + 13.6), (ex + 5 * w, y + 11.8)], 12), 1.3, '#2a2829', op=.62); (hot > .2 or c.get('beard') == 'old') and g.line(sm_([(ex - 4 * w, y + 15), (ex + .5, y + 16.6), (ex + 4 * w, y + 15.2)], 12), 1.1, '#2a2829', op=.6)
-    g.line(sm_([(x + 2 + 2 * k, y + 5), (x + 4.5 + 3 * k, y + 12), (x + .5 + 2 * k, y + 13.4)], 12), 1.9, t1=.3)       # 鼻子
-    if hot > .15: [g.line([(x - 8 + i * 1.5, y - 25 + i * 3.4), (x + 8 - i, y - 26 + i * 3.4)], 1.5, '#2a2829', op=.75 * hot) for i in range(3)]
-    if es > 1.2: [g.line([(x + q, y - 25 + abs(q) * .12), (x + q + .5, y - 13 + abs(q) * .1)], 1.1, '#4a484b', op=.6) for q in (-30, -26, -22, 23, 27, 31)]; g.blob(sm_([(x + 33, y - 9), (x + 36, y - 1), (x + 32, y + 2), (x + 29.5, y - 2)], 16, True), '#b9ccd4', 1.5, wob=.2)
-    m = max(0, s['mo']); sm = s['sm']; my = y + 24; mx = x + 1 + 1.5 * k
-    if hot > .3 or c.get('beard') == 'old': [g.line(sm_([(mx + n * 11, my - 8), (mx + n * 15, my - 2), (mx + n * 14.5, my + 4)], 12), 1.3, '#2a2829', op=.7) for n in (-1, 1)]
-    b = c.get('beard')
-    if b in ('king', 'old', 'white'):
-        bc = {'king': '#1f1c1d', 'old': '#77736e', 'white': '#c6c2ba'}[b]; bk = K if b != 'white' else '#8d8980'
-        if b != 'king': g.blob(sm_([(mx - 19, my + 2), (mx - 9, my + 5), (mx, my + 7), (mx + 10, my + 5), (mx + 19, my + 1), (mx + 15, my + 22), (mx + 7, my + 40), (mx - 1, my + 47), (mx - 9, my + 38), (mx - 16, my + 20)], 60, True), bc, 4); [g.line([(mx + q, my + 12), (mx + q * .6, my + 36)], 1.5, mixc(bc, '#000000', .45), op=.6) for q in (-9, -2, 6)]
-        else: g.blob(sm_([(mx - 5, my + 8), (mx + 6, my + 8), (mx + 4, my + 22), (mx, my + 36), (mx - 4, my + 21)], 30, True), bc, 2.6)
-    if b == 'goat': [g.line(sm_([(mx + q, my + 7), (mx + q * .7 - 1, my + 22), (mx - 2, my + 38 - abs(q) * 2)], 14), 2, '#3d3a3a') for q in (-4, 0, 4)]
-    if m < .07: g.line(sm_([(mx - 8, my - 1.6 * sm), (mx - 1, my + 3 * sm), (mx + 8, my - 1.8 * sm)], 14), 3.2, t0=.5, t1=.4)
-    else: h = 3 + 11 * m; g.blob(sm_([(mx - 8.5, my - 1), (mx - 2, my - 3), (mx + 8, my - 2), (mx + 7.5, my + h * .6), (mx, my + h), (mx - 7, my + h * .55)], 30, True), '#4c0f10', 3, wob=.7); m > .35 and g.blob(el(mx, my + h * .72, 4, h * .16, 12), '#8a2d28', wob=.3)
-    if b in ('king', 'old', 'white', 'goat'):
-        bc = {'king': '#1f1c1d', 'old': '#6d6964', 'white': '#a9a59c', 'goat': '#3d3a3a'}[b]; [g.line(sm_([(mx + n * 1.5, my - 6.5), (mx + n * 10, my - 7), (mx + n * 19, my + 1.5)], 14), 3.6, bc, t0=.8, t1=.15) for n in (-1, 1)]
+        if eo < .25: h = 7 * max(0, -eo); g.line(sm_([(ex - 9 * w, y + 2), (ex, y - h), (ex + 9 * w, y + 2)], 14), 4.2)
+        elif sh > .2: r = 1 + .18 * (n == 1); g.blob(el(ex, y - 2, (9.5 + 6 * sh) * w * r, (11 + 8 * sh) * r), '#ffffff', 3.6, wob=.7); g.blob(el(ex + lx * 1.6, y - 1, 2.7, 3.1, 10), K, wob=.3)
+        elif rg > .3: g.blob(sm_([(ex - 9 * w, y - 3 + n * 4), (ex + 9 * w, y - 3 - n * 4), (ex + 8 * w, y + 7), (ex, y + 10), (ex - 8 * w, y + 7)], 30, True), '#ffffff', 3); g.blob(el(ex - n * 1.5, y + 2.5, 2.8, 3.2, 10), K, wob=.3)
+        else:
+            g.blob(el(ex + lx, y, 5.6 * w, (9.4 if not sly else 6.2) * min(1, eo + .1), 18), K, wob=.7); g.blob(el(ex + lx - 1.6, y - 3.4, 1.9, 2.3, 9), '#ffffff', wob=.2)
+        yb = y - 15 - 8 * br - 15 * sh; inn, out = ex - n * 9, ex + n * 10; tl = 6.5 * ba + (2.4 if sly else .5) - 4 * max(0, br) * (1 if ba < .2 else 0) - 3 * sh; g.line([(inn, yb + tl), ((inn + out) / 2, yb - 1), (out, yb - tl * .8)], 4.4 + 1.5 * rg, t0=.8, t1=.35)
+    if sh < .5: g.line(sm_([(x + 2 + 2 * k, y + 6), (x + 5 + 3 * k, y + 12), (x + .5 + 2 * k, y + 13.6)], 12), 2.1, t1=.3)
+    if c.get('beard') in ('old', 'white') or c['hat'] == 'mian' and rg > .3: [g.line([(x - 9 + i * 1.5, y - 27 + i * 3.6), (x + 9 - i, y - 28 + i * 3.6)], 1.7, '#7a5a62', op=.8) for i in range(2)]
+    if rg > .5:    # 井字青筋
+        for a, b in (((-7, -3), (-3, -7)), ((3, -7), (7, -3)), ((7, 3), (3, 7)), ((-3, 7), (-7, 3))): g.line(sm_([(24 + a[0], -30 + a[1]), (24 + a[0] * .3 + b[0] * .3, -30 + a[1] * .3 + b[1] * .3), (24 + b[0], -30 + b[1])], 10), 3.4, '#d3261c', wob=.2)
+    m = max(0, s['mo']); sm = s['sm']; my = y + 24 + 5 * sh; mx = x + 1 + 1.5 * k; b = c.get('beard'); bc = {'king': '#262230', 'old': '#a19c94', 'white': '#f1ede2', 'goat': '#3a3540'}.get(b)
+    drop = (6 + 30 * m) if m >= .07 else 4; drop *= 1 + .7 * sh + .35 * rg
+    if b in ('old', 'white'): g.blob(sm_([(mx - 20, my + 1), (mx - 9, my + 5), (mx, my + 6), (mx + 10, my + 5), (mx + 20, my), (mx + 16, my + 20 + drop * .5), (mx + 7, my + 38 + drop * .7), (mx - 1, my + 45 + drop * .7), (mx - 9, my + 36 + drop * .7), (mx - 16, my + 18 + drop * .5)], 60, True), bc, 4.4)
+    if b == 'king': g.blob(sm_([(mx - 6, my + drop * .8 + 4), (mx + 7, my + drop * .8 + 4), (mx + 5, my + drop * .8 + 18), (mx + 1, my + drop * .8 + 33), (mx - 4, my + drop * .8 + 17)], 30, True), bc, 3)
+    if b == 'goat': [g.line(sm_([(mx + q, my + drop * .8 + 4), (mx + q * .7 - 1, my + drop * .8 + 18), (mx - 2, my + drop * .8 + 33 - abs(q) * 2)], 14), 2.4, bc) for q in (-4, 0, 4)]
+    if m < .07:
+        if gl > .5: P = sm_([(mx - 17, my - 7), (mx - 8, my - 3.5), (mx, my - 2.5), (mx + 9, my - 3.5), (mx + 17, my - 8), (mx + 12, my + 5), (mx, my + 11), (mx - 12, my + 5)], 40, True); g.blob(P, '#ffffff', 3.4, wob=.3); g.line(sm_([(mx - 14, my), (mx, my + 4), (mx + 14, my - 1)], 12), 1.6, '#8d8792'); [g.line([(mx + q, my - 3), (mx + q * .9, my + 7 - abs(q) * .3)], 1.3, '#8d8792') for q in (-8, 0, 8)]
+        elif rg > .5: g.blob(sm_([(mx - 13, my - 3), (mx, my - 5), (mx + 13, my - 3), (mx + 13, my + 6), (mx, my + 8), (mx - 13, my + 6)], 40, True), '#ffffff', 3.4, wob=.3); g.line([(mx - 12, my + 1.5), (mx + 12, my + 1.5)], 1.6, '#8d8792'); [g.line([(mx + q, my - 4), (mx + q, my + 7)], 1.3, '#8d8792') for q in (-7, 0, 7)]
+        elif sh > .4: g.line([(mx - 11 + i * 3.7, my + 2 + 2.6 * (-1) ** i) for i in range(7)], 3.2, wob=.2)      # 哆嗦的波浪嘴
+        else: g.line(sm_([(mx - 10, my - 2.4 * sm), (mx - 1, my + 4.5 * sm), (mx + 10, my - 2.6 * sm)], 14), 3.8, t0=.5, t1=.4)
+    else:
+        w = 11 + 7 * m * (1 - .4 * sh) + 5 * rg; h = drop; P = sm_([(mx - w, my - 1 - 3 * gl), (mx, my - 4), (mx + w, my - 1 - 3 * gl), (mx + w * .92, my + h * .6), (mx + w * .4, my + h), (mx - w * .4, my + h), (mx - w * .92, my + h * .6)], 50, True); g.blob(P, '#6b1420', 4, wob=.5); h > 9 and g.blob(sm_([(mx - w * .6, my + h * .74), (mx, my + h * .58), (mx + w * .6, my + h * .74), (mx, my + h * .95)], 24, True), '#ff6f6a', wob=.3); h > 12 and g.blob(sm_([(mx - w * .8, my + .5), (mx, my - 2), (mx + w * .8, my + .5), (mx + w * .7, my + 5), (mx, my + 4.5), (mx - w * .7, my + 5)], 24, True), '#ffffff', wob=.2)
+    if bc: up = 7 + 2 * m; [g.line(sm_([(mx + n * 1.5, my - up), (mx + n * 12, my - up - 1 - 5 * rg - 3 * gl), (mx + n * 24, my + 2 - 14 * rg - 8 * gl + 5 * sh)], 14), 4.6, bc if b != 'white' else '#d5d0c4', t0=.8, t1=.15) for n in (-1, 1)]
+def sweat(g, s):
+    M = mood(s)
+    if M['shock'] > .4:
+        for x, y, r in ((44, -30, 1.1), (53, -12, .8), (-46, -24, .9)): g.blob(sm_([(x, y - 9 * r), (x + 5 * r, y + 2 * r), (x, y + 7 * r), (x - 5 * r, y + 2 * r)], 20, True), '#7fd3f7', 2.6, wob=.2)
+    if M['rage'] > .5:
+        for n in (-1, 1): [g.blob(el(n * (54 + i * 13), 0 - i * 7, 8 - i, 7 - i, 14), '#ffffff', 3, wob=.8) for i in (0, 1)]
 
 
 def draw(s, who, holdR=None, holdL=None, sc=3., phone_glow=0):
@@ -127,9 +132,9 @@ def draw(s, who, holdR=None, holdL=None, sc=3., phone_glow=0):
     # 腿
     for (fx, fy), q in ((s['fA'], -1), (s['fB'], 1)):
         hp = B((q * 8, -60)); ft = np.array([fx * .85, fy]); L = np.hypot(*(ft - hp)); kb = np.array([1 + .12 * max(0, 74 - L), 0]); g.line(sm_([hp, (hp + ft) / 2 + kb, ft], 24), 5.4, wob=.5, t0=1, t1=.9); g.line(sm_([ft + [-1, -1], ft + [5, -2.4], ft + [11, .2]], 10), 5, t0=.9, t1=.5)
-    dk, lt = mixc(c['c'], '#0a0a0c', .45), mixc(c['c'], '#ffffff', .14)
+    dk, lt = mixc(c['c'], '#1a1030', .28), mixc(c['c'], '#ffffff', .16)
     def arm(q, a, e, hold):
-        S = np.array([q * 15., -142.]); L1, L2 = 32., 32.; d = lambda t: np.array([-math.sin(t), math.cos(t)]); E_ = S + d(a) * L1; W_ = E_ + d(a + e) * L2; P = sm_([B(S), B(E_), B(W_)], 26); g.line(P, 13.5, K, wob=.5, t0=1, t1=.8); g.line(P[1:-3], 7.4, mixc(c['c'], '#0a0a0c', .28), wob=.4, t0=1, t1=.9); h = B(W_ + d(a + e) * 4); th = a + e + lean
+        S = np.array([q * 15., -142.]); L1, L2 = 32., 32.; d = lambda t: np.array([-math.sin(t), math.cos(t)]); E_ = S + d(a) * L1; W_ = E_ + d(a + e) * L2; P = sm_([B(S), B(E_), B(W_)], 26); g.line(P, 13.5, K, wob=.5, t0=1, t1=.8); g.line(P[1:-3], 7.4, mixc(c['c'], '#1a1030', .10), wob=.4, t0=1, t1=.9); h = B(W_ + d(a + e) * 4); th = a + e + lean
         def hand(): g.blob(sm_([h + R(th) @ np.array(p) for p in ((-6, -5), (6, -5), (8.5, 4), (3, 11), (-4, 11), (-8.5, 4))], 30, True), K, 0, wob=.9); g.line([h + R(th) @ np.array((6, -1)), h + R(th) @ np.array((11, 4))], 5, K)
         if hold:
             if hold is not phone: hand()
@@ -155,15 +160,16 @@ def draw(s, who, holdR=None, holdL=None, sc=3., phone_glow=0):
     if who == 'ying': g.line(sm_([B((q + hm, yb - 7 + abs(q) * .02)) for q in (-w1 + 3, 0, w1 - 3)], 16), 5, c['t'], t0=1, t1=1)
     arm(1, aR, eR, holdR)
     # 头
-    C = B((0, -154)) + R(lean + tilt) @ np.array([0, -42.]); g.raw(f'<g transform="translate({C[0]:.2f} {C[1]:.2f}) rotate({math.degrees(lean + tilt):.2f})">'); hair_back(g, c, k)
+    MD = mood(s); fcol = mixc('#fff8ee', '#ff6b4e', .85 * MD['rage']); fcol = mixc(fcol, '#b9dcf2', .45 * MD['shock'])
+    C = B((0, -154)) + R(lean + tilt) @ np.array([0, -42.]); g.raw(f'<g transform="translate({C[0]:.2f} {C[1]:.2f}) rotate({math.degrees(lean + tilt):.2f}) scale({1.06 + .10 * MD["rage"] - .04 * MD["shock"]:.3f} {1.06 + .07 * MD["rage"] + .14 * MD["shock"]:.3f})">'); hair_back(g, c, k)
     if c['hat'] not in ('helm',): [g.blob(sm_([(q * 38, 2), (q * 45, -1), (q * 47, 8), (q * 40, 14)], 20, True), '#c9c6c1', 4, wob=.4) for q in (-1, 1) if .8 - q * k * .9 > .1]
-    F_ = sm_([(-39, -6), (-31, -33), (0, -45), (31, -33), (39, -6), (35, 20), (18, 40), (0, 45), (-18, 40), (-35, 20)], 100, True); g.blob(F_, g.grad('#f1f0ec', '#8e8c8b', (-6 + 8 * k, -10, 62), 'r', m='#ebeae6'), 7, wob=.9)
-    face(g, s, c, k); hair_front(g, c, k, who); hat(g, c, k); g.raw('</g>'); back and arm(-1, aL, eL, holdL)
+    F_ = sm_([(-39, -6), (-31, -33), (0, -45), (31, -33), (39, -6), (35, 20), (18, 40), (0, 45), (-18, 40), (-35, 20)], 100, True); g.blob(F_, g.grad(fcol, mixc(fcol, '#b9a9b8', .55), (-6 + 8 * k, -10, 62), 'r', m=fcol), 7, wob=.9)
+    face(g, s, c, k); sweat(g, s); hair_front(g, c, k, who); hat(g, c, k); g.raw('</g>'); back and arm(-1, aL, eL, holdL)
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(CW * sc)}" height="{round(CH * sc)}" viewBox="0 0 {CW} {CH}"><defs>{"".join(g.d)}</defs><g transform="translate({FX} {FY}) scale({U})">{"".join(g.o)}</g></svg>'
     q = cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert', '--unlimited', '-f', 'png'], input=svg.encode(), capture_output=True, check=True).stdout, np.uint8), -1); x0, y0, w, h = cv2.boundingRect(q[..., 3]); q = q[y0:y0 + h, x0:x0 + w]; a = q[..., 3]; f = q[..., :3].astype(np.float32); n = _tex(h, w, sc); f = f * (1 + n[..., None]); return np.ascontiguousarray(np.dstack([np.clip(f * (a[..., None] / 255.), 0, 255).astype(np.uint8), a])), x0, y0
 _TX = {}
 def _tex(h, w, sc):
     """颜料的颗粒"""
-    if 't' not in _TX: r = np.random.RandomState(2); a = cv2.GaussianBlur(r.normal(0, 1, (1400, 1400)).astype(np.float32), (0, 0), 1.0); b = cv2.GaussianBlur(r.normal(0, 1, (1400, 1400)).astype(np.float32), (0, 0), 16); _TX['t'] = a / a.std() * .022 + b / b.std() * .035
+    if 't' not in _TX: r = np.random.RandomState(2); a = cv2.GaussianBlur(r.normal(0, 1, (1400, 1400)).astype(np.float32), (0, 0), 1.0); b = cv2.GaussianBlur(r.normal(0, 1, (1400, 1400)).astype(np.float32), (0, 0), 16); _TX['t'] = (a * 0)
     return _TX['t'][np.arange(h)[:, None] % 1400, np.arange(w)[None] % 1400]
 def phone(g): g.blob(sm_([(-13, 22), (12, 22), (14, 25), (14, 70), (12, 73), (-13, 73), (-15, 70), (-15, 25)], 60, True), g.grad('#4a4f57', '#23262b', (-14, 22, 14, 73)), 4.5, wob=.5); g.blob(el(-7, 64, 2.6, 2.6, 12), '#0f1013', .8, wob=.2); g.blob(el(-7, 55.5, 2.1, 2.1, 12), '#0f1013', .8, wob=.2)

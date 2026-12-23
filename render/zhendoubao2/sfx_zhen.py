@@ -5,6 +5,7 @@ def pop(f=880): t = T(.16); return nm(np.sin(2 * np.pi * np.cumsum(f * (1 + .5 *
 def msg(): return np.concatenate([pop(784)[:int(.075 * SR)], pop(1175)])          # 豆包回话：叮咚
 def tick(): t = T(.03); return nm(bp(nz(.03), 1800, 6000) * np.exp(-t * 160))
 def shutter(): return np.concatenate([tick(), np.zeros(int(.05 * SR)), tick()])
+def boing(f=240): t = T(.42); return nm(np.sin(2 * np.pi * np.cumsum(f * (1 + .9 * np.exp(-t * 7) * np.sin(2 * np.pi * 13 * t) + .7 * t)) / SR) * np.exp(-t * 7))
 def mix(S, fn, voice=None):
     st = np.r_[0, np.cumsum([s.dur for s in S])]; M = Mix(st[-1]); a = lambda i, q=0.: st[i] + q
     M.auto(S, 'step_stone', .16)
@@ -20,7 +21,11 @@ def mix(S, fn, voice=None):
                     for q in np.arange(t - c.dots, t - .05, .11): M.add(tick(), a(i, max(0, q)), .10)
                 else: M.put('paper_2', a(i, t), .35)
     fire = load('fire_1')
-    dt = T(16.); dr = nm(sum(np.sin(2 * np.pi * f * dt + p) * (1 + .5 * np.sin(2 * np.pi * dt * r + p)) for f, p, r in ((55, 0, .0625), (55.5, 1, .125), (82.5, 2, .0625), (110.25, .5, .1875)))); M.bed(dr, 0, a(13), .035); M.bed(dr, a(13), a(17), .055); M.bed(dr, a(17), a(28), .04); M.bed(dr, a(28), st[-1], .085, .9)   # 压低的长音
+    for i, s in enumerate(S):   # 吐槽字=啵，反应底=弹簧或咚
+        for f in s.fx:
+            if hasattr(f, 'pop'): M.add(pop(720 + 90 * (len(f.pop[1]) % 4)), a(i, f.pop[0]), .26); M.add(whoosh(.12), a(i, max(0, f.pop[0] - .04)), .12)
+        for f in s.props:
+            if hasattr(f, 'burst'): M.add(boing(200 + 40 * (i % 4)), a(i, f.burst), .30); M.add(verb(boom(.4, 90), .2), a(i, f.burst), .3)
     M.bed(fire, 0, a(12), .10); M.bed(wind(8, 200, 1300, 3), a(12), a(13), .16); M.bed(wind(9, 100, 520, 6), a(13), a(15), .13); M.bed(wind(9, 100, 520, 6), a(16), a(17), .13); M.bed(fire, a(17), a(22), .30); M.bed(fire, a(22), a(27), .10); M.bed(wind(8, 200, 1500, 4), a(27), a(28), .20); M.bed(wind(9, 90, 480, 7), a(28), a(33), .16); M.bed(wind(8, 160, 1100, 5), a(33), a(34), .22); M.bed(wind(9, 90, 420, 7), a(34), st[-1], .15, .8)
     M.add(ding(1320, .8), a(0, .05), .10); M.add(pluck(147, 1.6), a(1, .5), .22)
     for q in np.arange(0, 2.6, .19): M.put(f'step_stone_{int(q * 50) % 5 + 1}', a(2, q), .28, 1.1)

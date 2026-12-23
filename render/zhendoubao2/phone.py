@@ -22,7 +22,7 @@ class Chat:
         FS = s.FS; L = tx.split('/'); n = max(sum(1 if ord(c) > 255 else .55 for c in q if c not in '{}~') for q in L); w = int(n * FS + 68); h = len(L) * int(FS * 1.28) + 46
         if kind == 'pill': w, h = 380, 270
         def f(g):
-            RR(g, 5, 5, w, h, 30, {'me': '#2c5a63', 'ai': '#282a31', 'pill': '#2c5a63', 'sms': '#282a31', 'note': '#3a2f1a'}[kind])
+            RR(g, 5, 5, w, h, 30, {'me': '#8be07a', 'ai': '#ffffff', 'pill': '#8be07a', 'sms': '#ffffff', 'note': '#ffe487'}[kind])
             if kind == 'pill':
                 RR(g, 22, 22, w - 34, h - 34, 14, LG(g, '#3a2418', '#120b0a', 0, 20, 0, h)); g.add(f'<ellipse cx="195" cy="196" rx="130" ry="30" fill="#5a3a22" stroke="{K}" stroke-width="5"/><ellipse cx="195" cy="188" rx="112" ry="20" fill="#2a1710"/>')
                 for a, b in ((140, 170), (195, 176), (250, 170), (168, 128), (222, 128)): g.add(f'<circle cx="{a}" cy="{b}" r="30" fill="#8f1d16" stroke="{K}" stroke-width="5"/><path d="M{a - 18} {b - 6}q6 -14 20 -14" stroke="#e8a08a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>')
@@ -32,21 +32,21 @@ class Chat:
                 for c in q:
                     if c in '{}': hot = c == '{'; continue
                     if c == '~': cut = not cut; continue
-                    u = FS * (1 if ord(c) > 255 else .55); T(g, x, y, c, FS, '#ff4a38' if hot else '#f3d9a0' if kind == 'note' else '#eceef0', 700, op=.45 if cut else 1); cut and g.add(f'<path d="M{x - 2:.1f} {y - FS * .34:.1f}h{u + 4:.1f}" stroke="#ff4a38" stroke-width="9"/>'); x += u
+                    u = FS * (1 if ord(c) > 255 else .55); T(g, x, y, c, FS, '#e8291c' if hot else '#26242a', 700, op=.45 if cut else 1); cut and g.add(f'<path d="M{x - 2:.1f} {y - FS * .34:.1f}h{u + 4:.1f}" stroke="#ff4a38" stroke-width="9"/>'); x += u
         return ras(f, w + 12, h + 12), w, h
     def prep(s):
         PW, PH = s.PW, s.PH
         def body(g):
-            RR(g, 6, 6, PW - 12, PH + 40, 96, '#050507', K, 8); RR(g, 13, 13, PW - 26, PH + 40, 90, 'none', LG(g, '#8a8f98', '#23252b', 0, 0, PW, PH, '#3a3d45'), 5); RR(g, 32, 32, PW - 64, PH + 40, 72, LG(g, '#191c22', '#101216', 0, 0, 0, PH))
-            RR(g, PW / 2 - 78, 52, 156, 40, 20, '#000000'); g.add(f'<circle cx="{PW / 2 + 48}" cy="72" r="9" fill="#141a2a"/>'); T(g, 92, 88, '21:09', 34, '#c8ccd2', 600); RR(g, PW - 148, 62, 54, 26, 7, 'none', '#c8ccd2', 3); RR(g, PW - 143, 67, 30, 16, 3, '#c8ccd2'); g.add(f'<path d="M32 196h{PW - 64}" stroke="#2c3038" stroke-width="3"/>')
+            RR(g, 6, 6, PW - 12, PH + 40, 96, '#050507', K, 8); RR(g, 13, 13, PW - 26, PH + 40, 90, 'none', LG(g, '#8a8f98', '#23252b', 0, 0, PW, PH, '#3a3d45'), 5); RR(g, 32, 32, PW - 64, PH + 40, 72, LG(g, '#eef6f8', '#dcebf0', 0, 0, 0, PH))
+            RR(g, PW / 2 - 78, 52, 156, 40, 20, '#000000'); g.add(f'<circle cx="{PW / 2 + 48}" cy="72" r="9" fill="#141a2a"/>'); T(g, 92, 88, '21:09', 34, '#33363c', 600); RR(g, PW - 148, 62, 54, 26, 7, 'none', '#33363c', 3); RR(g, PW - 143, 67, 30, 16, 3, '#33363c'); g.add(f'<path d="M32 196h{PW - 64}" stroke="#c3d2d8" stroke-width="3"/>')
             if s.head == '豆包': g.add(f'<circle cx="{PW / 2 - 118}" cy="150" r="32" fill="#2f8f88"/>' + ''.join(f'<ellipse cx="{PW / 2 - 118 + d * 11}" cy="146" rx="4" ry="7" fill="#0e1a1a"/>' for d in (-1, 1)) + f'<path d="M{PW / 2 - 131} 160q13 11 26 0" fill="none" stroke="#0e1a1a" stroke-width="4.5" stroke-linecap="round"/>')
-            T(g, PW / 2 + (22 if s.head == '豆包' else 0), 168, s.head, 54, '#eceef0', 700, 'middle'); g.add(f'<path d="M78 128l-20 22 20 22" fill="none" stroke="#9aa0a8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
+            T(g, PW / 2 + (22 if s.head == '豆包' else 0), 168, s.head, 54, '#1f2126', 700, 'middle'); g.add(f'<path d="M78 128l-20 22 20 22" fill="none" stroke="#555b63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
         def glass(g):
             g.add(f'<path d="M32 104Q32 32 104 32L{PW * .62} 32L32 {PH * .60}Z" fill="{LG(g, "#ffffff", "#ffffff", 0, 0, 1, 1)}" opacity=".035"/>')
             if s.crack:
                 r = np.random.RandomState(5); c0 = np.array([600, 330])
                 for a in np.linspace(0, 6, 11):
-                    q = c0 + np.cumsum(np.vstack([[0, 0], np.stack([math.cos(a) * r.uniform(40, 120, 6), math.sin(a) * r.uniform(40, 120, 6)], 1) + r.normal(0, 18, (6, 2))]), 0); d = 'M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in q); g.add(f'<path d="{d}" fill="none" stroke="#000" stroke-width="5" opacity=".7"/><path d="{d}" fill="none" stroke="#c8dfe4" stroke-width="2" opacity=".75"/>')
+                    q = c0 + np.cumsum(np.vstack([[0, 0], np.stack([math.cos(a) * r.uniform(40, 120, 6), math.sin(a) * r.uniform(40, 120, 6)], 1) + r.normal(0, 18, (6, 2))]), 0); d = 'M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in q); g.add(f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="6" opacity=".8"/><path d="{d}" fill="none" stroke="#5b7680" stroke-width="3" opacity=".9"/>')
                 for R_ in (46, 96, 170): q = [c0 + np.array([math.cos(a), math.sin(a)]) * R_ * r.uniform(.8, 1.2) for a in np.linspace(0, 6.28, 12)]; g.add('<path d="M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in q) + '" fill="none" stroke="#c8dfe4" stroke-width="1.8" opacity=".5"/>')
         # 手：拳在机身后面，拇指压在屏边
         def fist(g):
@@ -56,17 +56,17 @@ class Chat:
         def thumb(g):
             g.shp(cr([(190, 190), (90, 170), (14, 96), (10, 40), (56, 18), (110, 62), (210, 100)], 7, True), '#1d1c1d', 10, K); g.ln(cr([(40, 60), (90, 110), (150, 140)], 5), 5, '#3a393b', .8)
         s.B = ras(body, PW, PH); s.G = ras(glass, PW, PH); s.Fi = ras(fist, 660, 780); s.Th = ras(thumb, 230, 230)
-        s.D = [ras(lambda g, k=k: (RR(g, 5, 5, 180, 92, 30, '#282a31'), [g.add(f'<circle cx="{52 + i * 43}" cy="{51 - (9 if i == k else 0)}" r="12" fill="{"#58c9bf" if i == k else "#5a5e68"}"/>') for i in range(3)]), 192, 104) for k in range(3)]
+        s.D = [ras(lambda g, k=k: (RR(g, 5, 5, 180, 92, 30, '#ffffff'), [g.add(f'<circle cx="{52 + i * 43}" cy="{51 - (9 if i == k else 0)}" r="12" fill="{"#58c9bf" if i == k else "#5a5e68"}"/>') for i in range(3)]), 192, 104) for k in range(3)]
         s.I = []; y = 226
         for t, k, tx in s.msgs: im, w, h = s.bubble(k, tx); s.I.append((t, k, im, 58 if k in ('ai', 'sms', 'note') else PW - 64 - w, y, w, h)); y += h + 28
     def __call__(s, fr, t, sh):
         if s.I is None: s.prep()
-        fr[:] = (fr * (1 - s.dim * .35)).astype(np.uint8); z = s.z[0] + (s.z[1] - s.z[0]) * clamp(t / max(.1, sh.dur)); dy = 180 * (1 - clamp(t / .2)) ** 3 if s.enter and s.fall is None else 0; rot = s.rot
+        fr[:] = (fr * (1 - s.dim * .12)).astype(np.uint8); z = s.z[0] + (s.z[1] - s.z[0]) * clamp(t / max(.1, sh.dur)); dy = 180 * (1 - clamp(t / .2)) ** 3 if s.enter and s.fall is None else 0; rot = s.rot
         if s.fall is not None and t > s.fall: q = t - s.fall; dy += 900 * q * q * 2.2; rot += 40 * q
         a = math.radians(rot + .4 * math.sin(t * 1.1)); c_, s_ = math.cos(a) * z, math.sin(a) * z; cx, cy = s.x, s.y + dy + 420
         def put(im, x, y, q=1., ax=0., ay=0.):
             X, Y = x - s.PW / 2, y - 420; _put(fr, im, np.array([[c_ * q, -s_ * q, cx + c_ * X - s_ * Y - (c_ * ax - s_ * ay) * q], [s_ * q, c_ * q, cy + s_ * X + c_ * Y - (s_ * ax + c_ * ay) * q]], F))
-        yt.spot(fr, cx, cy + 60, 980, (110, 200, 215), s.glow * .4); hold = s.sleeve and (s.fall is None or t < s.fall)
+        yt.spot(fr, cx, cy + 60, 980, (110, 200, 215), s.glow * .15); hold = s.sleeve and (s.fall is None or t < s.fall)
         hold and put(s.Fi, s.PW - 170, 560); put(s.B, 0, 0)
         for b, k, im, x, y, w, h in s.I:
             d = s.dots if k == 'ai' else 0
