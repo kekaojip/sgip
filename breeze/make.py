@@ -16,6 +16,25 @@ def call(path, body, raw=False):
 log = {}
 if J['mode'] == 'list':
     log['mine'] = [{k: v.get(k) for k in ('voice_id', 'name', 'origin', 'description', 'created_at_unix')} for v in json.loads(urllib.request.urlopen(urllib.request.Request(B + '/v1/voices?voice_type=personal', headers={'xi-api-key': K}), timeout=60).read())['voices']]
+elif J['mode'] == 'roll':   # 位置不够时：存一个、录完、删掉、换下一个。只删名字以 zhen- 开头、而且编号写明的
+    def dele(v):
+        try: urllib.request.urlopen(urllib.request.Request(f'{B}/v1/voices/{v}', headers={'xi-api-key': K}, method='DELETE'), timeout=60).read(); return '已删'
+        except urllib.error.HTTPError as e: return f'删除失败 {e.code} {e.read()[:200]}'
+    log = {'err': [], 'del': {}, 'voices': {}}
+    mine = {v['voice_id']: v['name'] for v in json.loads(urllib.request.urlopen(urllib.request.Request(B + '/v1/voices?voice_type=personal', headers={'xi-api-key': K}), timeout=60).read())['voices']}
+    for v in J.get('delete', []):
+        if mine.get(v, '').startswith('zhen-'): log['del'][mine[v]] = dele(v)
+    for w, g in J['order']:
+        try: V = J['have'][w] if w in J.get('have', {}) else call(f'/v1/voice-previews/{g}/save', dict(voice_name='zhen-' + w, voice_description=J['desc'][w], language_code='zh'))['voice_id']
+        except RuntimeError as e: log['err'].append(f'存 {w}: {e}'); continue
+        log['voices'][w] = V
+        for n, who, t, ins, gs, k in J['lines']:
+            if who != w: continue
+            for i in range(k):
+                try: open(f'{O}/{n}_{i + 1}.wav', 'wb').write(call(f'/v1/text-to-speech/{V}?output_format=wav_24000', dict(text=t, model_id='breeze-tts-2', language_code='zh', instructions=ins, voice_settings=dict(guidance_scale=gs)), True))
+                except RuntimeError as e: log['err'].append(f'{n}: {e}')
+        if w not in J['keep']: log['del'][w] = dele(V)
+    [print(q) for q in log['err']]
 elif J['mode'] == 'design':
     for w, v in J['voices'].items():
         r = call('/v1/voice-previews/design', dict(voice_description=v['desc'], text=v['text'], guidance_scale=v.get('g', 3.), preview_count=3))
