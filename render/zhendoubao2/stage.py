@@ -2,7 +2,7 @@
 """新画风合成：实景打光底图 + 吃光的圆头小人。人物坐标就是屏幕坐标 1920×1080。
 镜头慢推，人物 12.5 格一秒；遮挡按底图的深度来。"""
 import os, math, numpy as np, cv2
-import yt, pup, figs, people
+import yt, pup, figs, people, huo, qin
 from yt import Man, clamp, ease, seg, track, _put, over, W, H, FPS, premul, sub_img, _font
 from ink import Ink, mix
 from lit import relight
@@ -35,33 +35,30 @@ def plate(n):
 
 class P(Man):
     """h 身高；L 改光；glow=(dx,dy,半径,力度) 手机光，单位是小人格子(脚底为 0，头心约 -135)；occ 深度(米)：底图里比它近的挡住它；ocm 底图材质号挡住它；bl 虚化；dark 压暗"""
-    def __init__(s, *a, L=None, glow=None, occ=None, ocm=(), bl=0., dark=1., gc=(120, 215, 235), **k): Man.__init__(s, *a, **k); s.L = L or {}; s.glow = glow; s.occ = occ; s.ocm = ocm; s.bl = bl; s.dark = dark; s.gc = gc; s.K = None
+    def __init__(s, *a, L=None, glow=None, occ=None, ocm=(), bl=0., dark=1., gc=(120, 215, 235), **k): Man.__init__(s, *a, **k); s.L = L or {}; s.glow = glow; s.occ = occ; s.ocm = ocm; s.bl = bl; s.dark = dark; s.gc = gc; s.K = None; s.sk = .84
 
 
 def head(who, x, y, R, keys=(), **k):
     """按脸摆：脸心在屏幕 (x,y)，脸半径 R"""
-    sc = R / 66.5; return P(who, x, y + 219 * sc, 300 * sc, keys, shadow=0, **k)
+    sc = R / 66.5; m = P(who, x, y + 318 * sc, 300 * sc, keys, shadow=0, **k); m.sk = 1.; return m
 
 
+TN = dict(hall=(.98, .93, .87), throne=(.98, .92, .85), study=(.98, .92, .84), dan=(1., .90, .78), field=(.90, .90, .88), wall=(1., .95, .86), dune=(1., .86, .76), car=(1., .89, .80), carn=(.68, .75, .88), mod=(.78, .90, .98))
 def sprite(sh, m, tq, sc):
-    st = m.state(tq); st['sq'] = 1 + (st['sq'] - 1) * .5; f = 1 if m.facing(tq) > 0 else -1; q = 1. if sc < 3.4 else 3.4 / sc       # 特写不必画满
-    im, x0, y0 = pup.draw(st, m.who, m.holdR, m.holdL, m.fR, m.fL, sc=sc * q, crop=True); s2 = sc * q; fx, fy = figs.FX * s2 - x0, figs.FY * s2 - y0; im = np.ascontiguousarray(im)
+    st = m.state(tq); f = 1 if m.facing(tq) > 0 else -1; q = 1. if sc < 3.4 else 3.4 / sc; s2 = sc * q; ph = lambda h: huo.phone if h in (qin.phone, qin.phoneb) else h
+    im, x0, y0 = huo.draw(st, m.who, ph(m.holdR), ph(m.holdL), sc=s2); fx, fy = huo.FX * s2 - x0, huo.FY * s2 - y0
     if f < 0: im = np.ascontiguousarray(im[:, ::-1]); fx = im.shape[1] - fx
-    L = dict(LT[sh.lt], **{k: v for k, v in m.L.items() if k in ('key', 'rs')}); raw = im; im = relight(im, s2, soft=.34, **L)
-    if m.gray: g = im[..., :3].mean(-1, keepdims=True); im[..., :3] = (im[..., :3] * (1 - m.gray) + g * m.gray).astype(np.uint8)
-    dk = m.dark if isinstance(m.dark, (int, float)) else float(track(m.dark, tq)[0])
-    dk = LIT(dk, .3) if isinstance(m.dark, (int, float)) else dk
-    if dk != 1: im[..., :3] = (im[..., :3] * dk).astype(np.uint8)
+    dk = m.dark if isinstance(m.dark, (int, float)) else float(track(m.dark, tq)[0]); dk = LIT(dk, .5) if isinstance(m.dark, (int, float)) else dk; t = F(TN[sh.lt][::-1]) * dk * np.linspace(1.03, .84, im.shape[0], dtype=F)[:, None]; raw = im; im = im.copy(); im[..., :3] = np.minimum(raw[..., :3] * t[:, None, :], raw[..., 3:]).astype(np.uint8)
     if m.glow:
-        gx, gy, r, a = m.glow; k = 300 / 185 * s2; cx, cy = fx + f * gx * k, fy + gy * k; yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(F); d = np.clip(1 - np.hypot(xx - cx, yy - cy) / (r * k), 0, 1) ** 1.35 * a; im[..., :3] = np.minimum(im[..., :3] + raw[..., :3] * d[..., None] * np.float32(m.gc[::-1]) / 255 * .40, im[..., 3:]).astype(np.uint8)
-    if m.bl: b = max(1, int(m.bl * q * 3)); im = cv2.copyMakeBorder(im, b, b, b, b, cv2.BORDER_CONSTANT); im = cv2.GaussianBlur(im, (0, 0), m.bl * q); fx += b; fy += b
+        gx, gy, r, a = m.glow; gy -= 60; k = huo.U * s2; cx, cy = fx + f * gx * k, fy + gy * k; yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]].astype(F); d = np.clip(1 - np.hypot(xx - cx, yy - cy) / (r * k), 0, 1) ** 1.35 * a; im[..., :3] = np.minimum(im[..., :3] * (1 - .35 * d[..., None]) + raw[..., :3] * d[..., None] * F(m.gc[::-1]) / 255 * .45, im[..., 3:]).astype(np.uint8)
+    if m.bl > 1.5: b = max(1, int(m.bl * q * 2)); im = cv2.copyMakeBorder(im, b, b, b, b, cv2.BORDER_CONSTANT); im = cv2.GaussianBlur(im, (0, 0), m.bl * q * .6); fx += b; fy += b
     return im, fx, fy, q
 
 
 def draw_man(fr, sh, m, t):
     tq = math.floor(t * 12.5 + 1e-4) / 12.5
     if m.show and not (m.show[0] <= t <= m.show[1]): return
-    z, ox, oy = sh.mat(t, m.k); sc = m.h / 300; x, y = m.X(tq) * z + ox, m.y * z + oy - m.up(tq) * m.h / 1.62 * z
+    z, ox, oy = sh.mat(t, m.k); sc = m.h / 300 * m.sk; x, y = m.X(tq) * z + ox, m.y * z + oy - m.up(tq) * m.h / 1.62 * z
     if x < -m.h * z or x > W + m.h * z: return
     if m.K is None or m.K[0] != tq: m.K = (tq, sprite(sh, m, tq, sc))
     im, fx, fy, q = m.K[1]; q = z / q; rot = float(track(m.rot, t)[0]) if m.rot else 0.
@@ -78,7 +75,7 @@ def _put4(d, im, M): d[:] = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR
 class Shot:
     """一个镜头。bg=[(秒,(cx,cy,放大))…] 底图取景(底图像素)；zoom=(起,止) 人物层慢推；lt 用哪套光；ex 底图亮度；bb 底图虚化"""
     def __init__(s, name, dur, pl, bg, men=(), zoom=(1., 1.05), lt=None, ex=1., bb=0., fx=(), shake=(), title=None, fade=0., vig=.62, chat=None, zc=(960, 560), post=(), tint=(1, 1, 1), props=(), lead=.12, tail=.10):
-        s.__dict__.update(locals()); s.men = list(men); s.ex = LIT(ex, .22) if ex < 1 else 1.; s.vig = vig * .38; s.tint = tuple(LIT(v, .4) for v in tint); s.lt = lt or pl.rstrip('0123456789'); s.subs = []; s.fx = list(fx)
+        s.__dict__.update(locals()); s.men = list(men); s.ex = LIT(ex, .3) if ex < 1 else 1.; s.vig = vig * .62; s.tint = tuple(LIT(v, .4) for v in tint); s.lt = lt or pl.rstrip('0123456789'); s.subs = []; s.fx = list(fx)
     def prep(s):
         im, z, mt = plate(s.pl); im = (im.astype(F) * s.ex * np.float32(s.tint)[::-1]).clip(0, 255).astype(np.uint8)
         if s.bb: im = cv2.GaussianBlur(im, (0, 0), s.bb * .45)

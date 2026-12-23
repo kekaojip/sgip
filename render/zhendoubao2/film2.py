@@ -11,7 +11,7 @@ from kit import cr
 from yt import _put
 import film_zhen as V1
 LINES = V1.LINES
-LOOK = dict(aR=-1.0, eR=-1.35, pitch=.10)
+LOOK = dict(aR=-1.35, eR=-1.7, pitch=.10)
 GL = (34, -112, 78, .95)      # 手机照脸
 
 
@@ -69,11 +69,11 @@ def build():
     add('4', 2.1, 'hall4', push(700, 540, 1.6, 1.6, 1200), [], bb=14, ex=.8, fx=[Chat([(.0, 'me', '救朕！'), (.45, 'ai', '剑{！！！}'), (.95, 'ai', '在您{背上！！}')], dots=.2, rot=-8, z=(1.02, 1.14), dim=.35), zoomblur(.45, .25, .08), zoomblur(.95, .4, .13)], shake=[(.45, 14), (.95, 24)], lt='hall')
     # 5 拔剑
     A5 = [(0, dict(psi=16, es=1.2, aR=1.6, eR=-1.8)), (.42, dict(aR=-2.7, eR=-.2, ba=.8, es=1)), (.60, dict(aR=-1.35, eR=-.05, lean=.2, sm=-.5, mo=.6)), (1.2, dict(sm=-.2, mo=0, lean=.05, aR=-1.55))]
-    add('5', 1.7, 'hall0', push(960, 560, 1.5, 1.62), [P('jing', 1500, 1290, 960, [(0, dict(psi=18, ba=1, aR=-1.4, eR=-.2, lean=.1)), (.62, dict(es=1.35, br=1, mo=.5, sm=-.3, lean=-.3, aR=-2.2, aL=1.8))], face=-1, go=[(0, 1420), (.6, 1420), (1.1, 1720)], L=dict(key=(-.8, -.4), rs=-1)), P('yingb', 640, 1330, 1080, A5, fR='fist', show=(0, .41)), P(Y, 640, 1330, 1080, A5, fR='fist', holdR=swordh, show=(.411, 9))], bb=6, ex=.6, zoom=(1., 1.08), fx=[flash(.60, .12, .7), zoomblur(.58, .45, .16, 1050, 520), MW], shake=[(.62, 26)], lt='hall')
+    add('5', 1.7, 'hall0', push(960, 560, 1.5, 1.62), [P('jing', 1500, 1290, 960, [(0, dict(psi=18, ba=1, aR=-1.4, eR=-.2, lean=.1)), (.62, dict(es=1.35, br=1, mo=.5, sm=-.3, lean=-.3, aR=-1.6, aL=1.6))], face=-1, go=[(0, 1420), (.6, 1420), (1.1, 1720)], L=dict(key=(-.8, -.4), rs=-1)), P('yingb', 640, 1330, 1080, A5, fR='fist', show=(0, .41)), P(Y, 640, 1330, 1080, A5, fR='fist', holdR=swordh, show=(.411, 9))], bb=6, ex=.6, zoom=(1., 1.08), fx=[flash(.60, .12, .7), zoomblur(.58, .45, .16, 1050, 520), MW], shake=[(.62, 26)], lt='hall')
     # 6 走哪都带着
-    add('6', 2.4, 'hall1', push(960, 560, 1.12, 1.16, 1010), [P(Y, 1000, 1240, 900, [(0, dict(psi=8, sm=.5, pitch=.1, aL=.2)), (1.2, dict(psi=-18)), (1.8, dict(psi=10))], go=[(0, 1040), (2.6, 1500)]), P('zhao', 520, 1200, 800, [(0, dict(psi=16, aR=-1.12, eR=-.15, aL=-.2, eL=-.3, lean=.05, pitch=-.2, sm=.5))], go=[(0, 480), (2.6, 940)], holdR=cushion, dark=.8)], bb=3, ex=.7, lt='hall', fx=[MW], zoom=(1, 1.04))
+    add('6', 2.4, 'hall1', push(960, 560, 1.12, 1.16, 1010), [P(Y, 1000, 1240, 900, [(0, dict(psi=8, sm=.5, pitch=.1, aL=.2)), (1.2, dict(psi=-18)), (1.8, dict(psi=10))], go=[(0, 1040), (2.6, 1500)]), P('zhao', 520, 1200, 800, [(0, dict(psi=16, aR=-.8, eR=-.5, aL=-.2, eL=-.3, lean=.05, pitch=-.2, sm=.5))], go=[(0, 480), (2.6, 940)], holdR=cushion, dark=.8)], bb=3, ex=.7, lt='hall', fx=[MW], zoom=(1, 1.04))
     # 7 片名
-    add('7', 2.0, 'hall5', push(960, 470, 1.02, 1.10), [head(Y, 960, 400, 300, [(0, dict(psi=0, sm=-.15, ba=.45, pitch=.05, aR=-1.0, eR=-1.35))], holdR=phoneb, fR='fist', glow=(26, -100, 95, 1.05), L=dict(kc=(.92, .74, .62), sh=(.24, .21, .25)))], ex=.42, tint=(1.05, .8, .75), title=(.12, '朕的豆包'), shake=[(.27, 26)], zoom=(1., 1.07), fx=[MW], vig=.85, lt='throne')
+    add('7', 2.0, 'hall5', push(960, 470, 1.02, 1.10), [head(Y, 960, 400, 300, [(0, dict(psi=0, sm=-.15, ba=.45, pitch=.05, aR=-1.35, eR=-1.7))], holdR=phoneb, fR='fist', glow=(26, -100, 95, 1.05), L=dict(kc=(.92, .74, .62), sh=(.24, .21, .25)))], ex=.42, tint=(1.05, .8, .75), title=(.12, '朕的豆包'), shake=[(.27, 26)], zoom=(1., 1.07), fx=[MW], vig=.85, lt='throne')
     # 8 过肩：两个将军
     add('8', 2.2, 'hall2', push(960, 520, 1.12, 1.18), [head('wang', 960, 420, 128, [(0, dict(psi=-10, pitch=-.3)), (1.1, dict(pitch=0, br=.3))]), head('lixin', 1470, 440, 128, [(0, dict(psi=10, pitch=-.3, sm=.5)), (1.2, dict(pitch=0, br=.5, sm=.9))], face=-1)], ex=.72, bb=2, lt='hall', fx=[MW, back(Y, 380, 800, 330, 5)], vig=.7)
     # 9 六十万
@@ -128,18 +128,18 @@ def build():
     # 28 那天夜里
     add('28', 2.4, 'study0', push(960, 600, 1.35, 1.5), [P('yingn', 960, 1120, 760, [(0, dict(psi=14, br=.4, sm=-.2, pitch=-.45)), (.9, dict(psi=-8, pitch=-.1)), (1.45, dict(psi=12, pitch=-.5, aR=-.5, eR=-.8))], shadow=0, glow=(16, -92, 78, .8), L=dict(kc=(.72, .62, .56), sh=(.20, .24, .34)), **DSK)], ex=.55, tint=(.8, .95, 1.2), zoom=(1., 1.08), fx=[glowat(1060, 850, 300, (110, 215, 235), .45, .05), MC], vig=.8)
     # 29 朕是怎么死的
-    add('29', 2.4, 'study1', push(1060, 480, 1.5, 1.6), [head('yingn', 760, 560, 440, [(0, dict(psi=12, br=.6, sm=-.15, aR=-1.0, eR=-1.35, pitch=.05)), (1.2, dict(lx=1, es=1.12)), (1.8, dict(mo=.04))], holdR=phoneb, fR='fist', glow=(30, -104, 92, 1.1), talk=[(.3, 1.6)], L=dict(kc=(.60, .54, .52), sh=(.14, .17, .25)))], bb=10, ex=.35, zoom=(1, 1.10), fx=[MC], vig=.85)
+    add('29', 2.4, 'study1', push(1060, 480, 1.5, 1.6), [head('yingn', 760, 560, 440, [(0, dict(psi=12, br=.6, sm=-.15, aR=-1.35, eR=-1.7, pitch=.05)), (1.2, dict(lx=1, es=1.12)), (1.8, dict(mo=.04))], holdR=phoneb, fR='fist', glow=(30, -104, 92, 1.1), talk=[(.3, 1.6)], L=dict(kc=(.60, .54, .52), sh=(.14, .17, .25)))], bb=10, ex=.35, zoom=(1, 1.10), fx=[MC], vig=.85)
     # 30 它说（赵高从暗处露出来）
     add('30', 4.6, 'study0', push(700, 520, 1.5, 1.6), [head('zhao', 360, 500, 270, [(0, dict(psi=16, sm=.1, eo=.8)), (3.0, dict(sm=1.0, eo=.6))], show=(1.8, 9), dark=[(1.8, 0.), (3.0, .72)], L=dict(kc=(.62, .60, .66), sh=(.12, .14, .20), rim=(150, 215, 235), rs=1))], bb=10, ex=.35, post=[Chat([(.1, 'me', '朕怎么死的'), (.9, 'ai', '49岁，死在{沙丘}'), (2.3, 'ai', '遗诏让{赵高}改了')], dots=.6, x=1180, rot=3, sleeve='#8f8a80', trim='#6e211d', dim=.0, glow=.22)], vig=.85)
     # 31 掀桌
     tb = spr(V1.tablep, 660, 230, (.55, .42, .36), 3); sl = spr(V1.slip, 180, 60, (.8, .66, .5)); pb = spr(V1.phonep, 112, 192, (.6, .8, .85))
-    add('31', 2.6, 'study1', [(0, (1060, 480, 1.2)), (.4, (1060, 480, 1.2)), (.56, (980, 480, 1.38)), (2.6, (980, 480, 1.46))], [head('yingn', 900, 470, 245, [(0, dict(psi=12, ba=.9, sm=-.6, es=1.2, aR=-.6, aL=-.6)), (.28, dict(hy=8, aR=-.8, aL=-.8, eR=-.2, eL=-.2)), (.44, dict(hy=0, aR=-2.5, eR=-.1, aL=-2.4, eL=-.1, mo=.9, sm=-.9, ba=1.2)), (1.3, dict(aR=-1.4, eR=-.4, aL=-.3, lean=.1)), (2.1, dict(mo=.1))], talk=[(1.2, 2.2)], L=dict(sh=(.20, .24, .34)))], bb=5, ex=.7, zoom=(1, 1.08), shake=[(.45, 30)], fx=[lambda fr, t, sh: t < 1.6 and tb(fr, sh, t, 960 + 900 * seg(t, .42, 1.2), 1180 - 640 * math.sin(math.pi * clamp((t - .42) / 1.05)), 190 * seg(t, .42, 1.2), 2.0)] + [flyp(sl, 760 + 110 * i, 980, 260 + 240 * i - 420 * (i % 2), -1500 - 120 * i, 300 * (-1) ** i, .44, 1.7) for i in range(6)] + [flyp(pb, 1100, 960, 260, -1300, 420, .44, 1.1), zoomblur(.42, .5, .15, 900, 480), MC], vig=.76)
+    add('31', 2.6, 'study1', [(0, (1060, 480, 1.2)), (.4, (1060, 480, 1.2)), (.56, (980, 480, 1.38)), (2.6, (980, 480, 1.46))], [head('yingn', 900, 470, 245, [(0, dict(psi=12, ba=.9, sm=-.6, es=1.2, aR=-.6, aL=-.6)), (.28, dict(hy=8, aR=-.8, aL=-.8, eR=-.2, eL=-.2)), (.44, dict(hy=0, aR=-2.0, eR=-.3, aL=1.85, eL=.3, mo=.9, sm=-.9, ba=1.2)), (1.3, dict(aR=-1.4, eR=-.4, aL=-.3, lean=.1)), (2.1, dict(mo=.1))], talk=[(1.2, 2.2)], L=dict(sh=(.20, .24, .34)))], bb=5, ex=.7, zoom=(1, 1.08), shake=[(.45, 30)], fx=[lambda fr, t, sh: t < 1.6 and tb(fr, sh, t, 960 + 900 * seg(t, .42, 1.2), 1180 - 640 * math.sin(math.pi * clamp((t - .42) / 1.05)), 190 * seg(t, .42, 1.2), 2.0)] + [flyp(sl, 420 + 90 * i + 560 * (i % 2), 1000, (-1) ** (i + 1) * (260 + 90 * i), -1500 - 120 * i, 300 * (-1) ** i, .44, 1.7) for i in range(6)] + [flyp(pb, 1100, 960, 260, -1300, 420, .44, 1.1), zoomblur(.42, .5, .15, 900, 480), MC], vig=.76)
     # 32 摔裂了，还在笑
     add('32', 3.0, 'study0', push(1500, 940, 1.9, 2.0), [], bb=6, ex=.7, tint=(.85, .95, 1.15), fx=[Chat([(-9, 'me', '朕不会死'), (1.0, 'ai', '您说得对，'), (1.75, 'ai', '是我记错了')], dots=.7, crack=True, rot=13, z=(.98, 1.10), sleeve=None, dim=.35, enter=False)], vig=.8, lt='study')
     # 33 病在半路上
     add('33', 2.9, 'dune0', push(1000, 560, 1.02, 1.20, 1080, 560), [P('bing', 560, 905, 300, [(0, dict(psi=16, pitch=-.35, sm=-.5))], dark=.6, gray=.3), P('bing', 1690, 930, 320, [(0, dict(psi=16, pitch=-.35, sm=-.5))], face=-1, dark=.6, gray=.3), P('chen', 760, 935, 330, [(0, dict(psi=12, sm=-.3)), (1.1, dict(br=.8, psi=18))], dark=.7), head('zhao', 270, 520, 250, [(0, dict(psi=16, sm=-.1)), (1.4, dict(psi=-6, lx=3)), (2.1, dict(sm=.5))], face=1, dark=.8, L=dict(key=(-.9, -.2), sh=(.30, .22, .27)))], zoom=(1., 1.12), zc=(1150, 560), fx=[SND, glowat(1010, 480, 260, (255, 160, 70), .25, .2)], vig=.7)
     # 34 这是哪
-    def bed(R, hx, hy, K, r=1.22, **k): sc = R / 66.5; d = 219 * sc; return P('yingo', hx - d * math.sin(r), hy + d * math.cos(r), 300 * sc, K, rot=[(0, r), (9, r)], face=-1, shadow=0, ocm=(3,), L=dict(dict(key=(-.7, .55)), **k.pop('L', {})), **k)
+    def bed(R, hx, hy, K, r=1.22, **k): sc = R / 66.5; d = 318 * sc; m = P('yingo', hx - d * math.sin(r), hy + d * math.cos(r), 300 * sc, K, rot=[(0, r), (9, r)], face=-1, shadow=0, ocm=(3,), L=dict(dict(key=(-.7, .55)), **k.pop('L', {})), **k); m.sk = 1.; return m
     QS = {R: spr(V1.quiltq, 850, 340, (.80, .50, .46), 1.2 if R < 300 else 4) for R in (165, 230, 330)}
     def quilt(R, x, y, rot, z): return lambda fr, t, sh: QS[R](fr, sh, t, x, y + 3 * math.sin(t * 2), rot, z, .93, .35)
     WK = dict(psi=10, eo=.55, sm=-.3, br=.5, aR=.1, aL=.1); BX, BY = 1500, 700
@@ -156,9 +156,9 @@ def build():
     # 39 记住了；手一松
     add('39', 2.6, 'car11', push(900, 560, 1.4, 1.46), [], bb=14, ex=.8, fx=[Chat([(-9, 'me', '传位扶苏'), (.55, 'ai', '记住了'), (.95, 'note', '备忘：{扶苏}')], dots=.4, fall=1.75, dim=.35, **SK)], vig=.82, lt='carn')
     # 40 赵高捡起手机
-    add('40', 2.2, 'car10', push(860, 600, 1.06, 1.18), [P('zhao', 700, 1290, 900, [(0, dict(psi=14, kn=1, aR=-.5, eR=-.2, pitch=-.55, sm=.1)), (.75, dict(kn=0, aR=-1.0, eR=-1.35, pitch=0)), (1.5, dict(sm=.6))], holdR=phoneb, fR='fist', glow=(34, -112, 85, .95), dark=.95)], ex=.8, zoom=(1, 1.08), fx=[MC], vig=.8, lt='carn')
+    add('40', 2.2, 'car10', push(860, 600, 1.06, 1.18), [P('zhao', 700, 1290, 900, [(0, dict(psi=14, kn=1, aR=-.5, eR=-.2, pitch=-.55, sm=.1)), (.75, dict(kn=0, aR=-1.35, eR=-1.7, pitch=0)), (1.5, dict(sm=.6))], holdR=phoneb, fR='fist', glow=(34, -112, 85, .95), dark=.95)], ex=.8, zoom=(1, 1.08), fx=[MC], vig=.8, lt='carn')
     # 41 是胡亥
-    add('41', 2.4, 'car10', push(900, 480, 1.4, 1.5), [head('hai', 380, 640, 150, [(0, dict(psi=16, sm=.6)), (1.2, dict(eo=-1, sm=1.1))], dark=.6, bl=2), head('zhao', 1040, 500, 340, [(0, dict(psi=12, sm=.1, aR=-1.0, eR=-1.35, pitch=.05)), (.7, dict(psi=3, eo=.6, sm=.9, tilt=.05)), (1.5, dict(sm=1.2, ba=.6))], holdR=phoneb, fR='fist', glow=(32, -108, 90, 1.05), talk=[(.3, 1.6)], L=dict(kc=(.55, .58, .68), sh=(.13, .14, .20)))], bb=8, ex=.5, fx=[MC], zoom=(1, 1.08), vig=.85, lt='carn')
+    add('41', 2.4, 'car10', push(900, 480, 1.4, 1.5), [head('hai', 380, 640, 150, [(0, dict(psi=16, sm=.6)), (1.2, dict(eo=-1, sm=1.1))], dark=.6, bl=2), head('zhao', 1040, 500, 340, [(0, dict(psi=12, sm=.1, aR=-1.35, eR=-1.7, pitch=.05)), (.7, dict(psi=3, eo=.6, sm=.9, tilt=.05)), (1.5, dict(sm=1.2, ba=.6))], holdR=phoneb, fR='fist', glow=(32, -108, 90, 1.05), talk=[(.3, 1.6)], L=dict(kc=(.55, .58, .68), sh=(.13, .14, .20)))], bb=8, ex=.5, fx=[MC], zoom=(1, 1.08), vig=.85, lt='carn')
     # 42-43
     kz = dict(crack=True, sleeve='#3b2f4c', trim='#5d4b70')
     LAST = Chat([(-9, 'note', '备忘：{扶苏}'), (.1, 'me', '是胡亥'), (1.3, 'ai', '您说得对')], dots=.8, rot=3, x=1120, dim=.4, **kz)

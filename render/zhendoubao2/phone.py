@@ -52,9 +52,9 @@ class Chat:
         def fist(g):
             if not s.sleeve: return
             g.shp(cr([(170, 250, 1), (330, 200, 1), (640, 640, 1), (400, 760, 1)], 5, True), LG(g, mix(s.sleeve, '#ffffff', .16), mix(s.sleeve, '#000000', .5), 170, 300, 560, 520), 10, K); g.ln([(178, 256), (334, 204)], 26, s.trim); g.ln(cr([(230, 330), (330, 470), (470, 690)], 5), 5, K, .7)
-            g.shp(cr([(60, 60), (150, 10), (270, 40), (330, 150), (290, 250), (170, 270), (60, 190)], 7, True), LG(g, '#e9e6e0', '#6f7178', 40, 40, 330, 230), 10, K)
+            g.shp(cr([(60, 60), (150, 10), (270, 40), (330, 150), (290, 250), (170, 270), (60, 190)], 7, True), '#151415', 10, K)
         def thumb(g):
-            g.shp(cr([(190, 190), (90, 170), (14, 96), (10, 40), (56, 18), (110, 62), (210, 100)], 7, True), LG(g, '#f4f2ec', '#8a8c92', 10, 20, 210, 190), 10, K); g.ln(cr([(30, 46), (48, 38), (66, 50)], 5), 5, K, .55)
+            g.shp(cr([(190, 190), (90, 170), (14, 96), (10, 40), (56, 18), (110, 62), (210, 100)], 7, True), '#1d1c1d', 10, K); g.ln(cr([(40, 60), (90, 110), (150, 140)], 5), 5, '#3a393b', .8)
         s.B = ras(body, PW, PH); s.G = ras(glass, PW, PH); s.Fi = ras(fist, 660, 780); s.Th = ras(thumb, 230, 230)
         s.D = [ras(lambda g, k=k: (RR(g, 5, 5, 180, 92, 30, '#282a31'), [g.add(f'<circle cx="{52 + i * 43}" cy="{51 - (9 if i == k else 0)}" r="12" fill="{"#58c9bf" if i == k else "#5a5e68"}"/>') for i in range(3)]), 192, 104) for k in range(3)]
         s.I = []; y = 226
@@ -77,21 +77,15 @@ class Chat:
 
 
 _BK = {}
-def back(kind='ying', x=430, y=760, R=430, bl=5., rim='#c98a4a', side=1):
-    """前景后脑勺：近乎剪影，一侧有光边"""
+def back(kind='ying', x=430, y=760, R=430, bl=0., rim='', side=1):
+    """前景后脑勺：平涂深色 + 粗炭笔线"""
+    import huo
     def f(fr, t, sh):
-        key = (kind, R, bl, rim, side)
+        key = (kind, R, side)
         if key not in _BK:
-            def d(g):
-                c = '#111015' if kind != 'yingn' else '#5a564f'; hr = '#17181b' if kind != 'yingo' else '#4a4a4c'
-                g.shp(cr([(40, 900, 1), (90, 640), (250, 520), (400, 470), (550, 520), (710, 640), (760, 900, 1)], 8, True), LG(g, mix(c, '#ffffff', .22), mix(c, '#ffffff', .03), 100, 480, 640, 860), 12, K); kind != 'yingn' and g.ln(cr([(255, 525), (400, 560), (545, 525)], 7), 20, '#7a5a26')
-                g.shp(cr([(400, 90), (590, 170), (640, 330), (570, 480), (400, 530), (230, 480), (160, 330), (210, 170)], 9, True), LG(g, mix(hr, '#ffffff', .24), mix(hr, '#ffffff', .04), 180, 100, 600, 480), 12, K)
-                for q in (-1, 1): g.shp(cr([(400 + q * 236, 300), (400 + q * 268, 288), (400 + q * 276, 330), (400 + q * 250, 372), (400 + q * 228, 366)], 6, True), LG(g, '#a8a29a' if q == side else '#4c4a50', '#3a383c', 400 + q * 280, 290, 400 + q * 220, 370), 10, K)
-                for i in range(5): u = (i - 2) / 2; g.ln(cr([(400 + u * 60, 150), (400 + u * 175, 300), (400 + u * 100, 480)], 7), 3, '#26282c', .5)
-                g.ln(cr([(596, 180), (640, 330), (572, 476)] if side > 0 else [(204, 180), (160, 330), (228, 476)], 8), 9, rim, .75)
-                if kind in ('ying', 'ying0'): g.shp(cr([(330, 60, 1), (470, 60, 1), (490, 150, 1), (310, 150, 1)], 4, True), '#17161b', 10, K); g.shp(cr([(170, 20, 1), (630, 20, 1), (650, 64, 1), (150, 64, 1)], 4, True), LG(g, '#2f2d34', '#0e0d11', 150, 20, 650, 60), 10, K); g.ln([(156, 60), (644, 60)], 6, rim, .6); g.ln([(300, 120), (500, 120)], 9, '#8a682c'); [g.add(f'<circle cx="{x}" cy="{84 + 26 * j}" r="8" fill="{c}" stroke="{K}" stroke-width="3"/>') for x in (164, 192, 608, 636) for j, c in enumerate(('#b09a6a', '#6a2018', '#3f5a50', '#b09a6a', '#6a2018'))]
-                elif kind == 'zhao': g.shp(cr([(280, 30, 1), (520, 30, 1), (560, 170, 1), (240, 170, 1)], 5, True), '#17151b', 10, K); g.ln([(246, 150), (554, 150)], 16, '#4a3a66')
-                else: g.shp(cr([(400, 10), (470, 50), (450, 110), (350, 110), (330, 50)], 7, True), '#1b1c20', 10, K); g.ln([(345, 108), (455, 108)], 14, '#6e211d')
-            im = ras(d, 800, 900); s = R / 240.; im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); _BK[key] = cv2.GaussianBlur(cv2.copyMakeBorder(im, 30, 30, 30, 30, cv2.BORDER_CONSTANT), (0, 0), bl)
-        im = _BK[key]; z, ox, oy = sh.mat(t, 1.6); h, w = im.shape[:2]; _put(fr, im, F([[z, 0, x * z + ox - w / 2 * z], [0, z, y * z + oy - (h * .36) * z]]))
+            g = huo.Pen('bk' + kind); c = huo.WHO[kind]; h = huo.mixc(c['h'], '#5a4a40', .35); g.blob(huo.sm_([(-62, 150), (-50, 62), (-24, 42), (0, 38), (24, 42), (50, 62), (62, 150)], 60, True), g.grad(huo.mixc(c['c'], '#000000', .25), huo.mixc(c['c'], '#000000', .55), (0, 40, 0, 140)), 6)
+            g.blob(huo.el(side * 41, 6, 6, 9), '#b9b5ae', 4); g.blob(huo.sm_([(-42, -4), (-34, -34), (0, -47), (34, -34), (42, -4), (36, 24), (18, 43), (0, 48), (-18, 43), (-36, 24)], 90, True), g.grad(huo.mixc(h, '#ffffff', .07), huo.mixc(h, '#000000', .45), (-8, -14, 66), 'r'), 6, wob=1.2)
+            [g.line(huo.sm_([(u * 8, -40), (u * 26, -8), (u * 15, 36)], 24), 1.5, huo.mixc(h, '#000000', .4), op=.7) for u in (-1, -.35, .4, 1.05)]; c['hat'] in ('bun',) and g.blob(huo.el(0, -52, 14, 12), h, 5); huo.hat(g, c, 0)
+            U = R / 41; w, h_ = 150, 270; im = yt.raster(f'<g transform="translate({w / 2} 100)">{"".join(g.o)}</g>', ''.join(g.d), w * U * .9, h_ * U * .9, f'0 0 {w} {h_}'); im[..., :3] = (im[..., :3] * .8).astype(np.uint8); _BK[key] = im
+        im = _BK[key]; z, ox, oy = sh.mat(t, 1.6); h, w = im.shape[:2]; _put(fr, im, F([[z, 0, x * z + ox - w / 2 * z], [0, z, y * z + oy - (h * .37) * z]]))
     return f
