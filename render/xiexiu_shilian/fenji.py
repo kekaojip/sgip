@@ -2,7 +2,7 @@
 import re,sys,math
 from ep1t import *
 def R_(*a): dx,dy,dz=[a[3+i]-a[i] for i in range(3)]; return (*a[:3],math.atan2(dx,dz),math.atan2(dy,math.hypot(dx,dz)),a[6])
-SPK=dict(DTY=190,DTK=190,GT=190,YT=80,YTB=80,YT3=80,JY=70,JYC=70,PK=25,KONG=20) # 一张底图几秒（SPP 32，4 核）
+SPK=dict(DTY=190,DTK=190,GT=190,YT=150,YTB=130,YT3=150,JY=140,JYC=140,PK=25,KONG=20) # 一张底图几秒（SPP 32，4 核）
 C=[] # 每帧的代价；底图记在要用到的那一帧
 S={}
 for m in re.finditer(r"^@J\('(\w+)','(\w+)',\w+,(.*)\)$",open('film_ep1.py').read(),re.M):
