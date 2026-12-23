@@ -1,1 +1,1 @@
-{"name": "zhendoubao4", "dir": "render/zhendoubao4", "cmd": "python3 film4.py part {a} {b} {o}.mp4", "from": 0, "to": 2962, "parts": 16, "clean": false, "env": {"V": "3"}}
+{"name": "zhendoubao5", "dir": "render/zhendoubao5", "cmd": "python3 film5.py part {a} {b} {o}.mp4", "from": 0, "to": 3198, "parts": 16, "clean": false, "env": {"V": "1"}}
