@@ -194,7 +194,7 @@ RED=dict(eyes='closed',mouth='flat',red=.0)
 def zhong(P,O,ink,G,E): [ (O(x,4,13,10,'#e2604a',op=.75),O(x,4,9,6.4,'#f08a70',op=.8),P(f'M{x-7} 5q7 3.4 14 0',None,'#5a1a14',2.6)) for x in (-15,17)] # 眼睛揉肿了
 @J('huan','DTY',DTYL,R_(2.0,1.62,.4,-.95,1.40,7.2,1110),R_(1.6,1.58,1.7,-.98,1.42,7.4,1250))
 def _(c): u=c.t; jie(c,mouth=tk_(c,2.2,3.6),armR=-.8-.9*(2.4<u<3.6)); c.M('ni',NX,NZ,flip=True,eyes='none',mouth=tk_(c,.35,1.4,e='frown'),armR=-1.4 if u<2 or u>3.4 else -.2,eR=-.5,handR=slip(1) if u>3.4 else None,faceExtra=jia(zhong,wo_()),tilt=.06); c.M('dama',2.25,6.2,flip=True,eyes='happy',mouth='grin',armR=-1.9+.2*math.sin(u*7),eR=-.6); c.post(lambda V:ov(V,_svg('wubai',1920,1080,'<g transform="translate(1180 400) rotate(-4)"><path d="M150 180V470" stroke="#7a4a28" stroke-width="20"/><rect width="300" height="200" rx="12" fill="#8a5a34"/><rect x="10" y="8" width="280" height="180" rx="8" fill="#e4bd82"/>'+T2(150,84,64,'板凳','#2a1a10',fam=SFC)+T2(150,168,74,'五百文','#c5281c',fam=SFC)+'</g>'),0,0))
-@J('gui','GT',GTL,R_(-.80,1.86,9.44,-1.22,1.30,7.4,960),R_(-1.05,1.72,9.15,-1.42,1.27,7.5,1080),2)
+@J('gui','GT',GTL,R_(-.80,1.80,9.44,-1.22,1.21,7.4,985),R_(-1.05,1.72,9.15,-1.42,1.27,7.5,1080),2)
 def _(c): u=c.t; c.M('cy3',-1.75,5.6,eyes='half',mouth='flat',look=(0,2)); c.M('cy1',-.95,5.9,eyes='open',mouth='o'); c.M('ni',-.30,5.3,eyes='none',mouth='flat',faceExtra=jia(zhong,wo_())); c.M('dajie',-.42,8.62,y=-.34,rear=True,faceExtra=NF,armR=-1.0,eR=-.9,armL=.8,eL=.9,tilt=.05*math.sin(u*9)*(.6<u<3.))
 @J('zai','DTK',DTKL,HC)
 def _(c):
