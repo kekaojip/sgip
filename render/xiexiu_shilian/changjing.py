@@ -42,7 +42,7 @@ def hall():
     decal(b,'biaoyu','<rect width="100%" height="100%" fill="#d3d5c8"/>'+''.join(tx(110+i*140,140,118,ch,'#c8372a') for i,ch in enumerate('穿越有风险　下凡需谨慎') if ch!='　'),1620,190,0,3.24,WZ+.045,5.0,.586,57,1.,d=260)
     # 锦旗
     def flag(k,t,x,sub):
-        s='<rect width="100%" height="100%" fill="#d3d5c8"/><path d="M20 24H380V640L200 720L20 640Z" fill="#c4261f"/><path d="M36 40H364V630L200 702L36 630Z" fill="none" stroke="#f0c24a" stroke-width="7"/>'+''.join(tx(205,175+i*118,104,ch,'#ffd35a',900,'Noto Serif CJK SC') for i,ch in enumerate(t))+tx(200,82,34,sub,'#ffe9a8',700)+''.join(f'<path d="M{24+i*8.9} {642+min(i,40-i)*4}v26" stroke="#f0c24a" stroke-width="5"/>' for i in range(41))
+        s='<rect width="100%" height="100%" fill="#d3d5c8"/><path d="M20 24H380V640L200 720L20 640Z" fill="#c4261f"/><path d="M36 40H364V630L200 702L36 630Z" fill="none" stroke="#f0c24a" stroke-width="7"/>'+''.join(tx(205,205+i*112,98,ch,'#ffd35a',900,'Noto Serif CJK SC') for i,ch in enumerate(t))+tx(200,78,30,sub,'#ffe9a8',700)+''.join(f'<path d="M{24+i*8.9} {642+min(i,40-i)*4}v26" stroke="#f0c24a" stroke-width="5"/>' for i in range(41))
         decal(b,'jq'+k,s,400,760,x,2.05,WZ+.04,.82,1.56,57,1.,d=300); b.put(M('jqg',lambda:tube([(-.47,0,0),(.47,0,0)],[.018]*2,(1,1,1),8,6),53),(x,2.80,WZ+.02),tint=H('#c9973c'))
     flag('1','一去不回',-5.15,'赠 穿越办事处'); flag('2','送走就行',5.45,'赠 二号窗口')
     # 左墙一扇大窗，外面白茫茫
@@ -53,7 +53,7 @@ def hall():
     for x,z in ((-2.35,6.5),(-2.35,4.9),(.15,6.5),(.15,4.9)): cyl(b,x,z,.17,0,.03,53,'#8a949c'); cyl(b,x,z,.026,.03,.92,53,'#b8c2c8'); b.put(M('kno',lambda:sph(12,18),53),(x,.95,z),0,.045,tint=H('#b8c2c8'))
     for x in (-2.35,.15): b.put(M('belt',lambda:(lambda V:part(V.reshape(-1,3),np.vstack([gridT(30,2),gridT(30,2)[:,[0,2,1]]]),(1,1,1)))(np.array([[[0,.82-.16*math.sin(math.pi*u)+q,1.6*u] for q in (0,.055)] for u in np.linspace(0,1,30)])),57),(x,0,4.9),tint=H('#c4261f'))
     # 二号窗口前面地上的框
-    st=''.join(f'<path d="M{i*60-60} 0h30l-60 60h-30Z" fill="#26282a"/>' for i in range(16)); s='<rect width="800" height="800" fill="#c9cdca"/><rect width="800" height="60" fill="#f2b81e"/>'+f'<svg width="800" height="60">{st}</svg><rect y="740" width="800" height="60" fill="#f2b81e"/><svg y="740" width="800" height="60">{st}</svg><g transform="rotate(90 400 400)"><rect width="800" height="60" fill="#f2b81e"/><svg width="800" height="60">{st}</svg><rect y="740" width="800" height="60" fill="#f2b81e"/><svg y="740" width="800" height="60">{st}</svg></g><path d="M64 400H736" stroke="#15181a" stroke-width="16"/>'+tx(400,560,118,'请站在框内','#15181a')
+    st=''.join(f'<path d="M{i*60-60} 0h30l-60 60h-30Z" fill="#26282a"/>' for i in range(16)); s='<rect width="800" height="800" fill="#c9cdca"/><rect width="800" height="60" fill="#f2b81e"/>'+f'<svg width="800" height="60">{st}</svg><rect y="740" width="800" height="60" fill="#f2b81e"/><svg y="740" width="800" height="60">{st}</svg><g transform="rotate(90 400 400)"><rect width="800" height="60" fill="#f2b81e"/><svg width="800" height="60">{st}</svg><rect y="740" width="800" height="60" fill="#f2b81e"/><svg y="740" width="800" height="60">{st}</svg></g><path d="M64 560H736" stroke="#15181a" stroke-width="16"/>'+tx(400,360,118,'请站在框内','#15181a')
     decal(b,'kuang',s,800,800,-1.1,.004,6.35,1.35,1.35,58,1.,d=260,flat=True)
     # 饮水机、盆栽
     box(b,5.75,6.15,0,1.0,6.6,7.0,50,'#eef0ec',.03); cyl(b,5.95,6.8,.15,1.0,1.42,50,'#7fc0dc',.15); box(b,5.72,5.76,.62,.80,6.7,6.9,50,'#4a5a62',.006)
@@ -109,3 +109,9 @@ def reg(k,build,lk,lit,li,rel,shop,dir_=None): R3.SC[k]=build; R3.LITS[lk]=lit; 
 DTL=dict(setsyr.CJL); LINL=dict(setsyr.CJN)
 reg('DT',hall,'DTL',E((0,1,0),(0,0,0),'#c4d4d4','#c4d4d4','#ccd6d2','#ffffff','#000000',fogd=0.,cl=0,gk=0,expo=.86,sk=.42,lamps=[(x,3.35,z,2.35,2.62,2.55,.35) for x in (-4.2,-1.4,1.4,4.2) for z in (1.,5.)]+[(-1.1,3.2,8.8,1.6,1.7,1.65,.3),(2.,3.2,8.8,1.4,1.5,1.5,.3)]),DTL,((.70,.70,.68),(.34,.34,.32),(.20,.22,.20),None),.30,(-.25,.8,-.45))
 reg('LIN',forest,'LINL',E((-.45,.62,.40),(.20,.27,.40),'#15233f','#2b4266','#56708c','#a9bfd6','#3c526a',fogd=.010,star=1.,expo=1.95,sk=.62,cl=.5,lamps=[FIRE(x-s*.40,y+1.78,z,3.0,.2) for x,y,z,s in LANS]+[FIRE(-1.5,2.5,4.6,1.5,.3),FIRE(3.6,2.3,4.2,1.2,.3)]),LINL,((.62,.62,.66),(.26,.36,.44),(.14,.24,.34),None),.34,(.45,.6,-.35))
+
+# ================= 半空：往下掉的时候 =================
+def kong():
+    b=B(); b.put(M(('pk',1),lambda:R3.peak(4),44),(-60,-40,150),0.,9.); b.put(M(('pk',3),lambda:R3.peak(6),44),(70,-46,190),2.,12.); return b
+KGL=dict(setsyr.PKN)
+reg('KONG',kong,'KGL',E((.80,.50,-.40),(4.2,3.65,2.85),'#2f72b4','#6fb0dc','#cfe4ea','#fff1d4','#dfe9ea',fogd=.002,ctop=-9.,cden=1.,expo=.98,sk=.95,gk=.4,cl=1.),KGL,((.66,.655,.655),(.26,.37,.43),(.10,.16,.20),None),.5)

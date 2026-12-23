@@ -5,7 +5,7 @@ import people,soft
 from leng import *
 from leng import _svg,_big,_svgn
 C=people.CAST
-def _c(n,cloth,light,hair='#2b2a30',cut='luan',top='hood',**k): C[n]=dict(dict(cloth='#4a5264',light='#5c6478',belt='#3f4656',tie=hair,hair=hair,cut=cut,top=top,c1=cloth,c2=light),**k)
+def _c(n,cloth,light,hair='#2b2a30',cut='luan',top='hood',**k): C[n]=dict(dict(cloth=cloth,light=light,belt=cloth,tie=hair,hair=hair,cut=cut,top=top,c1=cloth,c2=light),**k)
 _c('ni','#6f86a8','#8fa5c4')                                   # 你：灰蓝卫衣，乱短发
 _c('cy1','#d9704a','#ee946c',top='tee',cut='mao',cap='#3a5f9a'); _c('cy2','#5f8f5a','#7fae78',top='gezi',cut='ping',glass=1); _c('cy3','#e39ab0','#f3bccb',cut='wei',hair='#4a3028')
 _c('cy4','#3a4258','#525b76',top='xifu',cut='ping'); _c('cy5','#e8c95a','#f4dd86',top='shui',cut='luan',hair='#3a322c'); _c('cy6','#8a6fb0','#a98fcb',cut='wei',hair='#2a2630',glass=1)
@@ -69,3 +69,44 @@ def chairs(c,x,z,n=3,w=2.2): c.w.bill(tex('yizi',lambda:_st(_svg('yizi',900,420,
 def oil(c,x,y,s,u=1.): # 风油精：绿玻璃、黄盖子、白标签，自己画的无牌子
     b='<defs><linearGradient id="v" x1="0" x2="1"><stop offset="0" stop-color="#0f5a34"/><stop offset=".22" stop-color="#4fd18a"/><stop offset=".55" stop-color="#17874c"/><stop offset="1" stop-color="#0a4226"/></linearGradient><linearGradient id="y" x1="0" x2="1"><stop offset="0" stop-color="#c98a14"/><stop offset=".3" stop-color="#ffe27a"/><stop offset="1" stop-color="#b87a10"/></linearGradient></defs><ellipse cx="250" cy="760" rx="190" ry="26" fill="#000" opacity=".28"/><path d="M196 200H304V262Q400 290 400 372V690Q400 756 334 756H166Q100 756 100 690V372Q100 290 196 262Z" fill="url(#v)"/><path d="M118 420H382V690Q382 738 334 738H166Q118 738 118 690Z" fill="#0c6a3a" opacity=".55"/><path d="M134 340Q150 300 196 286" stroke="#d6ffe6" stroke-width="16" fill="none" stroke-linecap="round" opacity=".85"/><path d="M130 380V680" stroke="#c8ffe0" stroke-width="12" stroke-linecap="round" opacity=".6"/><rect x="168" y="56" width="164" height="150" rx="18" fill="url(#y)"/>'+''.join(f'<path d="M{182+i*17} 70V194" stroke="#a87010" stroke-width="4" opacity=".55"/>' for i in range(9))+'<rect x="152" y="430" width="196" height="222" rx="10" fill="#fdfbf0"/><rect x="152" y="430" width="196" height="50" rx="10" fill="#e2503e"/><text x="250" y="468" font-family="Noto Sans CJK SC" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">清凉</text><text x="250" y="560" font-family="Noto Serif CJK SC" font-weight="900" font-size="58" text-anchor="middle" fill="#14663a">风油精</text><path d="M190 600Q250 570 310 600Q250 640 190 600Z" fill="#2f9a5a"/>'
     q=_svg('oil',500,800,b); im=cv2.warpAffine(q,np.float32([[s,0,x-250*s],[0,s,y-420*s]]),(1920,1080),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR)*u; c.post(lambda V:ov(V,im,0,0))
+
+_c('dajie2','#34507c','#4a6a9a',top='zhifu',cut='juan',hair='#5a3a2c'); people.LOOK['dajie2']=dict(beltItems=dress('dajie2'))
+def lay(c,k,body,a=1.,dx=0,dy=0): c.post(lambda V:ov(V,_svg(k,1920,1080,body),dx,dy,a))
+T2=lambda x,y,s,t,f,a='middle',w=900,fam='Noto Sans CJK SC',ex='':f'<text x="{x}" y="{y}" font-family="{fam}" font-weight="{w}" font-size="{s}" text-anchor="{a}" fill="{f}" {ex}>{t}</text>'
+BOT='M196 200H304V262Q400 290 400 372V690Q400 756 334 756H166Q100 756 100 690V372Q100 290 196 262ZM168 56H332V206H168Z'
+def advert(c): # 越劝越像广告：她嘴上说别去，你脑子里在放电视购物
+    plain(c,(30,10,70),(70,30,170)); halo_(c,560,560,1.)
+    star=' '.join(f'{1610+ (190 if i%2 else 145)*math.cos(i*math.pi/14):.0f},{250+(190 if i%2 else 145)*math.sin(i*math.pi/14):.0f}' for i in range(28)); 
+    b='<defs><linearGradient id="au" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".5" stop-color="#ffc93c"/><stop offset="1" stop-color="#e08a12"/></linearGradient><radialGradient id="gr" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#9dffb8"/><stop offset="1" stop-color="#0f7a3c"/></radialGradient></defs><ellipse cx="560" cy="905" rx="330" ry="52" fill="#2a0a14" opacity=".6"/><ellipse cx="560" cy="880" rx="300" ry="46" fill="#b01f3a"/><ellipse cx="560" cy="868" rx="280" ry="38" fill="#e0405a"/>'
+    b+=f'<g transform="translate(310 130) scale(1.0)"><path d="{BOT}" fill="#0c2a18" stroke="#c8ffd8" stroke-width="9" stroke-linejoin="round"/></g>'+T2(560,650,250,'？','#c8ffd8')
+    b+=T2(1330,400,138,'神秘小绿瓶','url(#au)',ex='stroke="#6a0f1c" stroke-width="14" paint-order="stroke"')+''.join(f'<g transform="translate(960 {510+i*108})"><circle cx="34" cy="-24" r="32" fill="#ffd35a"/><path d="M18 -26l12 14l24 -28" stroke="#8a1228" stroke-width="10" fill="none" stroke-linecap="round"/>'+T2(90,0,66,t,'#fff','start',ex='stroke="#6a0f1c" stroke-width="8" paint-order="stroke"')+'</g>' for i,t in enumerate(('小小的，绿绿的','一滴，死草都能活','谁捡到，谁成仙')))
+    b+=f'<rect y="900" width="1920" height="180" fill="#ffd35a"/><rect y="900" width="1920" height="14" fill="#fff3b8"/>'+T2(60,1010,62,'地址：后山，左转','#8a1228','start')+T2(1860,1010,62,'请勿前往','#8a1228','end',700)
+    b+=f'<g transform="translate(110 -90) rotate(12 1610 250)"><polygon points="{star}" fill="#ff3a2a" stroke="#fff" stroke-width="8"/>'+T2(1610,240,62,'仅此','#fff')+T2(1610,310,62,'一瓶','#fff')+'</g>'; lay(c,'advert',b)
+def wanted(c): # 寻人启事：照片里只拍到一溜烟
+    lay(c,'wanted0','<rect width="1920" height="1080" fill="#8fa596"/><rect y="700" width="1920" height="380" fill="#6f9279"/><rect y="690" width="1920" height="12" fill="#4f7a62"/>')
+    pf=''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}"/>' for x,y,r,f in ((830,560,58,'#e9dcc0'),(900,530,74,'#f3e8d0'),(980,560,62,'#e6d6b6'),(1050,585,44,'#f0e4ca'),(760,590,40,'#f0e4ca'),(1100,600,26,'#e6d6b6')))
+    b='<g transform="translate(134 -8) scale(.86) rotate(-2 960 540)"><rect x="592" y="42" width="760" height="1010" fill="#000" opacity=".22"/><rect x="580" y="30" width="760" height="1010" fill="#fbf6e4"/><rect x="600" y="50" width="720" height="970" fill="none" stroke="#c23a2a" stroke-width="6"/>'+T2(960,185,122,'寻人启事','#c23a2a',fam='Noto Serif CJK SC')
+    b+='<rect x="690" y="225" width="540" height="430" fill="#8fc0dc"/><path d="M690 560L820 440L930 540L1060 420L1230 570V655H690Z" fill="#6d9a66"/><rect x="690" y="600" width="540" height="55" fill="#c9a574"/>'+pf+'<path d="M690 520h110M700 556h70M690 590h90" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g transform="translate(1120 560) rotate(-20)"><path d="M0 0h34q30 6 34 22h-68Z" fill="#26282e"/></g><rect x="690" y="225" width="540" height="430" fill="none" stroke="#5a4a3a" stroke-width="7"/>'
+    b+=''.join(T2(690,738+i*78,54,t,'#2a221c','start',700,'Noto Serif CJK SC') for i,t in enumerate(('姓名：韩立','特征：你看不见他','最后出现：刚才')))+T2(960,985,62,'找到了也别追','#c23a2a',fam='Noto Serif CJK SC')+'<circle cx="960" cy="58" r="17" fill="#d9402e"/><circle cx="954" cy="52" r="6" fill="#ff9a8a"/></g>'; lay(c,'wanted1',b)
+def tears(c,t0,eyes=((764,612),(1196,612)),w=62): # 大脸上的两道泪
+    u=c.T-t0; b=''
+    for i,(x,y) in enumerate(eyes):
+        b+=f'<ellipse cx="{x}" cy="{y-34}" rx="150" ry="86" fill="#e8402e" opacity=".30"/>'
+        P=[(x+(1 if i else -1)*(.10*q)+7*math.sin(q*.03+u*9),y+q) for q in range(0,520,20)]; b+='<path d="M'+' L'.join(f'{a-w/2-h*.02:.0f} {h:.0f}' for a,h in P)+' L'+' L'.join(f'{a+w/2+h*.02:.0f} {h:.0f}' for a,h in P[::-1])+f'Z" fill="#a6def2" opacity=".92"/><path d="M'+' L'.join(f'{a-w*.2:.0f} {h:.0f}' for a,h in P)+'" stroke="#fff" stroke-width="11" fill="none" opacity=".85" stroke-linecap="round"/>'
+    q=_svgn(1920,1080,b); c.post(lambda V:ov(V,q,0,0))
+def fount(c,x,y,s,u): # 眼泪喷泉
+    b=''; r=np.random.RandomState(int(u*12))
+    for n in (-1,1):
+        for k in range(5): vx=n*(150+k*62); b+=f'<path d="M{x+n*34*s} {y}Q{x+n*34*s+vx*.62*s:.0f} {y-(210-k*22)*s:.0f} {x+n*34*s+vx*1.5*s:.0f} {y+(330-k*18)*s:.0f}" stroke="#a6def2" stroke-width="{(26-k*3)*s:.0f}" fill="none" stroke-linecap="round" opacity=".95"/><path d="M{x+n*34*s} {y}Q{x+n*34*s+vx*.62*s:.0f} {y-(210-k*22)*s:.0f} {x+n*34*s+vx*1.5*s:.0f} {y+(330-k*18)*s:.0f}" stroke="#fff" stroke-width="{(7-k)*s:.0f}" fill="none" stroke-linecap="round" opacity=".9"/>'
+        for k in range(9): b+=f'<ellipse cx="{x+n*r.uniform(120,520)*s:.0f}" cy="{y+r.uniform(-120,300)*s:.0f}" rx="{9*s:.0f}" ry="{13*s:.0f}" fill="#c4ecf8"/>'
+    q=_svgn(1920,1080,b); c.post(lambda V:ov(V,q,0,0))
+def crygrass(c,u): # 一滴下去，草活了，还哭了
+    r=np.random.RandomState(3); k=ease(u); sh=5*math.sin(c.T*60); b='<ellipse cx="1010" cy="985" rx="330" ry="40" fill="#000" opacity=".35"/>'; L=[]
+    for i in range(30): a=(i-14.5)/14.5; h=(820-300*abs(a)**1.5)*k*r.uniform(.86,1.05)+60; x0=1010+a*90; x1=1010+a*430+sh; L.append((abs(a),f'<path d="M{x0-20:.0f} 985Q{x0+a*60-14:.0f} {985-h*.6:.0f} {x1:.0f} {985-h:.0f}Q{x0+a*60+30:.0f} {985-h*.55:.0f} {x0+22:.0f} 985Z" fill="{("#58c23a","#3fa02c","#86dc4e","#2f8426")[i%4]}"/>'))
+    b+=''.join(q for _,q in sorted(L,reverse=True))+f'<path d="M820 985Q790 640 1010 560Q1230 640 1200 985Z" fill="#6fd043"/><g transform="translate({sh:.1f} 0)">'
+    for n in (-1,1): X=1010+n*84; b+=f'<ellipse cx="{X}" cy="720" rx="62" ry="70" fill="#fff" stroke="#1d3a16" stroke-width="9"/><path d="M{X-50} 700q24 10 34 30M{X+50} 700q-24 10 -34 30M{X-44} 754q22 -8 32 -18M{X+44} 754q-22 -8 -32 -18" stroke="#e2402e" stroke-width="5" fill="none"/><circle cx="{X}" cy="724" r="19" fill="#1a2214"/><path d="M{X-26} 786q-14 80 -6 180h60q8 -100 -4 -180Z" fill="#a6def2" opacity=".94"/><path d="M{X-8} 796q-6 80 0 160" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    b+='<path d="M960 838q18 -20 34 0t34 0t34 0" stroke="#1d3a16" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M890 620l70 26M1130 620l-70 26" stroke="#1d3a16" stroke-width="13" stroke-linecap="round"/></g>'+''.join(f'<path d="M{1010+n*(480+i*46)} {420+i*150}l{n*56} {-20+i*20}" stroke="#fff" stroke-width="11" stroke-linecap="round"/>' for n in(-1,1) for i in range(3))
+    q=_svgn(1920,1080,b); c.post(lambda V:ov(V,q,0,0))
+def shoes(c,L): # 一地跑掉的鞋
+    b='<path d="M10 70Q6 30 40 26L96 22Q120 40 160 48Q196 56 192 82H14Z" fill="{}"/><path d="M8 78H194V94Q100 102 8 94Z" fill="#f4f1e8"/><path d="M84 34l22 18M100 30l22 18" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M34 28Q58 44 92 24L88 16Q58 26 34 18Z" fill="#2a2a30"/>'
+    for i,(x,y,z,f) in enumerate(L): col=('#d9503a','#3a6fb0','#e0b040','#4a9a62','#8a6fb0')[i%5]; c.w.bill(tex('xie%d'%(i%5),lambda col=col:_st(_svg('xie'+col,200,110,b.format(col)))),x,z,.46,.253,c.cam,y=y,fl=1,L=(1.02,0),flip=f,out=c.out)
