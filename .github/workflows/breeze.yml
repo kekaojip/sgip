@@ -1,0 +1,30 @@
+# 改 breeze/job.json 并推到 render 分支就会配音；结果放到 breeze-out 分支。钥匙在 Secrets 的 BREEZE_API_KEY
+name: breeze
+on:
+  push:
+    branches: [render]
+    paths: ['breeze/job.json']
+permissions:
+  contents: write
+concurrency:
+  group: breeze
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: 配音
+        env:
+          BREEZE_API_KEY: ${{ secrets.BREEZE_API_KEY }}
+        run: |
+          [ -n "$BREEZE_API_KEY" ] || { echo "Secrets 里没有 BREEZE_API_KEY"; exit 1; }
+          python3 breeze/make.py breeze/job.json /tmp/bz
+      - name: 放到 breeze-out 分支
+        run: |
+          echo "${GITHUB_SHA}" > /tmp/bz/sha.txt
+          git checkout -q --orphan breeze-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "配音"
+          git push -qf origin breeze-out
