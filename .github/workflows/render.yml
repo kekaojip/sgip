@@ -37,12 +37,15 @@ jobs:
           key: noto-cjk-black-1
       - name: 装工具
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg librsvg2-bin gcc g++
-          python3 -m pip install -q --break-system-packages numpy opencv-python-headless Pillow scipy
+          # 偶尔有机器连软件源会一直干等，限时重来
+          try(){ for n in 1 2 3 4; do sudo timeout -k 5 "$1" "${@:2}" && return 0; echo "第 $n 次没装成，重来"; sudo pkill -9 apt-get || true; sudo dpkg --configure -a || true; sleep 2; done; return 1; }
+          A="-o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=30"
+          try 60 apt-get $A update -qq
+          try 100 apt-get $A install -y -qq --no-install-recommends ffmpeg librsvg2-bin gcc g++
+          timeout 150 python3 -m pip install -q --timeout 20 --retries 5 --break-system-packages numpy opencv-python-headless Pillow scipy
           D=/usr/share/fonts/opentype/noto
           if [ ! -f fonts-cache/NotoSansCJK-Black.ttc ]; then
-            sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra
+            try 200 apt-get $A install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra
             mkdir -p fonts-cache && cp $D/NotoSansCJK-Black.ttc $D/NotoSerifCJK-Black.ttc fonts-cache/
           fi
           sudo mkdir -p $D && sudo cp -n fonts-cache/*.ttc $D/ && fc-cache -f
