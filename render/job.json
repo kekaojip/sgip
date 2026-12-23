@@ -1,1 +1,1 @@
-{"name": "xiexiushilian", "dir": "render/xiexiu_shilian", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 675, "parts": 18, "clean": false, "env": {"SPP": "16", "BGS": "1", "BEATS": "b_xy.json", "STORY": "s_xy.json"}}
+{"name": "geng4", "dir": "render/xiexiu_shilian", "cmd": "bash seg.sh film_geng.py {a} {b} {o}", "from": 0, "to": 850, "parts": 18, "clean": false, "env": {"SPP": "16", "BGS": "1", "BEATS": "b_g4.json", "STORY": "s_g4.json"}}

@@ -216,6 +216,60 @@ def ray(c,x0,y0,x1,y1,w,a=1.): # 从镜子射到地上的一束光
         if k not in _big: m=np.zeros((540,960),np.uint8); d=np.array([y1-y0,x0-x1],float); d/=np.linalg.norm(d); P=[(x0+d[0]*22,y0+d[1]*22),(x0-d[0]*22,y0-d[1]*22),(x1-w,y1),(x1+w,y1)]; P=cv2.convexHull(np.float32(P)); cv2.fillPoly(m,[np.int32(P/2)],150,cv2.LINE_AA); cv2.ellipse(m,(int(x1/2),int(y1/2)),(int(w/2),int(w/9)),0,0,360,255,-1,cv2.LINE_AA); _big[k]=cv2.resize(cv2.GaussianBlur(m,(0,0),3),(1920,1080))[...,None].astype(np.float32)/255
         V.out[:]=np.clip(V.out+_big[k]*np.array([70,140,190],np.float32)*a,0,255).astype(np.uint8)
     c.post(f)
+
+# ================= 梗的机关：天劫、睁眼的山、一擦就漏底的石碑、打开的包袱、举牌 =================
+def storm(c,hits=(),a=1.): # 天劫压顶：四周压暗发紫，hits 里的时刻劈一道雷
+    if 'st0' not in _big: yy,xx=np.mgrid[0:270,0:480].astype(np.float32); _big['st0']=cv2.resize(np.clip(.42+.55*np.clip(1-((xx-240)/300)**2-((yy-165)/170)**2,0,1),0,1),(1920,1080))[...,None]
+    def f(V):
+        k=max([math.exp(-(c.T-h)*7) if c.T>=h else 0 for h in hits]+[0]); g=_big['st0']*np.array([1.0,.78,.74],np.float32); g=1-(1-g)*a; V.out[:]=np.clip(V.out*g*(1+.9*k)+np.array([70,48,40],np.float32)*k,0,255).astype(np.uint8)
+        for j,h in enumerate(hits):
+            u=c.T-h
+            if 0<=u<.22:
+                r=np.random.RandomState(int(h*100)+int(u*25)//2); x=r.uniform(250,1670); P=[(x,-10)]
+                while P[-1][1]<620: P.append((P[-1][0]+r.uniform(-70,70),P[-1][1]+r.uniform(45,95)))
+                m=np.zeros((540,960),np.uint8); q=np.int32(np.array(P)/2); cv2.polylines(m,[q],False,255,5,cv2.LINE_AA); gl=cv2.GaussianBlur(m,(0,0),14); o=V.out.astype(np.float32)+cv2.resize(gl,(1920,1080))[...,None]*np.array([1.6,1.0,1.1],np.float32)*(1-u/.22)+cv2.resize(m,(1920,1080))[...,None].astype(np.float32)*(1-u/.3); V.out[:]=np.clip(o,0,255).astype(np.uint8)
+    c.post(f)
+def wake(c,x,y,s,u,look=(0,0),mad=.5): # 背景里的山睁眼。u 0 闭着看不出来，1 全睁开
+    if u<=0: return
+    k=min(1,u); h=30*k; b='<g stroke-linecap="round">'
+    for n in (-1,1):
+        X=200+n*78; b+=f'<ellipse cx="{X}" cy="150" rx="46" ry="{max(2,h):.1f}" fill="#fbf6e6" stroke="#4a4036" stroke-width="6"/>'+(f'<circle cx="{X+look[0]*9}" cy="{150+look[1]*6}" r="{min(15,h*.72):.1f}" fill="#2a2420"/>' if k>.3 else '')+f'<path d="M{X-50} {150-h}Q{X} {118-h*1.1:.1f} {X+50} {150-h}L{X+52} {158-h*.9:.1f}Q{X} {136-h*.9:.1f} {X-52} {158-h*.9:.1f}Z" fill="#8d8374" stroke="#5a5044" stroke-width="3"/>'+f'<path d="M{X-54} {92-n*mad*-16-h*.3:.1f}L{X+54} {92-n*mad*16-h*.3:.1f}" stroke="#4f7d34" stroke-width="22"/>'
+    b+='</g>'; q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert','-z',str(s)],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">{b}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; c.post(lambda V:ov(V,q,x-200*s,y-150*s,min(1,u*3)))
+def _stone(w,h,seed=3,base=(150,158,166)): # 旧石头，BGR
+    r=np.random.RandomState(seed); n=sum(cv2.resize(r.randn(max(2,h//k),max(2,w//k)).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC)*a for k,a in ((160,9),(60,6),(18,5),(5,4),(2,3))); yy=np.linspace(1.10,.86,h)[:,None]; return np.clip((np.array(base,np.float32)+n[...,None])*yy[...,None],0,255)
+def tablet(c,word,u,rune=1.): # 石碑特写：先是发光的古怪符文，手一抹（u 0→1），露出底下的大字
+    from PIL import Image,ImageDraw,ImageFont
+    if ('tb',word) not in _big:
+        im=_stone(1920,1080,5); f=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc',560 if len(word)==1 else 300,index=2); m=Image.new('L',(1920,1080),0); ImageDraw.Draw(m).text((960,500),word,255,font=f,anchor='mm'); m=np.array(m).astype(np.float32)/255; e=cv2.GaussianBlur(m,(0,0),4); dx=np.roll(e,5,1)-np.roll(e,-5,1); dy=np.roll(e,5,0)-np.roll(e,-5,0); a=im*(1-.62*m[...,None])+((dy+dx)*70)[...,None]*(1-.5*m[...,None]); cv2.rectangle(a,(190,90),(1730,910),(96,100,106),10,cv2.LINE_AA); cv2.rectangle(a,(204,104),(1716,896),(176,184,192),3,cv2.LINE_AA)
+        d=_stone(1920,1080,9,(96,122,140)); g=np.zeros((1080,1920),np.uint8); r=np.random.RandomState(4)
+        for X in range(330,1640,190):
+            for Y in (270,500,730):
+                P=[(X+r.randint(-58,58),Y+r.randint(-78,78)) for _ in range(4)]; cv2.polylines(g,[np.int32(P)],False,255,9,cv2.LINE_AA); cv2.circle(g,(X+r.randint(-40,40),Y+r.randint(-50,50)),r.randint(12,34),255,7,cv2.LINE_AA)
+        gl=cv2.GaussianBlur(g,(0,0),16).astype(np.float32)[...,None]; _big[('tb',word)]=(np.clip(a,0,255).astype(np.float32),d,g.astype(np.float32)[...,None]/255,gl/255)
+    a,d,g,gl=_big[('tb',word)]; hx=-250+2400*ease(u); hy=520+90*math.sin(u*9)
+    def f(V):
+        p=(.75+.25*math.sin(c.T*3))*rune; D=np.clip(d*(1-.35*gl)+np.array([190,230,120],np.float32)*(g*.9+gl*.9)*p,0,255); xx=np.arange(1920,dtype=np.float32)[None]; yy=np.arange(1080,dtype=np.float32)[:,None]; w=np.clip((hx-xx+46*np.sin(yy*.013)+22*np.sin(yy*.041+1))/70,0,1)[...,None]; V.out[:]=np.clip(a*w+D*(1-w),0,255).astype(np.uint8)
+        if 0<u<1:
+            r=np.random.RandomState(int(c.T*25)); [cv2.circle(V.out,(int(hx+r.uniform(-160,60)),int(r.uniform(80,1000))),int(r.uniform(3,16)),(128,150,166),-1,cv2.LINE_AA) for _ in range(46)]
+    c.post(f)
+    if 0<u<1: im=_svg('sleeve',900,560,'<path d="M330 210C480 150 700 120 900 130V470C690 450 480 400 330 340Z" fill="#3fa27f"/><path d="M330 210C480 150 700 120 900 130V210C700 200 480 230 334 262Z" fill="#5cbf98"/><path d="M322 200C360 190 390 196 398 210V338C376 352 342 350 322 340Z" fill="#cfeedd"/><circle cx="236" cy="272" r="104" fill="#f7f2e4"/><path d="M160 340A104 104 0 0 0 330 316A120 120 0 0 1 160 340Z" fill="#dccdb0"/><path d="M196 250q24 16 20 44" stroke="#3a3034" stroke-width="7" fill="none" stroke-linecap="round"/>'); c.post(lambda V:ov(V,im,hx-150,hy-272))
+def snacks(c,u): # 包袱打开：一包零食。u 0 扎着口，1 摊开
+    k=ease(u); G=lambda x,y,s,b:f'<g transform="translate({x} {y}) scale({s})">{b}</g>'
+    bun='<path d="M-62 30C-70 -20 -20 -52 0 -52S70 -20 62 30Q0 54 -62 30Z" fill="#fff6e6"/><path d="M-62 30Q0 54 62 30Q50 44 0 46Q-50 44 -62 30Z" fill="#e3cfa8"/><path d="M0 -50q-6 26 -26 40M0 -50q0 30 0 46M0 -50q6 26 26 40" stroke="#d2b07c" stroke-width="5" fill="none"/>'; tang='<path d="M0 -190V120" stroke="#c99a5a" stroke-width="10" stroke-linecap="round"/>'+''.join(f'<circle cx="0" cy="{y}" r="38" fill="#d8322a"/><path d="M-20 {y-12}q8 -14 22 -14" stroke="#ff9a86" stroke-width="8" fill="none" stroke-linecap="round"/>' for y in (-150,-76,-2)); nut='<path d="M-52 0C-56 -34 -12 -34 0 -16C14 -36 56 -30 52 2C50 34 12 32 0 16C-14 34 -50 32 -52 0Z" fill="#dcae6a"/><path d="M-34 -10v18M-18 -14v26M18 -12v24M34 -10v18" stroke="#b5813f" stroke-width="4"/>'; seed='<path d="M0 -26C16 -12 14 18 0 26C-14 18 -16 -12 0 -26Z" fill="#2f2a2c"/><path d="M-4 -14v26M4 -14v26" stroke="#f0e8d6" stroke-width="4"/>'; r=np.random.RandomState(6)
+    it=G(700,560,1.5,bun)+G(880,520,1.65,bun)+G(1250,560,1.4,tang)+G(1360,600,1.3,'<g transform="rotate(24)">'+tang+'</g>')+G(1060,560,1.5,bun)+''.join(G(r.randint(640,1330),r.randint(650,770),r.uniform(.95,1.25),f'<g transform="rotate({r.randint(0,180)})">{nut}</g>') for _ in range(15))+''.join(G(r.randint(600,1370),r.randint(690,800),1.05,f'<g transform="rotate({r.randint(0,180)})">{seed}</g>') for _ in range(34))
+    c1,c2,c3='#a8744c','#8a5a3a','#6b4329'; L=lambda p,q:p+(q-p)*k
+    cloth=f'<ellipse cx="960" cy="{L(860,850):.0f}" rx="{L(330,640):.0f}" ry="{L(60,110):.0f}" fill="#000" opacity=".28"/><path d="M{L(640,300):.0f} {L(640,560):.0f}L{L(800,960):.0f} {L(520,400):.0f}L{L(1280,1620):.0f} {L(640,560):.0f}L{L(1240,1330):.0f} {L(820,860):.0f}Q960 {L(900,960):.0f} {L(680,590):.0f} {L(820,860):.0f}Z" fill="{c2}"/><path d="M{L(640,300):.0f} {L(640,560):.0f}L{L(700,470):.0f} {L(700,650):.0f}L{L(680,590):.0f} {L(820,860):.0f}Z" fill="{c1}"/><path d="M{L(1280,1620):.0f} {L(640,560):.0f}L{L(1220,1450):.0f} {L(700,650):.0f}L{L(1240,1330):.0f} {L(820,860):.0f}Z" fill="{c3}"/>'
+    ball=f'<g opacity="{max(0,1-k*2.2):.2f}"><path d="M960 380C1120 430 1290 520 1290 690C1290 850 1130 880 960 880S630 850 630 690C630 520 800 430 960 380Z" fill="{c1}"/><path d="M960 380C1120 430 1290 520 1290 690C1290 850 1130 880 960 880C1120 800 1130 560 960 380Z" fill="{c2}"/><path d="M930 420C880 520 820 600 760 640M990 420C1020 520 1080 600 1150 650" stroke="{c3}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M940 392C830 330 760 250 720 282C700 340 830 400 940 412ZM980 392C1090 330 1160 250 1200 282C1220 340 1090 400 980 412Z" fill="{c2}"/><rect x="908" y="366" width="104" height="54" rx="22" fill="#d9a441"/></g>'
+    q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert'],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">{cloth}<g transform="translate(0 {60*(1-k):.0f})" opacity="{min(1,k*2.4):.2f}">{it}</g>{ball}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; c.post(lambda V:ov(V,q,0,0))
+def sack(P,O,ink,G,E): P('M-16 38Q2 28 22 38Q34 62 22 78Q2 88 -18 78Q-30 60 -16 38Z','#a8744c',ink,2); P('M-10 36L-16 24L2 32L20 22L15 37Z','#8a5a3a',ink,1.6); P('M-12 38Q2 44 18 38',None,'#d9a441',4) # 手里的包袱
+def halo_(c,x,y,a=1.): # 宝物出世那种放射光
+    def f(V):
+        yy,xx=np.mgrid[0:135,0:240].astype(np.float32); th=np.arctan2(yy-y/8,xx-x/8); r=np.hypot(yy-y/8,xx-x/8)/150; m=np.clip(.55+.45*np.sin(th*14+c.T*1.1),0,1)*np.clip(1.15-r,0,1); V.out[:]=np.clip(V.out*(1-.45*a)+cv2.resize(m,(1920,1080))[...,None]*np.array([70,170,235],np.float32)*a,0,255).astype(np.uint8)
+    c.post(f)
+def gate(c,x=0.,z=7.6,y=0.,h=4.6): # 上古石门，立在场景里
+    if 'gt' not in _big:
+        w_,h_=900,1000; a=_stone(w_,h_,12,(138,146,152)); k=np.zeros((h_,w_),np.float32); cv2.rectangle(k,(60,60),(w_-60,h_),1,14); cv2.line(k,(w_//2,60),(w_//2,h_),1,12); [cv2.circle(k,(w_//2+n*170,520),92,1,9,cv2.LINE_AA) for n in (-1,1)]; [cv2.rectangle(k,(w_//2+n*170-120,150),(w_//2+n*170+120,370),1,8) for n in (-1,1)]; [cv2.rectangle(k,(w_//2+n*170-120,680),(w_//2+n*170+120,940),1,8) for n in (-1,1)]; k=cv2.GaussianBlur(k,(0,0),1.5); a=a*(1-.5*k[...,None])+np.roll(k,(5,5),(0,1))[...,None]*34; al=np.zeros((h_,w_),np.uint8); cv2.rectangle(al,(10,70),(w_-10,h_),255,-1); cv2.ellipse(al,(w_//2,80),(w_//2-10,72),0,180,360,255,-1,cv2.LINE_AA); _big['gt']=np.dstack([np.clip(a,0,255),al]).astype(np.uint8)
+    real.blob(c,x-.5,0,z-.1,h*1.15); c.w.bill(tex('shimen',lambda:_big['gt']),x,z,h*.9,h,c.cam,y=y,fl=36,L=(1.,0),out=c.out)
 import os,kit3
 hudof=lambda t:None
 def run(mod): # 装好引擎，按命令行干活：n | at 图 秒… | grid 图 起 止 隔 | one 图 秒 | seg 起帧 止帧 前缀
