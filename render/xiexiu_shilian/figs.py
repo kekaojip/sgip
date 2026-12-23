@@ -94,9 +94,7 @@ def badger(g,x,y,h,o):
 def bare(t,soft=False):
     """填色的块不要黑边；soft：白毛叠白毛留一道很淡的米褐色"""
     def f(k):
-        e=k.group(0);fl=re.search(r'fill="([^"]*)"',e)
-        if not fl:return e
-        fl=fl[1]
+        e=k.group(0);fl=re.search(r'fill="([^"]*)"',e)[1]
         if fl=='none' or people.INK not in e or fl==people.INK:return e
         s=soft and(fl.startswith('url') or fl.lower()>'#e');return re.sub(r'stroke="%s" stroke-width="[^"]*"'%people.INK,'stroke="#cbb08e" stroke-width="1.1"' if s else 'stroke="none"',e)
     return re.sub(r'<(?:path|ellipse)[^>]*>',f,t)

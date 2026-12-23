@@ -10,7 +10,7 @@ _c('ni','#6f86a8','#8fa5c4')                                   # 你：灰蓝卫
 _c('cy1','#d9704a','#ee946c',top='tee',cut='mao',cap='#3a5f9a'); _c('cy2','#5f8f5a','#7fae78',top='gezi',cut='ping',glass=1); _c('cy3','#e39ab0','#f3bccb',cut='wei',hair='#4a3028')
 _c('cy4','#3a4258','#525b76',top='xifu',cut='ping'); _c('cy5','#e8c95a','#f4dd86',top='shui',cut='luan',hair='#3a322c'); _c('cy6','#8a6fb0','#a98fcb',cut='wei',hair='#2a2630',glass=1)
 _c('dajie','#34507c','#4a6a9a',top='zhifu',cut='juan',hair='#5a3a2c',glass=1); _c('dama','#b5523f','#d0735c',top='weiqun',cut='jin',hair='#6b625a')
-C['hanli']=dict(cloth='#3f6f86',light='#5d8da2',belt='#26404e',hair='#25262b',tie='#26404e',tan=.12)
+C['hanli']=dict(cloth='#3f6f86',light='#5d8da2',belt='#26404e',hair='#25262b',tie='#26404e',tan=.34)
 QUE=('cy1','cy2','cy3','cy4','cy5','cy6')
 _bun=soft.bun
 def bun(P,O,c,ink,k,st):
@@ -94,10 +94,10 @@ def tears(c,t0,eyes=((764,612),(1196,612)),w=62): # 大脸上的两道泪
         b+=f'<ellipse cx="{x}" cy="{y-34}" rx="150" ry="86" fill="#e8402e" opacity=".30"/>'
         P=[(x+(1 if i else -1)*(.10*q)+7*math.sin(q*.03+u*9),y+q) for q in range(0,520,20)]; b+='<path d="M'+' L'.join(f'{a-w/2-h*.02:.0f} {h:.0f}' for a,h in P)+' L'+' L'.join(f'{a+w/2+h*.02:.0f} {h:.0f}' for a,h in P[::-1])+f'Z" fill="#a6def2" opacity=".92"/><path d="M'+' L'.join(f'{a-w*.2:.0f} {h:.0f}' for a,h in P)+'" stroke="#fff" stroke-width="11" fill="none" opacity=".85" stroke-linecap="round"/>'
     q=_svgn(1920,1080,b); c.post(lambda V:ov(V,q,0,0))
-def fount(c,x,y,s,u,g=None): # 眼泪喷泉
-    g=g or 34*s; b=''; r=np.random.RandomState(int(u*12))
+def fount(c,x,y,s,u): # 眼泪喷泉
+    b=''; r=np.random.RandomState(int(u*12))
     for n in (-1,1):
-        for k in range(5): vx=n*(150+k*62); b+=f'<path d="M{x+n*g} {y}Q{x+n*g+vx*.62*s:.0f} {y-(210-k*22)*s:.0f} {x+n*g+vx*1.5*s:.0f} {y+(330-k*18)*s:.0f}" stroke="#a6def2" stroke-width="{(26-k*3)*s:.0f}" fill="none" stroke-linecap="round" opacity=".95"/><path d="M{x+n*g} {y}Q{x+n*g+vx*.62*s:.0f} {y-(210-k*22)*s:.0f} {x+n*g+vx*1.5*s:.0f} {y+(330-k*18)*s:.0f}" stroke="#fff" stroke-width="{(7-k)*s:.0f}" fill="none" stroke-linecap="round" opacity=".9"/>'
+        for k in range(5): vx=n*(150+k*62); b+=f'<path d="M{x+n*34*s} {y}Q{x+n*34*s+vx*.62*s:.0f} {y-(210-k*22)*s:.0f} {x+n*34*s+vx*1.5*s:.0f} {y+(330-k*18)*s:.0f}" stroke="#a6def2" stroke-width="{(26-k*3)*s:.0f}" fill="none" stroke-linecap="round" opacity=".95"/><path d="M{x+n*34*s} {y}Q{x+n*34*s+vx*.62*s:.0f} {y-(210-k*22)*s:.0f} {x+n*34*s+vx*1.5*s:.0f} {y+(330-k*18)*s:.0f}" stroke="#fff" stroke-width="{(7-k)*s:.0f}" fill="none" stroke-linecap="round" opacity=".9"/>'
         for k in range(9): b+=f'<ellipse cx="{x+n*r.uniform(120,520)*s:.0f}" cy="{y+r.uniform(-120,300)*s:.0f}" rx="{9*s:.0f}" ry="{13*s:.0f}" fill="#c4ecf8"/>'
     q=_svgn(1920,1080,b); c.post(lambda V:ov(V,q,0,0))
 def crygrass(c,u): # 一滴下去，草活了，还哭了

@@ -97,7 +97,7 @@ def _eyes(mouth=True): # 突然变精细的五官，画在同一颗圆头上，�
 def bigface(c,who,t0,mouth=True): # 圆头还是那颗，五官换成精细的
     if ('bf',who) not in _big:
         o=dict(armR=.1,armL=-.1,eyes='none',mouth='none'); p=dict(people.LOOK.get(who,{}),**o); people.CAST.get(who,{}).get('top') or p.pop('beltItems',None); p['rig']=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=.2,eR=-.3,sL=.1,eL=-.3,iR=.1,iL=-.1,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
-        t=soft.image(who,p,3.,0,1.,0,((.62,.5,.55),(.50,.50,.52),(.42,.46,.50),(.3,.3,.3)),3.4); Z=560/(41*300/185*3.4); t=cv2.resize(t,None,fx=Z,fy=Z,interpolation=cv2.INTER_CUBIC).astype(np.float32); cx,cy=230*3.4*Z,(366-135*300/185)*3.4*Z; e=_eyes(mouth); e[...,:3]*=e[...,3:]/255; X,Y=int(cx-650+14),int(cy-480+20); d=t[Y:Y+1000,X:X+1300]; m=d[...,3:]/255; a=e[...,3:]/255*m; d[...,:3]=d[...,:3]*(1-a)+e[...,:3]*m; yy,xx=np.mgrid[0:t.shape[0],0:t.shape[1]].astype(np.float32); sh=np.clip(((xx-cx)*-.80+(yy-cy)*.60)/560-.34,0,1)[...,None]; t[...,:3]*=1-np.array([.27,.20,.13])*np.clip(sh*22,0,1); _big[('bf',who)]=(t,cx,cy)
+        t=soft.image(who,p,3.,0,1.,0,((.62,.5,.55),(.50,.50,.52),(.42,.46,.50),(.3,.3,.3)),3.4); Z=560/(41*300/185*3.4); t=cv2.resize(t,None,fx=Z,fy=Z,interpolation=cv2.INTER_CUBIC).astype(np.float32); cx,cy=230*3.4*Z,(366-135*300/185)*3.4*Z; e=_eyes(mouth); e[...,:3]*=e[...,3:]/255; X,Y=int(cx-650+14),int(cy-480+20); d=t[Y:Y+1000,X:X+1300]; m=d[...,3:]/255; a=e[...,3:]/255*m; d[...,:3]=d[...,:3]*(1-a)+e[...,:3]*m; yy,xx=np.mgrid[0:t.shape[0],0:t.shape[1]].astype(np.float32); sh=np.clip(((xx-cx)*-.80+(yy-cy)*.60)/560-.34,0,1)[...,None]; t[...,:3]*=1-np.array([.26,.36,.38])*np.clip(sh*22,0,1); _big[('bf',who)]=(t,cx,cy)
     t,cx,cy=_big[('bf',who)]; u=c.T-t0; z=1.0+.32*math.exp(-u*16)+.035*u; h,w=t.shape[:2]
     def f(V):
         q=cv2.GaussianBlur(cv2.resize(V.out,(480,270)),(0,0),9); V.out[:]=cv2.convertScaleAbs(cv2.resize(q,(1920,1080)),alpha=.42); sx=7*math.exp(-u*7)*math.sin(u*90)
@@ -313,7 +313,7 @@ def porridge(c,x,y,s,crew=(),rot=0.,oar=0.,a=1.,steam=1.,sil=0.,shade=0.): # 会
     c.post(f)
 def ov2(cv,q): a=1-q[...,3:]/255; cv*=a; cv+=q
 def _svgn(w,h,body): # 不进缓存的 _svg，给每帧都变的东西用
-    q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert'],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{body}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q=q if q.shape[2]==4 else np.dstack([q,np.full(q.shape[:2],255,np.float32)]); q[...,:3]*=q[...,3:]/255; return q
+    q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert'],input=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{body}</svg>'.encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; return q
 # ---------- 吐槽大脸：后面那个人一本正经，受不了的人从镜头前面顶进来，嘴掉出脸外 ----------
 _TR=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=.2,eR=-.3,sL=.1,eL=-.3,iR=.1,iL=-.1,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
 def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0~1。kind: hou 吼 / ku 哭着吼 / wu 无语 / sheng 省略脸
@@ -322,25 +322,10 @@ def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0
     e=lambda x,y,a,b,f,w=0,k=K,op=1,r=0:P.append(f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f}" stroke="{k if w else 'none'}" stroke-width="{w}" opacity="{op}" transform="rotate({r} {x} {y})"/>')
     if kind=='sheng': # 省略脸：离得很开的两道弯线，一张小到快没有的嘴
         p('M-58 6Q-44 -8 -26 2M52 0Q68 -10 86 2',w=6.5); p('M12 62Q20 58 29 61L22 74Q17 77 14 72Z','#c4574f',2.6); return ''.join(P)
-    if kind in('wu','kun'):
+    if kind=='wu':
         for x,a in ((-24,25),(48,23)): P.append(f'<clipPath id="w{a}"><path d="M{x-a-4} -8H{x+a+4}V40H{x-a-4}Z"/></clipPath><g clip-path="url(#w{a})">'); e(x,2,a,22,'#ffffff',4); e(x+5,2,6,7,K); P.append('</g>'); p(f'M{x-a-3} -8H{x+a+3}',w=6)
         p('M-46 -26L-6 -28M30 -29L70 -24',w=5); p('M-2 48Q14 40 26 47T50 45',w=5)
-        kind=='wu' and p('M84 -52Q66 -26 74 -14Q86 -6 94 -18Q96 -34 84 -52Z','#bfe8f8',2.4,'#6fb2d2'); return ''.join(P)
-    if kind=='haqian': # 打哈欠：眼睛眯死，嘴一点点张圆，挤出一滴泪
-        p('M-52 -8Q-32 -24 -8 -6M30 -8Q52 -24 76 -8',w=6.5); p('M-54 -34L-14 -42M34 -44L74 -36',w=5); e(14,44+7*o,11+16*o,7+27*o,'#a8443f',4); o>.4 and e(14,56+22*o,8+8*o,3+9*o,'#f7a6a0'); o>.6 and p('M84 4Q96 22 90 34Q80 38 76 28Q76 16 84 4Z','#bfe8f8',2.4,'#6fb2d2'); return ''.join(P)
-    if kind=='mo': # 摸鱼：眼珠往边上瞟，嘴角翘一边
-        for x,a in ((-26,24),(50,22)): e(x,-6,a,a,'#ffffff',4); e(x+(o-.5)*18,-3,8,9,K)
-        p('M-54 -42Q-32 -54 -8 -44M32 -46Q56 -58 78 -44',w=5); p('M-12 42Q18 60 44 36M44 36q8 -3 9 -10',w=5.5); return ''.join(P)
-    if kind=='shui': # 睡着，鼻涕泡一大一小
-        p('M-50 -6Q-30 10 -8 -6M30 -8Q52 8 74 -8',w=6.5); e(12,46,8,6,'#a8443f',3.4); P.append(f'<circle cx="{34+10*o:.0f}" cy="{36+4*o:.0f}" r="{10+17*o:.0f}" fill="#dff4ff" opacity=".8" stroke="#8cc4de" stroke-width="2.6"/><circle cx="{29+8*o:.0f}" cy="{30-4*o:.0f}" r="{3+3*o:.0f}" fill="#ffffff"/>'); return ''.join(P)
-    if kind=='jing': # 吓醒：眼珠缩成一点
-        for x,a in ((-26,26),(50,24)): e(x,-8,a,a+3,'#ffffff',4); e(x,-8,4,4.5,K)
-        p('M-56 -50L-14 -56M34 -58L76 -50',w=5); e(14,50,11,14+6*o,'#a8443f',4); return ''.join(P)
-    if kind=='ka': # 咬牙使劲
-        p('M-52 -22L-14 -6L-50 8M76 -24L38 -8L74 6',w=6.5); p('M-18 36H46V60H-18Z','#ffffff',4.5); p('M-2 36V60M14 36V60M30 36V60M-18 48H46',w=2.6); return ''.join(P)
-    if kind=='kan': # 盯着屏幕看入迷：大眼睛往下看，眼里有屏幕的反光，嘴微张
-        for x,a in ((-26,28),(50,26)): e(x,-6,a,a,'#ffffff',4); e(x-5,3,14,15,K); p(f'M{x-13} -3h10v7h-10Z','#6ff0e0')
-        p('M-56 -46Q-34 -54 -12 -46M32 -48Q56 -56 80 -44',w=5); e(16,50,8,6+7*o,'#a8443f',3.4); return ''.join(P)
+        p('M84 -52Q66 -26 74 -14Q86 -6 94 -18Q96 -34 84 -52Z','#bfe8f8',2.4,'#6fb2d2'); return ''.join(P)
     for x,a,b,r in ((-26,27,22,-6),(50,24,20,6)): e(x,-10,a,b,'#ffffff',4,r=r)
     p('M-58 -40Q-34 -50 -10 -34M34 -36Q58 -52 80 -36',w=6)
     y1=(46 if kind!='lou' else 74)+(34 if kind!='lou' else 40)*o; M=f'M-20 26Q16 14 54 22Q64 24 62 34L56 {y1-8:.0f}Q54 {y1+4:.0f} 40 {y1+4:.0f}H2Q-12 {y1+4:.0f} -15 {y1-8:.0f}L-28 38Q-30 28 -20 26Z'
@@ -349,42 +334,18 @@ def _tface(o,kind): # 头半径=100，头心(0,0)，朝右画。o 嘴张多大 0
     if kind=='ku': [(p(f'M{x-8} 8Q{x-14} 50 {x-11+d} 86Q{x-12+d} 104 {x+d} 104Q{x+12+d} 104 {x+11+d} 86Q{x+8} 50 {x+8} 8Z','#bfe8f8',2.2,'#7fc0dc'),p(f'M{x} 22Q{x-3} 60 {x+d} 92',w=3,k='#ffffff')) for x,d in ((-38,-4),(64,4))]
     else: p('M-86 -62Q-104 -36 -96 -24Q-84 -16 -76 -28Q-74 -44 -86 -62Z','#bfe8f8',2.4,'#6fb2d2')
     return ''.join(P)
-SIG={} # 每个人自己的崩法：SIG['谁']=f(kind,o)，返回画在脸上的 SVG，头半径 100。眼镜的已经写好，别的在各自的角色文件里登记
-_LEFT=[False] # 现在画的是不是要左右翻过来贴：牌子上有字的要自己先反一次
-def _sig(who,kind,o):
-    if kind=='kan' and people.CAST.get(who,{}).get('glass'): return '<g stroke="#2a2c34" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="-26" cy="-6" r="35"/><circle cx="50" cy="-6" r="33"/><path d="M9 -8h8M83 -8L96 -14"/></g>'
-    if kind not in('hou','ku','wu'): return '' if who!='heshen' else SIG[who]('sheng',o) if who in SIG else ''
-    if who in SIG: return SIG[who](kind,o)
-    if not people.CAST.get(who,{}).get('glass') or kind=='sheng': return ''
-    if kind in('wu','kun'): return '<g stroke="#2a2c34" stroke-width="4.5" fill="none" stroke-linecap="round" transform="rotate(5) translate(4 34)"><circle cx="-26" cy="8" r="25"/><circle cx="48" cy="8" r="25"/><path d="M-1 6h24M73 4L92 -8"/></g>' # 滑到脸上
-    return f'<g transform="translate(6 {-92-30*o:.0f}) rotate(-17)" stroke="#2a2c34" stroke-width="5" stroke-linecap="round" fill="#dff3fa" fill-opacity=".55"><circle cx="-30" cy="0" r="25"/><circle cx="34" cy="0" r="25"/><path d="M-5 -2h14M59 -4L84 8M-55 -4L-78 6" fill="none"/><path d="M-44 -14L-28 -2L-36 8L-20 18M24 -18L36 -4L30 14" stroke-width="2.6" fill="none"/></g><path d="M-34 -84L-40 -100M8 -88V-106M48 -82L58 -98" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' # 被吼飞，还裂了
 def _tucao(who,lv,cry,rig,kw): # cry 这里是 kind
-    k=('tc',who,lv,cry,str(rig),str(kw),who=='dama' and _LEFT[0])
+    k=('tc',who,lv,cry,str(rig),str(kw))
     if k not in _big:
-        sc=3.4; q=dict(people.LOOK.get(who,{}),eyes='none',mouth='none',**kw); q['rig']=dict(_TR,**(rig or {})); _g=people.CAST[who].get('glass'); _g and people.CAST[who].__setitem__('glass',0 if cry!='sheng' else _g); t=soft.image(who,q,0,0,1.,0,((.45,.55,.70),(.70,.72,.75),(.20,.23,.25),(.06,.06,.06)) if not people.CAST[who].get('glow') else ((-.35,.75,.60),(.90,.93,.95),(.22,.22,.22),(.10,.12,.14)),sc).astype(np.float32); _g and people.CAST[who].__setitem__('glass',_g); R=41*300/185*sc; cx,cy=230*sc,(366-135*300/185)*sc
-        w,h=t.shape[1],t.shape[0]; e=_svgn(w,h,f'<g transform="translate({cx+R*.035:.1f} {cy:.1f}) scale({R/100:.4f})">{_tface(lv/4,cry)}{_sig(who,cry,lv/4)}</g>'); _big[k]=(t*(1-e[...,3:]/255)+e,cx,cy,R)
+        sc=3.4; q=dict(people.LOOK.get(who,{}),eyes='none',mouth='none',**kw); q['rig']=dict(_TR,**(rig or {})); t=soft.image(who,q,0,0,1.,0,((.45,.55,.70),(.70,.72,.75),(.20,.23,.25),(.06,.06,.06)),sc).astype(np.float32); R=41*300/185*sc; cx,cy=230*sc,(366-135*300/185)*sc
+        w,h=t.shape[1],t.shape[0]; e=_svgn(w,h,f'<g transform="translate({cx+R*.035:.1f} {cy:.1f}) scale({R/100:.4f})">{_tface(lv/4,cry)}</g>'); _big[k]=(t*(1-e[...,3:]/255)+e,cx,cy,R)
     return _big[k]
 def tucao(c,who,t0,x=1480,y=430,r=330,tilt=-9,left=True,kind='hou',say=None,rig=None,calm=False,**kw): # 头心 (x,y)，头半径 r 像素；left 朝左吼。say(秒)→嘴张多大 0~1；说完会自己抖
     u=c.T-t0
     if u<0: return
-    o=say(u) if say else (.78+.22*math.sin(u*23)); _LEFT[0]=left; im,cx,cy,R=_tucao(who,int(round(max(0,min(1,o))*4)),kind,rig,kw); s=r/R; k=min(1,u/.16); inn=(1-k)**2*900-34*math.sin(min(1,max(0,(u-.16)/.22))*math.pi); d=1 if left else -1
+    o=say(u) if say else (.78+.22*math.sin(u*23)); im,cx,cy,R=_tucao(who,int(round(max(0,min(1,o))*4)),kind,rig,kw); s=r/R; k=min(1,u/.16); inn=(1-k)**2*900-34*math.sin(min(1,max(0,(u-.16)/.22))*math.pi); d=1 if left else -1
     z=0. if calm else 1.; a=math.radians(tilt*d+z*1.3*math.sin(u*31)); C_,S_=math.cos(a)*s,math.sin(a)*s; X=x+d*inn+z*5*math.sin(u*47); Y=y+.35*max(0,inn)+z*4*math.sin(u*39); A=np.float32([[-C_*d if left else C_,-S_,0],[-S_ if left else S_,C_,0]]) if left else np.float32([[C_,-S_,0],[S_,C_,0]])
     A[0,2]=X-A[0,0]*cx-A[0,1]*cy; A[1,2]=Y-A[1,0]*cx-A[1,1]*cy; c.post(lambda V:ov(V,cv2.warpAffine(im,A,(1920,1080),flags=cv2.INTER_AREA),0,0))
-def xin(c,who,x,y,r,t0,kind='ku',tail=(0,0),**k): # 心里崩、脸上不崩：头上冒一个想法泡，泡里是同一个人在崩。tail 是他头顶的位置
-    u=c.T-t0
-    if u<0: return
-    z=1-(1-min(1,u/.22))**3; W,H=r*1.62*z,r*1.36*z; w=3*math.sin(c.T*3)
-    B=[(x+W*.86*math.cos(a)+w,y+H*.84*math.sin(a),r*.46*z) for a in np.linspace(0,6.2832,12)[:-1]]; T_=[(tail[0]+(x-tail[0])*q,tail[1]+(y+H*.8-tail[1])*q,r*s_*z) for q,s_ in ((.10,.055),(.34,.085),(.60,.13))]
-    def f(V):
-        m=np.zeros((1080,1920),np.uint8); [cv2.circle(m,(int(X),int(Y)),max(1,int(R)),255,-1,cv2.LINE_AA) for X,Y,R in B+T_]; cv2.ellipse(m,(int(x+w),int(y)),(int(W*1.02),int(H*1.02)),0,0,360,255,-1,cv2.LINE_AA); e=cv2.dilate(m,np.ones((9,9),np.uint8)); q=e[...,None]/255.; V.out[:]=(V.out*(1-q)+np.array((96,78,70))*q).astype(np.uint8); q=m[...,None]/255.; V.out[:]=(V.out*(1-q)+np.array((250,246,236))*q).astype(np.uint8)
-        g=_F2(c); tucao(g,who,t0-1,x=x+w,y=y-r*.16,r=r*.60*z,kind=kind,**k); o=V.out.copy(); [h_(V) for h_ in g.L]; V.out[:]=(o*(1-q)+V.out*q).astype(np.uint8)
-    c.post(f)
-class _F2:
-    def __init__(s,c): s.T=c.T; s.t=c.t; s.L=[]
-    def post(s,f): s.L.append(f)
-def chuan(c,L,t0,gap=.28): # 一个传一个：L=[(谁,x,y,r,kind,朝左,rig)…]，隔 gap 秒冒一个，先冒的在后面
-    for i,(w,x,y,r,k,l,g) in enumerate(L): tucao(c,w,t0+i*gap,x=x,y=y,r=r,kind=k,left=l,rig=g,tilt=-7 if i%2 else -11)
-RIG_ZHI=dict(sR=-2.0,eR=-.2,sL=.3,eL=-.3); RIG_BAO=dict(sR=-2.3,eR=-.7,sL=2.3,eL=.7) # 伸手指人；抱头
 def shine(c,x,y,rx,ry,t0=0.,n=7,seed=3,col=(255,255,255)): # 一本正经营业的人身边冒的小亮星
     r=np.random.RandomState(seed); L=[(x+rx*math.cos(a+r.uniform(-.3,.3)),y+ry*math.sin(a+r.uniform(-.3,.3)),r.uniform(.6,1.3),r.uniform(0,6)) for a in np.linspace(math.pi*.95,math.pi*2.05,n)]
     def f(V):
