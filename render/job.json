@@ -1,1 +1,1 @@
-{"name":"pojiangnv","dir":"render/pojiangnv","cmd":"python3 full.py seg {a} {b} {o}","from":0,"to":8212,"parts":18,"clean":false,"env":{}}
+{"name":"zhendoubao","dir":"render/zhendoubao","cmd":"python3 film_zhen.py part {a} {b} {o}.mp4","from":0,"to":2790,"parts":10,"clean":false,"env":{}}
