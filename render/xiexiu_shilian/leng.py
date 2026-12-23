@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""人物志·向之礼 整集镜头表。python3 film.py n | at 文件 秒… | grid 文件 起 止 隔 | one 文件 秒 | seg 起帧 止帧 前缀"""
+"""3D 冷笑话工具箱：过肩、金光、毛笔报名号、精细大脸、黑线、腿框、盖章、白眼排排站……新片 from leng import * 就能用，结尾写 run(sys.modules[__name__])"""
 from setsyr import *
 import lib6,kit,world,xzl,soft,real
 from scipy.interpolate import PchipInterpolator
@@ -113,7 +113,6 @@ def drop(c,x,y,u,s=1.):
     if u<=0: return
     im=pic('drop',120,170,lambda g:(g.shp(cr('60,8! 96,80 100,118 60,152 20,118 24,80',8,True),'#a9e0f2',0,'#a9e0f2'),g.add('<ellipse cx="44" cy="106" rx="9" ry="22" fill="#fff" opacity=".9"/>')),1.); c.post(lambda V:ov(V,cv2.resize(im,None,fx=s,fy=s),x,y+90*ease(u/1.6),min(1,u*6)))
 
-ZZ=6.0; A,B,D='hanq','dizi','feng'; LZ='xzlg'
 def dutch(c,deg,z=1.10): c.post(lambda V:V.out.__setitem__(slice(None),cv2.warpAffine(V.out,cv2.getRotationMatrix2D((960,540),deg,z),(1920,1080),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)))
 def beams(c,a=1.,seed=2): # 斜着打下来的金光，光里有飞尘；四周压暗
     if 'bm' not in _big:
@@ -151,87 +150,69 @@ def put_(c,im,h,x,feet,dark_=1.,bl=0,sw=0.): # 按脚的位置贴到镜头前
         if kk not in _big: t=im.astype(np.float32); t=cv2.GaussianBlur(t,(0,0),bl) if bl else t; t[...,:3]*=dark_; _big[kk]=t
         q=_big[kk]
     c.post(lambda V:ov(V,q,x-soft.FX*k+sw*math.sin(c.T*1.6),feet-soft.FY*k+sw*math.sin(c.T*2.1)))
-def legs_(c): # 老祖两条腿，像门框一样
-    if 'lg' not in _big:
-        q=dict(people.LOOK.get(LZ,{}),rear=True,faceExtra=NF,eyes='open',mouth='none'); q['rig']=dict(fA=(-29,0),fB=(29,0),hx=0,hy=2,lean=0,tilt=0,hem=2,sR=-1.9,eR=1.0,sL=1.9,eL=-1.0,iR=-.2,iL=.15,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
-        sc=3.4; t=soft.image(LZ,q,0,0,1.,0,((.5,.6,.5),(.52,.52,.53),(.24,.28,.32),(.2,.24,.3)),sc); k=5000/300/sc; _big['lg']=cv2.GaussianBlur(cv2.warpAffine(t,np.float32([[k,0,960-soft.FX*sc*k],[0,k,1190-soft.FY*sc*k]]),(1920,1080),flags=cv2.INTER_CUBIC),(0,0),3).astype(np.float32)
-    c.post(lambda V:ov(V,_big['lg'],0,0))
-def BELT(c): # 装酷特写一：只给腰带和拳头，不给脸
-    LAOZU(c,armR=-.35,eR=-.9); beams(c,.85); dutch(c,-7,1.16)
-def LAOZU(c,**o): c.M(LZ,0,ZZ,**dict(dict(eyes='half',mouth='none',brow=-.7,look=(3,-3),armR=-2.0,eR=-1.35,armL=.35,tilt=-.06),**o))
-def HERO(c): LAOZU(c,mouth='talk' if c.t<1.1 else 'none'); beams(c,1.); dutch(c,6,1.14)
-BC=[R_(-.75,.62,4.25,.03,.60,6.0,2150),R_(-.62,.62,4.35,.03,.64,6.0,2230)]; HC=[R_(.95,.30,3.35,-.02,1.28,6.0,1430),R_(.80,.30,3.50,-.02,1.32,6.0,1490)]
-@tk(0,0,1,0,'PK',PKN,[(0,0,BC[0],4),(0,1,BC[1],4)])
-def _(c): BELT(c)
-@tk(1,0,2,0,'PK',PKN,[(1,0,HC[0],4),(1,1,HC[1],4)])
-def _(c): HERO(c); flash(c,.5*math.exp(-c.t*16),(190,235,255))
-@tk(2,0,3,0,'PK',PKN,[(2,0,R_(0,1.0,2.2,0,.98,6,2050),4),(2,1,R_(0,1.0,2.35,0,1.0,6,2050),4)])
-def _(c): # 大字报名号，只拍身子，头不给；前面一个小后脑勺
-    for i,(ch,x,y) in enumerate((('化',330,290),('神',360,760),('老',1590,290),('祖',1560,760))): slam(brush(ch,430),c,T(2)+.10+.16*i,x,y)
-    im=bodyfig(LZ,1750,dict(sR=.35,eR=-1.5,sL=-.35,eL=1.5,lean=0),eyes='half',mouth='none'); put_(c,im,1750,960,1130,sw=2); fg(c,A,1500,960,1290,bl=5); jolt(c,T(2)+.10,10); jolt(c,T(2)+.58,10)
-@tk(3,0,4,0,'PK',PKN,[(3,0,BC[0],4),(3,1,BC[1],4)])
-def _(c): BELT(c)
-@tk(4,0,5,0,'PK',PKN,[(4,0,HC[0],4),(4,1,HC[1],4)])
-def _(c): HERO(c); flash(c,.5*math.exp(-c.t*16),(190,235,255))
-@tk(5,0,6,0,'PK',PKN,[(5,0,BC[0],4),(5,1,BC[1],4)])
-def _(c): BELT(c)
-@tk(6,0,7,0,'PK',PKN,[(6,0,R_(-.30,1.45,3.0,-.55,1.38,6.2,1560),4)])
-def _(c): # 打断：脸冲到镜头前喊
-    u=c.t; k=1-math.exp(-u*14); LAOZU(c,mouth='none') if 0 else c.M(LZ,.95,ZZ+.5,flip=True,eyes='wide' if u>.12 else 'half',mouth='none',armR=-2.0 if u<.3 else -.4,eR=-1.35 if u<.3 else -.2,armL=.3,lean=-.10*k)
-    h=1150+240*k; im=bodyfig(A,1500,dict(sR=-1.5,eR=-.7,sL=1.0,eL=.6,lean=.10),psi=9.,eyes='strain',mouth='grin' if int(u*9)%2 or u>1.7 else 'teeth',brow=1); put_(c,im,1500,520-260*(1-k),1700,sw=9 if u<1.6 else 2); speed(c,.55*min(1,u*8)*(u<1.7),n=60,r0=.80)
-@tk(7,0,8,0,'PK',PKN,[(7,0,R_(-.10,.42,2.7,0,.98,6.2,1500),4),(7,1,R_(-.10,.42,2.85,0,1.0,6.2,1520),4)])
-def _(c): # 从老祖两条腿中间看三个小的
-    m=say(c,(7,.24,.62)); c.M(A,0,ZZ,eyes='half' if c.at(7,.70)>0 else 'open',look=(0,-5),mouth=m,brow=.5,armR=-.9 if c.at(7,.2)>0 else -.2,eR=-.9,tilt=.08); c.M(B,-.95,ZZ+.9,eyes='open',look=(3,-4),mouth='o'); c.M('jie',.95,ZZ+.9,flip=True,eyes='open',look=(3,-4),mouth='flat')
-    legs_(c)
-@tk(8,0,9,0,'PK',PKN,[(8,0,R_(-1.05,1.5,3.0,-1.05,1.45,6.2,1660),4)])
-def _(c): bigface(c,LZ,T(8),mouth=False); flash(c,.55*math.exp(-c.t*22))
-J0,J1,J2=16.75,17.15,19.0 # 起跳、出画、摔下来
-@tk(9,0,10,0,'PK',PKN,[(9,0,R_(0,1.55,-1.6,0,1.75,7,1240),8)])
-def _(c):
-    f=c.T; hit=f-J2; wd=f>J0; look=(3,0) if not wd else (0,-6) if hit<-.25 else (3,5)
-    for w,x,z in ((A,-1.75,5.9),(B,-2.65,6.7),('jie',-3.35,6.0)): c.M(w,x,z,eyes='open' if hit<0 else 'wide' if hit<.62 else 'blank',look=look,mouth='o' if J0<f<J1+.5 or 0<hit<.6 else 'flat',tilt=-.12 if wd and hit<-.25 else 0)
-    if f<J0: k=ease((f-T(9))/.45); OLD(c,.9,ZZ,LZ,flip=True,eyes='half',brow=-.6,hy=15*k,armR=.9*k,armL=.9*k,lean=.16*k)
-    elif f<J1+.1: v=(f-J0)/(J1-J0); OLD(c,.9,ZZ,LZ,flip=True,y=6.5*v**1.1,eyes='half',brow=-.6,armR=-2.9,armL=.3,snap=1,contact=0)
-    elif hit<0: 
-        v=max(0,1+hit/.22); hit>-.22 and OLD(c,.9,ZZ,LZ,y=6.5*(1-v**1.6)+.1,rot=1.2,eyes='strain',armR=-2.4,armL=-2.2,snap=1,contact=0)
-    else: b=.35*math.exp(-hit*9)*abs(math.sin(hit*16)); OLD(c,.9,ZZ,LZ,rot=1.36,y=.12+b,eyes='closed',armR=-2.7,armL=-2.4,snap=1,contact=0)
-    c.F(lambda F,J:([puff(F,J,.9,ZZ-.1,(f-J0)/.8,d,8,1.1,3) for d in(-1,1)],[puff(F,J,.9+.4*d,ZZ-.15,hit/1.0,d,12,1.9,7) for d in(-1,1)],J0<f<J0+.5 and [F.rib([J(.9+x,.2+h,ZZ)[0] for h in np.linspace(0,5.5*min(1,(f-J0)*5),6)],J(0,1,ZZ)[1]*.03,(255,250,235),.7*(1-(f-J0)*2),False,ta=.6,tb=.2) for x in(-.4,-.15,.2,.45)])); jolt(c,J2,26)
-    fz=J2+.62
-    if f>fz: # 黑白定格，盖章
-        def g(V): q=cv2.cvtColor(V.out,cv2.COLOR_BGR2GRAY); q=cv2.convertScaleAbs(q,alpha=.92,beta=-6); V.out[:]=cv2.cvtColor(q,cv2.COLOR_GRAY2BGR)
-        c.post(g); im=stamp('飞升失败'); s=f-fz-.12
-        if s>0: z=1+1.6*math.exp(-s*24); q=im if z<1.01 else cv2.resize(im,None,fx=z,fy=z); c.post(lambda V:ov(V,q,1290-q.shape[1]/2,330-q.shape[0]/2,min(1,s*18)))
-        jolt(c,fz+.14,9)
+def legs_(c,who='xzlg'): # 老祖两条腿，像门框一样
+    if ('lg',who) not in _big:
+        q=dict(people.LOOK.get(who,{}),rear=True,faceExtra=NF,eyes='open',mouth='none'); q['rig']=dict(fA=(-29,0),fB=(29,0),hx=0,hy=2,lean=0,tilt=0,hem=2,sR=-1.9,eR=1.0,sL=1.9,eL=-1.0,iR=-.2,iL=.15,tail=tuple(tuple((X-8*j*.12,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=0)
+        sc=3.4; t=soft.image(who,q,0,0,1.,0,((.5,.6,.5),(.52,.52,.53),(.24,.28,.32),(.2,.24,.3)),sc); k=5000/300/sc; _big[('lg',who)]=cv2.GaussianBlur(cv2.warpAffine(t,np.float32([[k,0,960-soft.FX*sc*k],[0,k,1190-soft.FY*sc*k]]),(1920,1080),flags=cv2.INTER_CUBIC),(0,0),3).astype(np.float32)
+    c.post(lambda V:ov(V,_big[('lg',who)],0,0))
+
+def plain(c,top=(112,92,78),bot=(232,226,206)): # 背景抽掉，只剩一块上深下浅的渐变
+    def bg(V):
+        k=('gr',top,bot)
+        if k not in _big: y=np.linspace(0,1,1080,dtype=np.float32)[:,None,None]; _big[k]=np.broadcast_to(np.clip(np.array(top,np.float32)*(1-y)+np.array(bot,np.float32)*y,0,255),(1080,1920,3)).astype(np.uint8).copy()
+        V.out[:]=_big[k]
+    c.post(bg)
+LTW=((.4,.6,.7),(.74,.72,.70),(.24,.26,.28),(.2,.2,.2))
+def row(c,L,mouth=None): # 白眼排排站。L=[(谁,脚的横坐标,身高像素)…]，mouth={谁:'talk'}
+    for w,x,h in L:
+        m=(mouth or {}).get(w,'flat'); o=dict(eyes='blank',mouth=m)
+        if m=='talk': o['open']=[.2,.8,.5][int(c.T*9)%3]
+        put_(c,bodyfig(w,h,dict(sR=.12,eR=-.12,sL=.12,eL=-.1),lt=LTW,**o),h,x,1500)
+def bw(c): c.post(lambda V:V.out.__setitem__(slice(None),cv2.cvtColor(cv2.convertScaleAbs(cv2.cvtColor(V.out,cv2.COLOR_BGR2GRAY),alpha=.92,beta=-6),cv2.COLOR_GRAY2BGR)))
+def seal(c,t0,s,x=1290,y=330): # 红章砸下来
+    im=stamp(s); u=c.T-t0
+    if u>0: z=1+1.6*math.exp(-u*24); q=im if z<1.01 else cv2.resize(im,None,fx=z,fy=z); c.post(lambda V:ov(V,q,x-q.shape[1]/2,y-q.shape[0]/2,min(1,u*18)))
+    jolt(c,t0+.02,9)
 def stamp(s):
     from PIL import Image,ImageDraw,ImageFont
     k=('st',s)
     if k not in _big:
         w,h=190*len(s)+90,290; im=Image.new('L',(w+80,h+80),0); d=ImageDraw.Draw(im); d.rounded_rectangle((40,40,40+w,40+h),14,outline=255,width=15); d.rounded_rectangle((64,64,16+w,16+h),6,outline=255,width=5); d.text((40+w/2,34+h/2),s,255,font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc',178,index=2),anchor='mm'); a=np.array(im).astype(np.float32)/255; r=np.random.RandomState(1); n=cv2.GaussianBlur(r.randn(*a.shape).astype(np.float32),(0,0),2.2)*7; a*=np.clip(1.5+n*.55,0.25,1); M=cv2.getRotationMatrix2D((w/2+40,h/2+40),11,1); H,W=a.shape; M[:,2]+=(60,110); a=cv2.warpAffine(a,M,(W+120,H+220),flags=cv2.INTER_LINEAR); _big[k]=np.dstack([a*28,a*26,a*214,a*255])
     return _big[k]
-@tk(10,0,11,0,'PK',PKN,[(10,0,R_(0,1.55,-1.6,0,1.75,7,1240),8)])
-def _(c): # 全员白眼，站一排，背景只剩一块渐变
-    def bg(V):
-        if 'gr' not in _big: y=np.linspace(0,1,1080,dtype=np.float32)[:,None,None]; _big['gr']=np.broadcast_to(np.clip(np.array([112,92,78],np.float32)*(1-y)+np.array([232,226,206],np.float32)*y,0,255),(1080,1920,3)).astype(np.uint8).copy()
-        V.out[:]=_big['gr']
-    c.post(bg); lt=((.4,.6,.7),(.74,.72,.70),(.24,.26,.28),(.2,.2,.2))
-    for i,(w,x,h) in enumerate(((B,390,1180),(A,960,1280),('jie',1530,1150))):
-        m='talk' if w==A and T(10)+1.3<c.T<T(10)+2.35 else 'o' if w==B else 'flat'; o=dict(eyes='blank',mouth=m)
-        if m=='talk': o['open']=[.2,.8,.5][int(c.T*9)%3]
-        put_(c,bodyfig(w,h,dict(sR=.12,eR=-.12,sL=.12,eL=-.1),lt=lt,**o),h,x,1500,sw=0)
-@tk(11,0,11,1,'PK',PKN,[(11,0,R_(-.35,1.25,1.9,-.15,.62,6,1560),5),(11,1,R_(-.35,1.35,1.3,-.15,.80,6,1500),5)])
-def _(c): # 趴着，慢慢举起一根手
-    f=c.T; k=ease((f-T(11)-.55)/.5); OLD(c,.9,ZZ,LZ,rot=1.36,y=.12,eyes='closed' if f<T(11)+.8 else 'half',mouth='talk' if T(11)+1.2<f<T(11)+2.7 else 'none',armR=-2.7+1.15*k,armL=-2.4,snap=1,contact=0)
-# ---------- 左上角的牌 ----------
+
+def _svg(k,w,h,body,sc=1.):
+    if k not in _big:
+        q=cv2.imdecode(np.frombuffer(subprocess.run(['rsvg-convert','-z',str(sc)],input=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'+body+'</svg>').encode(),capture_output=True,check=True).stdout,np.uint8),-1).astype(np.float32); q[...,:3]*=q[...,3:]/255; _big[k]=q
+    return _big[k]
+def kepu(c,title,steps,end,t0,who='hanq'): # 一本正经的科普页：深蓝底，公式一条条写出来，最后一条露馅。steps=[(秒,'公式')…]，end=(秒,'结论')
+    plain(c,(74,38,16),(112,66,30)); L='stroke="#cfe4f5" fill="none" stroke-width="3"'; N='font-family="Noto Serif CJK SC" fill="#e8f3fb"'
+    grid=''.join(f'<path d="M{x} 0V1080" stroke="#fff" opacity=".055" stroke-width="1.5"/>' for x in range(0,1920,60))+''.join(f'<path d="M0 {y}H1920" stroke="#fff" opacity=".055" stroke-width="1.5"/>' for y in range(0,1080,60))
+    c.post(lambda V:ov(V,_svg('kg'+title,1920,1080,grid+f'<text x="110" y="150" {N} font-weight="900" font-size="76">{title}</text><path d="M110 182H{130+76*len(title)}" {L}/><path d="M190 850H880M190 850V330" {L}/><path d="M190 830C360 800 420 420 560 400S760 560 860 836" {L} stroke-dasharray="14 10"/><path d="M880 850l-20 -10v20ZM190 330l-10 20h20Z" fill="#cfe4f5"/><text x="840" y="900" {N} font-size="34">时间</text><text x="96" y="350" {N} font-size="34">高度</text><path transform="translate(0 56)" d="M560 400m-150 118l300 -34l34 6l-30 12l-300 30Z" fill="#cfe4f5" opacity=".9"/><path transform="translate(0 56)" d="M410 516l-34 -20M414 530l-20 26" stroke="#cfe4f5" fill="none" stroke-width="7"/>'),0,0))
+    im=bodyfig(who,330,dict(sR=-1.5,eR=-.1,sL=1.5,eL=.1),eyes='open',mouth='flat',brow=.4); put_(c,im,330,560,556,sw=2)
+    for i,(t,tx) in enumerate(list(steps)+[end]):
+        u=c.T-t0-t
+        if u>0: last=i==len(steps); q=_svg('kt'+tx+str(last),900,130,f'<text x="10" y="92" {N} font-weight="{900 if last else 500}" font-size="{80 if last else 60}" {"" if not last else ""}>{tx}</text>'); w=int(900*min(1,u/.45)); w>4 and c.post(lambda V,q=q,w=w,i=i:ov(V,q[:,:w],980,300+118*i))
+def crane(c,x,feet,h,t0=0.): # 站在队尾一起翻白眼的仙鹤
+    b='<path d="M150 560C120 470 176 400 168 300C164 240 150 214 156 176" stroke="#2b2d33" stroke-width="46" fill="none" stroke-linecap="round"/><path d="M60 700C40 560 120 500 190 520C290 548 330 640 300 760Z" fill="#f7f5ee"/><path d="M190 540C280 560 326 650 300 760L236 760C262 690 250 600 190 540Z" fill="#2b2d33"/><path d="M172 132L20 176L168 182Z" fill="#caa257"/><circle cx="188" cy="140" r="66" fill="#faf8f1"/><path d="M134 100C150 66 226 62 246 104C214 88 168 88 134 100Z" fill="#cf3b2c"/><ellipse cx="166" cy="136" rx="17" ry="11" fill="#fff" stroke="#26262c" stroke-width="4"/><ellipse cx="222" cy="136" rx="17" ry="11" fill="#fff" stroke="#26262c" stroke-width="4"/><path d="M148 112h34M206 112h34" stroke="#26262c" stroke-width="5" stroke-linecap="round"/>'
+    im=_svg(('cr',h),340,760,b,h/760); k=ease((c.T-t0)/.5); c.post(lambda V:ov(V,im,x-170*h/760+(1-k)*420,feet-h))
+def mirror(P,O,ink,G,E): O(3,56,21,21,'#8a5f22',ink,1.6); O(3,56,17,17,'#ffe9a6'); O(-2,50,7,6,'#ffffff',op=.9) # 打光用的铜镜
+def ray(c,x0,y0,x1,y1,w,a=1.): # 从镜子射到地上的一束光
+    def f(V):
+        k=('ry',x0,y0,x1,y1,w)
+        if k not in _big: m=np.zeros((540,960),np.uint8); d=np.array([y1-y0,x0-x1],float); d/=np.linalg.norm(d); P=[(x0+d[0]*22,y0+d[1]*22),(x0-d[0]*22,y0-d[1]*22),(x1-w,y1),(x1+w,y1)]; P=cv2.convexHull(np.float32(P)); cv2.fillPoly(m,[np.int32(P/2)],150,cv2.LINE_AA); cv2.ellipse(m,(int(x1/2),int(y1/2)),(int(w/2),int(w/9)),0,0,360,255,-1,cv2.LINE_AA); _big[k]=cv2.resize(cv2.GaussianBlur(m,(0,0),3),(1920,1080))[...,None].astype(np.float32)/255
+        V.out[:]=np.clip(V.out+_big[k]*np.array([70,140,190],np.float32)*a,0,255).astype(np.uint8)
+    c.post(f)
+import os,kit3
 hudof=lambda t:None
-lib6.hudof=hudof; lib6.POPS=[]
-kit.SH.sort(key=lambda s:s['t0']); bad=[(a['b'],a['t1'],b['t0']) for a,b in zip(SH,SH[1:]) if abs(a['t1']-b['t0'])>1e-6]; assert not bad and abs(SH[-1]['t1']-TOTAL)<1e-6,(bad,SH[-1]['t1'],TOTAL)
-frame=lib6.frame
-import os,kit3 # 新动作层；OLD=1 退回老动作，用来做对比
-if not os.environ.get('OLD'): kit3.install(lib6,sys.modules[__name__])
-things_=lambda:tian(hlthings(hxthings()))
-for m_ in (sys.modules[__name__],): m_.puff=real.puff
-real.install(sys.modules[__name__])
-if __name__=='__main__':
+def run(mod): # 装好引擎，按命令行干活：n | at 图 秒… | grid 图 起 止 隔 | one 图 秒 | seg 起帧 止帧 前缀
+    global frame
+    SH=kit.SH
+    lib6.hudof=hudof; lib6.POPS=[]
+    kit.SH.sort(key=lambda s:s['t0']); bad=[(a['b'],a['t1'],b['t0']) for a,b in zip(SH,SH[1:]) if abs(a['t1']-b['t0'])>1e-6]; assert not bad and abs(SH[-1]['t1']-TOTAL)<1e-6,(bad,SH[-1]['t1'],TOTAL)
+    frame=lib6.frame
+    if not os.environ.get('OLD'): kit3.install(lib6,mod)
+    mod.things_=lambda:tian(hlthings(hxthings())); mod.puff=real.puff
+    real.install(mod)
     a=sys.argv[1]
     if a=='mem': pass
     if a=='n': print(len(SH),TOTAL/len(SH),[(s['b'],round(s['t1']-s['t0'],1)) for s in SH])
@@ -242,3 +223,4 @@ if __name__=='__main__':
         cv2.imwrite(sys.argv[2],np.vstack([np.hstack(I[k:k+3]) for k in range(0,len(I),3)]),[1,86])
     if a=='one': cv2.imwrite(sys.argv[2],frame(float(sys.argv[3])),[1,93])
     if a=='seg': n0,n1=int(sys.argv[2]),int(sys.argv[3]); o=sys.argv[4]; lib6.TWIN[0]=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r 25 -i - -c:v libx264 -preset veryfast -crf 20 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p {o}_clean.mp4'.split(),stdin=subprocess.PIPE); film(o+'.mp4',lambda i:frame((n0+i)/25),n1-n0); lib6.TWIN[0].stdin.close(); lib6.TWIN[0].wait()
+    
