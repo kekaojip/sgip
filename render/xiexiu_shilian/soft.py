@@ -81,7 +81,7 @@ def relight(q,head,u,Ld,amb,sun,rim): # 平面小人鼓起来，吃场景里的�
             c2=np.minimum(q[...,:3]*hi*(np.array((.80,.865,.925),F)*(1-v)+v)*T_*(1+(g-1)*.5)[...,None],al);c=c*(1-sk)+c2*sk
     return np.dstack([np.minimum(np.maximum(c,0),al),al])
 GRN=None
-SKIN=True
+SKIN=False # 默认就是原版打光：脸跟着场景的光，一边亮一边暗（用户 2026-12-24 定）。要变脸色是梗，用时临时打开
 def image(who,o,psi,pitch,sq,bend,light,sc=2.0):
     """返回 BGRA8 预乘。light=(方向,环境,主光,边光)，BGR"""
     g=Ink(1);b=person(g,who,o,psi,pitch,o.get('sit'));svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(CW*sc)}" height="{round(CH*sc)}" viewBox="0 0 {CW} {CH}"><defs>{"".join(g.d)}</defs>{b}</svg>'

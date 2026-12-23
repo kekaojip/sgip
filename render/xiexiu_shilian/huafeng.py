@@ -10,8 +10,8 @@ _RG=lambda rig:dict(dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=2,sR=-
 def xian(who,h,rig=None,**o): # 没上色的原画：白底、黑线，阴影分界用蓝线，高光圈红线，还留着起稿的十字线
     k=('xian',who,h,str(rig),str(o))
     if k not in _big:
-        sc=3.4; p=dict(people.LOOK.get(who,{}),**o); p['rig']=_RG(rig); L=((.6,.5,.55),(1.,1.,1.),(0,0,0),(0,0,0)); soft.SKIN=False; t=soft.image(who,p,0,0,1.,0,L,sc).astype(np.float32); s=soft.image(who,p,0,0,1.,0,((.6,.5,.55),(0,0,0),(1.,1.,1.),(0,0,0)),sc).astype(np.float32)
-        soft.SKIN=True; al=t[...,3]; W,Hh=t.shape[1],t.shape[0]; g=cv2.GaussianBlur(t[...,:3],(0,0),1.6); e=np.zeros((Hh,W),np.float32)
+        sc=3.4; p=dict(people.LOOK.get(who,{}),**o); p['rig']=_RG(rig); L=((.6,.5,.55),(1.,1.,1.),(0,0,0),(0,0,0)); sk0=soft.SKIN; soft.SKIN=False; t=soft.image(who,p,0,0,1.,0,L,sc).astype(np.float32); s=soft.image(who,p,0,0,1.,0,((.6,.5,.55),(0,0,0),(1.,1.,1.),(0,0,0)),sc).astype(np.float32)
+        soft.SKIN=sk0; al=t[...,3]; W,Hh=t.shape[1],t.shape[0]; g=cv2.GaussianBlur(t[...,:3],(0,0),1.6); e=np.zeros((Hh,W),np.float32)
         for a in range(3): e=np.maximum(e,np.hypot(cv2.Sobel(g[...,a],cv2.CV_32F,1,0),cv2.Sobel(g[...,a],cv2.CV_32F,0,1)))
         m=(e>34).astype(np.uint8); m=cv2.ximgproc.thinning(m*255) if hasattr(cv2,'ximgproc') else cv2.morphologyEx(m,cv2.MORPH_ERODE,np.ones((3,3)))*255
         out=np.zeros_like(t); solid=(al>120).astype(np.uint8); out[solid>0]=(244,252,250,255)
