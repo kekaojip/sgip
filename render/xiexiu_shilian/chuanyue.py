@@ -11,7 +11,7 @@ _c('ni','#d9532c','#ee7a44',hair='#33262a',cut='song',top='wei') # 你：橘红�
 _c('cy1','#d9704a','#ee946c',top='tee',cut='mao',cap='#3a5f9a'); _c('cy2','#5f8f5a','#7fae78',top='gezi',cut='ping',glass=1); _c('cy3','#e39ab0','#f3bccb',cut='wei',hair='#4a3028')
 _c('cy4','#3a4258','#525b76',top='xifu',cut='ping'); _c('cy5','#e8c95a','#f4dd86',top='shui',cut='luan',hair='#3a322c'); _c('cy6','#8a6fb0','#a98fcb',cut='wei',hair='#2a2630',glass=1)
 _c('dajie','#34507c','#4a6a9a',top='zhifu',cut='juan',hair='#5a3a2c',glass=1); _c('dama','#b5523f','#d0735c',top='weiqun',cut='jin',hair='#6b625a')
-C['hanli']=dict(cloth='#3f6f86',light='#5d8da2',belt='#26404e',hair='#25262b',tie='#26404e',tan=.34)
+C['hanli']=dict(cloth='#3f6f86',light='#5d8da2',belt='#26404e',hair='#25262b',tie='#26404e',tan=.13) # 储物袋挂腰上
 QUE=('cy1','cy2','cy3','cy4','cy5','cy6')
 _bun=soft.bun
 def bun(P,O,c,ink,k,st):
@@ -122,6 +122,7 @@ def houtou(c): # 转过去的帽子、头巾。画在脑袋外面，中心在 (0
         E()
     return f
 for w in ('dajie','dama')+QUE: people.LOOK[w]=dict(beltItems=dress(w))
+people.LOOK['hanli']=dict(beltItems=people.pouches(2))
 people.LOOK['ni']=dict(beltItems=weiyi(C['ni']),back=bao)
 def beimian(P,O,ink,G,E): # 背面：整个双肩包
     _wy(P,O,ink,G,E); P('M-20 -99C-14 -106 14 -106 19 -98C24 -84 24 -66 22 -50Q0 -42 -22 -50C-24 -66 -25 -86 -20 -99Z','#0f4a4c'); P('M-19 -100C-13 -107 13 -107 18 -99C22 -86 22 -68 20 -52Q0 -45 -20 -52C-22 -68 -23 -86 -19 -100Z','#1f8a86'); P('M-16 -99C-10 -104 4 -104 9 -100C2 -92 -10 -84 -19 -82C-20 -90 -19 -95 -16 -99Z','#5cc4b4',op=.5); P('M-14 -74Q0 -78 14 -74L15 -55Q0 -50 -15 -55Z','#176a69'); P('M-14 -74Q0 -78 14 -74',None,'#8fe0d0',1.4,.8); P('M-19 -84Q0 -78 20 -84',None,'#0f4a4c',1.6)
