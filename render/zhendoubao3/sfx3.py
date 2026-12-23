@@ -68,4 +68,4 @@ def mix(S, fn, voice=None):
     M.add(verb(nm(sum(pluck(HZ(n), 1.6) for n in (57, 64, 69, 72))), .4), a('end4', F3.D('76') + .35), .5)
     # 对白在前，说话时别的让一让
     e = np.convolve(np.abs(V), np.ones(4800) / 4800, 'same'); e = np.convolve(np.minimum(1, e / .02), np.ones(7200) / 7200, 'same'); x = M.x * (1 - .50 * e) * .85 + M.b * (1 - .55 * e) * .85 + V * 1.05
-    x = np.tanh(x * 1.1); x *= .95 / max(.95, np.abs(x).max()); n = int(.4 * SR); x[-n:] *= np.linspace(1, 0, n); WV.write(fn, SR, (np.stack([x, x], 1) * 32000).astype(np.int16))
+    x = np.tanh(x * 1.38); x *= .95 / max(.95, np.abs(x).max()); n = int(.4 * SR); x[-n:] *= np.linspace(1, 0, n); WV.write(fn, SR, (np.stack([x, x], 1) * 32000).astype(np.int16))
