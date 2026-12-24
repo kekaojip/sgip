@@ -1,14 +1,14 @@
-# 改 render/job.json 并推到 render 分支就会开渲；成片分段放到 render-out 分支
+# 改 render/job.json 并推到 render 分支就会开渲；成片分段放到 render-feisheng-out 分支
 name: render
 on:
   push:
-    branches: [render]
+    branches: [render-feisheng]
     paths: ['render/job.json']
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: render
+  group: render-feisheng
   cancel-in-progress: true
 jobs:
   plan:
@@ -19,6 +19,7 @@ jobs:
       name: ${{ steps.p.outputs.name }}
       old: ${{ steps.p.outputs.old }}
       old2: ${{ steps.p.outputs.old2 }}
+      old3: ${{ steps.p.outputs.old3 }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -96,12 +97,20 @@ jobs:
           merge-multiple: true
           run-id: ${{ needs.plan.outputs.old2 }}
           github-token: ${{ github.token }}
-      - name: 放到 render-out 分支
+      - name: 第三批
+        if: needs.plan.outputs.old3 != ''
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/film/old3
+          merge-multiple: true
+          run-id: ${{ needs.plan.outputs.old3 }}
+          github-token: ${{ github.token }}
+      - name: 放到 render-feisheng-out 分支
         run: |
           cp render/job.json /tmp/film/job.json; echo "${GITHUB_SHA}" > /tmp/film/sha.txt
-          git checkout -q --orphan render-out && git rm -rfq . && cp -r /tmp/film/. . && git add -A
+          git checkout -q --orphan render-feisheng-out && git rm -rfq . && cp -r /tmp/film/. . && git add -A
           git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "${{ needs.plan.outputs.name }}"
-          git push -qf origin render-out
+          git push -qf origin render-feisheng-out
   failed:
     needs: [plan, seg, collect]
     if: failure()
@@ -114,8 +123,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-      - name: 把报错放到 render-log 分支
+      - name: 把报错放到 render-feisheng-log 分支
         run: |
           for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" --jq '.jobs[]|select(.conclusion=="failure")|.id' | head -2); do gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" | tail -150 >> /tmp/log.txt; done
-          git checkout -q --orphan render-log && git rm -rfq . && cp /tmp/log.txt . && echo "$GITHUB_SHA" > sha.txt && git add -A
-          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm log && git push -qf origin render-log
+          git checkout -q --orphan render-feisheng-log && git rm -rfq . && cp /tmp/log.txt . && echo "$GITHUB_SHA" > sha.txt && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm log && git push -qf origin render-feisheng-log
