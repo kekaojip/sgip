@@ -1,1 +1,1 @@
-{"name": "wuding", "dir": "render/xiexiu_shilian", "cmd": "bash duo.sh {a} {b} {o}", "from": 0, "to": 1, "parts": 2, "segs": [[753, 758], [758, 762]], "clean": false, "env": {"SPP": "28", "KSPP": "16", "BGS": "1", "NOFADE": "1"}}
+{"name": "x4_tu", "dir": "render/xiexiu_shilian", "cmd": "bash tu4.sh {a} {o}", "from": 0, "to": 10, "parts": 10, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_x4.json", "STORY": "s_x4.json"}}
