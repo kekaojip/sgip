@@ -38,9 +38,10 @@ def wo_(lv=1): # 等太久，头上筑了鸟窝
 def jia(a,b): # 两样东西一起画在头上
     def f(*q): a(*q); b(*q)
     return people._n(f,a.__name__+b.__name__)
-def shj(P,O,ink,G,E): # 横着端在胸前的手机，背面朝我们
-    P('M-27 -74h56q6 0 6 6v20q0 6 -6 6h-56q-6 0 -6 -6v-20q0 -6 6 -6Z','#1b1e24'); P('M-27 -74h56q6 0 6 6v2h-68v-2q0 -6 6 -6Z','#78818e'); P('M-24 -68h13v13h-13Z','#0c0d10'); O(-20.5,-64.5,2.2,2.2,'#5f7f9a'); O(-14.5,-59,2.2,2.2,'#5f7f9a'); O(-34,-57,6.6,7,'#fbf6ea'); O(36,-57,6.6,7,'#fbf6ea')
-SHJ=dict(armR=-.75,eR=1.05,armL=.75,eL=-1.05,over=shj)
+def shj(P,O,ink,G,E): # 横着端在胸前的手机，背面朝我们。手不在这里画，soft.py 会把他自己的手盖到手机边上
+    P('M-33 -73h68q6 0 6 6v24q0 6 -6 6h-68q-6 0 -6 -6v-24q0 -6 6 -6Z','#1b1e24'); P('M-33 -73h68q6 0 6 6v2h-80v-2q0 -6 6 -6Z','#78818e'); P('M-28 -62h13v13h-13Z','#0c0d10'); O(-24.5,-58.5,2.2,2.2,'#5f7f9a'); O(-18.5,-53,2.2,2.2,'#5f7f9a')
+shj.shou='RL'
+SHJ=dict(armR=-.68,eR=1.40,armL=.68,eL=-1.40,over=shj)
 def cuns(P,O,ink,G,E): P('M-34 10C-36 30 -30 52 -14 62C-4 70 16 70 24 60C36 48 40 28 38 8C30 20 18 20 12 15C4 20 -4 20 -12 15C-20 20 -30 18 -34 10Z','#2e2320'); P('M-24 24C-22 42 -14 54 -4 58M0 24C0 40 4 52 10 58M20 24C20 38 20 48 18 54',None,'#5a463e',2.2,.8); P('M-8 17C-2 10 6 10 12 15C20 9 28 12 32 18C24 22 14 21 12 17C6 22 -4 22 -8 17Z','#40312c'); P('M-24 -13L-8 -6M36 -14L20 -6',None,'#2e2320',5)
 people.CAST['huhan']=dict(cloth='#8a2f2a',light='#b85240',belt='#2c2420',hair='#2a2022',tie='#2c2420',tan=.30); people.LOOK['huhan']=dict(faceExtra=people._n(cuns,'cuns'))
 def dui(c,a,n,gap=1.32,k0=0,**k): # 台阶上的长队
@@ -228,11 +229,12 @@ def _(c):
 @J('luo','KONG',KGL,R_(0,8.,0,0,10.2,9,900),foc=8)
 def _(c): SH[I['diao']]['raw'](_Sh(c))
 def sh1(P,O,ink,G,E): # 一只手托着手机，黑屏朝上；另一只手空出来拿瓶子
-    P('M-6 -66h44q6 0 6 6v16q0 6 -6 6h-44q-6 0 -6 -6v-16q0 -6 6 -6Z','#1b1e24'); P('M-6 -66h44q6 0 6 6v2h-56v-2q0 -6 6 -6Z','#78818e'); O(44,-50,6.6,7,'#fbf6ea')
+    P('M-33 -73h48q6 0 6 6v24q0 6 -6 6h-48q-6 0 -6 -6v-24q0 -6 6 -6Z','#1b1e24'); P('M-33 -73h48q6 0 6 6v2h-60v-2q0 -6 6 -6Z','#78818e')
+sh1.shou='L'
 DC=R_(-.35,1.36,3.75,.92,1.18,6.75,1420)
 @J('di','YT3',YT3L,DC,R_(-.10,1.36,4.25,.93,1.20,6.75,1480),4)
 def _(c): # 掏出那瓶风油精
-    u=c.t; d3(c); k=E_((u-.12)/.22); hk(c,eyes='open',look=(4,-3) if u>.3 else (2,6),mouth='flat' if u<.9 else 'smile',armR=-.3-1.1*k,eR=-.9*k,armL=.75,eL=-1.05,handR=None,over=sh1); oil(c,PX0,PY0+260*(1-k),.32) if k>.02 else None
+    u=c.t; d3(c); k=E_((u-.12)/.22); hk(c,eyes='open',look=(4,-3) if u>.3 else (2,6),mouth='flat' if u<.9 else 'smile',armR=-.3-1.1*k,eR=-.9*k,armL=.68,eL=-1.40,handR=None,over=sh1); oil(c,PX0,PY0+260*(1-k),.32) if k>.02 else None
 @J('chong','YT3',YT3L,KC3)
 def _(c): d3(c); chong(c,c.t)
 @J('xiao','YT3',YT3L,R_(-.10,1.36,4.25,.93,1.20,6.75,1480),foc=5)

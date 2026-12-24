@@ -59,7 +59,10 @@ def person(g,who,o,psi,pitch,sit):
         if o.get('sweat'):P('M-30 -4Q-38 10 -30 13Q-23 12 -30 -4','#8fc8d1','#6fa8b4',1.4)
         if o.get('faceExtra'):G(f'translate({41*(math.sin(math.radians(psi))-.30):.2f} {fy:.2f})');o['faceExtra'](*pt);E()
     E()
-    if o.get('over'):o['over'](*pt)
+    if o.get('over'):
+        o['over'](*pt)
+        for z in getattr(o['over'],'shou',''): # 手扣在东西前面：把自己那只手在原位再盖一遍，别另外画手，会变成两双
+            (_,w_1,q_1)=hand(*((16,-89,R['sR'],R['eR'],R.get('stR',1.)) if z=='R' else (-17,-89,R['sL'],R['eL'],R.get('stL',1.))));O(w_1[0]-6.5*math.sin(q_1),w_1[1]+6.5*math.cos(q_1),7.6,8,WH,ink,2)
     if top:AL()
     E();E();return f'<g transform="translate({FX} {FY}) scale({K})">'+figs.bare(''.join(out))+'</g>'
 sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((x-a)/(b-a),0,1))
