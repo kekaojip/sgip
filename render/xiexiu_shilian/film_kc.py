@@ -37,7 +37,7 @@ def tape(b,P): # 黄黑警戒线
     for x,z in P: cyl(b,x,z,.16,0,.05,53,'#8a949c'); cyl(b,x,z,.028,.05,.98,50,'#d8402e')
     for (xa,za),(xb,zb) in zip(P,P[1:]): decal(b,('jjx',round(xb-xa,2)),'<rect width="900" height="60" fill="#f6c21c"/>'+''.join(f'<path d="M{i*60} 0h30l-34 60h-30Z" fill="#22201c"/>' for i in range(17)),900,60,(xa+xb)/2,.84,za-.03,xb-xa,.11,57,1.,d=230)
 def sword(b,x,y,z,k=1.,col='#3a7d6c',lean=0.): # 竖插的飞剑
-    b.put(M('fjr',lambda:boxm(.075,.95,.018,.008),53),(x,y+.55*k,z),0,k,(0,lean),H('#a9bcc8')); b.put(M('fjg',lambda:boxm(.26,.05,.06,.015),53),(x,y+1.04*k,z),0,k,(0,lean),H('#e0a83c')); b.put(M('fjh',lambda:cylm(.028,.028,.26,16),50),(x,y+1.06*k,z),0,k,(0,lean),H(col)); b.put(M('fjq',lambda:sph(12,16),53),(x,y+1.35*k,z),0,.045*k,tint=H('#e0a83c'))
+    b.put(M('fjr',lambda:boxm(.085,.95,.03,.013),50),(x,y+.55*k,z),0,k,(0,lean),H('#8fa9b8')); b.put(M('fjg',lambda:boxm(.26,.05,.06,.015),53),(x,y+1.04*k,z),0,k,(0,lean),H('#e0a83c')); b.put(M('fjh',lambda:cylm(.028,.028,.26,16),50),(x,y+1.06*k,z),0,k,(0,lean),H(col)); b.put(M('fjq',lambda:sph(12,16),53),(x,y+1.35*k,z),0,.045*k,tint=H('#e0a83c'))
 def clock(b,x,y,z,r): # 教室那种圆钟，数字是十二时辰
     s='<circle cx="300" cy="300" r="298" fill="#b7382a"/><circle cx="300" cy="300" r="262" fill="#fffdf4"/>'+''.join(tx(300+212*math.sin(i*math.pi/6),300-212*math.cos(i*math.pi/6)+22,60,c,'#2a2c34',900,SF) for i,c in enumerate('子丑寅卯辰巳午未申酉戌亥'))+'<path d="M300 300L300 140" stroke="#2a2c34" stroke-width="13" stroke-linecap="round"/><path d="M300 300L205 245" stroke="#2a2c34" stroke-width="18" stroke-linecap="round"/><circle cx="300" cy="300" r="17" fill="#c5281c"/>'
     V=M('zhong',lambda:_disc(s,600,r),57); b.put(V,(x,y,z)); b.put(M(('zk',r),lambda:cylm(r*1.02,r*1.02,.12,60),50),(x,y,z+.13),0,1.,(-math.pi/2,0),H('#8f2a1f'))
@@ -121,7 +121,7 @@ def kcc():
     board(b,'fjt','<rect width="700" height="400" fill="#1f6fb0"/><rect x="14" y="14" width="672" height="372" fill="none" stroke="#fff" stroke-width="10"/>'+tx(350,170,112,'飞剑停放处','#fff')+tx(350,312,76,'丢失概不负责','#ffe08a'),X-.05,1.75,Z+.35,1.9,1.086,700,400,'#5f6b74')
     # 安检：照妖镜
     x=4.35; z=8.3; [box(b,x+k*.86-.14,x+k*.86+.14,0,2.42,z-.22,z+.22,42,'#6d3a26',.03) for k in (-1,1)]; box(b,x-1.12,x+1.12,2.42,2.86,z-.24,z+.24,42,'#6d3a26',.03)
-    decal(b,'ajm','<rect width="800" height="150" fill="#15181a"/>'+tx(400,112,100,'照妖安检','#ff6a3a'),800,150,x,2.64,z-.25,2.0,.375,51,.075,d=280); b.put(M('zyj',lambda:cylm(.34,.34,.05,48),53),(x,3.22,z+.03),0,1.,(-math.pi/2,0),H('#e0a83c')); b.put(M('zyj2',lambda:cylm(.28,.28,.02,48),53),(x,3.22,z-.015),0,1.,(-math.pi/2,0),H('#dff2f6'))
+    decal(b,'ajm','<rect width="800" height="150" fill="#15181a"/>'+tx(400,112,100,'照妖安检','#ff6a3a'),800,150,x,2.64,z-.25,2.0,.375,51,.075,d=280); b.put(M('zyj',lambda:cylm(.34,.34,.05,48),53),(x,3.22,z+.03),0,1.,(-math.pi/2,0),H('#e0a83c')); b.put(M('zyj2',lambda:cylm(.28,.28,.02,48),50),(x,3.22,z-.015),0,1.,(-math.pi/2,0),H('#8fd0dc'))
     box(b,x+1.35,x+2.75,.62,.70,z-.35,z+.35,42,'#b07c4a',.015); [box(b,x+2.05+k*.6-.04,x+2.05+k*.6+.04,0,.62,z-.3,z+.3,42,'#8a5c36',.01) for k in (-1,1)]; box(b,x+1.55,x+2.55,.70,.92,z-.24,z+.22,50,'#5f8fb0',.03); decal(b,'cyf','<rect width="600" height="280" fill="#fff7dc"/>'+tx(300,120,86,'传音符','#c5281c')+tx(300,225,78,'请放筐里','#2a2c34'),600,280,x+2.05,.36,z-.36,1.05,.49,57,1.,d=300)
     r=RS(8); [b.put(M('fuz_',lambda:boxm(.10,.26,.006,.002),57),(x+1.68+i*.085,.98+.03*r.rand(),z-.05+.12*r.rand()),r.uniform(-.4,.4),1.,(r.uniform(-.2,.2),r.uniform(-.3,.3)),H('#f0d060')) for i in range(9)]
     tape(b,[(-2.7,6.6),(-1.35,6.6)]); tape(b,[(1.35,6.6),(2.7,6.6)]); [cone(b,x_,z_) for x_,z_ in ((-1.35,5.5),(1.35,5.5),(-1.35,4.2),(1.35,4.2))]
@@ -136,7 +136,7 @@ for k,f in (('KCA',kca),('KCB',kcb),('KCC',kcc)): globals()[k+'L']=dict(setsyr.P
 W6=('hanq','jie','xzl2','dizi','hanli','xzlg')
 @tk(0,0,1,0,'KCC',KCCL,[(0,0,R_(-.75,1.75,-1.6,.10,2.35,11,1050),9)])
 def _(c):
-    c.M('ni',-.15,4.6,rear=True,armR=.35,armL=-.35); c.M('dizi',3.15,6.0,flip=True,eyes='open',mouth='flat',armR=-1.3,eR=-.3); c.M('shou',4.78,9.1,eyes='wide',mouth='o',armR=-2.7,armL=2.7,eR=0,eL=0)
+    c.M('ni',-.15,4.6,rear=True,armR=.35,armL=-.35); c.M('dizi',2.62,6.05,eyes='open',mouth='flat',armR=-.35,eR=-.2); c.M('shou',4.92,9.1,eyes='wide',mouth='o',armR=-2.7,armL=2.7,eR=0,eL=0)
 @tk(1,0,2,0,'KCA',KCAL,[(1,0,R_(1.15,3.0,-2.3,-.10,3.75,27,1130),14)])
 def _(c):
     for j,z in enumerate(ZA[:8]):

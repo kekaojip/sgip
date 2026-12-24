@@ -1,1 +1,1 @@
-{"name": "kc_changjing", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_kc.py {a} {o}", "from": 0, "to": 3, "parts": 3, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_kc.json", "STORY": "s_kc.json", "AT": "1.5 4.5 7.5"}}
+{"name": "kc_changjing", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_kc.py {a} {o}", "from": 0, "to": 1, "parts": 1, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_kc.json", "STORY": "s_kc.json", "AT": "1.5 4.5 7.5"}}
