@@ -55,7 +55,8 @@ def pao(c,w,x,y,r,k,u,t0,big=0): # 从旁边一蹦一蹦跑进来，刹不住，
     if d<0: return
     q=cl(d/.62); e=1-(1-q)**2.2; sd=-1 if x<1000 else 1; hop=abs(math.sin(d*15))*(1-q)*58; ov_=0 if d<.62 else -sd*22*math.exp(-(d-.62)*7)*math.cos((d-.62)*15)
     h=r/SJ.HR_; f=xiao(w,int(h),k); X=x+sd*(1-e)*(1250 if y>300 else 1050)+ov_; yy=y-hop+3*math.sin(c.T*1.3+x)
-    m=0. if y>560 else es((d-.55)/.35); g=f if m<=0 else SJ._ban(f,(w,int(h),False,k),int(h)) if m>=1 else f*(1-m)+SJ._ban(f,(w,int(h),False,k),int(h))*m; put_(c,g,int(h),X,yy+h*SJ.HY_)
+    if y<270: X=x+sd*(1-e)*120; yy=y+(1-spr(d,10.,7.))*430+3*math.sin(c.T*1.3+x) # 后排：从人堆后面冒出来
+    m=0. if y>560 else 1. if y<270 else es((d-.55)/.35); g=f if m<=0 else SJ._ban(f,(w,int(h),False,k),int(h)) if m>=1 else f*(1-m)+SJ._ban(f,(w,int(h),False,k),int(h))*m; put_(c,g,int(h),X,yy+h*SJ.HY_)
 @tk(5,0,6,0,*DAY,[(5,0,R_(.8,3.0,1.6,.5,1.9,12,1050),12)])
 def _(c):
     u=c.at(5); dim(c,.72,4)
