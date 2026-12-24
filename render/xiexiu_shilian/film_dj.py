@@ -33,7 +33,8 @@ def _svgn2(W,H_,k):
 def hun(c,who,x,y,z,s=1.,key='',flip=False,op=.95,rig=None,h=380,rot=0.,**o): # 飘着的魂。y 是脚的高度
     t=tex(('hun',who,key,flip,h),lambda:hunimg(who,h,rig,flip,**o)); H_,W_=t.shape[:2] if hasattr(t,'shape') else (h*430/300,h*460/300); k=1.75/300*300/h*s*SIZE.get(who,1.); w_,h_=h*460/300*k*1.0,h*430/300*k; w_*=1; ax=soft.FX/soft.CW; fy=(soft.CH-soft.FY)/soft.CH*h_
     c.w.bill(t,x,z,w_,h_,c.cam,y=y-fy,ax=ax if not flip else 1-ax,fl=36,L=(1.,0),out=c.out,op=op,rot=rot,piv=(0,fy))
-POSE=dict(ju=dict(rig=dict(sR=-2.75,eR=.35,sL=2.75,eL=-.35,iR=-2.6,iL=2.6),eyes='happy',mouth='grin'),tan=dict(rig=dict(sR=-1.35,eR=-.3,sL=.5,eL=-.5,lean=.22),eyes='wide',mouth='o'),you=dict(rig=dict(sR=-2.6,eR=-.4,sL=.6,eL=-.9),eyes='happy',mouth='grin'),kan=dict(rig=dict(sR=-.6,eR=-1.1,sL=.5,eL=-.4,lean=.14,tilt=.1),eyes='open',mouth='flat'),wen=dict(rig=dict(sR=-1.9,eR=-.8,sL=.3,eL=-.3),eyes='wide',mouth='talk'))
+TZ=dict(sR=-1.57,eR=0,sL=1.57,eL=0,iR=-1.5,iL=1.5) # 双手张直，原地转圈跳：ju 正面，you 转到背面
+POSE=dict(ju=dict(rig=TZ,eyes='happy',mouth='grin'),tan=dict(rig=dict(sR=-1.35,eR=-.3,sL=.5,eL=-.5,lean=.22),eyes='wide',mouth='o'),you=dict(rig=TZ,eyes='happy',mouth='grin',rear=True),kan=dict(rig=dict(sR=-.6,eR=-1.1,sL=.5,eL=-.4,lean=.14,tilt=.1),eyes='open',mouth='flat'),wen=dict(rig=dict(sR=-1.9,eR=-.8,sL=.3,eL=-.3),eyes='wide',mouth='talk'))
 def H1(c,who,p,x,y,z,s=1.,flip=False,op=.95,rot=0.,h=380,warm=0.): q=dict(POSE[p],warm=warm); hun(c,who,x,y,z,s,p+('w' if warm else ''),flip,op,rot=rot,h=h,**q)
 # ================= 打碟台 =================
 def pan_svg(tj): # 罗盘唱片：八卦一圈、刻度、正中太极
@@ -99,6 +100,9 @@ def ribbon(c,x,y,z,L,sd,t,w=.13,side=-1,k=0): # 飘着的白绸带，会翻面
         m=cv2.resize(cv2.dilate(m,np.ones((2,2),np.uint8)),(1200,700),interpolation=cv2.INTER_AREA); return np.ascontiguousarray(m if side>0 else m[:,::-1])
     q=tex(('rib',L,sd,round(t,2),side),f); W_=L*1.1; ax=30/1200 if side>0 else 1-30/1200; c.w.bill(q,x,z,W_,W_*700/1200,c.cam,y=y-W_*700/1200*.38,ax=ax,fl=36,L=(1.,0),out=c.out)
 def dj(c,x,y,z,s=1.08,**o): c.M('dayan',x,z,**dict(dict(y=y,size=s,snap=1,contact=0,nosh=1,eyes='none',mouth='smile',look=(0,3),armR=-.62,eR=-.75,armL=.62,eL=.75,tilt=.10,lean=.03),**o))
+def quan(c,x,y,z,r,sd=0): # 原地转圈带起来的风
+    c.F(lambda F,J:[F.rib([J(x+r*q*math.cos(a),y+h,z+r*q*.8*math.sin(a))[0] for a in np.linspace(sd+b,sd+b+2.1,26)],w,(255,250,235),.75,ta=.5,tb=.05) for b,q,h,w in ((0,1.,.02,9),(3.14,1.,.02,9),(1.2,.8,.16,5),(4.3,.8,.16,5))])
+def zp(c,x,y,z,s=1.,rear=False,tilt=0.,sd=0,**o): quan(c,x,max(0,y-.22),z,.62*s,sd); c.M('zipi',x,z,y=y,size=s,snap=1,contact=0,nosh=1,rear=rear,armR=-1.57,eR=0,armL=1.57,eL=0,lean=tilt,blink=0,**o) # 紫皮蒙眼的，转圈跳
 # ================= 满天神魂 =================
 def kchun(): # 考场，天上多一块浮石，台子在上面
     b=B(); ground(b,17,-2,44); [rail(b,s*12.4,1,42) for s in (-1,1)]; far(b); n=0
@@ -139,6 +143,7 @@ def _(c): # 满天的魂都凑过去看一个人的卷子，只有一位在打�
     shandian(c,X-1.15,Y+.55,Z_+1.0,1.25,1.95,'a',3); shandian(c,X+1.65,Y+.35,Z_+1.0,1.25,2.1,'b',8)
     ribbon(c,X+.30,Y+1.52,Z_+.80,1.9,1.,.4,.15,1); ribbon(c,X+.30,Y+1.50,Z_+.81,1.6,3.,.7,.15,1); dj(c,X,Y-.02,Z_+.76)
     for x,y,z,w,p,fl in ((X-2.15,Y-.75,Z_+.3,'yatou','ju',0),(X+2.2,Y-.55,Z_+.4,'heshang','ju',1),(X-1.5,Y-1.9,Z_-.5,'fen','ju',0),(X+1.3,Y-2.0,Z_-.5,'man','ju',1)): H1(c,w,p,x,y,z,.92,flip=bool(fl),warm=1.)
+    zp(c,X-3.35,Y-.55,Z_-.3,1.0,tilt=.08)
 def ye(c,near=1): # 雷夜的天
     for i,(x,y,z,w,o) in enumerate(((-30,15,60,34,.95),(2,19,64,42,.95),(32,15,60,34,.95),(-14,20,56,30,.9),(18,21,57,32,.9),(-40,8,66,30,.8),(42,8,66,30,.8))): yunb(c,x,y,z,w,i,o,(.26,.18,.20))
     shandian(c,-15,3,55,15,24,'c',5); shandian(c,17,2,55,13,25,'d',12); shandian(c,33,4,58,10,20,'e',21)
@@ -154,12 +159,12 @@ def _(c): # 正面
     ye(c); r=RS(6)
     for i in range(34): a=r.uniform(-1,1); z=r.uniform(10.5,17); x=a*(z*.62); y=r.uniform(-.3,1.)+(z-10)*.34; abs(x)>1.2 and H1(c,ALL[(i*7)%len(ALL)],('ju','you')[i%2],x,y,z,.95,flip=bool(i%2),op=.9,rot=r.uniform(-.16,.16),h=300)
     ribbon(c,-.42,2.32,7.02,3.0,.6,.35,.24,-1); ribbon(c,-.42,2.28,7.03,2.5,2.6,.8,.22,-1); dj(c,0,.70,7.0,1.24,armR=-1.02,eR=.1,armL=1.02,eL=-.1,stR=1.32,stL=1.32)
-    H1(c,'yu','ju',-2.25,.75,7.7,1.05,rot=.12,h=560); H1(c,'yatou','ju',2.15,1.0,7.8,1.05,flip=True,rot=-.12,h=560); guan(c)
+    H1(c,'yu','ju',-2.25,.75,7.7,1.05,rot=.12,h=560); H1(c,'yatou','you',2.15,1.0,7.8,1.05,flip=True,rot=-.12,h=560); zp(c,2.02,.34,5.35,.98,tilt=.10); guan(c)
 @tk(4,0,4,1,'KYE',KYL,[(4,0,R_(-2.7,2.25,2.0,.55,1.86,7.1,1350),6)])
 def _(c): # 斜着，前面一只大盘，后面于坤在跳
     ye(c); r=RS(9)
     for i in range(26): z=r.uniform(10.5,16); x=r.uniform(-2,11)*(z/12); y=r.uniform(-.3,1.)+(z-10)*.3; H1(c,ALL[(i*7+2)%len(ALL)],('ju','you')[i%2],x,y,z,.95,flip=bool(i%2),op=.9,rot=r.uniform(-.16,.16),h=300)
-    ribbon(c,-.42,2.32,7.02,2.7,.6,.35,.24,-1); ribbon(c,-.42,2.28,7.03,2.3,2.6,.8,.22,-1); dj(c,0,.70,7.0,1.24,armR=-1.02,eR=.1,armL=1.02,eL=-.1,stR=1.32,stL=1.32,mouth='grin',tilt=-.12); H1(c,'yu','ju',2.75,.75,7.7,1.22,rot=.12,h=640); guan(c,.8)
+    ribbon(c,-.42,2.32,7.02,2.7,.6,.35,.24,-1); ribbon(c,-.42,2.28,7.03,2.3,2.6,.8,.22,-1); dj(c,0,.70,7.0,1.24,armR=-1.02,eR=.1,armL=1.02,eL=-.1,stR=1.32,stL=1.32,mouth='grin',tilt=-.12); H1(c,'yu','ju',2.75,.75,7.7,1.22,rot=.12,h=640); zp(c,2.55,.30,5.6,1.0,tilt=-.10,sd=1.); guan(c,.8)
 # ================= 开场三秒：韩立是个复读生 =================
 HZ=4.0
 def shu(b,x,y,z,t,col,yaw=0.,w=.52,h=.105,k=0): # 躺着的一本书，书脊朝镜头

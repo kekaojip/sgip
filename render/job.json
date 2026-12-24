@@ -1,1 +1,1 @@
-{"name": "gg_yangtu2", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_gg.py {a} {o}", "from": 0, "to": 9, "parts": 9, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_gg.json", "STORY": "s_gg.json", "AT": "1.5 4 8 11.5 16.3 20.5 25 27.5 30.5"}}
+{"name": "bu_buquan1", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_bu.py {a} {o}", "from": 0, "to": 11, "parts": 11, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_bu.json", "STORY": "s_bu.json", "AT": "1.5 4.5 7.5 10.5 13.5 16.5 100 101 200 201 202"}}

@@ -134,6 +134,8 @@ def houtou(who): # 背影：脑后的头发和帽子
         elif h=='mao': P('M-43 10C-46 -52 -18 -56 0 -56S46 -52 43 10Q0 26 -43 10Z','#7a5232'); [O(-41+i*7,8+6*(1-((-41+i*7)/41)**2),6,7,'#b98a5a') for i in range(13)]; [P(f'M{s*30} -34Q{s*62} -40 {s*60} -76Q{s*46} -56 {s*22} -50Z','#efe3c6') for s in (-1,1)]
         elif h=='fang': P('M-31 -6L-28 -74L28 -78L32 -6Q0 6 -31 -6Z','#23252c'); P('M-34 -14Q0 0 34 -14',None,'#6a5a34',2.6)
         elif h=='guan': HAT['guan'](P,O,dict(c),ink,0,0,0); P('M-19 -36Q-24 -56 -13 -62Q-8 -56 -7 -50Q-5 -64 0 -70Q5 -64 7 -50Q8 -56 13 -62Q24 -56 19 -36Q0 -30 -19 -36Z','#d9a13a')
+        elif h=='zi':
+            piao(P); O(0,0,41,40,'#7a4c96'); P('M2 -40C22 -40 36 -28 40 -12Q24 -6 10 -14Q-2 -26 2 -40Z','#a57bbd',op=.45); P('M-42.5 -13Q0 -7 42.5 -13L43 13Q0 20 -43 13Z','#a8977c'); P('M-42.5 -14Q0 -8 42.5 -14L43 11.5Q0 18.5 -43 11.5Z','#f3e9d0'); P('M-42.5 -14Q-22 -10 -4 -10.4L-4 15.6Q-24 15 -43 11.5Z','#cdbd9c',op=.6); P('M-38 -16Q-20 -2 -6 -2M38 -16Q20 -2 8 -2',None,'#fff8e6',3.4); P('M-9 -7L9 -7L11 5L5 10H-5L-11 5Z','#e6d9b8','#a3937a',1.6)
         elif h=='gui': P('M-43 -4C-58 14 -58 46 -66 62C-30 52 30 52 66 62C58 46 58 14 43 -4C40 -50 -40 -50 -43 -4Z',H_)
         E()
     return f
@@ -180,6 +182,36 @@ ga('ni',beltItems=both(people.LOOK['ni']['beltItems'],shao),handL=zhang)
 # 大衍神君：只剩神魂，白发白袍，白绸带蒙着眼，戴一副玉耳机
 cd('dayan','#dfe6f4','#ffffff',hair='#eef3ff',belt='#2f8f78',hat='jing')
 wear('dayan',trim='#5fc2a6',sash='#2f8f78',deep=True,pat=yun_('#b8c8e4'),extra=dict(faceExtra=bandm,over=erji))
+# 紫皮蒙眼的那位：用户 2026-12-24 给的图，打碟那场里跟大家一起转圈跳。大衍神君不是他，神君的样子不许动
+SKIN={'zipi':('#8a5fa6','#7a4c96','#4b2a63','#7d5199','#5e3a78')} # 亮、中、暗、手、腮红
+_p2=soft.person
+def _perz(g,who,o,*a):
+    if who in SKIN: o=dict(o,rig=dict(o['rig'],tail=()))
+    n0=len(g.d); r=_p2(g,who,o,*a)
+    if who in SKIN:
+        l,m,d,h,b=SKIN[who]; g.d[:]=[q.replace('#fffdf4',l).replace('#f5f1e4',m).replace('#e2d3b8',d) if i>=n0 else q for i,q in enumerate(g.d)]; r=r.replace('#fffdf4',h).replace('#f2a58f','none')
+    return r
+soft.person=_perz
+def piao(P,sw=0.): # 布条两头，从脑后往上飘
+    P('M-38 -8C-62 -20 -70 -48 -60 -62C-52 -74 -38 -72 -28 -69C-40 -68 -52 -62 -54 -50C-55 -36 -46 -24 -36 -15Z','#e8dcc0'); P('M-38 -8C-62 -20 -70 -48 -60 -62C-64 -44 -56 -22 -36 -12Z','#a8977c',op=.75); P('M-58 -58C-60 -40 -52 -24 -40 -14',None,'#fff8e4',1.6,.7)
+    P('M38 -10C52 -18 52 -34 51 -48C50 -62 60 -76 74 -82C68 -72 70 -62 68 -50C66 -32 56 -16 41 -3Z','#f2e8cf'); P('M41 -3C56 -16 66 -32 68 -50C70 -62 68 -72 74 -82C70 -74 63 -66 61 -52C59 -34 52 -20 41 -10Z','#b8a888',op=.6); P('M44 -14C54 -24 55 -40 55 -52C56 -64 62 -72 68 -77',None,'#ffffff',1.5,.7)
+def h_zi(P,O,c,ink,k,st,x):
+    if st==0: piao(P); return
+    P('M2 -40C22 -40 36 -28 40 -12Q24 -6 10 -14Q-2 -26 2 -40Z','#a57bbd',op=.45); P('M-30 -22C-24 -32 -14 -37 -2 -38',None,'#c8a6dc',2.2,.5)
+    P('M-42.5 -13Q0 -7 42.5 -13L43 13Q0 20 -43 13Z','#a8977c'); P('M-42.5 -14Q0 -8 42.5 -14L43 11.5Q0 18.5 -43 11.5Z','#f3e9d0'); P('M-42.5 -14Q-22 -10 -4 -10.4L-4 15.6Q-24 15 -43 11.5Z','#cdbd9c',op=.6); P('M-42.6 -8Q0 -2 42.6 -8M-42.8 -1Q0 5.4 42.8 -1M-43 6Q0 12.6 43 6',None,'#a8977c',1.1,.8)
+HAT['zi']=h_zi
+def bandz(P,O,ink,G,E): # 抿着的嘴、胡子
+    G('translate(10.5 0)'); P('M-11 26Q3 21 17 26L16 40Q3 46 -9 40Z','#4a2a60',op=.75); [P(f'M{-8+i*5.6:.1f} {27.5-(1 if i in(1,2,3) else 0)}L{-6+i*4.6:.1f} {39.5+(1.5 if i in(1,2,3) else 0)}',None,'#2c1740',1.7,.95) for i in range(5)]; P('M-5 22.5Q3 18.5 12 22.5',None,'#24123a',2.4); E()
+def junpao(rear): # 米白交领袍，腰带两道，下摆打褶，往下渐渐发紫
+    def f(P,O,ink,G,E):
+        u='zr' if rear else 'zf'; _raw(G,E,'<defs>'+_lg(u+'a',-28,-60,30,-46,(0,'#a3937a',1),(.36,'#ddd0b2',1),(.74,'#f7eed8',1),(1,'#e6dabd',1))+_lg(u+'b',0,-104,0,-78,(0,'#3a2430',.65),(1,'#3a2430',0))+_lg(u+'c',0,-64,0,-36,(0,'#7a4c96',0),(1,'#7a4c96',.85))+'</defs>')
+        P(_T,f'url(#{u}a)'); P(_T,f'url(#{u}b)'); P('M-23 -66L-30 -38Q0 -28 30 -38L23 -66Q0 -58 -23 -66Z',f'url(#{u}c)'); [P(f'M{x*.72:.1f} -60L{x} -36',None,'#6a4a62',1.2,.6) for x in (-22,-14,-6,2,10,18,25)]
+        if rear: P('M0 -98V-72',None,'#a3937a',1.4,.8)
+        else: P('M-9 -103L3 -82L13 -103Z','#6b4386'); P('M-13 -105L-20 -98L9 -70L13 -76Z','#fff8e6'); P('M14 -106L20 -99L-3 -76L-6 -82Z','#e2d6b8'); P('M-11 -96L10 -73M15 -98L0 -82',None,'#8f7f66',1.1,.7)
+        P('M-24 -72Q0 -63 24 -72L25 -58Q0 -49 -25 -58Z','#b5a588'); P('M-24 -73.5Q0 -64.5 24 -73.5L25 -60Q0 -51 -25 -60Z','#f7eed8'); P('M-24.5 -67Q0 -58 24.5 -67',None,'#b5a588',1.4)
+        if rear: P('M-7 -70L7 -70L9 -60L4 -55H-4L-9 -60Z','#d8caa8','#a3937a',1.4)
+    return people._n(f,'junpao%d'%rear)
+cd('zipi','#e2d6b8','#f7eed8',hair='#7a4c96',belt='#f3e9d0',hat='zi'); people.LOOK['zipi']=dict(beltItems=junpao(0),faceExtra=bandz,eyes='none',mouth='none'); REAR['zipi']=junpao(1)
 MAIN=('ni','hanli','xiang','mo','yu','dayan')
 # ================= 考生 =================
 def mk(n,cl,li_,hat,hair='#2b2a30',face=None,k=None,**p): cd(n,cl,li_,hair=hair,hat=hat,**(k or {})); wear(n,extra=dict(faceExtra=face) if face else {},**p)

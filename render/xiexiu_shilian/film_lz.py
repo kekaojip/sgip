@@ -128,19 +128,19 @@ def _(c):
     c.M('ni',.0,MZ+.10,y=MY-.62,snap=1,contact=0,nosh=1,eyes='wide',mouth='yell',open=1.,armR=-1.25,eR=.9,armL=1.25,eL=-.9,size=1.08,blink=0,tilt=.06)
     c.post(lambda V:ov(V,_svg('tdfb',1920,1080,'<g transform="translate(960 96)"><path d="M-520 -62H520L560 0L520 62H-520L-560 0Z" fill="#7a1a14"/><path d="M-508 -50H508L544 0L508 50H-508L-544 0Z" fill="#c62f22" stroke="#ffe08a" stroke-width="5"/>'+tx(0,27,74,'天道放榜　飞升者：监考官','#ffe9a0',900,SF)+'</g>'),0,0))
 # ================= 5 韩立的第五道 =================
-def khl5():
+def khl5(nd=5,fresh=1):
     b=B(); ground(b,17,-2,42); [rail(b,s*12.4,1,40) for s in (-1,1)]; far(b); n=0; HZ=4.0
     for z in ZF:
         for x in XF: n+=1; desk(b,x,z,n+20,False)
     pai(b,30.,'诚信飞升　沉着冷静',back=True)
     for s in (-1,1): mast(b,s*8.4,24.,8.2); box(b,s*8.4-.85,s*8.4+.85,7.8,7.9,23.9,24.,42,'#9a2f22',.01); vban(b,'sf%d'%s,'严禁夺舍' if s<0 else '今年必过',s*8.4,5.5,23.86,1.35,4.5)
     c_='#b07c4a'; t=.62; w=1.02; box(b,-w,w,t-.06,t,HZ-.36,HZ+.36,42,c_,.018); [box(b,k*(w-.10)-.045,k*(w-.10)+.045,0,t-.06,HZ-.30,HZ+.30,42,'#8a5c36',.012) for k in (-1,1)]; box(b,-w+.14,w-.14,.14,t-.06,HZ-.29,HZ-.25,42,'#a8713f',.01)
-    for i in range(5): u=.24+i*.115; k='#4a2a14' if i<4 else '#ffe2a8'; b.put(M(('gang',i==4),lambda:boxm(.030,.30,.012,.005),57),(u,.345,HZ-.293),0,1.,(0,.05*math.sin(i*2.1)),H(k)); i==4 and b.put(M('gang2',lambda:boxm(.010,.29,.014,.003),57),(u-.018,.345,HZ-.294),0,1.,(0,.05*math.sin(i*2.1)),H('#7a4a20'))
+    for i in range(nd): u=.24+i*.115; new=fresh and i==nd-1; k='#ffe2a8' if new else '#4a2a14'; b.put(M(('gang',bool(new)),lambda:boxm(.030,.30,.012,.005),57),(u,.345,HZ-.293),0,1.,(0,.05*math.sin(i*2.1)),H(k)); new and b.put(M('gang2',lambda:boxm(.010,.29,.014,.003),57),(u-.018,.345,HZ-.294),0,1.,(0,.05*math.sin(i*2.1)),H('#7a4a20'))
     q=RS(7); [b.put(M('mx',lambda:tube([(0,0,0),(.02,.018,0),(.045,.012,.006),(.05,-.004,.01)],[.006]*4,(1,1,1),6,10),57),(.70+q.uniform(-.16,.16),.05,HZ-.42+q.uniform(-.10,.08)),q.uniform(0,6),1.2,tint=H('#f4d49a')) for _ in range(16)]
     decal(b,'kaosp5','<rect width="700" height="330" fill="#fffdf4"/><rect x="10" y="10" width="680" height="310" fill="none" stroke="#c5281c" stroke-width="12"/>'+tx(50,140,112,'韩立','#1d1a1c',900,SF,'start')+tx(50,272,88,'第 4 次报考','#c5281c',900,SS,'start'),700,330,-.45,.345,HZ-.296,.68,.32,57,1.,d=800)
     y=t
     for i,(nm,k,x_) in enumerate((('五年筑基 三年模拟','#c5382a',0),('长春功 必刷题','#2f7a5a',.02),('渡劫错题本','#3a5f9a',-.02),('血色禁地 真题卷','#8a2a3a',.015))): shu(b,-.66+x_,y,HZ+.02,nm,k,w=.60,h=.098); y+=.099
-    [box(b,-.66+u-.012,-.66+u+.012,t-.002,y+.006,HZ-.196,HZ+.20,57,'#e6cf9a',.003) for u in (-.283,.283)]; box(b,-.96,-.36,y,y+.010,HZ-.012,HZ+.012,57,'#e6cf9a',.002)
+    nd==5 and [box(b,-.66+u-.012,-.66+u+.012,t-.002,y+.006,HZ-.196,HZ+.20,57,'#e6cf9a',.003) for u in (-.283,.283)]; nd==5 and box(b,-.96,-.36,y,y+.010,HZ-.012,HZ+.012,57,'#e6cf9a',.002)
     box(b,-.27,.47,t,t+.004,HZ-.33,HZ+.22,57,'#fffaf0',.001); decal(b,'hjz5','<rect width="740" height="550" fill="#fffaf0"/>'+tx(370,72,54,'飞升统一考试','#1d1a1c',900,SF)+tx(40,176,74,'姓名　韩立','#1d1a1c',900,SF,'start')+''.join(tx(40,268+i*78,46,f'{u}、答：','#8a8478',700,SS,'start')+f'<path d="M190 {276+i*78}H690" stroke="#b8b0a0" stroke-width="4"/>' for i,u in enumerate('一二三四')),740,550,.10,t+.006,HZ-.055,.72,.535,57,1.,d=700,flat=True)
     X=.80; b.put(M('xlp',lambda:cylm(0,0,0,56,[(.001,0),(.070,.004),(.092,.03),(.105,.09),(.098,.15),(.066,.20),(.040,.225),(.036,.275),(.050,.285),(.050,.30),(.001,.302)],False),50),(X,t,HZ+.02),0,1.12,tint=H('#1f9a58')); b.put(M('xls',lambda:cylm(.034,.040,.07,28),57),(X,t+.33,HZ+.02),tint=H('#c5281c'))
     luoye(b,110,77,lambda x,z:True,5.5,(1.6,9.),.12,.05); return b
