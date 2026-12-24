@@ -11,9 +11,18 @@ SF='Noto Serif CJK SC'; F32=np.float32; ALL=('hanq',)+KS+('jie','dizi'); kit.SH.
 _h0=SJ._hands; SJ._hands=lambda *a:_h0(*a).replace('#dfe8ea','#f6efd8') # 袖子换成向之礼的黄衫
 _s0=SJ._shell; SJ._shell=lambda:_s0().replace('#2d5468','#8f6218').replace('#5d8da2','#dba63f')
 T0=dict(a=0.,b=3.,c=6.,d=9.,ad=12.,e=26.,f=29.)
+import soft as _so2
+_lz=_so2.legs
+def _zheng(P,O,ink,R,o): # 正对镜头坐着：膝盖朝前，小腿直着往下。zheng 是人比地面抬高了多少（厘米）
+    if not o.get('zheng'): return _lz(P,O,ink,R,o)
+    k=o['zheng']; hi=mix(ink,'#ffffff',.22)
+    for j in (-1,1):
+        x=j*13; f=-21+k; P(f'M{x} -48V{f-3}',None,ink,9.5); P(f'M{x-2.2} -44V{f-8}',None,hi,1.8,.6)
+        O(x+j*1.5,f,9.5,6.4,ink); O(x+j*1.5-2,f-2.4,4,1.8,hi,op=.6); P(f'M{x+j*1.5-8.5} {f+4.6}h17',None,'#e4d9c0',1.4)
+_so2.legs=_zheng
 def dengzi(b,x,z,Y): box(b,x-.27,x+.27,Y+.33,Y+.39,z-.22,z+.22,42,'#a8713f',.02); [box(b,x+s*.21-.03,x+s*.21+.03,Y,Y+.33,z+q*.16-.03,z+q*.16+.03,42,'#8a5c36',.01) for s in (-1,1) for q in (-1,1)]
 def ksr2(X=1.0):
-    b=ksr(X); dengzi(b,2.62,7.80,1.5); cyl(b,3.42,8.3,.025,1.5,2.95,42,'#a87a3c')
+    b=ksr(X); dengzi(b,2.62,7.86,1.5); cyl(b,3.42,8.3,.025,1.5,2.95,42,'#a87a3c')
     if X>1.2: # 椅子滑出来了，看得见轮子
         Y=1.5; Z=8.4; R='#7c2f20'; box(b,X-.38,X+.38,Y+.36,Y+.42,Z-.34,Z+.34,42,R,.02); box(b,X-.33,X+.33,Y+.42,Y+.47,Z-.30,Z+.30,57,'#d8a23a',.025); cyl(b,X,Z,.045,Y+.12,Y+.37,53,'#9aa4aa')
         for i in range(5): a=i*1.2566+.3; b.put(M('yjj',lambda:tube([(0,.13,0),(.20,.12,0),(.38,.085,0)],[.032,.028,.022],(1,1,1),10,12),50),(X,Y,Z),-a,tint=H('#2a2e34')); b.put(M('ylz',lambda:sph(14,18,sc=(1,1,.7)),50),(X+.38*math.cos(a),Y+.045,Z+.38*math.sin(a)),a,.045,tint=H('#1c1f24'))
@@ -25,12 +34,12 @@ def xl(c,x,z,y,**o): c.M('xiang',x,z,**dict(dict(y=y,snap=1,contact=0,nosh=1,eye
 @tk(0,0,1,0,'KSG',KG,[(0,0,R_(1.25,2.85,3.3,1.25,2.78,8,1380),6)])
 def _(c): # 你坐着监考，旁边传来「要不起」
     c.M('ni',1.0,8.35,y=1.70,snap=1,contact=0,nosh=1,eyes='half',mouth='flat',look=(5,0),armL=.5,eL=-.8,armR=-.5,eR=.8,blink=0)
-    xl(c,2.62,7.52,1.60,chair=True); phone(c,1405,782,.42)
+    xl(c,2.62,7.60,1.64,chair=True,zheng=14); phone(c,1405,764,.42)
 @tk(1,0,2,0,'KSG2',KG2,[(1,0,R_(2.1,2.72,4.9,2.05,2.66,8,1500),6)])
 def _(c): # 椅子滑过去
-    xl(c,2.62,7.55,1.60,chair=True); phone(c,1290,872,.74)
+    xl(c,2.62,7.55,1.64,chair=True,zheng=14); phone(c,1290,854,.74)
     c.F(lambda F,J:[F.rib([J(.2+u*1.1,y,7.9)[0] for u in np.linspace(0,1,10)],7,(255,255,255),.55,ta=.6,tb=.1) for y in (1.95,2.35,2.75)])
-    c.M('ni',1.66,8.0,y=1.77,snap=1,contact=0,nosh=1,chair=True,eyes='open',mouth='talk',open=.5,look=(5,2),lean=.16,armL=.5,eL=-.5,armR=-.5,eR=.5,size=1.04,blink=0)
+    c.M('ni',1.66,8.0,y=1.64,snap=1,contact=0,nosh=1,chair=True,zheng=14,eyes='open',mouth='talk',open=.5,look=(5,2),lean=.16,armL=.5,eL=-.5,armR=-.5,eR=.5,size=1.04,blink=0)
 @tk(2,0,3,0,'KSG',KG,[(2,0,R_(2.1,2.72,4.9,2.05,2.66,8,1500),6)])
 def _(c): ping(c,'bai',c.T-T0['c'])
 @tk(3,0,4,0,'KSG',KG,[(3,0,R_(2.1,2.72,4.9,2.05,2.66,8,1500),6)])
