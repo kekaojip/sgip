@@ -9,6 +9,7 @@ def beardw(P,O,ink,G,E): # 白眉白胡子：底下一层暗的，上面一层�
     P('M-4 26Q12 33 32 25Q36 45 26 59Q20 71 13 80Q8 68 1 57Q-6 43 -4 26Z','#fdf8ec',None); P('M3 35Q5 51 11 66Q7 60 1 55Q-4 44 -3 33ZM21 34Q22 48 15 68Q20 62 25 56Q30 45 29 31Z','#efe6d2',None)
     P('M13 16Q3 14 -9 24Q4 27 13 21Q24 27 37 23Q27 14 16 16Z','#cbb993',None); P('M13 14Q4 12 -7 21.5Q4 24 13 18Q24 24 35 20.5Q26 12 16 14Z','#fffaf0',None)
     P('M-13 -8Q-4 -17 6 -8.5Q-3 -10 -13 -8ZM17 -8.5Q27 -17 37 -8Q27 -10 17 -8.5Z','#b8a686',None)
+beardw.hu=1
 def nopatch(P,O,ink,G,E): P('M-10 -58h10v9h-10Z','#8f7436',ink,1.2); P('M-8 -56l6 5',None,'#e7c9a0',1)
 people.LOOK['xzl']=dict(faceExtra=beardw,front=nopatch); people.LOOK['xzlz']=dict(faceExtra=beardw)
 def br(P,O,ink,G,E): # 竖着拄的扫帚，扫帚头落在地上

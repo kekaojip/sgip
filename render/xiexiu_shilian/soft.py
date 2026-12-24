@@ -63,13 +63,16 @@ def person(g,who,o,psi,pitch,sit):
     if top:AL()
     E();E();return f'<g transform="translate({FX} {FY}) scale({K})">'+figs.bare(''.join(out))+'</g>'
 sm=lambda a,b,x:(lambda q:q*q*(3-2*q))(np.clip((x-a)/(b-a),0,1))
-def relight(q,head,u,Ld,amb,sun,rim): # 平面小人鼓起来，吃场景里的光。q 预乘 BGRA；Ld 光从哪来（右、上、朝镜头）
+def relight(q,head,u,Ld,amb,sun,rim,hu=None): # 平面小人鼓起来，吃场景里的光。q 预乘 BGRA；Ld 光从哪来（右、上、朝镜头）
     h,w=q.shape[:2];s=.5;qs=cv2.resize(q,None,fx=s,fy=s,interpolation=cv2.INTER_AREA);al=qs[...,3];c=qs[...,:3]/np.maximum(al,1e-3)[...,None];us=u*s
     def bump(m,R):d=cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/us;d=np.minimum(d/R,1);return cv2.GaussianBlur((np.sqrt(1-(1-d)**2)*R).astype(F),(0,0),2.2*us)
     H=bump(al,44)*.75+bump(np.clip(al,0,1),12)*.55;gx=cv2.Sobel(H,cv2.CV_32F,1,0,ksize=3)/8*us;gy=cv2.Sobel(H,cv2.CV_32F,0,1,ksize=3)/8*us;n=np.stack([-gx,gy,np.full_like(gx,.85)],-1)
     cx,cy,R=[v*s for v in head];yy,xx=np.mgrid[0:al.shape[0],0:al.shape[1]].astype(F);a_,b_=(xx-cx)/(R*1.05),(cy-yy)/(R*1.05);d2=a_*a_+b_*b_;m=cv2.GaussianBlur((d2<.97).astype(F),(0,0),1.5*us)[...,None];n/=np.linalg.norm(n,axis=2,keepdims=True);n=n*(1-m)+np.stack([a_,b_,np.sqrt(np.clip(1-d2,.02,1))],-1)*m;n/=np.linalg.norm(n,axis=2,keepdims=True)
     L=np.array(Ld,F);L/=np.linalg.norm(L);t=sm(-.02,.80,n@L)[...,None];up=(n[...,1]*.5+.5)[...,None];li=np.array(amb,F)*(.80+.24*up)+np.array(sun,F)*t+np.array(rim,F)*(np.clip(1-n[...,2:3],0,1)**2.2*np.clip(.35+n@L,0,1)[...,None])
     li=cv2.resize(li.astype(F),(w,h),interpolation=cv2.INTER_LINEAR);y=np.arange(h,dtype=F)[:,None,None]/h;li=li*(1-.13*sm(.62,.86,y));al=q[...,3:];cy_,R_=head[1],head[2];Y_=np.arange(h,dtype=F)[:,None];X_=np.arange(w,dtype=F)[None];nk=np.clip(1-((X_-head[0])/(R_*1.05))**2,0,1)*sm(cy_+R_*.72,cy_+R_*.98,Y_)*(1-sm(cy_+R_*1.02,cy_+R_*1.55,Y_));li=li*(1-.30*nk[...,None]*(1-.85*(q[...,:3].min(2)>.70*np.maximum(al[...,0],1e-3))[...,None]))
+    if hu is not None: # 胡子上的光单独抹匀，不然脑袋的轮廓会从胡子里透出来，看着像半透明
+        M_=np.zeros((h,w),np.uint8);cv2.fillPoly(M_,[np.round(hu).astype(np.int32)],255,cv2.LINE_AA);M_=M_.astype(F)/255;m_=cv2.resize(M_,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA);l_=cv2.resize(li,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA);sg=11*u*.25;lb=cv2.GaussianBlur(l_*m_[...,None],(0,0),sg)/np.maximum(cv2.GaussianBlur(m_,(0,0),sg),.02)[...,None]
+        lb=cv2.resize(lb,(w,h),interpolation=cv2.INTER_LINEAR);li=li*(1-M_[...,None])+np.maximum(lb,.0)*M_[...,None]
     global GRN
     if GRN is None:r=np.random.default_rng(3);GRN=cv2.GaussianBlur(r.normal(0,1,(1600,1600)).astype(F),(0,0),1.0)*2.+cv2.resize(cv2.GaussianBlur(r.normal(0,1,(200,200)).astype(F),(0,0),1.6),(1600,1600),interpolation=cv2.INTER_CUBIC)*2.2
     wh=(q[...,:3].min(2)>.80*q[...,3]).astype(F);g=1+GRN[:h,:w]*.013*(1-.95*wh);c=q[...,:3]*li*g[...,None]
@@ -82,4 +85,8 @@ def image(who,o,psi,pitch,sq,bend,light,sc=2.0):
     if abs(sq-1)>.004 or abs(bend)>.25:
         yy,xx=np.mgrid[0:H,0:W].astype(F);X=(xx/sc-FX)/K;Y=(yy/sc-FY)/K;y=Y/sq;v=np.maximum(0,-y);x=(X-bend*(v/185)**2)*sq**.6;q=cv2.remap(q,((x*K+FX)*sc).astype(F),((y*K+FY)*sc).astype(F),cv2.INTER_LINEAR,borderValue=0)
     R=o['rig'];l,t=R['lean'],R['tilt'];rot=lambda a,p:np.array([math.cos(a)*p[0]-math.sin(a)*p[1],math.sin(a)*p[0]+math.cos(a)*p[1]]);p=np.array([0,-135.]);p=rot(l,p-[0,-57.])+[R['hx'],-57.+R['hy']+(30 if o.get('sit') else 19 if o.get('chair') else 0)];v=max(0,-p[1]);p=np.array([p[0]*sq**-.6+bend*(v/185)**2,p[1]*sq])
-    q=relight(q,((FX+p[0]*K)*sc,(FY+p[1]*K)*sc,41*K*sc),CW*sc/520.,*light);return np.ascontiguousarray((np.clip(q,0,1)*255+.5).astype(np.uint8))
+    hu=None
+    if o.get('faceExtra') and getattr(o['faceExtra'],'hu',0): # 白胡子的外形，跟着头转
+        a_=l+t;hu=[];sx=41*(math.sin(math.radians(psi))-.30)
+        for x_,y_ in ((-9,24),(3,14),(13,17),(26,14),(37,23),(38,35),(38,47),(29,62),(21,75),(13,85),(5,72),(-2,60),(-8,45)): r_=rot(a_,np.array([x_+sx,y_-pitch*11]));hu.append([(FX+(p[0]+r_[0])*K)*sc,(FY+(p[1]+r_[1])*K)*sc])
+    q=relight(q,((FX+p[0]*K)*sc,(FY+p[1]*K)*sc,41*K*sc),CW*sc/520.,*light,hu);return np.ascontiguousarray((np.clip(q,0,1)*255+.5).astype(np.uint8))
