@@ -15,9 +15,9 @@ SF='Noto Serif CJK SC'; SS='Noto Sans CJK SC'; F32=np.float32
 ALL=('hanq',)+KS+('jie','dizi'); kit.SH.clear()
 import film_kc as K0
 def bi(P,O,ink,G,E): G('translate(1 42) rotate(-24)'); P('M-2 -46h4.4v52h-4.4Z','#a8742c'); P('M-3.4 6h7v7h-7Z','#d9a13a'); P('M-4 13Q-6 24 0 34Q6 24 4 13Z','#1d1a1c'); E()
-CR=[float(os.environ.get('CR','6'))]
+CR=[float(os.environ.get('CR','58'))]
 def cup(P,O,ink,G,E): G(f'translate(1 44) rotate({CR[0]})'); P('M-13 -4Q-12 14 0 15T13 -4Z','#eef4ee'); P('M4 -4Q6 8 0 15T13 -4Z','#b8d0c4',op=.6); O(0,-4,13,4,'#ffffff'); O(0,-4,10.5,2.8,'#b07a2c'); P('M-4 -14q-4 -6 1 -11q4 -5 0 -10M5 -14q-4 -6 1 -11q4 -5 0 -10',None,'#ffffff',2.,.65); E()
-def bei(P,O,ink,G,E): G('translate(1 40) rotate(4)'); P('M-9 -34h18v40h-18Z','#2f8a5c'); P('M-9 -34h6v40h-6Z','#6fc898',op=.6); P('M-9 -46h18v12h-18Z','#d6dcdf'); E()
+def bei(P,O,ink,G,E): G('translate(1 42) rotate(58)'); P('M-9 -34h18v40h-18Z','#2f8a5c'); P('M-9 -34h6v40h-6Z','#6fc898',op=.6); P('M-9 -46h18v12h-18Z','#d6dcdf'); E()
 def dao(P,O,ink,G,E): G('translate(1 42) rotate(28)'); P('M-3 -4h6v24h-6Z','#6b3f1c'); P('M-3.6 20h7v3h-7Z','#d9a13a'); P('M-3 23h6L4 46Q0 54 -3 58Z','#dfe8ec'); P('M-3 23h2v32L-3 58Z','#8fa0aa'); E()
 def paper(k,name=True,score=True): # 一张满分卷
     return _soft('mfj%d'%k,360,480,'<rect width="360" height="480" fill="#fffaf0"/><rect x="8" y="8" width="344" height="464" fill="none" stroke="#d8cdb4" stroke-width="3"/>'+tx(180,58,36,'飞升统一考试','#2a2c34',900,SF)+tx(28,126,38,'姓名','#2a2c34',700,SS,'start')+tx(226,136,66,'监考官','#1d1a1c',900,SF)+'<path d="M112 152H340" stroke="#2a2c34" stroke-width="4"/>'+''.join(f'<path d="M30 {204+i*42}H{320-(i*53+k*31)%130}" stroke="#4a463e" stroke-width="7" opacity=".55"/>' for i in range(6))+f'<g transform="rotate(-12 236 350)"><text x="236" y="392" font-family="{SF}" font-weight="900" font-size="128" text-anchor="middle" fill="#e0261c">100</text><path d="M130 412Q236 430 344 404M140 428Q240 444 340 420" stroke="#e0261c" stroke-width="7" fill="none"/></g>')
@@ -140,7 +140,7 @@ def khl5():
     decal(b,'kaosp5','<rect width="700" height="330" fill="#fffdf4"/><rect x="10" y="10" width="680" height="310" fill="none" stroke="#c5281c" stroke-width="12"/>'+tx(50,140,112,'韩立','#1d1a1c',900,SF,'start')+tx(50,272,88,'第 4 次报考','#c5281c',900,SS,'start'),700,330,-.45,.345,HZ-.296,.68,.32,57,1.,d=800)
     y=t
     for i,(nm,k,x_) in enumerate((('五年筑基 三年模拟','#c5382a',0),('长春功 必刷题','#2f7a5a',.02),('渡劫错题本','#3a5f9a',-.02),('血色禁地 真题卷','#8a2a3a',.015))): shu(b,-.66+x_,y,HZ+.02,nm,k,w=.60,h=.098); y+=.099
-    [box(b,-.66+u-.012,-.66+u+.012,t-.002,y+.006,HZ-.196,HZ+.20,57,'#e6cf9a',.003) for u in (-.24,.24)]; box(b,-.96,-.36,y,y+.010,HZ-.012,HZ+.012,57,'#e6cf9a',.002)
+    [box(b,-.66+u-.012,-.66+u+.012,t-.002,y+.006,HZ-.196,HZ+.20,57,'#e6cf9a',.003) for u in (-.283,.283)]; box(b,-.96,-.36,y,y+.010,HZ-.012,HZ+.012,57,'#e6cf9a',.002)
     box(b,-.27,.47,t,t+.004,HZ-.33,HZ+.22,57,'#fffaf0',.001); decal(b,'hjz5','<rect width="740" height="550" fill="#fffaf0"/>'+tx(370,72,54,'飞升统一考试','#1d1a1c',900,SF)+tx(40,176,74,'姓名　韩立','#1d1a1c',900,SF,'start')+''.join(tx(40,268+i*78,46,f'{u}、答：','#8a8478',700,SS,'start')+f'<path d="M190 {276+i*78}H690" stroke="#b8b0a0" stroke-width="4"/>' for i,u in enumerate('一二三四')),740,550,.10,t+.006,HZ-.055,.72,.535,57,1.,d=700,flat=True)
     X=.80; b.put(M('xlp',lambda:cylm(0,0,0,56,[(.001,0),(.070,.004),(.092,.03),(.105,.09),(.098,.15),(.066,.20),(.040,.225),(.036,.275),(.050,.285),(.050,.30),(.001,.302)],False),50),(X,t,HZ+.02),0,1.12,tint=H('#1f9a58')); b.put(M('xls',lambda:cylm(.034,.040,.07,28),57),(X,t+.33,HZ+.02),tint=H('#c5281c'))
     luoye(b,110,77,lambda x,z:True,5.5,(1.6,9.),.12,.05); return b
@@ -152,7 +152,7 @@ def _(c):
     c.F(lambda F,J:[F.rib([J(3.3,u*24,24.)[0] for u in np.linspace(0,1,12)],w,(190,235,255),a,ta=.02,tb=.02) for w,a in ((80,.30),(30,.28))])
     c.M('ni',3.3,23.9,y=4.9,snap=1,contact=0,nosh=1,eyes='wide',mouth='yell',armR=-2.6,armL=2.6,size=2.1,blink=0)
     r=RS(3); [bl(c,paper(k%4),x,y,z,.62,.83,rot=a) for k,(x,y,z,a) in enumerate(((-3.6,1.9,9.,.5),(2.5,2.3,9.5,-.4),(-1.9,2.6,12.,.2),(4.6,1.4,8.4,.7)))]
-    c.M('hanli',0,4.62,y=.22,sit=True,contact=0,eyes='open',mouth='flat',look=(4,-4),tilt=.06,armR=-1.15,eR=-.35,armL=.55,handR=dao,size=1.08,blink=0)
+    c.M('hanli',0,4.62,y=.22,sit=True,contact=0,eyes='open',mouth='flat',look=(4,-4),tilt=.06,armR=-1.95,eR=-.35,armL=.55,handR=dao,size=1.08,blink=0)
 # ================= 6 仙界 =================
 OLD=(('lt1','#7a8fb8','#a8bcdc','guan'),('lt2','#b8903a','#dcb868','fang'),('lt3','#6f9a72','#9cc49a','guang'),('lt4','#a8607a','#d490a8','guan'),('lt5','#7a6aa8','#a898d0','douli'),('lt6','#b8624a','#dc9478','fang'))
 for i,(n,c1,c2,h) in enumerate(OLD):
