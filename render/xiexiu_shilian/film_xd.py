@@ -148,6 +148,11 @@ def yizi(b,x,z,Y): # 太师椅，底下装办公椅的五个轮子。椅背朝�
     b.put(M('ybd',lambda:tube([(-.44,-.05,0),(-.38,.02,0),(-.18,.02,0),(0,.09,0),(.18,.02,0),(.38,.02,0),(.44,-.05,0)],[.030]*7,(1,1,1),12,50),42),(x,Y+.94,z-.27),tint=H(R)); box(b,x-.13,x+.13,Y+.42,Y+.98,z-.285,z-.262,42,'#94402c',.008); b.put(M('yyh',lambda:cylm(.075,.075,.012,30),53),(x,Y+.80,z-.287),0,1.,(-math.pi/2,0),H('#e0b040'))
     cyl(b,x,z,.045,Y+.12,Y+.37,53,'#9aa4aa'); cyl(b,x,z,.075,Y+.09,Y+.17,50,'#2a2e34')
     for i in range(5): a=i*1.2566+.3; c_,s_=math.cos(a),math.sin(a); b.put(M('yjj',lambda:tube([(0,.13,0),(.20,.12,0),(.38,.085,0)],[.032,.028,.022],(1,1,1),10,12),50),(x,Y,z),-a,tint=H('#2a2e34')); b.put(M('ylz',lambda:sph(14,18,sc=(1,1,.7)),50),(x+.38*c_,Y+.045,z+.38*s_),a,.045,tint=H('#1c1f24'))
+import soft as _so
+_lg=_so.legs
+def _legs(P,O,ink,R,o): # 从背后看坐着的人，腿在椅子前面，看不见
+    if not o.get('noleg'): _lg(P,O,ink,R,o)
+_so.legs=_legs
 def kjk():
     b=B(); ground(b,17,3.6,42); [rail(b,s*12.4,5,40) for s in (-1,1)]; far(b); n=0
     box(b,-14,14,.0,1.5,-6,3.2,41,'#e2d8c0',.02); [box(b,-14,14,0,1.5-.3*(i+1),3.2+.40*i,3.6+.40*i,41,'#e2d8c0',.02) for i in range(4)]
@@ -191,7 +196,7 @@ def _(c):
         L_.append((z,x,y,i))
     for z,x,y,i in sorted(L_,reverse=True): H1(c,ALL[(i*7)%len(ALL)],('tan','kan','tan','wen')[i%4],x,y,z,.98,flip=x>0,op=.97,rot=.12*r.uniform(-1,1),h=300,warm=1.)
     H1(c,'mo','kan',-.35,2.85,3.1,.95,op=.97,rot=-.12,h=520,warm=1.); H1(c,'yatou','kan',1.45,2.80,3.1,1.05,flip=True,op=.97,rot=.12,h=520,warm=1.) # 从屏幕后面探头看他
-    c.M('ni',NX,NZ+.02,y=1.5,snap=1,contact=0,chair=True,rear=True,armR=-1.45,eR=-.25,armL=.35,eL=-.5); 
+    c.M('ni',NX,NZ+.02,y=1.5+.27,snap=1,contact=0,chair=True,noleg=1,rear=True,armR=-1.45,eR=-.15,armL=.20,eL=0); 
 from film_kc import ZA,ZB,KCAL,KCBL
 @tk(3,0,3,1,'KCA',KCAL,[(3,0,R_(-1.2,5.6,-5.2,.2,2.2,12,1080),9)])
 def _(c): # 考场全景，朝正殿
@@ -199,12 +204,14 @@ def _(c): # 考场全景，朝正殿
         for i,x in enumerate(XS):
             if (i*5+j*3)%7==2: continue
             w=ALL[(i*4+j*5+i*j)%len(ALL)]; c.M(w,x,z-.62,y=.10,sit=True,rear=True,contact=0,armR=-.5,armL=.5,size=SIZE.get(w,1.),blink=0)
-@tk(4,0,4,1,'KCB',KCBL,[(4,0,R_(.0,3.30,-.35,0,1.55,12,1120),9)])
-def _(c): kcbren(c)
-def kcbren(c):
+@tk(4,0,4,1,'KJK',KKL,[(4,0,R_(.42,4.02,.62,.42,1.30,8,1010),9)])
+def _(c): kcbren(c,ZK,1)
+def kcbren(c,ZB=ZK,shut=0):
     sp={(1,0):'mo',(4,0):'hanli',(2,1):'yu'}
     for j,z in enumerate(ZB[:8]):
         for i,x in enumerate(XS):
             if (i*5+j*3)%7==2 and (i,j) not in sp: continue
-            w=sp.get((i,j)) or ALL[(i*4+j*5+i*j)%len(ALL)]; c.M(w,x,z+.62,y=.10,sit=True,contact=0,eyes='closed' if w=='mo' else ('open','open','half')[(i+j)%3],mouth='talk' if w=='yu' else 'none' if w in('laotou','man') else 'flat',look=(0,-1),armR=-.5,armL=.5,size=SIZE.get(w,1.),blink=0)
+            w=sp.get((i,j)) or ALL[(i*4+j*5+i*j)%len(ALL)]; c.M(w,x,z+.62,y=.10,sit=True,contact=0,eyes='closed' if w=='mo' or shut else ('open','open','half')[(i+j)%3],mouth='talk' if w=='yu' else 'none' if w in('laotou','man') else 'flat',look=(0,-1),armR=-.5,armL=.5,size=SIZE.get(w,1.),blink=0)
+@tk(5,0,5,1,'KCB',KCBL,[(5,0,R_(.0,4.3,1.2,0,.2,12,1000),30)])
+def _(c): kcbren(c,ZB,1) # 监控画面的底片：全场闭眼
 if __name__=='__main__': run(sys.modules[__name__])
