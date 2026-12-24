@@ -3,6 +3,7 @@
 import sys
 from leng import *
 from leng import _svgn,_svg,_tface
+from yunjing import fei,Lu
 import chuanyue
 from chuanyue import *
 from chuanyue import _raw,_c
@@ -69,7 +70,7 @@ def jie(c,**k): c.M('dajie',-1.1,8.45,y=.18,**dict(dict(eyes='closed',mouth='fla
 @J('ting','DTY',DTYL,R_(1.9,1.75,-.6,-.9,1.45,7.2,1060),R_(2.0,1.62,.4,-.95,1.40,7.2,1110))
 def _(c):
     s=.5+.5*math.sin(min(1,max(0,(c.t-.95)/.3))*math.pi); jie(c,armR=-1.5+.9*E_((c.t-.95)/.12)-.9*E_((c.t-1.4)/.3)); c.M('ni',NX,NZ,flip=c.t<.9,eyes='open',mouth='smile',look=(-2,-1),armR=-1.3,eR=-.5,handR=slip(1)); c.M('cy4',2.9,6.7,flip=True,eyes='half',mouth='flat')
-    a=min(1,(3.75-c.t)*5)*min(1,c.t*6+.2); TX(c,960,150,92,'假如你穿越凡人修仙传','#ffe9a0','#7a2d12',.18,a); TX(c,960,236,50,'第 1 集　韩立也在排队','#ffffff','#7a2d12',.2,a); jolt(c,at('ting',1.07),9)
+    r=c.T; a=min(1,max(0,1.62-r)*6)*min(1,r*6+.2); TX(c,960,150,92,'假如你穿越凡人修仙传','#ffe9a0','#7a2d12',.18,a); TX(c,960,236,50,'第 1 集　韩立也在排队','#ffffff','#7a2d12',.2,a); jolt(c,at('ting',1.07),9)
 @J('jie1','DTY',DTYL,R_(.25,1.55,4.3,-1.02,1.50,8.45,1500),R_(.05,1.55,4.8,-1.05,1.50,8.45,1560))
 def _(c): jie(c,mouth=tk_(c,.1,1.9),armR=-.9,eR=-1.2,tilt=.12)
 @J('gou','KONG',KGL,R_(0,1.5,.2,0,1.5,6.4,1300))
@@ -109,9 +110,12 @@ KC=R_(-.95,1.30,2.7,.42,1.36,6.9,1330)
 def hk(c,x=1.02,z=6.75,**o): c.M('hanli',x,z,**dict(dict(flip=True,eyes='open',mouth='flat',look=(3,0),armR=-.9,eR=-.7,handR=slip(1)),**o))
 def nk(c,x=-.42,z=6.15,**o): c.M('ni',x,z,**dict(dict(eyes='open',mouth='flat',look=(5,0)),**o))
 @J('shi','YT',YTL,KC,foc=5)
-def _(c): yw(c); dui(c,1.9,15,k0=0); hk(c,rear=c.t<.35 or None,flip=c.t>.35) if c.t>.35 else c.M('hanli',1.02,6.75,rear=True,faceExtra=NF,armR=-.9); nk(c,eyes='wide',mouth=tk_(c,.4,1.6,e='o'),armR=-1.6,eR=-.2,armL=.7,eL=.4,brow=.7,lean=-.06)
+def _(c): yw(c); dui(c,1.9,15,k0=0); u=c.t; c.M('hanli',1.02,6.75,rear=True,faceExtra=NF,armR=-.9); nk(c,eyes='half' if u<.95 else 'wide',mouth='flat' if u<.95 else 'o',brow=-.4 if u<.95 else .8,look=(5,0),armR=-.3,lean=.05 if u<.95 else -.04)
 @J('fei','YT',YTL,R_(-.35,1.36,3.75,.92,1.18,6.75,1420),R_(-.28,1.36,3.95,.93,1.18,6.75,1450),4)
-def _(c): yw(c); dui(c,1.9,15); u=c.t; hk(c,look=(3,0) if u<.35 else (-6,0) if u<.62 else (5,0) if u<2.2 else (-6,-1),mouth=tk_(c,.75,1.9))
+def _(c):
+    r=c.T-T0['fei'] # 他说「我叫厉飞雨」：你一脸精细，他三笔画完
+    if 1.62<r<2.98: huafeng.lian(c,'ni','hanli',T0['fei']+1.62); return
+    yw(c); dui(c,1.9,15); u=c.t; hk(c,look=(3,0) if u<.35 else (-6,0) if u<.62 else (5,0) if u<2.2 else (-6,-1),mouth=tk_(c,.75,1.9))
 @J('ka','YT',YTL,KC,foc=5)
 def _(c): # 卡片盖上去之前定住的那一帧
     yw(c); dui(c,1.9,15); hk(c,look=(-6,-1)); nk(c,eyes='half',mouth='frown',armR=-.3)
@@ -124,7 +128,8 @@ def _(c): # 大胡子要位置，他让
 @J('he','YTB',YTBL,WC,foc=5)
 def _(c): # 仙鹤要，让；板凳占着，也让
     yw(c); dui(c,3.1,13); u=c.t; c.M('huhan',1.15,8.75,y=_z(.35)[1],size=1.38,flip=True,eyes='half',mouth='none',brow=-1,armL=.6,eL=.9); k=E_((u-.55)/.4); k2=E_((u-2.1)/.4); x,z=.60-.22*k-.25*k2,6.10-.45*k-.45*k2
-    hk(c,x,z,look=(-4,-3) if u<1.5 else (-4,3),mouth='talk' if .75<u<1.2 or 2.25<u<2.7 else 'flat',armR=-1.6 if u%1.5>.6 else -.9); nk(c,-.82-.25*k-.2*k2,5.60-.35*k-.4*k2,**(biao('ni','hou',.6+.4*math.sin(u*20)) if u>2.95 else dict(eyes='wide' if u>.5 else 'half',mouth='o')),look=(5,0),armR=-1.6 if u>2.95 else -.3,eR=-.1,armL=1.2 if u>2.95 else .2)
+    hk(c,x,z,look=(-4,-3) if u<1.5 else (-4,3),mouth='talk' if .75<u<1.2 or 2.25<u<2.7 else 'flat',armR=-1.6 if u%1.5>.6 else -.9); u<2.95 and nk(c,-.82-.25*k-.2*k2,5.60-.35*k-.4*k2,**dict(eyes='wide' if u>.5 else 'half',mouth='o'),look=(5,0),armR=-1.6 if u>2.95 else -.3,eR=-.1,armL=1.2 if u>2.95 else .2)
+    if u>2.95: tucao(c,'ni',at('he',2.95),x=400,y=600,r=285,kind='hou',left=False,rig=dict(sR=-1.9,eR=-.1,sL=1.3,eL=1.2),say=lambda q:.55+.45*abs(math.sin(q*13)))
     xianhe(c,2.80+(1-E_(u/.35))*2.6,6.25,2.15,rot=.05*math.sin(u*2.)+(1-E_(u/.35))*.16)
 # ================= 四、日月 =================
 CAM=R_(0,6.2,-3.,0,7.6,16,1180); Z=90
@@ -142,6 +147,8 @@ def _(c): # 下山，把睡着的月亮拽起来，自己躺下
     if u<1.3: zzz(c,13.4,19,14.6,s=1.5)
 @J('nian','PK',TJN,CAM,foc=14)
 def _(c): u=c.t; y=11.6; guang(c,0,20,y,26,'#fff2c0',.5); ren(c,'yue',0,20,y,4.2,'kun',1.,cap=True,rot=-.12+.06*math.sin(u*2)); yun(c,0,19.6,-2.6,25,3,tone=('#e6ecfa','#7f8fb4')); shou(c,'yue',-5.,19.2,7.3,1.05); shou(c,'yue',5.,19.2,7.3,1.05); pai_(c,'yb',7.4,19.4,4.4,5.4,'夜班',bg='#3a4a8a',rot=-.08)
+def shengguang(c,a,x,z,y=2.02): # 好人，背后有光，头上有圈
+    beams(c,.42*a); X,Y=kit.proj(c.cam,x,y,z); k=c.cam[5]/3.; q=_svgn(420,160,'<ellipse cx="210" cy="80" rx="150" ry="40" fill="none" stroke="#fff6c8" stroke-width="34" opacity=".45"/><ellipse cx="210" cy="80" rx="150" ry="40" fill="none" stroke="#ffd95a" stroke-width="16"/><ellipse cx="210" cy="78" rx="150" ry="40" fill="none" stroke="#fffbe0" stroke-width="5"/>'); c.post(lambda V:ov(V,q,X-210,Y-80+5*math.sin(c.T*4),a)); shine(c,X,Y+190,260,260,0.,n=8)
 # ================= 五、三年后，手机 =================
 KC3=R_(-.95,1.30,2.7,.42,1.36,6.9,1330); WN=dict(faceExtra=wo_())
 def d3(c): wu(c,[(-9,1.2,24,15,.42),(9,4.,30,14,.4)]); dui(c,1.9,15,eyes='half')
@@ -149,9 +156,9 @@ def d3(c): wu(c,[(-9,1.2,24,15,.42),(9,4.,30,14,.4)]); dui(c,1.9,15,eyes='half')
 def _(c):
     u=c.t; d3(c); c.M('dama',4.45,6.4,flip=True,eyes='happy',mouth='grin',armR=-1.9+.2*math.sin(u*7),eR=-.6); hk(c,eyes='half'); nk(c,eyes='half',mouth='flat',tilt=.08,**WN); TX(c,1480,300,150,'三年后','#ffffff','#7a2d12',.2,min(1,u*5)*min(1,max(0,1.5-u)*5))
 @J('hou','YT3',YT3L,R_(-.80,1.42,3.3,.20,1.38,6.6,1330),R_(-.72,1.42,3.6,.18,1.38,6.6,1390),5)
-def _(c): d3(c); hk(c,look=(2,6),**SHJ,handR=None); nk(c,**dict(biao('ni','hou',.7+.3*math.sin(c.t*21)),faceExtra=jia(biao('ni','hou',.7+.3*math.sin(c.t*21))['faceExtra'],wo_())),armR=-1.65+.05*math.sin(c.t*25),eR=-.1,armL=1.4,eL=.6,lean=-.10,tilt=.02*math.sin(c.t*31)); jolt(c,T0['hou'],18)
+def _(c): d3(c); hk(c,look=(2,6),**SHJ,handR=None); nk(c,eyes='half',mouth='flat',look=(5,2) if c.t>.2 else (-3,0),tilt=.05,**WN) if c.t<1.38 else nk(c,**dict(biao('ni','hou',.7+.3*math.sin(c.t*21)),faceExtra=jia(biao('ni','hou',.7+.3*math.sin(c.t*21))['faceExtra'],wo_())),armR=-1.65+.05*math.sin(c.t*25),eR=-.1,armL=1.4,eL=.6,lean=-.10,tilt=.02*math.sin(c.t*31)); jolt(c,T0['hou']+1.45,16)
 @J('jian','YT3',YT3L,R_(-.35,1.36,3.75,.92,1.18,6.75,1420),R_(-.28,1.36,3.95,.93,1.18,6.75,1450),4)
-def _(c): d3(c); hk(c,look=(2,6) if c.t<1.2 else (3,1),mouth=tk_(c,.25,1.2),**SHJ,handR=None)
+def _(c): d3(c); u=c.t; hk(c,look=(2,6) if u<1.28 else (-2,-3),eyes='open' if u<1.28 else 'half',brow=0 if u<1.28 else -.35,mouth=tk_(c,.25,1.2),**SHJ,handR=None); u>1.36 and (beams(c,.42*min(1,(u-1.36)*5)),shine(c,960,640,330,200,1.4,n=9),dutch(c,6*min(1,(u-1.36)*6),1.12))
 @J('bai','YT3',YT3L,KC3)
 def _(c): d3(c); PING(c,'bai',c.t)
 @J('tan','YT3',YT3L,KC3)
@@ -172,21 +179,26 @@ def _(c): # 你在崩溃；他和全队都还要看
     u=c.t; h=u>2.15; d3(c) if not h else (wu(c,[(-9,1.2,24,15,.42)]),dui(c,1.9,15,eyes='happy',mouth='grin',armR=-2.7+.2*math.sin(u*13),eR=-.1)); hk(c,look=(2,6),mouth=tk_(c,2.2,2.8),**SHJ,handR=None)
     b=biao('ni','ku' if not h else 'wu',.7+.3*math.sin(u*19)); nk(c,**dict(b,faceExtra=jia(b['faceExtra'],wo_())),armR=-2.3 if not h else -.1,eR=-.7,armL=2.3 if not h else .1,eL=.7)
 from dianliang import mei,chong
+import huafeng
 @J('mei','YT3',YT3L,KC3)
 def _(c): d3(c); mei(c,c.t)
 @J('jiao','YT3',YT3L,R_(-1.5,1.45,2.6,.55,1.32,6.8,1280),R_(-1.35,1.45,2.9,.45,1.32,6.7,1320),5)
 def _(c): # 终于轮到他，他说您先
-    u=c.t; d3(c); k=E_((u-1.75)/.6); hk(c,1.02+.75*k,6.75+.15*k,flip=u>1.1 or u<.2,eyes='wide' if .4<u<1.7 else 'open',look=(0,-3) if .4<u<1.2 else (4,0),mouth='o' if .4<u<1.2 else tk_(c,1.95,2.4),armR=-1.7 if u>1.8 else -.3,eR=-.2); s=u>3.0; nk(c,-.42+.35*E_((u-3.)/.5),6.15+.1*E_((u-3)/.5),eyes='wide' if 1.9<u<3. else 'happy' if s else 'half',mouth='o' if 1.9<u<3. else tk_(c,3.1,4.0,e='smile'),armR=-1.5 if s else -.2,eR=-.6 if s else 0,**WN)
+    u=c.t; k=E_((u-1.75)/.6); rr=c.T-T0['jiao']; k2=E_((rr-2.95)/.35) # 他让，后面整条队伍跟着一起让
+    if rr<2.95: d3(c)
+    else: wu(c,[(-9,1.2,24,15,.42),(9,4.,30,14,.4)]); dui(c,1.9,15,eyes='open',mouth='talk' if rr<3.6 else 'flat',flip=True,handR=None,armR=-1.6*k2,eR=-.2,armL=.2)
+    hk(c,1.02+.75*k,6.75+.15*k,flip=u>1.1 or u<.2,eyes='wide' if .4<u<1.7 else 'open',look=(0,-3) if .4<u<1.2 else (4,0),mouth='o' if .4<u<1.2 else tk_(c,1.95,2.4),armR=-1.7 if u>1.8 else -.3,eR=-.2); s=u>3.0; nk(c,-.42+.35*E_((u-3.)/.5),6.15+.1*E_((u-3)/.5),eyes='wide' if 1.9<u<3. else 'happy' if s else 'half',mouth='o' if 1.9<u<3. else tk_(c,3.1,4.0,e='smile'),armR=-1.5 if s else -.2,eR=-.6 if s else 0,**WN)
+    r=c.T-T0['jiao']; r>4.0 and shengguang(c,min(1,(r-4.0)*4),1.77,6.9)
     if u<1.6: a=E_(u/.2)*min(1,(1.6-u)*6); TX(c,960,210,130,'叮咚　3701 号','#ffe07a','#a04a10',.2,a)
 @J('yuanli','YT3',YT3L,R_(0,1.5,.2,0,1.5,6.4,1300))
 def _(c): kepu(c,'捡机缘原理',[(old2new('yuanli',.35),'机缘 = 天意 × 腿速'),(old2new('yuanli',1.25),'腿速 = 你 ÷ 3701 人'),(old2new('yuanli',2.15),'瓶子 = 1 个')],(old2new('yuanli',3.5),'∴ 早点睡'),T0['yuanli'],'机缘')
 # ================= 六、机缘 =================
 @J('tai','JY',JYL,R_(.2,.62,-.6,0,1.75,7.4,1000),R_(-.55,.90,2.2,.10,1.62,7.4,1250),6)
 def _(c):
-    u=c.t; wu(c,[(-6,.2,13,9,.5),(6,.4,14,9,.5)]); q=min(1,u/2.4); z=2.6+3.05*q; r=u<2.45; c.M('ni',.92,z,y=.20*E_((z-5.05)/.28),**(dict(rear=True,faceExtra=wo_(),armR=-.3,armL=.3) if r else dict(flip=True,eyes='wide' if u<3.4 else 'happy',mouth=tk_(c,2.7,4.4,e='grin'),look=(-4,-4),armR=-1.9-.1*math.sin(u*9),eR=-.5,armL=1.6,eL=.8,faceExtra=wo_()))); beams(c,.35+.45*E_((u-1.)/1.5))
+    u=c.t; wu(c,[(-6,.2,13,9,.5),(6,.4,14,9,.5)]); q=min(1,u/2.4); z=2.6+3.05*q; r=u<2.45; c.M('ni',.92,z,y=.20*E_((z-5.05)/.28),**(dict(rear=True,faceExtra=wo_(),armR=-.3,armL=.3) if r else dict(flip=True,eyes='wide' if u<3.4 else 'happy',mouth=tk_(c,2.7,4.4,e='grin'),look=(-4,-4),armR=-1.9-.1*math.sin(u*9),eR=-.5,armL=1.6,eL=.8,faceExtra=wo_()))); beams(c,.22+.26*E_((u-1.)/1.5))
 @J('biao','JYC',JYCL,R_(.30,1.80,5.35,0,1.665,7.4,2600),R_(.12,1.74,5.65,0,1.655,7.4,3000),2)
 def _(c): # 先是一道金光，转过来是标签
-    u=c.t; a=max(0,1-max(0,u-.55)/.5); beams(c,.6*a+.01); a>0 and c.post(lambda V:V.out.__setitem__(slice(None),np.clip(V.out.astype(np.float32)*(1+.35*a)+np.array((70,120,150))*a*.8,0,255).astype(np.uint8)))
+    u=c.t; a=max(0,1-max(0,u-.55)/.5); beams(c,.55); 0 and c.post(lambda V:V.out.__setitem__(slice(None),np.clip(V.out.astype(np.float32)*(1+.35*a)+np.array((70,120,150))*a*.8,0,255).astype(np.uint8)))
 @J('ban','JY',JYL,R_(1.35,1.65,3.4,.82,1.62,5.7,1500),foc=3)
 def _(c): c.M('ni',.82,5.7,y=.20,eyes='half' if c.t>.5 else 'happy',mouth='flat' if c.t>.5 else 'grin',look=(-5,0),armR=-1.2 if c.t<.6 else -.1,armL=1.2 if c.t<.6 else .1,**WN); (gloom(c,E_((c.t-.8)/.9),700,1220) if c.t>.8 else None)
 @J('tishen','JY',JYL,R_(.55,1.60,2.6,.95,1.52,5.8,1330),R_(.60,1.60,2.8,.95,1.52,5.8,1360),4)
@@ -197,14 +209,19 @@ def _(c): # 揉了
     k=dict(eyes='closed',mouth='talk' if u<1. else 'flat',armR=-2.55+.12*sh,eR=-1.75,armL=2.55+.12*sh,eL=1.75) if ru else dict(eyes='closed',mouth='flat',armR=-.3,armL=.3) if u<1.95 and u>=1.75 else dict(eyes='strain',mouth='teeth',brow=1,armR=-2.2+.2*sh,eR=-.5,armL=2.2-.2*sh,eL=.5,red=.5) if u>=1.95 else dict(eyes='half',mouth='flat')
     c.M('ni',.50,5.7,y=.20,**k,faceExtra=wo_()); u>1.95 and (fount(c,786,608,1.05,u),jolt(c,at('rou',1.95),16))
 @J('dian','JY',JYL,R_(.45,1.62,3.3,.55,1.56,5.7,1500),foc=3)
-def _(c): c.M('hanli',1.62,6.3,y=.20,flip=True,eyes='blank',mouth='flat',look=(3,0)); c.M('ni',.50,5.7,y=.20,snap=1,eyes='strain',mouth='teeth',brow=1,armR=-2.2,eR=-.5,armL=2.2,eL=.5,faceExtra=wo_()); fount(c,912,606,1.25,2.2); bw(c); seal(c,at('dian',.35),'早说过',1420,300)
+def _(c): c.M('hanli',1.62,6.3,y=.20,flip=True,eyes='blank',mouth='flat',look=(3,0)); c.M('ni',.50,5.7,y=.20,snap=1,eyes='strain',mouth='teeth',brow=1,armR=-2.2,eR=-.5,armL=2.2,eL=.5,faceExtra=wo_()); fount(c,960,540,1.25,2.2); c.T-T0['dian']>1.18 and bw(c); seal(c,at('dian',.35),'早说过',1420,300)
 # ================= 七、回大厅 =================
 RED=dict(eyes='closed',mouth='flat',red=.0)
 def zhong(P,O,ink,G,E): [ (O(x,4,13,10,'#e2604a',op=.75),O(x,4,9,6.4,'#f08a70',op=.8),P(f'M{x-7} 5q7 3.4 14 0',None,'#5a1a14',2.6)) for x in (-15,17)] # 眼睛揉肿了
 @J('huan','DTY',DTYL,R_(2.0,1.62,.4,-.95,1.40,7.2,1110),R_(1.6,1.58,1.7,-.98,1.42,7.4,1250))
 def _(c): u=c.t; jie(c,mouth=tk_(c,2.2,3.6),armR=-.8-.9*(2.4<u<3.6)); c.M('ni',NX,NZ,flip=True,eyes='none',mouth=tk_(c,.35,1.4,e='frown'),armR=-1.4 if u<2 or u>3.4 else -.2,eR=-.5,handR=slip(1) if u>3.4 else None,faceExtra=jia(zhong,wo_()),tilt=.06); c.M('dama',2.25,6.2,flip=True,eyes='happy',mouth='grin',armR=-1.9+.2*math.sin(u*7),eR=-.6); c.post(lambda V:ov(V,_svg('wubai',1920,1080,'<g transform="translate(1180 400) rotate(-4)"><path d="M150 180V470" stroke="#7a4a28" stroke-width="20"/><rect width="300" height="200" rx="12" fill="#8a5a34"/><rect x="10" y="8" width="280" height="180" rx="8" fill="#e4bd82"/>'+T2(150,84,64,'板凳','#2a1a10',fam=SFC)+T2(150,168,74,'五百文','#c5281c',fam=SFC)+'</g>'),0,0))
+def shenmi(c,a): # 屏幕先是一片神光，退掉才看见在打牌
+    if a<=.01: return
+    def f(V):
+        q=_svg('shenmi',1920,1080,'<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="1330" cy="500" r="900"><stop offset="0" stop-color="#fff"/><stop offset=".26" stop-color="#fff" stop-opacity=".98"/><stop offset=".45" stop-color="#e6fff4" stop-opacity=".62"/><stop offset="1" stop-color="#bff5dc" stop-opacity="0"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#g)"/>'+''.join(f'<path d="M1330 500L{1330+1700*math.cos(b):.0f} {500+1700*math.sin(b):.0f}L{1330+1700*math.cos(b+.08):.0f} {500+1700*math.sin(b+.08):.0f}Z" fill="#fff" opacity=".22"/>' for b in np.linspace(0,6.28,19)[:-1])); V.out[:]=cv2.convertScaleAbs(V.out,alpha=1-.45*a); ov(V,q,0,0,a)
+    c.post(f)
 @J('gui','GT',GTL,R_(-.86,1.78,9.36,-1.27,1.17,7.43,1010),R_(-1.05,1.72,9.15,-1.42,1.27,7.5,1080),2)
-def _(c): u=c.t; c.M('cy3',-1.75,5.6,eyes='half',mouth='flat',look=(0,2)); c.M('cy1',-.95,5.9,eyes='open',mouth='o'); c.M('ni',-.30,5.3,eyes='none',mouth='flat',faceExtra=jia(zhong,wo_())); c.M('dajie',-.42,8.62,y=-.34,rear=True,faceExtra=NF,armR=-1.0,eR=-.9,armL=.8,eL=.9,tilt=.05*math.sin(u*9)*(.6<u<3.))
+def _(c): u=c.t; c.M('cy3',-1.75,5.6,eyes='half',mouth='flat',look=(0,2)); c.M('cy1',-.95,5.9,eyes='open',mouth='o'); c.M('ni',-.30,5.3,eyes='none',mouth='flat',faceExtra=jia(zhong,wo_())); shenmi(c,1-E_((c.T-T0['gui']-.95)/.30)); c.M('dajie',-.42,8.62,y=-.34,rear=True,faceExtra=NF,armR=-1.0,eR=-.9,armL=.8,eL=.9,tilt=.05*math.sin(u*9)*(.6<u<3.))
 @J('zai','DTK',DTKL,HC)
 def _(c):
     u=c.t; f=max(0,u-1.75); y=-7.5*f*f; jie(c,armR=-1.5+1.1*E_((u-.55)/.1),mouth=tk_(c,.2,.9)); y>-2.4 and c.M('ni',NX,NZ,y=y,eyes='none',mouth=tk_(c,1.4,1.75,e='o' if u>1.75 else 'flat'),faceExtra=jia(zhong,wo_()),armR=-.3 if u<1.75 else -2.9,armL=.3 if u<1.75 else 2.9,snap=0 if u<1.75 else 1,contact=0,look=(0,5)); jolt(c,at('zai',.60),14)
@@ -218,8 +235,15 @@ def _(c): # 掏出那瓶风油精
     u=c.t; d3(c); k=E_((u-.12)/.22); hk(c,eyes='open',look=(4,-3) if u>.3 else (2,6),mouth='flat' if u<.9 else 'smile',armR=-.3-1.1*k,eR=-.9*k,armL=.75,eL=-1.05,handR=None,over=sh1); oil(c,PX0,PY0+260*(1-k),.32) if k>.02 else None
 @J('chong','YT3',YT3L,KC3)
 def _(c): d3(c); chong(c,c.t)
-@J('xiao','YT3',YT3L,R_(-.10,1.36,4.25,.93,1.20,6.75,1480),R_(.05,1.36,4.55,.93,1.22,6.75,1500),4)
-def _(c): u=c.t; d3(c); hk(c,look=(2,6),eyes='happy',mouth='grin',**SHJ,handR=None); c.post(lambda V:V.out.__setitem__(slice(None),cv2.convertScaleAbs(V.out,alpha=1-E_((u-1.35)/.45)))) if u>1.35 else None
+@J('xiao','YT3',YT3L,R_(-.10,1.36,4.25,.93,1.20,6.75,1480),foc=5)
+def _(c): # 拉远，整条队伍人手一部
+    u=c.t; wu(c,[(-9,1.2,24,15,.42),(9,4.,30,14,.4)]); dui(c,1.9,20,**dict(SHJ,eyes='open',look=(2,6),mouth='flat',handR=None,flip=True)); hk(c,look=(2,6),eyes='happy',mouth='grin',**SHJ,handR=None)
+    for t,s,i in HAN: # 一个个喊
+        if t<u<t+.62: x,y,z=_z(1.9+i*1.32); X,Y=kit.proj(c.cam,x,y+1.95,z); 60<X<1860 and Y>70 and hanpao(c,s,X,Y,u-t)
+    if u>2.98: c.post(lambda V:V.out.__setitem__(slice(None),0))
+HAN=((1.20,'叫地主',1),(1.52,'不要',5),(1.80,'管上',7),(2.08,'要不起',9),(2.34,'炸弹',11),(2.62,'叫地主',12))
+def hanpao(c,s,X,Y,v): # 头顶冒出来的喊牌
+    w=70*len(s)+70; q=_svg('hp'+s,w,130,f'<path d="M34 8H{w-34}Q{w-6} 8 {w-6} 36V68Q{w-6} 94 {w-34} 94H{w/2+22}L{w/2} 124L{w/2-16} 94H34Q6 94 6 68V36Q6 8 34 8Z" fill="#fffaf0" stroke="#7a2d12" stroke-width="7"/>'+T2(w/2,74,62,s,'#c8372a',fam=SFC)); z=1+.4*math.exp(-v*14)*math.cos(v*22); im=cv2.resize(cv2.warpAffine(q,np.float32([[z,0,w/2-z*w/2],[0,z,124-z*124]]),(w,130)),None,fx=1.4,fy=1.4); c.post(lambda V:ov(V,im,X-w*.7,Y-174,min(1,(.62-v)*9)))
 PX0,PY0=664,640
 class _Sh: # 借用别的镜头的演法，时间错开一点
     wz=1 # 眼睛还肿着，鸟窝也还在
@@ -228,6 +252,10 @@ class _Sh: # 借用别的镜头的演法，时间错开一点
 # ================= 出场卡、扇子 =================
 KP=dict(who='hanli',name='韩立',zi='凡',tou='能跑就跑　绝不逞强',xiao='七玄门弟子，爱好排队，擅长跑路',zhi=[('排队','第 3701 号'),('跑路','9999'),('寿命','未完待续')],zhu=[('木','#2f9a4a',0),('火','#d8402a',0),('土','#c8902a',0),('缺','#999',1),('水','#2f7fc8',0)])
 g=T0['ka']; TT=dict(gun=g+.02,men=g+.55,zhuan=g+.88,ban=g+1.2,jian=(g+1.42,g+3.85,g+4.65,g+5.35),tui=g+DUR['ka']-.46); KA=ka.Ka(KP,TT,int(os.environ.get('KSPP','16')))
+from jingp import CAM
+for q in SH:
+    n=L[q['b']][0]
+    if n in CAM: lu,mo=CAM[n]; q.update(lu=lu if callable(lu) else Lu(lu),mo=mo)
 if __name__=='__main__':
     t=T0; riyue.install([(t['ri1'],.45,'kai'),(t['ri2'],.35,'kai'),(t['ri3'],.4,'he'),(t['nian'],.22,'he'),(t['sannian'],.45,'kai')],years=(at('nian',.42),(at('nian',2.46)-at('nian',.42))/6,at('ri2',.4),T0['nian']+.05,['第一年','第二年','第三年']))
     f0=lib6.frame; keep={}
