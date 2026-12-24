@@ -1,1 +1,1 @@
-{"name": "xd_yangtu", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_xd.py {a} {o}", "from": 0, "to": 3, "parts": 3, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_xd.json", "STORY": "s_xd.json", "AT": "1.5 4.5 7.5"}}
+{"name": "xd_yangtu2", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_xd.py {a} {o}", "from": 0, "to": 3, "parts": 3, "clean": false, "env": {"SPP": "48", "BGS": "1", "BEATS": "b_xd.json", "STORY": "s_xd.json", "AT": "1.5 4.5 7.5"}}
