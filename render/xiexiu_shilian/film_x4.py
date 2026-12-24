@@ -57,6 +57,8 @@ def _(c):
     ren(c,'popo',-4.0,-.3,eyes='closed',mouth='smile',armR=-1.0,eR=-1.5,armL=1.0,eL=1.5); ren(c,'laotou',-4.85,-.1,armR=-.7,eR=-.4,handR=ganzhe); ren(c,'niang2',-5.7,-.4,armL=2.4,eL=.1); ren(c,'wa',-6.3,-.9,armR=-2.4,handR=qi); ren(c,'heshang',-6.9,0,armR=-1.0,eR=-1.5,armL=1.0,eL=1.5,eyes='closed',mouth='smile')
     jing_(c,'hanq','niu',1.85,-.5,handR=gun('爹必过')); ren(c,'niang2',2.75,-.2,armR=-.9,eR=-1.0,armL=2.45,handL=kui); ren(c,'wa',3.35,-.8,armR=-2.5,handR=qi,armL=2.3); ren(c,'popo',4.1,-.45,armR=-2.3,eR=-.2,flip=True); ren(c,'die',4.95,-.25,armR=-2.4,armL=2.4,mouth='yell'); ren(c,'fen',5.7,-.7,armL=2.4); ren(c,'niang',6.45,-.2,armR=-2.4,eR=-.1,flip=True); ren(c,'laotou',7.15,-.4)
     for x,z,w,o in ((-1.62,-1.55,'niu',dict(armR=-2.5,handR=qi)),(1.62,-1.5,'wa',dict(armL=2.4)),(-6.6,-1.5,'fen',dict(armR=-2.4)),(6.7,-1.5,'niu',dict(armR=-2.5,handR=qi))): ren(c,w,x,z,**o)
+    W_=('niang','die','niang2','laotou','popo','hanq','diao','lv','wan2','heshang','jie','daozhang'); q=0
+    for x,z in [(-7.6+.8*i,8.6+.25*(i%2)) for i in range(5)]+[(5.9+.8*i,7.4+.3*(i%2)) for i in range(5)]+[(-8.6+.75*i,5.9) for i in range(3)]+[(7.4+.75*i,4.9) for i in range(4)]+[(-8.4+.8*i,1.3) for i in range(3)]+[(7.3+.8*i,1.5) for i in range(3)]: q+=1; ren(c,W_[(q*5)%12],x+r.uniform(-.1,.1),z,armR=-2.4 if q%3 else -.5,armL=2.4 if q%4==1 else .5,flip=x>0,handR=qi if q%5==0 else None) if q%5==0 else ren(c,W_[(q*5)%12],x+r.uniform(-.1,.1),z,armR=-2.4 if q%3 else -.5,armL=2.4 if q%4==1 else .5,flip=x>0)
     hengfu(c,'全村的希望　就看今天',-3.72,.38,-1.25,3.7,.56,'hf_a'); hengfu(c,'考不上　也回家吃饭',3.78,.38,-1.25,3.6,.56,'hf_b')
     mingzi(c,'你','#8ff6ff',.05,2.12,2.2,50)
 # ================= 显示器屏保：你一直没看监控 =================
@@ -141,10 +143,13 @@ def _(c):
     tizi(c,3.55,8.9,2.35); H1(c,'mo','wen',3.60,V0+1.86,8.75,1.0,flip=True,op=.97,h=620,warm=1.) if 0 else hun(c,'mo',3.58,V0+1.72,8.75,1.0,'bao',True,.97,dict(sR=-1.0,eR=-1.35,sL=1.0,eL=1.35,lean=.02),h=620,eyes='wide',mouth='teeth',warm=1.)
     niw(c,eyes='wide',mouth='o',look=(7,-1),lean=.10,armR=-.6,eR=-.9,handR=None,armL=1.15,eL=.5); zj(c)
 # ================= 6 梯子自己走了 =================
-@tk(6,0,7,0,'KSR',KSL,[(6,0,R_(2.2,2.65,1.9,3.3,2.55,9,1330),7)])
+@tk(6,0,7,0,'KSR',KSL,[(6,0,R_(2.0,2.65,1.9,2.55,2.55,9,1330),7)])
 def _(c):
     X=3.2; tizi(c,X,8.5,2.25,a=26.,rot=-.13,y=V0+.10)
-    c.F(lambda F,J:[F.rib([J(X-1.25-.34*k,V0+.35+.55*k+.0+q*.0,8.5)[0] if 0 else J(X-1.15-.30*k-q,V0+.5+.52*k,8.5)[0] for q in np.linspace(.75,0,10)],7,(255,255,255),.75,ta=.8,tb=.1) for k in range(3)]); [chen(c,X-1.3-.75*k,V0-.05,8.45,.95-.18*k,k) for k in range(3)]
+    def tt_(F,J): # 一步一步迈过来的印子
+        for k in range(3): x1=X-.80-.62*k; F.rib([J(x1-.56*u,V0+.05+.34*math.sin(math.pi*u),8.2)[0] for u in np.linspace(0,1,16)],8,(255,255,255),.85-.2*k,ta=.15,tb=.15)
+        for k in range(3): F.rib([J(X-1.0-.10*k-q,V0+1.0+.42*k,8.5)[0] for q in np.linspace(.8,0,10)],8,(255,255,255),.8,ta=.8,tb=.1)
+    c.F(tt_); [chen(c,X-.95-.62*k,V0-.05,8.3,.62-.12*k,k) for k in range(3)]
     c.M('xiang',5.35,9.3,y=1.5,snap=1,contact=0,eyes='half',mouth='none',look=(-5,1),lean=.10,armR=-.55,eR=-.2,handR=zhou_,armL=.15,blink=0)
     tucao(c,'ni',T(6)-1,x=350,y=640,r=262,kind='jing',tilt=4,left=False,calm=True,say=lambda q:.7)
 # ================= 7 中场休息：地底炸出来 =================
@@ -156,7 +161,7 @@ def kbz():
             n+=1
             if abs(x)<5 and abs(z-HZ)<3.4: continue
             desk(b,x,z,n,False)
-    decal(b,'keng','<rect width="800" height="600" fill="none"/><path d="M400 30L520 60L640 50L700 160L780 280L720 400L640 540L480 560L380 590L230 540L120 500L70 380L20 260L110 170L160 70L290 80Z" fill="#0a0812"/><path d="M400 30L430 0M700 160L790 110M720 400L800 450M230 540L190 600M20 260L0 250M160 70L110 20" stroke="#0a0812" stroke-width="16"/>',800,600,0,.022,HZ,7.6,5.4,57,1.,d=120,flat=True)
+    decal(b,'keng','<rect width="800" height="600" fill="none"/><ellipse cx="400" cy="300" rx="392" ry="292" fill="#0a0812"/>',800,600,0,.022,HZ,6.9,4.5,57,1.,d=120,flat=True)
     for i in range(34): # 翻起来的地砖，绕着坑一圈
         a=i/34*6.283+r.uniform(-.06,.06); R=1+r.uniform(-.04,.10); x,z=3.55*R*math.cos(a),HZ+2.35*R*math.sin(a); w=r.uniform(.5,1.0); b.put(M(('zk',i%6),lambda i=i:boxm(1.,.13,.72,.02),41),(x,.16+r.uniform(0,.16),z),-a+math.pi/2+r.uniform(-.3,.3),w,(r.uniform(.35,.95),r.uniform(-.2,.2)),np.array(H('#a9a294'))*r.uniform(.8,1.1))
     for i in range(46): # 飞在半空的石块
@@ -183,7 +188,7 @@ def _(c):
     ribbon(c,.30,1.92+1.17,HZ+.80,2.7,1.,.4,.20,1); ribbon(c,.30,1.92+1.15,HZ+.81,2.3,3.,.7,.20,1); pandeng(c,0,1.92,HZ); c.M('dayan',0,HZ+.72,y=1.32,size=1.24,snap=1,contact=0,nosh=1,eyes='none',mouth='grin',look=(0,3),armR=-2.45,eR=-.25,armL=1.02,eL=-.1,stR=1.32,stL=1.32,tilt=.12,blink=0)
     zhuan(c,'zipi',-2.75,.55,8.0,.15,1.05,ghost=False,h=560,op=1.,rot=-.08); quan(c,-2.75,.10,8.0,.6,0.)
     c.M('ni',3.0,7.3,y=.75,rot=-.22,size=1.12,snap=1,contact=0,nosh=1,eyes='wide',mouth='yell',open=1.,armR=-1.9,eR=-.1,armL=1.75,eL=.1,flip=True,blink=0)
-    dengzhu(c,.8); c.M('xiang',-2.45,3.0,y=1.5,rear=True,snap=1,contact=0,lean=.10,armR=-.55,eR=-.2,handR=zhou_,armL=.15,size=.95,blink=0); jolt(c,T(7)+.02,0)
+    dengzhu(c,.8); c.M('xiang',.15,7.05,eyes='half',mouth='none',look=(4,1),lean=.10,armR=-.55,eR=-.2,handR=zhou_,armL=.15,size=1.0,blink=0); jolt(c,T(7)+.02,0)
 # ================= 8 监控里全是魂 =================
 def jkt(): # 屏幕上的画：第 3 张截下来，发绿、扫描线、人脸框
     f='x4_jk.jpg'; q=cv2.imread(f) if os.path.exists(f) else np.full((1080,1920,3),90,np.uint8); W,H_=1620,610; q=q[230:230+int(1920*H_/W)] if 0 else cv2.resize(q[190:190+723],(W,H_),interpolation=cv2.INTER_AREA).astype(F32); g=q@np.array([.2,.6,.2],F32); q=q*.62+g[...,None]*np.array([.36,.44,.32],F32); q[::4]*=.80; q=np.dstack([q,np.full((H_,W),255,F32)]).clip(0,255)
@@ -195,7 +200,7 @@ YC2='<rect width="760" height="600" fill="#2c0d10"/><rect width="760" height="92
 def kjy():
     jkt(); b=kjk(); T_=1.5+.76; yaw=.38; b.put(M('jkpm',lambda:film_xd.imgm('x4_pm.png',2.12,.80,560),51),(.42,T_+.58,1.925),0,tint=(.032,)*3); decal(b,'yichang',YC2,760,600,2.08-.012*math.sin(yaw),T_+.50,1.72-.012*math.cos(yaw),.83,.655,51,.036,yaw,480); return b
 KJY=dict(setsyr.PKN); reg('KJY',kjy,'KJYL',KE2,KJY,real.DAYL,.66)
-@tk(8,0,9,0,'KJY',KJY,[(8,0,R_(.36,3.10,-1.05,.60,2.76,2,1660),3.6)])
+@tk(8,0,9,0,'KJY',KJY,[(8,0,R_(.62,3.10,-1.35,.90,2.76,2,1620),3.6)])
 def _(c):
     for j,z in enumerate(ZK[:8]):
         for i,x in enumerate(XS): w=ALL[(i*4+j*5+i*j)%len(ALL)]; c.M(w,x,z+.62,y=.10,sit=True,contact=0,eyes='closed',mouth='none' if w in('laotou','man') else 'flat',armR=-.35,armL=.35,size=SIZE.get(w,1.),blink=0)
@@ -211,7 +216,7 @@ def _(c):
         for i,x in enumerate(XS): w=ALL[(i*4+j*5+i*j)%len(ALL)]; c.M(w,x,z+.62,y=.10,sit=True,contact=0,eyes='wide',mouth='none' if w in('laotou','man') else 'o',armR=-1.6,armL=1.6,size=SIZE.get(w,1.),blink=0)
     c.post(xiangao)
     s='<g fill="none" stroke-linecap="round"><path d="M960 330L-40 1010M960 330L1960 1010M960 330L420 1090M960 330L1500 1090M0 330H1920" stroke="#5a9adf" stroke-width="2.5" opacity=".55"/><path d="M960 0V1080" stroke="#5a9adf" stroke-width="2" opacity=".35" stroke-dasharray="14 10"/><rect x="60" y="46" width="1800" height="988" stroke="#3a3a40" stroke-width="3"/><path d="M60 46l-26 -26M1860 46l26 -26M60 1034l-26 26M1860 1034l26 26" stroke="#3a3a40" stroke-width="3"/></g>'
-    s+='<g transform="rotate(-4 1500 160)">'+tx(1560,150,46,'背景待画','#d8402e',900,SS)+'<path d="M1430 172Q1560 190 1690 166" stroke="#d8402e" stroke-width="5" fill="none"/></g>'+tx(960,92,32,'第 11 场　铅笔稿','#5a5a60',700,SS)
+    s+='<g transform="rotate(-4 1500 160)">'+tx(1560,150,46,'背景待画','#d8402e',900,SS)+'<path d="M1430 172Q1560 190 1690 166" stroke="#d8402e" stroke-width="5" fill="none"/></g>'
     c.post(lambda V:ov(V,_svg('gaozi',1920,1080,s),0,0))
     put_(c,xian('mo',720,dict(sR=-1.0,eR=-1.35,sL=1.0,eL=1.35),eyes='wide',mouth='teeth'),720,330,1090)
     put_(c,xian('yu',1020,dict(sR=-2.5,eR=-.2,sL=.4,eL=-.3),eyes='open',mouth='talk',open=.6),1020,900,1330); put_(c,xian('ni',1000,dict(sR=-.95,eR=-.55,sL=1.9,eL=.6),eyes='wide',mouth='yell',open=1.),1000,1480,1310)
