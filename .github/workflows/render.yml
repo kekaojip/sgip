@@ -6,6 +6,7 @@ on:
     paths: ['render/job.json']
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: render
   cancel-in-progress: true
@@ -16,6 +17,8 @@ jobs:
     outputs:
       matrix: ${{ steps.p.outputs.matrix }}
       name: ${{ steps.p.outputs.name }}
+      old: ${{ steps.p.outputs.old }}
+      old2: ${{ steps.p.outputs.old2 }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -25,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         s: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
@@ -77,6 +80,22 @@ jobs:
         with:
           path: /tmp/film
           merge-multiple: true
+      - name: 上一批没收进来的成品，一起带上
+        if: needs.plan.outputs.old != ''
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/film/old
+          merge-multiple: true
+          run-id: ${{ needs.plan.outputs.old }}
+          github-token: ${{ github.token }}
+      - name: 再上一批
+        if: needs.plan.outputs.old2 != ''
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/film/old2
+          merge-multiple: true
+          run-id: ${{ needs.plan.outputs.old2 }}
+          github-token: ${{ github.token }}
       - name: 放到 render-out 分支
         run: |
           cp render/job.json /tmp/film/job.json; echo "${GITHUB_SHA}" > /tmp/film/sha.txt

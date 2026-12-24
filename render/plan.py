@@ -3,4 +3,4 @@ import json,os
 j=json.load(open('render/job.json')); a,b=j['from'],j['to']; n=max(1,min(18,j['parts'],b-a))
 c=j.get('cuts') or [a+(b-a)*k//n for k in range(n+1)]
 m=[dict(id=f'{k:02d}',a=x,b=y) for k,(x,y) in enumerate(j['segs'])] if j.get('segs') else [dict(id=f'{k:02d}',a=c[k],b=c[k+1]) for k in range(len(c)-1)]
-open(os.environ['GITHUB_OUTPUT'],'a').write('matrix='+json.dumps(m)+'\nname='+''.join(x for x in j['name'] if x.isalnum() or x in '-_')+'\n')
+open(os.environ['GITHUB_OUTPUT'],'a').write('matrix='+json.dumps(m)+'\nname='+''.join(x for x in j['name'] if x.isalnum() or x in '-_')+'\nold='+str(j.get('old',''))+'\nold2='+str(j.get('old2',''))+'\n')

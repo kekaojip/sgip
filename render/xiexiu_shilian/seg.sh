@@ -8,4 +8,4 @@ if [ "$(cat .cpu 2>/dev/null)" != "$C" ] || [ ! -f r3.so ]; then
   echo $C > .cpu
 fi
 [ -z "$2" ] && exit 0
-for n in 1 2 3; do timeout -k 5 1500 python3 "$1" seg "$2" "$3" "$4" && exit 0; echo "第 $n 次没成，重来"; done; exit 1
+for n in 1 2 3; do timeout -k 5 1500 python3 "$1" seg "$2" "$3" "$4" && exit 0; echo "退出码 $? 第 $n 次没成，重来"; done; exit 1
