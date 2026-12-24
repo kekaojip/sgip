@@ -95,6 +95,8 @@ def seg(key,I,D,t0,ev=(),pre=None):
     U2=U-np.clip(ANT*A,-CAP,CAP); X=np.array([[q['x'],q['z']] for q in N]); wk=np.array([q['wk'] for q in N])
     # 走路：路线揉顺，按路程迈步
     g=np.exp(-.5*(np.arange(-12,13)*DT/.07)**2); g/=g.sum(); XS=np.stack([np.convolve(np.pad(X[:,i],12,mode='edge'),g,'valid') for i in (0,1)],1); V=np.hypot(*np.gradient(XS,axis=0).T)/DT if n>1 else np.zeros(n); wk=np.convolve(np.pad(wk,12,mode='edge'),g,'valid')
+    q_=np.clip((V-.22)/.45,0,1); q_=q_*q_*(3-2*q_); no=np.array([0. if o.get('snap') or o.get('contact',1)==0 or o.get('walk',1) is False else 1. for o in O]); wk=np.maximum(wk,q_*no) # 人在挪就自动迈步，忘写 walk 也不会横着飘过去；真要滑就写 walk=False
+    dz=np.abs(np.gradient(XS[:,1]))/DT/np.maximum(V,1e-3) if n>1 else np.zeros(n) # 往里走、往外走：脚原地抬，不左右剪刀步
     st=np.clip(19+(V-1.1)*9,17,31); rate=np.minimum(V*math.pi/(2*st*1.75/185),17.5); ph0=sum(map(ord,who))%7+m*1.3; ph=(pre[2] if pre else ph0)+np.cumsum(rate)*DT
     # 说话重音
     talk=np.array([o.get('mouth')=='talk' for o in O]); T_=ta+np.arange(n)*DT; op=np.array([op_(t)[0] if q else 0. for t,q in zip(T_,talk)]); es=np.convolve(op,np.ones(7)/7,'same'); acc=[]
@@ -123,7 +125,7 @@ def seg(key,I,D,t0,ev=(),pre=None):
         if t>T_[0]-.2 and all(abs(t-q)>.9 for q in B+flips): idle.append(t)
         t+=r.uniform(1.9,4.6) if r.uniform()>.15 else .28
     L=np.array([np.array(o.get('look',(0,0)),float)+q.get('gz',0.) for o,q in zip(O,N)],float); L,_=spring(L,np.array([42.,42.]),np.array([.85,.85]),L[0],np.zeros(2)); br=np.array([[-1. if o.get('eyes')=='angry' else o.get('brow',0)] for o in O],float); br,_=spring(br,np.array([26.]),np.array([.5]),br[0],np.zeros(1))
-    return dict(a=I[0],n=n,Y=Y,Y0=Y0,V=Vv,XS=XS,wk=wk,ph=ph,st=st,E=E,B=B+idle+[a for a in flips if all(abs(a-q)>.4 for q in B)],fl=F,flips=flips,L=L,br=br[:,0],vx=np.gradient(XS[:,0])/DT if n>1 else np.zeros(n),r=r.uniform(1.6,2.4),ph0=ph0)
+    return dict(a=I[0],n=n,dz=dz,Y=Y,Y0=Y0,V=Vv,XS=XS,wk=wk,ph=ph,st=st,E=E,B=B+idle+[a for a in flips if all(abs(a-q)>.4 for q in B)],fl=F,flips=flips,L=L,br=br[:,0],vx=np.gradient(XS[:,0])/DT if n>1 else np.zeros(n),r=r.uniform(1.6,2.4),ph0=ph0)
 def at(A,u): i=min(len(A)-1,max(0,int(u))); j=min(len(A)-1,i+1); f=min(1,max(0,u-i)); return A[i]*(1-f)+A[j]*f
 def turn(t,q,lag,d): # 转身：返回 -1~1，lag 比剧本晚多少，d 用多久
     f=q['fl'][0]
@@ -213,10 +215,12 @@ def draw2(c,who,x,z,o,q,i,t,m):
                 Q=[]
                 for h in np.linspace(3.2,0,7): w_=at(q['Y'],i-h); a0,e0=w_[ix[a_]],w_[ix[e_]]; Q.append((a0-e0*.5,e0,R[s_]))
                 R[k]=Q
+    dz_=float(at(q['dz'],i))
     def foot(b): # 踩地那半步匀速往后，抬脚那半步画弧
         u=((p+math.pi*b)%6.28319)/6.28319
         if u<.5: fx,fy=st*(1-4*u),0.
         else: h=(u-.5)*2; fx,fy=-st*math.cos(math.pi*h),-(15 if run_ else 10)*math.sin(math.pi*h)
+        sg=1 if b else -1; fx=fx*(1-.72*dz_)+9*sg*dz_; fy*=1+.55*dz_
         return 13*(1-wk)*(-1 if b else 1)*-1*(1+min(1,max(0,R['hy'])/14)*.7)+wk*fx,wk*fy
     R['fA']=tuple(qz(a,.5) for a in foot(0)); R['fB']=tuple(qz(a,.5) for a in foot(1))
     vl=float(v_[ix['lean']]); R['hem']=qz(float(np.clip(-vf*6-vl*5,-14,14))+1.8*math.sin(2*p)*wk,.5); a0=float(np.clip(vf*.85+vl*.35,-1.25,1.25)); T_=[]

@@ -196,7 +196,7 @@ def _(c): kepu(c,'捡机缘原理',[(old2new('yuanli',.35),'机缘 = 天意 × �
 # ================= 六、机缘 =================
 @J('tai','JY',JYL,R_(.2,.62,-.6,0,1.75,7.4,1000),R_(-.55,.90,2.2,.10,1.62,7.4,1250),6)
 def _(c):
-    u=c.t; wu(c,[(-6,.2,13,9,.5),(6,.4,14,9,.5)]); q=min(1,u/2.4); z=2.6+3.05*q; r=u<2.45; c.M('ni',.92,z,y=.20*E_((z-5.05)/.28),**(dict(rear=True,faceExtra=wo_(),armR=-.3,armL=.3) if r else dict(flip=True,eyes='wide' if u<3.4 else 'happy',mouth=tk_(c,2.7,4.4,e='grin'),look=(-4,-4),armR=-1.9-.1*math.sin(u*9),eR=-.5,armL=1.6,eL=.8,faceExtra=wo_()))); beams(c,.22+.26*E_((u-1.)/1.5))
+    u=c.t; wu(c,[(-6,.2,13,9,.5),(6,.4,14,9,.5)]); q=min(1,u/2.4); z=2.6+3.05*q; r=math.floor((c.T-T0['tai'])*25+.01)/25<2.45; c.M('ni',.92,z,y=.20*E_((z-5.05)/.28),**(dict(rear=True,faceExtra=wo_(),armR=-.3,armL=.3) if r else dict(flip=True,eyes='wide' if u<3.4 else 'happy',mouth=tk_(c,2.7,4.4,e='grin'),look=(-4,-4),armR=-1.9-.1*math.sin(u*9),eR=-.5,armL=1.6,eL=.8,faceExtra=wo_()))); beams(c,.22+.26*E_((u-1.)/1.5))
 @J('biao','JYC',JYCL,R_(.30,1.80,5.35,0,1.665,7.4,2600),R_(.12,1.74,5.65,0,1.655,7.4,3000),2)
 def _(c): # 先是一道金光，转过来是标签
     u=c.t; a=max(0,1-max(0,u-.55)/.5); beams(c,.55); 0 and c.post(lambda V:V.out.__setitem__(slice(None),np.clip(V.out.astype(np.float32)*(1+.35*a)+np.array((70,120,150))*a*.8,0,255).astype(np.uint8)))
