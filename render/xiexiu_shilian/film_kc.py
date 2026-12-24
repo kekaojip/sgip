@@ -9,12 +9,7 @@ from changjing import decal,tx,reg
 SF='Noto Serif CJK SC'; SS='Noto Sans CJK SC'; RED='#c62f22'; YEL='#ffe08a'; RD='#9a2f22'; TE='#2f6f68'
 RS=np.random.RandomState
 # ================= 零件 =================
-def ground(b,X=17,z0=-6,z1=50,s=1.5): # 青石板广场，一块块有深浅
-    r=RS(3); nx=int(2*X/s); nz=int((z1-z0)/s)
-    for j in range(nz):
-        for i in range(nx+1):
-            x=-X+i*s+(.5*s if j%2 else 0)-s/2; k=r.uniform(.86,1.10); box(b,round(x+.008,3),round(x+s-.008,3),-.30,0,round(z0+j*s+.008,3),round(z0+(j+1)*s-.008,3),41,np.array(H('#d2c4a4'))*k,.014)
-    b.put(M('kdi',lambda:R3.plane(-X-1,X+1,z0,z1),41),(0,-.05,0),tint=H('#8d8168'))
+from dimian import ground,kaowei
 def rail(b,x,z0,z1): # 汉白玉栏杆
     for z in np.arange(z0,z1,2.): box(b,x-.13,x+.13,0,1.05,z-.13,z+.13,41,'#e9e2d0',.03); b.put(M('rk0',lambda:sph(14,20),41),(x,1.16,z),0,.14,tint=H('#e9e2d0')); box(b,x-.06,x+.06,.18,.72,z+.14,z+1.86,41,'#ddd5c0',.02); box(b,x-.08,x+.08,.80,.92,z+.12,z+1.88,41,'#e9e2d0',.02)
 def far(b): peaks(b); isle_(b,-34,20,96,8.,3); isle_(b,33,17,88,6.5,1); isle_(b,8,34,140,11.,2,2)
@@ -24,7 +19,7 @@ def banner(b,key,t,x,y,z,w,h,size=.62,d=170,sub=None): # 红底黄字横幅，�
 def vban(b,key,t,x,y,z,w,h,d=150): # 竖条幅，y 是正中
     HH=int(200*h/w); n=len(t); s=f'<rect width="200" height="{HH}" fill="{RED}"/><rect x="9" y="9" width="182" height="{HH-18}" fill="none" stroke="#f2c14e" stroke-width="6"/>'+''.join(tx(100,HH*(i+.5)/n*.94+HH*.03+50,140,c,YEL,900,SS) for i,c in enumerate(t)); decal(b,key,s,200,HH,x,y,z,w,h,57,1.,d=d)
 def desk(b,x,z,no=1,front=True,cush=1): # 单人考桌：矮案、卷子、笔、桌角号码、蒲团。front 学生背对镜头坐
-    f=1 if front else -1; c='#b07c4a'; box(b,x-.50,x+.50,.42,.47,z-.27,z+.27,42,c,.016); [box(b,x+k*.43-.03,x+k*.43+.03,0,.42,z-.22,z+.22,42,'#8a5c36',.01) for k in (-1,1)]; box(b,x-.41,x+.41,.27,.36,z+f*.20-.015,z+f*.20+.015,42,'#8a5c36',.008)
+    f=1 if front else -1; kaowei(b,x,z,f); c='#b07c4a'; box(b,x-.50,x+.50,.42,.47,z-.27,z+.27,42,c,.016); [box(b,x+k*.43-.03,x+k*.43+.03,0,.42,z-.22,z+.22,42,'#8a5c36',.01) for k in (-1,1)]; box(b,x-.41,x+.41,.27,.36,z+f*.20-.015,z+f*.20+.015,42,'#8a5c36',.008)
     box(b,x-.22,x+.18,.471,.476,z-.20,z+.14,57,'#fbf6e6',.001); box(b,x-.17,x+.13,.4765,.478,z-.10,z-.08,57,'#8a8274',.0005); box(b,x-.17,x+.13,.4765,.478,z-.03,z-.01,57,'#8a8274',.0005)
     cyl(b,x+.34,z+.08,.05,.47,.59,50,'#4f7f8f'); [cyl(b,x+.34+k*.018,z+.08,.007,.55,.76,42,'#c9a060') for k in (-1,1)]
     decal(b,'zh%d'%no,'<rect width="160" height="110" fill="#ffffff"/>'+tx(80,85,84,'%02d'%no,'#c5281c'),160,110,x-.34,.345,z-.275,.20,.14,57,1.,d=230) if not front else None
