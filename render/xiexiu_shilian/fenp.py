@@ -12,7 +12,9 @@ for s in S:
     d=[math.dist(p[:3],q[:3])+2.2*math.dist(p[3:5],q[3:5])+abs(p[5]-q[5])/900 for p,q in zip(C,C[1:])]; P=sum(d); kn=max(1,math.ceil(P/.42)); nb+=kn
     c=(33. if 'lu' in s else 53.)*HV.get(s['set'],1.)
     if n in FLAT: c=2.
+    if n=='ka': c=0
     for k in range(m): W[a+k]=.35+(.35*min(8,max(1,yunjing.kuai(s,s['t0']+k/25)*s['mo']/6)) if 'lu' in s else 0)+(kn+1)*c*(d[k]/P if P>1e-6 else 1/m)
+    if n=='ka': W[a:b]=[45.]*m # 出场卡每帧都是真追踪，很慢
     print(n,m,'底图',kn,'秒',round(sum(W[a:b])),file=sys.stderr)
 a0=round(T0['ad']*25); b0=a0+round(DUR['ad']*25); tot=sum(W); segs=[]
 for x,y in ((0,a0),(b0,N)):

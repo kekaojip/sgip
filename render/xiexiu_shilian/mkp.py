@@ -81,8 +81,3 @@ r("return lambda fn:d(lambda c:fn(Wp(c)))","\n    def dec(fn): d(lambda c:fn(Wp(
 r("if __name__=='__main__':\n    t=T0;","from jingp import CAM\nfor q in SH:\n    n=L[q['b']][0]\n    if n in CAM: lu,mo=CAM[n]; q.update(lu=lu if callable(lu) else Lu(lu),mo=mo)\nif __name__=='__main__':\n    t=T0;")
 open('film_ep1p.py','w').write(s)
 print(re.findall(r"T0\['\w+'\][^,)]{0,12}",s)); print(re.findall(r"install\(.*",s))
-y=open('yin.py').read()
-y=y.replace('from ep1t import T0,DUR,L,TOTAL','from ep1p import T0,DUR,L,TOTAL,at,new2old').replace("a=lambda n,u=0.: T0[n]+u","a=at")
-i=y.index('# ================= 说话的声音'); j=y.index('# ================= 音效 ='); y=y[:i]+y[j:]
-y=y.replace("S=48000;","S=48000; ONLY=1;",1)
-open('yinp.py','w').write(y)

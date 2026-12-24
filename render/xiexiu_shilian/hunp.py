@@ -21,10 +21,12 @@ def env(x,up=.01,dn=.25):
     return np.interp(np.arange(len(x))/h,np.arange(len(o))+.5,o)
 duck=1-.55*np.clip((env(O)-.03)/.09,0,1); G=F*duck[:,None]*10**(-1/20)
 C=dict(qu=(.32,2.25),buyao=(2.86,3.62),zha=(5.92,7.45),guan=(9.05,9.85),yaobuqi=(12.33,13.25),jiao=(15.03,15.85)); K=np.zeros((N,2))
-def kou(n,t,g): # 喊牌
-    a,b=C[n]; x=D[int(a*S):int(b*S)].copy(); x/=np.abs(x).max(); m=int(.05*S); x[-m:]*=np.linspace(1,0,m)[:,None]; i=int(t*S); x=x[:N-i]; K[i:i+len(x)]+=x*g; print(n,round(t,2))
+def kou(n,t,g,p=0.): # 喊牌
+    a,b=C[n]; x=D[int(a*S):int(b*S)].copy(); x/=np.abs(x).max(); m=int(.05*S); x[-m:]*=np.linspace(1,0,m)[:,None]; i=int(t*S); x=x[:N-i]; K[i:i+len(x)]+=x*g*np.array([1-max(0,p),1+min(0,p)]); print(n,round(t,2))
 kou('qu',film(57.80),.30); kou('zha',film(62.52),.55); kou('yaobuqi',film(64.50),.55); kou('guan',film(67.84),.55); kou('buyao',film(68.94),.55); kou('zha',film(109.97),.45)
-kou('jiao',T0['chong']+2.24,.85); kou('qu',T0['xiao']+.08,.42)
+kou('jiao',T0['chong']+2.24,.85)
+for t,n,g,p in ((1.20,'jiao',.50,.3),(1.52,'buyao',.50,-.2),(1.80,'guan',.48,.35),(2.08,'yaobuqi',.46,-.35),(2.34,'zha',.50,.2),(2.62,'jiao',.60,0.)): kou(n,T0['xiao']+t,g,p)
+K[int((T0['xiao']+2.98)*S):]*=0
 M=O+G+K*(1-.35*np.clip((env(O)-.03)/.09,0,1))[:,None]
 M=np.tanh(M*.98)/.98; e=int(.35*S); M[-e:]*=np.linspace(1,0,e)[:,None]
 w=wave.open(sys.argv[4],'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(S); w.writeframes((np.clip(M,-.98,.98)*32767).astype(np.int16).tobytes()); w.close()

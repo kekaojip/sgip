@@ -2,7 +2,7 @@
 """第 1 集的音乐和音效，全部自己合成，外加 sounds/ 里的真录音。时间跟 ep1t.py 走。python3 yin.py 输出.wav"""
 import sys,math,subprocess,wave,numpy as np
 from ep1p import T0,DUR,L,TOTAL,at,new2old
-S=48000; ONLY=1; N=int((TOTAL+.2)*S); MU=np.zeros((N,2)); FX=np.zeros((N,2)); rng=np.random.default_rng(3)
+S=48000; N=int((TOTAL+.2)*S); MU=np.zeros((N,2)); FX=np.zeros((N,2)); rng=np.random.default_rng(3)
 tt=lambda d:np.arange(int(d*S))/S
 def put(x,t,g=1.,pan=0.,to=None,norm=True):
     B=FX if to is None else to; i=int(t*S)
@@ -50,45 +50,12 @@ def loop(s,t0,t1,*a,**k):
 def cutm(t,d=.04): i=int(t*S); n=int(d*S); MU[i-n:i]*=np.linspace(1,0,n)[:,None] # 音乐在这一刻一刀掐掉（先写好的才会被掐）
 a=at
 z=lambda n: T0[n]+DUR[n]
-# ================= 音乐 =================
-MZ='F4+A4/1 -/.5 E4+G4/.5 F4+A4/1 C5/.5 A4/.5 G4+Bb4/1 -/.5 F4/.5 E4+G4/1.5 C4/.5 D4+F4/1 -/.5 E4/.5 F4+A4/1 D5/.5 C5/.5 Bb4/.5 A4/.5 G4/.5 E4/.5 F4+A4/2'; MB='F2/1.5 C3/.5 F2/1 A2/1 Bb2/1.5 F2/.5 C3/1 C2/1 D3/1.5 A2/.5 D3/1 C3/1 Bb2/1 C3/1 F2/2'
-def muzak(t0,t1,g=1.): loop(MZ,t0,t1,104,ep,.085*g,pan=-.2); loop(MB,t0,t1,104,pizz,.16*g,pan=.1); [put(shak(),q,.022*g,.4,MU) for q in np.arange(t0,t1-.1,60/104/2)] # 办事大厅的背景音乐
-muzak(0,a('gou')-.02)
-seq('G4+C5+E5/.5 G4+C5+E5/.25 G4+C5+E5/.25 A4+C5+F5/.5 G4+C5+E5/.5 F4+B4+D5/.5 G4+C5+E5/1.5',a('gou'),150,lambda f,d:sq(f,d,.5),.05); seq('C3/.5 G3/.5 C3/.5 G3/.5 C3/.5 G2/.5 C3/1',a('gou'),150,pizz,.2); [put(bell(f,.9),a('gou',.02+.07*i),.09,.3,MU) for i,f in enumerate((1318,1568,2093))]
-seq('E4/1.5 G4/.5 E4/1.5 B4/.5 A4/3',a('xun'),110,flute,.075); seq('E2/1 B2/1 E2/1 B2/1',a('xun'),110,pizz,.2)
-u=tt(DUR['lian']); put(sum(np.sin(2*np.pi*f*u) for f in (55,58.3,110))*np.minimum(1,u*2)*np.minimum(1,(DUR['lian']-u)*12),a('lian'),.16,0,MU)
-muzak(a('kua'),a('diban',.62))
-def epic(t0,t1,g=1.,r=0): # 摆排场的和声加大鼓
-    d=t1-t0; put(choir([146.8,220,293.7,370],d),t0,.20*g,0,MU); [put(taiko(),t0+q,.34*g,0,MU) for q in np.arange(.0,d-.1,.62)]; seq('D4/.5 A4/.5 D5/.5 E5/.5 F#5/1 E5/.5 D5/.5 A5/2',t0+.3,118,flute,.07*g,t1)
-epic(a('tian',.5),z('tian'))
-TH='D4/.5 E4/.5 F#4/.5 A4/.5 B4/1 A4/.5 F#4/.5 E4/.5 F#4/.5 E4/.5 D4/.5 B3/1 -/1 D4/.5 E4/.5 F#4/.5 A4/.5 D5/1 B4/.5 A4/.5 F#4/.5 E4/.5 D4/.5 E4/.5 D4/1 -/1'; TB='D3/1 A3/1 G2/1 D3/1 E3/1 B2/1 A2/1 A3/1 D3/1 A3/1 G2/1 B2/1 A2/1 E3/1 D3/1 A2/1'
-def duiz(t0,t1,bpm=116,g=1.,ins=pluck,tr=1.): # 排队主题：古筝加木鱼
-    loop(TH,t0,t1,bpm,ins,.17*g,pan=-.15); loop(TB,t0,t1,bpm,pizz,.17*g,pan=.15); b=60/bpm; [put(wood(820 if i%4 else 1100),t0+i*b/2,.045*g*(1 if i%2 else .6),.35,MU) for i in range(int((t1-t0)/b*2))]
-duiz(a('ren',.85),z('shi'))
-def zl(t0,g=.16): [put(pluck(hz(n),1.3),t0+i*.035,g*(.6+.04*i),-.3+.05*i,MU) for i,n in enumerate(('D3','E3','F#3','A3','B3','D4','E4','F#4','A4','B4','D5','E5','F#5','A5'))] # 古筝刮奏
-k=a('ka'); zl(k+.05,.2); KB='D4+A4/1 F4/.5 G4/.5 A4/1 D5/1 C5/.5 A4/.5 G4/.5 F4/.5 G4/1 A4/1 D4+A4/1 F4/.5 G4/.5 A4/.5 C5/.5 D5/1 F5/.5 E5/.5 D5/.5 C5/.5 D5/2'
-seq(KB,k+1.2,132,pluck,.20,k+6.5); seq('D2/1 D2/.5 D3/.5 F2/1 G2/1 A2/1 A2/.5 G2/.5 F2/1 C3/1 D2/1 D2/.5 D3/.5 F2/1 G2/1 Bb2/1 C3/1 D2/2',k+1.2,132,pizz,.24,k+6.5); [put(taiko(),k+1.2+i*60/132*2,.36,0,MU) for i in range(6)]; seq('D5/2 C5/1 A4/1 G4/1.5 F4/.5 G4/2 D5/2 F5/1 E5/1 D5/3',k+1.2,132,flute,.055,k+6.5)
-SN='D3/.5 -/.5 F3/.5 -/.5 D3/.5 -/.5 G#3/.5 -/.5 A3/.5 -/.5 F3/.5 -/.5 E3/.5 -/.5 C#3/.5 -/.5' # 踮着脚
-loop(SN,a('huzi',.0),a('huzi',1.9),132,pizz,.30); loop(SN,a('he'),a('he',2.95),146,pizz,.30); loop('-/.5 A4/.25 G#4/.25 -/1',a('he'),a('he',2.95),146,lambda f,d:pizz(f,.2),.10,pan=.4)
-RI='G4/.5 B4/.5 D5/.5 B4/.5 E5/.5 D5/.5 B4/.5 G4/.5 A4/.5 C5/.5 E5/.5 C5/.5 D5/.5 B4/.5 A4/.5 D4/.5'; loop(RI,a('ri1'),a('nian'),150,lambda f,d:bell(f,.7),.085); loop('G2/1 D3/1 C3/1 D3/1',a('ri1'),a('nian'),150,pizz,.22); loop(RI,a('nian'),z('nian'),230,lambda f,d:bell(f,.5),.10); loop('G2/1 D3/1 C3/1 D3/1',a('nian'),z('nian'),230,pizz,.22)
-seq('D4/1.5 E4/.5 F#4/1 A4/3',a('sannian'),100,flute,.085); seq('D3+A3/4',a('sannian'),100,pluck,.14)
-GM='E5/.25 G5/.25 C6/.25 G5/.25 E5/.25 G5/.25 C6/.25 E6/.25 D5/.25 F5/.25 B5/.25 F5/.25 D5/.25 F5/.25 B5/.25 D6/.25'; GB='C3/.5 G3/.5 C3/.5 G3/.5 G2/.5 D3/.5 G2/.5 D3/.5'
-def game(t0,t1,g=1.): loop(GM,t0,t1,150,sq,.034*g); loop(GB,t0,t1,150,lambda f,d:sq(f,d,.5),.042*g)
-game(a('bai'),a('bai',.70)); seq('E4/.5 Eb4/.5 D4/.5 C#4/2',a('bai',.75),130,lambda f,d:sq(f,d,.5),.06); game(a('tan'),a('tan',1.5),.6); game(a('dao'),a('dao',1.35)); seq('E4/.5 Eb4/.5 D4/.5 C#4/2',a('dao',1.38),130,lambda f,d:sq(f,d,.5),.06)
-duiz(a('zaikan',2.15),a('jiao',.0),130,.9)
-seq('D5/1 A4/1 F#4/1 B4/1.5 A4/.5 F#4/1 E4/1 D4/2',a('jiao',1.8),96,flute,.09,z('jiao')); seq('D3+F#3+A3/2 G2+B3+D4/2 A2+C#4+E4/2 D3+A3/2',a('jiao',1.8),96,lambda f,d:ep(f,d),.06,z('jiao'))
-seq('C5/.5 E5/.5 G5/.5 E5/.5 A5/.5 G5/.5 E5/.5 C5/.5 D5/.5 F5/.5 A5/.5 F5/.5 G5/.5 F5/.5 D5/.5 B4/.5',a('yuanli',.1),136,lambda f,d:bell(f,.5),.07,a('yuanli',3.45)); loop('C3/.5 G3/.5 E3/.5 G3/.5',a('yuanli',.1),a('yuanli',3.45),136,pizz,.2)
-epic(a('tai',.2),a('biao',1.05),1.15); [put(taiko(),a('biao',.0)+q,.2+.1*i,0,MU) for i,q in enumerate((0,.2,.36,.5,.62,.72,.8,.88))]
-seq('A3/.5 -/.5 C4/.5 -/.5 E4/.5 -/.5 D4/.5 -/.5',a('tishen',.1),120,pizz,.26,z('tishen')); 
-u=tt(1.6); put(np.sin(2*np.pi*np.cumsum(180*(3.2)**(u/1.6))/S)*(u/1.6)*env(u,1.6,.1,.02),a('rou',.35),.14,0,MU)
-[seq(f'{n}/1',a('dian',.35)+i*.42,60/.40,lambda f,d:sum(np.sin(2*np.pi*f*q*tt(d*1.1)*(1-(.03*tt(d*1.1) if i==3 else 0)))/q for q in (1,2,3,4,5))*env(tt(d*1.1),d*1.1,.03,.08),.12) for i,n in enumerate(('Bb3','A3','G#3'))]; u=tt(1.5); put(sum(np.sin(2*np.pi*np.cumsum(196*(1+.03*np.sin(2*np.pi*6*u))*(1-.03*u))/S*q)/q for q in (1,2,3,4,5))*env(u,1.5,.03,.3),a('dian',1.62),.15,0,MU)
-muzak(a('huan'),a('gui')); muzak(a('gui'),a('zai',1.72),.45); game(a('gui'),a('gui',3.),.55)
-duiz(a('wan',.75),z('wan')-1.0,132,1.15); seq('D4+F#4+A4+D5/4',z('wan')-1.0,120,pluck,.26); [put(taiko(),a('wan',.75)+i*60/132*2,.26,0,MU) for i in range(5)]
+k=a('ka')
 # ================= 环境 =================
 def bed(n,t0,t1,g): x=ld(n); m=int((t1-t0)*S); x=np.tile(x,m//len(x)+1)[:m]; x=x/(np.sqrt(np.mean(x**2))+1e-9)*g; e=np.minimum(1,np.minimum(np.arange(m),np.arange(m)[::-1])/2400); put(x*e,t0,1.,0,FX,False)
 for p,q in ((a('tian'),a('ka')),(z('ka'),a('ri1')),(a('sannian'),a('bai')),(a('zaikan'),a('yuanli')),(a('tai'),a('dian'))): bed('amb_outdoor_1',p,q,.012); bed('amb_birds_1',p,q,.008)
 def room(t0,t1): m=int((t1-t0)*S); x=np.convolve(rng.normal(size=m),np.ones(90)/90,'same'); put(x/np.sqrt(np.mean(x**2))*.006,t0,1.,0,FX,False)
-room(0,z('lian')); room(a('kua'),a('diao')); room(a('dian'),a('wan'))
+room(0,z('lian')); room(a('kua'),a('diao')); room(a('huan'),a('luo'))
 # ================= 音效 =================
 def stamp(t,g=.8): put(ld('wood_heavy_1'),t,g); put(ld('punch_heavy_1'),t,g*.6); put(ld('paper_2'),t+.05,.25)
 stamp(a('ting',1.05)); put(ld('paper_1'),a('ting',.1),.2); put(ld('paper_3'),a('jie1',.0),.18)
@@ -102,7 +69,7 @@ whoosh(a('dui',.1),1.4,.12,40); put(ld('step_stone_1'),a('shi',.33),.3); whoosh(
 dong(k+.02,.7); whoosh(k-.02,.55,.55,60); x=ld('rock_1',.55); put(np.tile(x,2)[:int(.55*S)],k+.04,.5); put(ld('metal_heavy_1',.7),k+.44,.85); gong(k+.46,.30)
 put(ld('creak_1'),k+.55,.45); put(ld('door_open_2',.8),k+.56,.55); put(ld('wood_heavy_3'),k+.98,.4); [put(ld('latch_1',1.1),k+.90+i*.055,.16+.01*i) for i in range(9)]; put(ld('metal_heavy_2',.8),k+1.42,.6)
 [put(wood(1250),k+q,.12) for q in (1.10,1.40,1.68)]; whoosh(k+1.12,.2,.35); put(ld('metal_heavy_3'),k+1.36,.95); dong(k+1.36,.8); put(ld('pot_1'),k+1.38,.35)
-[(whoosh(k+q-.02,.2,.22,14,-.4),put(ld('wood_mid_%d'%(1+i%3)),k+q+.14,.6,-.3)) for i,q in enumerate((1.42,1.54,3.0,4.1,5.05))]; put(ld('metal_heavy_1',.6),k+6.56,.7); whoosh(k+6.5,.5,.6,60); put(ld('door_close_1'),k+6.45,.5)
+[(whoosh(k+q-.02,.2,.22,14,-.4),put(ld('wood_mid_%d'%(1+i%3)),k+q+.14,.6,-.3)) for i,q in enumerate((1.42,1.54,3.85,4.65,5.35))]; put(ld('metal_heavy_1',.6),k+6.36,.7); whoosh(k+6.3,.5,.6,60); put(ld('door_close_1'),k+6.25,.5)
 # 冷场：蛐蛐，一滴汗
 def ququ(t0,t1,g=.035):
     for q in np.arange(t0,t1-.3,.62): x=tt(.30); put(np.sin(2*np.pi*4300*x)*(np.sin(2*np.pi*34*x)>0)*np.sin(np.pi*x/.30),q,g,.5)
@@ -116,7 +83,7 @@ slide(a('ri1',.3),.7,300,700,.07); u=tt(1.2); put(np.sin(2*np.pi*np.cumsum(330+1
 [put(np.sin(2*np.pi*np.cumsum(240+480*(tt(.12)/.12)**2)/S)*np.sin(np.pi*tt(.12)/.12),a('ri2',.2+.3*i),.12,.3) for i in range(3)]; whoosh(a('ri2',.75),.35,.25); put(ld('wood_heavy_1'),a('ri2',1.10),.5); slide(a('ri2',1.2),.4,900,300,.08); put(ld('drink_1'),a('ri2',1.55),.25)
 slide(a('ri3',.1),.8,520,260,.06,.04); put(ld('cloth_1'),a('ri3',1.0),.4); whoosh(a('ri3',1.36),.45,.45); slide(a('ri3',1.36),.5,300,1200,.13); dong(a('ri3',1.38),.5); slide(a('ri3',2.2),.5,700,180,.09)
 # 手机
-dong(a('hou'),.9); put(ld('punch_heavy_2'),a('hou'),.5); put(bell(1568,1.2),a('jian',.15),.13); put(bell(2349,1.2),a('jian',.27),.11); [put(ld('paper_%d'%(1+i%5)),a('bai',.08+.1*i),.2) for i in range(4)]; dong(a('bai',.70),.7); put(sq(988,.08),a('tan',.02),.08); put(sq(1318,.14),a('tan',.10),.08); put(ld('latch_1'),a('tan',1.58),.5); put(sq(1568,.1),a('tan',1.6),.08)
+dong(T0['hou']+1.42,.8); put(ld('punch_heavy_2'),T0['hou']+1.42,.5); put(bell(1568,1.2),a('jian',.15),.13); put(bell(2349,1.2),a('jian',.27),.11); [put(ld('paper_%d'%(1+i%5)),a('bai',.08+.1*i),.2) for i in range(4)]; dong(a('bai',.70),.7); put(sq(988,.08),a('tan',.02),.08); put(sq(1318,.14),a('tan',.10),.08); put(ld('latch_1'),a('tan',1.58),.5); put(sq(1568,.1),a('tan',1.6),.08)
 [put(ld('coins_%d'%(1+i%5)),a('dao',.05+.09*i),.35) for i in range(7)]; dong(a('dao',1.35),.8); dong(a('zaikan'),.7); whoosh(a('zaikan',2.10),.3,.3); [put(ld('cloth_%d'%(1+i%4)),a('zaikan',2.2+.07*i),.22,(i-3)*.2) for i in range(6)]
 put(bell(783,1.4),a('jiao',.05),.28); put(bell(622,1.8),a('jiao',.40),.28); [put(ld('step_stone_%d'%(1+i%5)),a('jiao',1.85+.17*i),.3) for i in range(4)]; put(bell(2093,.9),a('jiao',3.05),.10)
 [put(ld('chop_1',1.8),a('yuanli',q),.16) for q in (.35,1.25,2.15)]; [tick(a('yuanli',b+.06*i),.05,2600+90*i) for b in (.35,1.25,2.15) for i in range(9)]; dong(a('yuanli',3.5),.55); ququ(a('yuanli',3.9),z('yuanli'))
@@ -126,12 +93,29 @@ put(ld('step_stone_2'),a('tishen',.1),.3); put(ld('step_stone_3'),a('tishen',.28
 t0=a('rou',1.95); dong(t0,.9); d=z('rou')-t0; x=noise(d+.05,3); u=tt(d+.05)[:len(x)]; put(x[:len(u)]*np.minimum(1,u*20)*np.minimum(1,(d+.05-u)*20),t0,.20); slide(t0,.5,500,1500,.14,.05); u=tt(1.1); put(np.sin(2*np.pi*np.cumsum(900+160*np.sin(2*np.pi*8*u))/S)*env(u,1.1,.03,.1),t0+.1,.10)
 put(ld('shatter_1',1.4),a('dian',.0),.15); stamp(a('dian',.35),1.); dong(a('dian',.35),.8)
 put(ld('paper_2'),a('huan',3.4),.3); stamp(a('huan',2.6),.7); put(ld('coins_2'),a('gui',.35),.35); put(ld('coins_4'),a('gui',.5),.35); [put(sq(f,.1),a('gui',.2+.08*i),.05) for i,f in enumerate((784,988,1175,1568))]; put(ld('drink_2'),a('gui',2.95),.2); fall('zai',1.75)
-whoosh(a('wan')-.1,1.3,.34,40); dong(a('wan',1.0),.7); gong(a('wan',1.0),.25); put(wood(1300),a('wan',2.0),.2); put(wood(1700),a('wan',2.12),.2)
+# 运镜的风声：猛冲才有，停住就没
+R=lambda n,u:T0[n]+u
+whoosh(R('ting',.55),1.35,.40,30); whoosh(R('kua',2.42),.45,.22,16); whoosh(R('tian',.1),2.4,.16,40); whoosh(R('ren',.06),.55,.42,12); whoosh(R('dui',.15),1.9,.30,34); put(ld('step_stone_3'),R('shi',.1),.15)
+slide(R('shi',.95),1.05,240,90,.16); dong(R('shi',1.95),.45); put(np.sin(2*np.pi*np.array([1046])[0]*tt(.5))*np.exp(-tt(.5)*9),R('fei',1.62),.10); dong(R('fei',1.62),.45)
+[whoosh(R(n,q),.26,.42,9,p) for n,q,p in (('huzi',0.,.3),('he',.0,.4),('he',.64,-.3),('he',1.74,.2),('he',2.46,-.4),('hou',.30,.4),('hou',1.30,-.4))]
+whoosh(R('sannian',.85),.9,.22,24); put(ld('step_stone_2',1.6),R('sannian',.2),.12); [put(np.sin(2*np.pi*np.cumsum(np.interp(tt(.09),[0,.09],[3100,3900]))/S)*np.sin(np.pi*tt(.09)/.09),R('sannian',q),.09) for q in (.28,.42,.66)] # 小鸡叽叽
+u=1.35; [put(bell(f,1.2),R('jian',1.38+.05*i),.10) for i,f in enumerate((1046,1318,1568,2093,2637))]; whoosh(R('jian',1.26),.28,.35,9)
+whoosh(R('zaikan',2.25),.7,.24,24); [put(ld('cloth_%d'%(1+i%4)),R('jiao',2.95+.05*i),.22,(i-3)*.2) for i in range(7)]; whoosh(R('jiao',2.93),.3,.22,9)
+put(choir([349.2,440,523.3,698.5],1.7),R('jiao',4.05),.17); [put(bell(f,1.2),R('jiao',4.1+.07*i),.07) for i,f in enumerate((1396,1760,2093))]
+whoosh(R('tai',.1),1.4,.22,34); whoosh(R('biao',.05),1.0,.42,14); whoosh(R('dian',.03),1.1,.36,22)
+put(choir([293.7,370,440,587.3],1.05),R('gui',.05),.16); slide(R('gui',.98),.28,1400,260,.10); [put(sq(f,.09),R('gui',1.22+.08*i),.05) for i,f in enumerate((784,988,1175,1568))]
+# 没电、滴一滴、满电
+[put(sq(880,.09),a('mei',.06+.20*i),.10) for i in range(3)]; slide(a('mei',.95),.42,1100,160,.16); put(ld('latch_1'),a('mei',.95),.4); [put(sq(330,.07),a('mei',1.32+.5*i),.05) for i in range(2)]
+whoosh(a('luo')-.1,1.3,.34,40); put(ld('cloth_1'),a('di',.10),.35); put(ld('bowl_1'),a('di',.34),.35); put(bell(2093,.9),a('di',.36),.10)
+c=T0['chong']; whoosh(c+.02,.35,.22); u=tt(.16); put(np.sin(2*np.pi*np.cumsum(900+1500*(u/.16)**2)/S)*np.sin(np.pi*u/.16),c+.60,.30); put(ld('drink_1'),c+.62,.15)
+u=tt(1.0); put(np.sin(2*np.pi*np.cumsum(260*(4.2)**(u/1.0))/S)*env(u,1.,.05,.03)*(.7+.3*np.sign(np.sin(2*np.pi*18*u))),c+.74,.13); [tick(c+.74+.08*i,.05,1200+130*i) for i in range(12)]
+[put(bell(f,1.4),c+1.69+.05*i,.13,.2) for i,f in enumerate((1046,1318,1568,2093))]; whoosh(c+1.98,.3,.3,8)
+x=T0['xiao']; whoosh(x+.48,2.4,.26,34); FX[int((x+2.99)*S):]*=0; put(ld('latch_1'),x+2.98,.7)
 # ================= 合 =================
 A=int(a('ad')*S); Z=int(z('ad')*S); f=np.ones(N); f[A:Z]=0; f=np.convolve(f,np.ones(1200)/1200,'same'); f[A:Z]=0
 def rev(x,g=.16): # 一点房间感
     o=x.copy()
     for d,k in ((.031,.5),(.047,.4),(.071,.3),(.109,.2)): i=int(d*S); o[i:]+=g*k*x[:-i,::-1]
     return o
-M=rev(MU,.35)*1.9+rev(FX); M*=f[:,None]; M=np.tanh(M*1.15)/1.0; M=M/np.abs(M).max()*.92; e=np.ones(N); q=int(.5*S); e[-q:]=np.linspace(1,0,q); M*=e[:,None]
+M=rev(FX); M[int((x+3.25)*S):]*=0; M*=f[:,None]; M=np.tanh(M*1.1)/1.1; M=M/max(1.,np.abs(M).max()/.95)
 w=wave.open(sys.argv[1],'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(S); w.writeframes((M*32767).astype(np.int16).tobytes()); w.close(); print('好了',N/S)
