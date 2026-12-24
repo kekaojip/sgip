@@ -29,17 +29,21 @@ def jianr(c,x,y,z,rot=0.,w=1.7): # 飞剑，剑尖朝右
     c.w.bill(_soft('jianr',920,120,'<g transform="translate(920 0) scale(-1 1)">'+_jian()+'</g>'),x,z,w,h,c.cam,y=y-h/2,fl=36,L=(1.,0),out=c.out,rot=rot,piv=(0,h/2),key=-.05)
     c.F(lambda F,J:[F.rib([J(x-w*.5-.1-q,y+k,z)[0] for q in np.linspace(L,0,14)],6,(255,250,235),.7,ta=.9,tb=.1) for k,L in ((.10,1.5),(-.05,2.1),(.75,1.2),(1.15,1.6))])
 # ================= 0 门口，人山人海 =================
+AN=[0]; FEI=[0.]; NIP=[2.2]
+def bob(c,x,z): return abs(math.sin(c.T*5.2+x*3.1+z*1.7))*.10*AN[0]
 def ren(c,w,x,z,k=0,**o): # 一个送考的
+    if AN[0]: q=math.sin(c.T*7+x*2.3+z); o=dict(o,y=bob(c,x,z)); o['armR']=o.get('armR',-.4)+.20*q*(o.get('armR',-.4)<-1.2); o['armL']=o.get('armL',.4)+.20*q*(o.get('armL',.4)>1.2)
     s={'niang':.96,'niang2':.94,'popo':.86,'laotou':.90,'die':1.02,'wa':.60,'niu':.58}.get(w,SIZE.get(w,1.)); c.M(w,x,z,**dict(dict(size=s,snap=1,blink=0,eyes='happy',mouth='none' if w in('laotou','man','sf1','sf2') else 'grin',armR=-.4,armL=.4),**o))
 def jing_(c,w,k,x,z,**o): # 孩子骑在大人脖子上
-    ren(c,w,x,z,armR=-2.15,eR=-.75,armL=2.15,eL=.75,**{a:b for a,b in o.items() if a=='rear'}); h=1.75*{'die':1.02,'hanq':1.,'lv':1.}.get(w,1.); c.M(k,x+.02,z-.03,**dict(dict(y=h*.86,size=.60,sit=True,contact=0,nosh=1,snap=1,blink=0,eyes='happy',mouth='grin',armR=-2.5,eR=-.1,armL=2.4,eL=.1),**o))
+    ren(c,w,x,z,armR=-2.15,eR=-.75,armL=2.15,eL=.75,**{a:b for a,b in o.items() if a=='rear'}); h=1.75*{'die':1.02,'hanq':1.,'lv':1.}.get(w,1.); c.M(k,x+.02,z-.03,**dict(dict(y=h*.86+bob(c,x,z),size=.60,sit=True,contact=0,nosh=1,snap=1,blink=0,eyes='happy',mouth='grin',armR=-2.5,eR=-.1,armL=2.4,eL=.1),**o))
 def hengfu(c,t,x,y,z,w,h,key): bl(c,_soft(key,1400,int(1400*h/w),f'<rect width="1400" height="{1400*h/w:.0f}" rx="6" fill="#c8261c"/><path d="M0 12H1400M0 {1400*h/w-12:.0f}H1400" stroke="#ffd35a" stroke-width="8"/>'+tx(700,1400*h/w*.74,1400*h/w*.62,t,'#ffe88a',900,SS)),x,y,z,w,h)
 @tk(0,0,1,0,'KMK',KML,[(0,0,R_(-.12,3.75,-7.9,.0,2.22,8,1130),10)])
 def _(c):
     c.M('dizi',2.62,6.05,eyes='open',mouth='flat',armR=-.35,eR=-.2,blink=0); c.M('shou',4.92,9.1,eyes='wide',mouth='o',armR=-2.7,armL=2.7,eR=0,eL=0,blink=0)
-    c.M('ni',.05,2.2,rear=True,armR=.3,armL=-.3,size=1.05,blink=0)
+    w8=math.sin(c.T*8)*AN[0]; c.M('ni',.05,NIP[0],rear=True,walk=bool(AN[0]),armR=.3+.3*w8,armL=-.3+.3*w8,size=1.05,blink=0)
     c.M('man',4.60,1.95,y=1.62,size=1.02,snap=1,contact=0,nosh=1,eyes='open',mouth='none',look=(-3,1),armR=-2.35,eR=-.2,armL=.5,eL=.3,handR=paizi('准考'),blink=0)
     for x,y,z,w in ((-4.3,5.05,5.6,'shou'),(-1.3,5.75,6.6,'shusheng')): # 送考的飞剑，往右飞，脸朝右
+        x+=FEI[0]; y+=.07*math.sin(c.T*5+x)*AN[0]
         jianr(c,x,y,z,-.05,2.1); c.M(w,x-.05,z-.02,y=y+.08,size=.92,snap=1,contact=0,nosh=1,eyes='open' if w=='shou' else 'wide',mouth='talk' if w=='shou' else 'teeth',open=.8,look=(4,0),armR=-1.6 if w=='shou' else -2.3,eR=0 if w=='shou' else -.7,armL=.5 if w=='shou' else 2.3,eL=.2,lean=.10,blink=0)
         w=='shou' and jingdeng(c,x-.78,y-.02,z-.05)
     # 路两边，靠近大门的两排，脸朝外
@@ -60,7 +64,7 @@ def _(c):
     W_=('niang','die','niang2','laotou','popo','hanq','diao','lv','wan2','heshang','jie','daozhang'); q=0
     for x,z in [(-7.6+.8*i,8.6+.25*(i%2)) for i in range(5)]+[(5.9+.8*i,7.4+.3*(i%2)) for i in range(5)]+[(-8.6+.75*i,5.9) for i in range(3)]+[(7.4+.75*i,4.9) for i in range(4)]+[(-8.4+.8*i,1.3) for i in range(3)]+[(7.3+.8*i,1.5) for i in range(3)]: q+=1; ren(c,W_[(q*5)%12],x+r.uniform(-.1,.1),z,armR=-2.4 if q%3 else -.5,armL=2.4 if q%4==1 else .5,flip=x>0,handR=qi if q%5==0 else None) if q%5==0 else ren(c,W_[(q*5)%12],x+r.uniform(-.1,.1),z,armR=-2.4 if q%3 else -.5,armL=2.4 if q%4==1 else .5,flip=x>0)
     hengfu(c,'全村的希望　就看今天',-3.72,.38,-1.25,3.7,.56,'hf_a'); hengfu(c,'考不上　也回家吃饭',3.78,.38,-1.25,3.6,.56,'hf_b')
-    mingzi(c,'你','#8ff6ff',.05,2.12,2.2,50)
+    AN[0] or mingzi(c,'你','#8ff6ff',.05,2.12,2.2,50)
 # ================= 显示器屏保：你一直没看监控 =================
 def pm(key,x,y,z,w,h,yaw,s,W): # 贴在屏幕上的画
     return key,x,y,z,w,h,yaw,s,W
@@ -69,14 +73,14 @@ def kjb():
     b=kjk(); T_=1.5+.76; box(b,.42-1.06,.42+1.06,T_+.17,T_+.99,1.925,1.94,50,'#0b2a3c',.004); decal(b,'pbao',BAO,1062,400,.42,T_+.58,1.915,2.12,.80,51,.036,0,420); return b
 KJB=dict(setsyr.PKN); reg('KJB',kjb,'KJBL',KE2,KJB,real.DAYL,.66)
 # ================= 1 主角视角看题 =================
-def shiti():
-    s='<rect width="1120" height="1060" fill="#fffaf0"/><rect x="14" y="14" width="1092" height="1032" fill="none" stroke="#d8cdb4" stroke-width="4"/>'+tx(560,92,62,'越国飞升统一考试','#1d1a1c',900,SF)+tx(960,92,34,'监考官卷','#c5281c',900,SS)+tx(70,262,54,'姓名：','#1d1a1c',800,SF,'start')+tx(480,276,128,'监考官','#17151a',900,SF)+'<path d="M230 296H760" stroke="#2a2c34" stroke-width="4"/><path d="M50 340H1070" stroke="#1d1a1c" stroke-width="5"/>'
+def shiti(nm=3):
+    s='<rect width="1120" height="1060" fill="#fffaf0"/><rect x="14" y="14" width="1092" height="1032" fill="none" stroke="#d8cdb4" stroke-width="4"/>'+tx(560,92,62,'越国飞升统一考试','#1d1a1c',900,SF)+tx(960,92,34,'监考官卷','#c5281c',900,SS)+tx(70,262,54,'姓名：','#1d1a1c',800,SF,'start')+tx(288,276,128,'监考官'[:nm],'#17151a',900,SF,'start')+'<path d="M230 296H760" stroke="#2a2c34" stroke-width="4"/><path d="M50 340H1070" stroke="#1d1a1c" stroke-width="5"/>'
     for i,(q,f) in enumerate((('一、简述御剑飞行的原理。','（50 分）'),('二、写出灵气的化学式。','（30 分）'),('三、画出你的元婴，并上色。','（20 分）'))): y=430+i*205; s+=tx(64,y,60,q,'#1d1a1c',900,SF,'start')+tx(1064,y,34,f,'#8a8274',700,SS,'end')+(''.join(f'<path d="M70 {y+58+k*52}H1050" stroke="#b9ae98" stroke-width="3" stroke-dasharray="3 9"/>' for k in range(2)) if i<2 else f'<rect x="70" y="{y+28}" width="300" height="180" fill="none" stroke="#b9ae98" stroke-width="4"/>'+tx(220,y+132,34,'画在这里','#c4b9a2',700,SS))
     return s
 def shoub(k,pen): # 从下面伸上来的手
     s='<defs><radialGradient id="a" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fbf1e2"/><stop offset="1" stop-color="#dcb98f"/></radialGradient><linearGradient id="s" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f08a4a"/><stop offset="1" stop-color="#b8481c"/></linearGradient></defs>'
     if pen: s+='<g transform="rotate(-32 250 250)"><rect x="232" y="-190" width="30" height="430" rx="14" fill="#a8742c"/><rect x="238" y="-190" width="9" height="430" fill="#e2b878"/><path d="M230 236h34v30h-34Z" fill="#d9a13a"/><path d="M230 266Q220 320 247 372Q274 320 264 266Z" fill="#1d1a1c"/></g>'
-    return s+'<path d="M150 380L352 380L470 820H40Z" fill="url(#s)"/><path d="M136 352H366L374 424H128Z" fill="#fff0d8"/><circle cx="250" cy="250" r="132" fill="url(#a)"/><path d="M150 200q40 -46 96 -30M140 252q46 -36 104 -18M150 306q40 -28 92 -14" stroke="#c9a07a" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    return s+'<path d="M150 380L352 380L640 1500H-130Z" fill="url(#s)"/><path d="M136 352H366L374 424H128Z" fill="#fff0d8"/><circle cx="250" cy="250" r="132" fill="url(#a)"/><path d="M150 200q40 -46 96 -30M140 252q46 -36 104 -18M150 306q40 -28 92 -14" stroke="#c9a07a" stroke-width="9" fill="none" stroke-linecap="round"/>'
 @tk(1,0,2,0,'KJB',KJB,[(1,0,R_(-.75,3.35,-.35,-.2,2.35,2.6,1080),4)])
 def _(c):
     r=RS(1)
@@ -154,7 +158,7 @@ def _(c):
     tucao(c,'ni',T(6)-1,x=350,y=640,r=262,kind='jing',tilt=4,left=False,calm=True,say=lambda q:.7)
 # ================= 7 中场休息：地底炸出来 =================
 HZ=10.6
-def kbz():
+def kbz(sk=1):
     b=B(); r=RS(7); ground(b,17,3.6,42); [rail(b,s*12.4,5,40) for s in (-1,1)]; peaks(b,7); isle_(b,-30,14,80,7.,3); isle_(b,31,17,86,7.5,1,2); n=0
     for z in ZK:
         for x in XS:
@@ -164,7 +168,7 @@ def kbz():
     decal(b,'keng','<rect width="800" height="600" fill="none"/><ellipse cx="400" cy="300" rx="392" ry="292" fill="#0a0812"/>',800,600,0,.022,HZ,6.9,4.5,57,1.,d=120,flat=True)
     for i in range(34): # 翻起来的地砖，绕着坑一圈
         a=i/34*6.283+r.uniform(-.06,.06); R=1+r.uniform(-.04,.10); x,z=3.55*R*math.cos(a),HZ+2.35*R*math.sin(a); w=r.uniform(.5,1.0); b.put(M(('zk',i%6),lambda i=i:boxm(1.,.13,.72,.02),41),(x,.16+r.uniform(0,.16),z),-a+math.pi/2+r.uniform(-.3,.3),w,(r.uniform(.35,.95),r.uniform(-.2,.2)),np.array(H('#a9a294'))*r.uniform(.8,1.1))
-    for i in range(46): # 飞在半空的石块
+    for i in range(46 if sk else 0): # 飞在半空的石块
         a=r.uniform(0,6.283); R=r.uniform(2.6,6.4); y=r.uniform(1.0,6.4); x,z=R*math.cos(a)*1.1,HZ+.8+R*math.sin(a)*.6; s_=r.uniform(.14,.52)
         if abs(x)<2.4 and z<HZ+1.6: continue
         b.put(M(('zk',i%6),lambda:boxm(1.,.13,.72,.02),41),(x,y,z),r.uniform(0,6),s_,(r.uniform(-1.4,1.4),r.uniform(-1.4,1.4)),H('#b3ab9b'))
