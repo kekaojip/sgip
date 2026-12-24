@@ -30,7 +30,7 @@ def key(f):
 rd=lambda a:subprocess.Popen(['ffmpeg','-v','error',*a,'-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
 v=rd(['-i',V]); old=rd(['-ss',str(ot/F),'-i',OLD]); g=rd(['-i',A,'-vf','fps=25,scale=1920:1080:flags=lanczos']); S=1920*1080*3
 t=T0['ad']
-w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','25','-i','-','-i',WAV,'-i',A,'-filter_complex',f'[2:a]aresample=48000,loudnorm=I=-15:TP=-2,aresample=48000,adelay={int(t*1000)}:all=1[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.88:level=0[m]','-map','0:v','-map','[m]','-c:v','libx264','-crf','18','-preset','veryfast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',O],stdin=subprocess.PIPE)
+w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','25','-i','-','-i',WAV,'-i',A,'-filter_complex',f'[2:a]aresample=48000,loudnorm=I=-15:TP=-2,aresample=48000,adelay={int(t*1000)}:all=1[b];[1:a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.88:level=0[m]','-map','0:v','-map','[m]','-c:v','libx264','-crf','20','-preset','veryfast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',O],stdin=subprocess.PIPE)
 for i in range(N):
     b=(old if a0<=i<b0 else v).stdout.read(S); assert len(b)==S,('缺帧',i); f=np.frombuffer(b,np.uint8).reshape(1080,1920,3).copy()
     if a0<=i<a0+int(AD*F):
