@@ -5,7 +5,9 @@ import sys,json,subprocess,re,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 from ep1p import *
 V,OLD,A,WAV,AL,O=sys.argv[1:]; F=25; N=round(TOTAL*F); a0=round(T0['ad']*F); b0=a0+round(DUR['ad']*F); AD=13.88; ot=1680
-R=json.load(open(AL)); MER={'一问':'人家说我叫厉飞雨','叮咚':'叫到韩立了'}; C=[]; i=0
+R=json.load(open(AL))
+if __import__('os').environ.get('FILM'): film=lambda a:a # ali 已经是片子时间
+MER={'一问':'人家说我叫厉飞雨','叮咚':'叫到韩立了'}; C=[]; i=0
 while i<len(R):
     r=dict(R[i])
     if r['t'] in MER: q=R[i+1]; r=dict(t=r['t']+'，'+q['t'],a=r['a'],b=q['b']); i+=1

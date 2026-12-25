@@ -6,7 +6,6 @@ python3 dingzhuang.py 图.jpg 名字 名字…    出正面、伸手、背面三
 import sys,cv2,numpy as np
 from leng import *
 import chuanyue
-import renwu
 LT=((.6,.5,.45),(.60,.62,.64),(.42,.48,.52),(.12,.16,.2)); BG=((214,176,120),(236,232,226)) # 天、雾，BGR
 CENG,TIAO=36.,22. # 用户否掉的灰蓝卫衣是 32 和 19，原版 hanq 是 44 和 38
 lab=lambda q:cv2.cvtColor(np.float32(q)/255.,cv2.COLOR_BGR2LAB)
