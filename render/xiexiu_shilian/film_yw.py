@@ -41,10 +41,7 @@ def zhi(P,O,ink,G,E): # 纸条：几行字，底下一个笑脸
 def cup(P,O,ink,G,E): P('M-8 41h18q-1 12 -9 12t-9 -12Z','#e9e0cc'); P('M4 41h6q-1 12 -9 12q5 -3 3 -12Z','#b9a988',op=.8); O(1,41,9,3.,'#8f4a2a'); O(1,40.6,7.4,2.,'#d08a48')
 def ce(P,O,ink,G,E): # 仙官的名册
     G('translate(2 46) rotate(-14)'); P('M-15 -9H17V17H-15Z','#7a5818'); P('M-14 -10H1V15H-14ZM2 -10H17V15H2Z','#fbf5e2'); [P(f'M-11 {y}h9M5 {y}h9',None,'#6a5a60',1.2,.8) for y in(-5,-1,3,7,11)]; P('M1.4 -10V15',None,'#c8b88c',1.6); E()
-def chi_(P,O,ink,G,E): # 背上的翅膀
-    for s,k in ((-1,'#7fd4ea'),(1,'#b9a6ee')):
-        for i in range(9): a=math.radians(-62+i*15); L=84-abs(i-2.5)*7; G(f'translate({s*10} -84) rotate({math.degrees(a)*s:.0f}) scale({s} 1)'); P(f'M0 -5C{L*.4:.0f} -11 {L*.8:.0f} -8 {L:.0f} 0C{L*.8:.0f} 6 {L*.4:.0f} 7 0 5Z',mix(k,'#ffffff',.55+.04*i)); P(f'M6 0H{L*.86:.0f}',None,'#ffffff',1.2,.8); E()
-        P(f'M{s*6} -72Q{s*10} -104 {s*40} -112',None,'#e2b04a',5.)
+from film_lfy_yi import chi as chi_
 def HL(c,x,z,**o): c.M('hl2',x,z,**dict(dict(eyes='open',mouth='flat'),**o))
 def LF(c,x,z,**o): c.M('lfy',x,z,**dict(dict(eyes='open',mouth='flat'),**o))
 def hui(t,T0=1.05): # 一下一下抡刀：0 举着 1 劈到底
@@ -175,7 +172,7 @@ def _(c): # 仙官翻册子，指指远处；他挠头，觉得耳熟
     t=c.t; wu(c,LWU); a=sm_(2.2,2.8,t); d=sm_(4.3,4.9,t); q=sm_(5.0,5.6,t); w=q*math.sin(t*13)*.10
     c.M('xg',1.40,6.2,y=.305,flip=True,eyes='open' if t<2.1 else 'happy',mouth='flat' if t<2. else 'smile',look=(4,5) if t<1.7 else (3,0),armR=-1.0,eR=-1.25,handR=n_(ce,'ce'),armL=.3+1.75*a*(1-d),eL=.9-.7*a*(1-d),fL='jue' if .4<a and d<.5 else 'open',lean=.03,tilt=.05*a)
     c.M('lyu',-.35,6.0,y=.305,eyes='open',mouth='flat',look=(4,0) if t<2.6 else (7,-4) if t<4.6 else (1,-6),faceExtra=n_(jingren2.pingmei if t<4.8 else jingren2.pingmei_t,'pm%d'%(t>=4.8)),armR=-.35-2.15*q+w,eR=-.35-1.55*q-w,fR='open' if q>.1 else 'fist',handR=dao_(24,63,True) if q<=.1 else None,handL=dao_(24,63,True) if q>.1 else None,armL=.25-.1*q,eL=-.3,fL='fist' if q>.1 else 'open',tilt=.0+.16*q,lean=-.02)
-@tk(21,0,21,1,'HB',HBL,[(21,0,R_(-1.1,1.25,.6,-1.15,1.12,5.3,1650),4),(21,1,R_(-1.1,1.25,.6,-1.15,1.12,5.3,1650),4)])
-def _(c): # 定妆：全身站着，端着酒
-    c.M('yw',-1.35,5.3,size=1.2,blink=0,eyes='open',mouth='smile',look=(1.2,.4),armR=-1.0,eR=-.9,handR=n_(cup,'cup'),armL=.35,eL=-.5,tilt=.04)
+@tk(21,0,21,1,'XC',XCL,[(21,0,R_(.82,1.15,1.6,.80,.98,6.0,2050),4),(21,1,R_(.82,1.15,1.6,.80,.98,6.0,2050),4)])
+def _(c): # 定妆：全身站着，刀扛在肩上
+    LF(c,.70,6.0,y=Y(.70,6.0),blink=0,eyes='open',mouth='smile',look=(1,0),faceExtra=mei('ping'),armR=-.55,eR=-.45,fR='fist',handR=dao_(-6),armL=.45,eL=-.95,fL='fist',tilt=-.03)
 if __name__=='__main__': run(sys.modules[__name__])
