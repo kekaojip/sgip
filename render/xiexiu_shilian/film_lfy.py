@@ -8,12 +8,14 @@ kit.SH[:]=[]
 # ================= 人物 =================
 C_=people.CAST
 C_['lfy']=dict(cloth='#a8322c',light='#cf5344',belt='#231d24',hair='#1f1b22',tie='#e2b04a',cut='gao',tan=.16)
+C_['lfyt']=dict(C_['lfy'],tang=1)
 C_['fx']=dict(cloth='#5b3f8c',light='#8463b8',belt='#d9a93c',hair='#dfe7ee',tie='#d9a93c',cut='feng')
 C_['hanli']['gu']=1
 _b0=soft.bun
 def _bun2(P,O,c,ink,k,st):
     cut=c.get('cut'); x=3.5*k; h=c['hair']
     if cut=='gao': # 高马尾，黑红发带，两缕鬓发
+        if st==0 and c.get('tang'): P('M6 -42C8 -66 -4 -86 -30 -94C-46 -98 -56 -92 -62 -84C-50 -84 -44 -76 -40 -66C-36 -54 -30 -42 -18 -34Z',h); P('M-2 -46C-2 -64 -12 -80 -32 -87C-42 -90 -49 -89 -54 -86C-42 -84 -35 -74 -30 -62C-26 -52 -20 -44 -12 -40Z','#4a3f4c',op=.85); return # 躺着：马尾散在头顶那边
         if st==0:
             P('M-2 -48C-22 -82 -66 -80 -84 -46C-94 -22 -86 8 -66 30C-70 6 -62 -12 -44 -22C-32 -28 -20 -34 -10 -40Z',h); P('M-10 -52C-32 -74 -62 -68 -74 -40C-80 -22 -78 -4 -72 8C-72 -14 -62 -28 -46 -36C-34 -42 -22 -46 -10 -52Z','#4a3f4c',op=.85); P('M-14 -56C-34 -70 -54 -64 -66 -44',None,'#8d7f8c',2.2,.7)
             P('M-8 -46C-26 -48 -40 -40 -52 -20L-44 -20C-34 -34 -22 -40 -8 -40Z','#c5362c'); return
@@ -36,7 +38,7 @@ def zhen_(P,O,ink,G,E): # 头上扎着三根银针
     for x,y,a in ((-20,-24,-24),(6,-30,2),(27,-25,22)): G(f'translate({x} {y}) rotate({a})'); P('M0 0V-30',None,'#7f8c96',3.4); P('M-.5 0V-30',None,'#f4f9fc',1.9); O(0,-31,3.2,3.2,'#e6b84c'); O(-.8,-32,1.2,1.2,'#fff3c8'); E()
 def lfyi(P,O,ink,G,E): # 黑护肩、护腰、斜背带
     P('M-23 -88C-22 -100 -10 -104 -2 -103L17 -98C23 -95 24 -88 23 -82C14 -90 -10 -92 -23 -82Z','#2a232b'); P('M-20 -92C-12 -99 4 -101 16 -95',None,'#6a5a68',2.,.8); P('M-20 -90L18 -66L18 -60L-22 -84Z','#3a2c26'); P('M-19 -88.5L17 -65.5',None,'#a07a54',1.3,.9); P('M-6 -80h8v8h-8Z','#d9ae54'); P('M-22 -72h45v11h-45Z','#2a232b'); P('M-21 -69.5h43',None,'#6a5a68',1.4,.8); P('M-6 -73h12v13h-12Z','#d9ae54'); P('M-3 -70h6v7h-6Z','#7a5420')
-people.LOOK['lfy']=dict(beltItems=lfyi,faceExtra=mei('ping'))
+people.LOOK['lfy']=dict(beltItems=lfyi,faceExtra=mei('ping')); people.LOOK['lfyt']=people.LOOK['lfy']
 def fxl(P,O,ink,G,E): # 妖王：白剑眉、额头一道风纹
     for s in (-1,1): P(f'M{6+s*9} -9L{6+s*30} -19L{6+s*33} -14L{6+s*11} -5Z','#aebfd4')
     P('M6 -21c5 -1 7 4 3 6c-4 1 -6 -2 -4 -4',None,'#35b6d6',2.4)
@@ -61,7 +63,7 @@ def yumao(b,s,c1,c2): # 一扇翅膀：三层羽毛，从肩头往外扇开
         for i in range(n):
             u=i/(n-1); a=math.radians(172-118*u); l=l0+(l1-l0)*math.sin(math.pi*(.18+.62*u)); p=o+[s*(.10+.62*u**.8),.10+.42*math.sin(u*2.0),dz-.004*i]; k=np.array(H(c1))*(1-u*.8)+np.array(H(c2))*u*.8
             b.put(M('yum',lambda:sph(22,20,sc=(.5,1,.10)),50),(p[0]+s*math.sin(a)*l/2,p[1]-math.cos(a)*-l/2*1.,p[2]),0,wd,(0,-s*a),k*(1.-.10*lay),sy=l/2)
-    b.put(M(('gu_',s),lambda:tube([(s*.05,-.25,0),(s*.12,.35,0),(s*.52,.62,0),(s*.86,.52,0)],[.05,.07,.06,.03],(1,1,1),12,40),53),(WX,WY_+.35,WZ_-.16),tint=H('#e6c46a'))
+    b.put(M(('gu_',s),lambda:tube([(s*.05,-.46,0),(s*.12,.35,0),(s*.52,.62,0),(s*.86,.52,0)],[.05,.07,.06,.03],(1,1,1),12,40),53),(WX,WY_+.35,WZ_-.16),tint=H('#e6c46a'))
 def hybj():
     b=B(); R3.top_(b,'plain'); b.put(M('sea',lambda:R3.plane(-900,900,-900,900),54),(0,-2.6,0))
     for i,(x,z,w,k) in enumerate(((-44,96,6.,.62),(-60,130,8.,.7),(34,88,5.4,.6),(58,120,8.4,.8),(86,150,10,.66),(-110,170,12.,.6),(14,160,7.,.5))): b.put(M(('pk',i%5),lambda i=i:R3.peak(i%5+3),44),(x,-9,z),i*1.7,w,sy=w*k)
@@ -127,18 +129,18 @@ XBML=dict(setsyr.PKN); reg('XBM',gu,'XBML',E((-.74,.36,-.48),(4.9,3.25,1.85),'#4
 def shan(F,J,x,y,z,s,seed,col=(255,240,190)): # 翅膀上的小电弧
     r=np.random.RandomState(seed)
     for _ in range(3):
-        p=np.array([x+r.uniform(-.9,.9)*s,y+r.uniform(-.1,1.)*s,z-.25]); q=p+[r.uniform(-.5,.5)*s,r.uniform(-.4,.4)*s,0]; C=[J(*(p+(q-p)*u+[r.normal(0,.035),r.normal(0,.035),0]))[0] for u in np.linspace(0,1,8)]; k=J(*p)[1]; F.rib(C,k*.030,col,.35,True); F.rib(C,k*.010,(255,255,255),.95,False)
-@tk(0,0,1,0,'HY',HYL,[(0,0,R_(-.62,1.12,1.85,-.12,1.30,6.2,1520),5)])
+        e=1 if _%2 else -1; p=np.array([x+e*r.uniform(.25,.45)*s,y+r.uniform(.25,.42)*s,z-.25]); q=p+[e*r.uniform(.35,.6)*s,-r.uniform(.15,.45)*s,0]; C=[J(*(p+(q-p)*u+[r.normal(0,.035),r.normal(0,.035),0]))[0] for u in np.linspace(0,1,8)]; k=J(*p)[1]; F.rib(C,k*.030,col,.35,True); F.rib(C,k*.010,(255,255,255),.95,False)
+@tk(0,0,1,0,'HY',HYL,[(0,0,R_(-.62,1.14,1.75,-.12,1.33,6.2,1450),5)])
 def _(c):
     c.F(lambda F,J:shan(F,J,WX,WY_+.4,WZ_,1.25,4))
     c.M('hanli',-.34,6.02,y=.0,snap=1,blink=9,eyes='wide',look=(-7,2),mouth='flat',brow=.5,sweat=True,tilt=-.10,lean=-.10,armR=-.12,eR=-.1,armL=.80,eL=1.45,handL=people._n(cup,'cup'))
     c.M('fx',.74,5.95,size=1.40,flip=True,snap=1,blink=9,eyes='happy',mouth='grin',lean=.13,tilt=.13,armR=-1.28,eR=.10,armL=.75,eL=1.5,handL=people._n(cup,'cup'))
 @tk(1,0,2,0,'XB',XBL,[(1,0,R_(.66,.92,2.15,.52,.60,6.2,1620),5)])
 def _(c):
-    c.M('lfy',2.22,6.05,y=.23,rot=1.42,snap=1,contact=0,blink=9,eyes='wide',look=(7,-8),mouth='teeth',brow=0,sweat=True,armR=-1.9,eR=-1.7,armL=.9,eL=-1.9,hy=9,faceExtra=people._n(zhen_,'zhen_'))
+    c.M('lfyt',2.22,6.05,y=.245,rot=1.42,snap=1,contact=0,blink=9,eyes='wide',look=(7,-8),mouth='teeth',brow=0,sweat=True,armR=-1.9,eR=-1.7,armL=-.35,eL=-1.5,hy=9,faceExtra=people._n(zhen_,'zhen_'))
     c.M('hanli',-.40,5.85,y=-.02,chair=True,snap=1,blink=9,eyes='open',look=(6,3),mouth='o',brow=.45,lean=.16,tilt=.10,armR=-2.02,eR=-.06,handR=people._n(wan_,'wan_'),fR='open',armL=.35,eL=.5)
 @tk(2,0,2,1,'XBM',XBML,[(2,0,R_(-.20,.64,2.9,.20,.92,6.0,1500),5)])
 def _(c):
     c.M('hanli',-.42,6.10,snap=1,blink=9,eyes='happy',mouth='smile',look=(5,-1),lean=-.06,tilt=-.12,armR=-.45,eR=-1.25,handR=people._n(tong_,'tong_'),armL=.55,eL=.9)
-    c.M('lfy',.90,5.72,flip=True,snap=1,blink=9,eyes='half',mouth='frown',faceExtra=mei('nu'),lean=.08,armR=-1.86,eR=-.02,handR=dao_(9),armL=.35,eL=.6)
+    c.M('lfy',.80,5.72,flip=True,snap=1,blink=9,eyes='half',mouth='frown',faceExtra=mei('nu'),lean=.08,armR=-1.86,eR=-.02,handR=dao_(9,80),armL=.35,eL=.6)
 if __name__=='__main__': run(sys.modules[__name__])
