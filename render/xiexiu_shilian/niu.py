@@ -68,7 +68,7 @@ def juan():
     b.L=[l for l in b.L if not(l[1][1,3]<1.0 and np.linalg.norm(l[1][:,3])>0 and any(abs(l[1][0,3]-a)<1.5 and abs(l[1][2,3]-c)<1.3 for a,c in Z_) and RAW[l[0]][1]==47)]
     for i in range(26):
         x=r.uniform(-1,1)*X; z=r.uniform(6,21)
-        if abs(x)<5 or any(abs(x-a)<2.3 and abs(z-c)<2 for a,c in Z_): continue
+        if abs(x)<5 or abs(x)>14 and z>9 or z>15 or any(abs(x-a)<2.3 and abs(z-c)<2 for a,c in Z_): continue
         shu(b,x,z,r.uniform(.5,.75),i,0.)
     return wan(b,W25,lambda P:(np.abs(P[:,0])<X)&(P[:,2]<34)&(P[:,2]>-5))
 JUL=dict(setsyr.PKN); print(real.REL['XSL'],real.REL.get('CML'),real.REL.get('JYL')) if 0 else None; reg('JUAN',juan,'JUL',E((0,.96,-.28),(1.5,1.4,1.2),'#4a86bc','#9ac4dc','#f4ead0','#fff0c8','#e8d8b0',fogd=.004,ctop=-60.,cden=0.,expo=1.0,sk=.85,gk=.6,cl=1.,lamps=[(0,RJ,16.5,330,285,205,1.4),(-1.2,6.6,1.5,70,64,54,.9),(0,13.5,9,90,80,60,.9)]),JUL,((.70,.71,.74),(.32,.44,.52),(.16,.26,.36),None),.6,(-.35,.75,.55))
@@ -114,23 +114,23 @@ def qiu():
     return wan(b,W32,lambda P:np.hypot(P[:,0],P[:,2]-ZC)<DM,L=.7)
 QUL=dict(setsyr.PKN); reg('QIU',qiu,'QUL',E((.05,.98,-.18),(.4,.4,.4),'#6a5a8a','#c8a0a8','#ffd8b0','#fff0c8','#c8b0a0',fogd=.004,ctop=-60.,cden=0.,expo=1.0,sk=.8,gk=.5,cl=1.,lamps=[(0,8.2,8.4,190,165,125,1.2),(-1.2,4.6,.4,48,45,39,.8),(1.05,1.3,7.5,.6,3.2,2.8,.4)]),QUL,((.70,.71,.74),(.32,.43,.51),(.18,.26,.34),None),.6,(-.35,.75,.55))
 # ================= 云做的大手：一团团云叠出高低，再按高低打光 =================
-def yunshou(W=2600,Hh=1300):
-    import cv2; r=np.random.RandomState(8); yy,xx=np.mgrid[0:Hh,0:W].astype(np.float32); h=np.zeros((Hh,W),np.float32)
+def yunshou(W=2600,Hh=1500):
+    import cv2; r=np.random.RandomState(8); yy,xx=np.mgrid[0:Hh,0:W].astype(np.float32); yy-=200; h=np.zeros((Hh,W),np.float32)
     def tuan(P,R,n,z=0.,j=.30):
         P=np.array(P,float); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
         for i in range(n):
             u=i/(n-1)*s[-1]; p=[np.interp(u,s,P[:,k]) for k in(0,1)]; q=np.interp(u,s,R)
             for m in range(5):
-                k=q*(1. if m==0 else r.uniform(.45,.75)); a=r.uniform(0,6.28); d=0 if m==0 else q*r.uniform(.4,.72); cx,cy=p[0]+d*math.cos(a),p[1]+d*math.sin(a); x0,x1,y0,y1=[int(v) for v in(max(0,cx-k),min(W,cx+k+1),max(0,cy-k),min(Hh,cy+k+1))]
+                k=q*(1. if m==0 else r.uniform(.45,.75)); a=r.uniform(0,6.28); d=0 if m==0 else q*r.uniform(.4,.72); cx,cy=p[0]+d*math.cos(a),p[1]+d*math.sin(a); x0,x1,y0,y1=[int(v) for v in(max(0,cx-k),min(W,cx+k+1),max(0,cy+200-k),min(Hh,cy+200+k+1))]
                 if x1<=x0 or y1<=y0: continue
                 v=k*k-(xx[y0:y1,x0:x1]-cx)**2-(yy[y0:y1,x0:x1]-cy)**2; hh=np.where(v>0,np.sqrt(np.maximum(v,0))+z+(0 if m==0 else r.uniform(-.1,.25)*k),0); h[y0:y1,x0:x1]=np.maximum(h[y0:y1,x0:x1],hh)
-    tuan([(2620,-40),(2000,210),(1400,390),(900,500)],[330,290,225,165],34); tuan([(900,480),(720,600)],[185,205],7,30)
+    tuan([(2620,130),(2000,270),(1400,400),(900,500)],[300,265,215,165],40); tuan([(900,480),(720,600)],[185,205],7,30)
     for P,R in(([(700,560),(480,560),(300,640),(215,760)],[95,88,80,62]),([(690,640),(500,700),(390,830),(350,950)],[92,86,78,60]),([(730,700),(620,820),(560,950),(550,1060)],[90,84,76,58]),([(820,700),(790,840),(760,960),(765,1050)],[84,78,70,54])): tuan(P,R,16,45)
     tuan([(930,620),(990,740),(985,850)],[96,86,64],9,70)
     a=cv2.GaussianBlur((h>0).astype(np.float32),(0,0),7); n=sum(cv2.resize(r.normal(0,1,(Hh//k+3,W//k+3)).astype(np.float32),(W,Hh),interpolation=cv2.INTER_CUBIC)*w for k,w in((90,1.),(42,.6),(20,.35),(9,.2)))
-    a=np.clip((a-.5+.10*n)*3.2+.5,0,1); a=cv2.GaussianBlur(a,(0,0),2.2); h2=cv2.GaussianBlur(h,(0,0),9)+n*5; gx=cv2.Sobel(h2,cv2.CV_32F,1,0,ksize=5)/128; gy=cv2.Sobel(h2,cv2.CV_32F,0,1,ksize=5)/128; q=1/np.sqrt(gx*gx+gy*gy+1); L=np.clip((-gx*-.45-gy*-.75+.55)*q*1.0,0,1); L=np.clip((gx*.45+gy*.75+.62)*q,0,1.1); L=cv2.GaussianBlur(L,(0,0),5)
+    a=np.clip((a-.5+.10*n)*3.2+.5,0,1); a=cv2.GaussianBlur(a,(0,0),4.5); h2=cv2.GaussianBlur(h,(0,0),15)*.8+cv2.GaussianBlur(h,(0,0),6)*.2+cv2.GaussianBlur(n,(0,0),9)*7; gx=cv2.Sobel(h2,cv2.CV_32F,1,0,ksize=5)/128; gy=cv2.Sobel(h2,cv2.CV_32F,0,1,ksize=5)/128; q=1/np.sqrt(gx*gx+gy*gy+1); L=np.clip((-gx*-.45-gy*-.75+.55)*q*1.0,0,1); L=np.clip((gx*.45+gy*.75+.62)*q,0,1.1); L=cv2.GaussianBlur(L,(0,0),6)
     lo=np.array([150,112,118],np.float32); hi=np.array([255,250,246],np.float32); t=np.clip(L*1.05,0,1)[...,None]; t=t*t*(3-2*t)*.75+t*.25; c=lo*(1-t)+hi*t; hole=np.array([190,220,255],np.float32); under=np.clip((yy-500)/600,0,1)[...,None]*(1-t)*.45; c=c*(1-under)+hole*under
-    f=np.clip((xx-0)/1,0,1)*np.clip((W-xx)/140,0,1)*np.clip(yy/120,0,1); a=a*f; return np.ascontiguousarray(np.dstack([c*a[...,None],a*255]).clip(0,255).astype(np.uint8))
+    f=np.clip((xx-0)/1,0,1)*np.clip((W-xx)/420,0,1)*1.; a=a*f; return np.ascontiguousarray(np.dstack([c*a[...,None],a*255]).clip(0,255).astype(np.uint8))
 # ================= 新角色 =================
 renwu.mk('caih','#d8923a','#f4bc64','shuang',hair='#2e2226',k=dict(tie='#4aa070'),trim='#fff4d8',sash='#3a8a5c',pat=renwu.dian_('#fff0c0',10,2.4,3)) # 墨彩环
 renwu.mk('qiaoq','#5a9ac8','#90c4e6','pi',hair='#2a2028',k=dict(zan='#ffe08a',tie='#e8b83a'),trim='#ffe9a8',sash='#d8a030',pat=renwu.yun_('#e8f4ff')) # 陈巧倩

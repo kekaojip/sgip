@@ -1,1 +1,1 @@
-{"name": "niuqu_tu", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_nq.py {a} {o}", "from": 0, "to": 4, "parts": 4, "clean": false, "env": {"SPP": "28", "SPPL": "18", "KSPP": "20", "BGS": "1", "BEATS": "b_zl.json", "STORY": "s_zl.json", "AT": "0.5 1.5 2.5 3.5"}}
+{"name": "niuqu_tu", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_nq.py {a} {o}", "from": 0, "to": 4, "parts": 4, "clean": false, "env": {"SPP": "28", "SPPL": "18", "KSPP": "20", "BGS": "1", "BEATS": "b_zl.json", "STORY": "s_zl.json", "AT": "0.5 1.5 2.2 3.5"}}

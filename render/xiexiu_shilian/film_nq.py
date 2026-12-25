@@ -2,7 +2,8 @@
 """好感片子，世界扭曲四张图：0 第15天 山弯腰  1 第25天 大地卷成筒  2 第31天 天睁眼摸头  3 第32天 世界缩成球"""
 import niu
 from niu import XWL,JUL,QUL,W15,W25,W32,shanjian,SHAN,RJ,RQ_,ZC,D0
-import film_zl as FZ
+import film_zl as FZ, setsyr, real, real3d as R3
+R_SHOP=.5
 from film_zl import *
 from film_zl import _svg
 kit.SH[:]=[]
@@ -11,9 +12,10 @@ def on(W,x,z,e=.05): # 平地上 (x,z) 掰弯以后在哪、往哪边歪
 def rw(c,W,who,x,z,key='a',s=1.,**o):
     p,a=on(W,x,z); ren_(c,who,p[0],p[1],p[2],key,s,rot=a*ROT,**o); return p,a
 ROT=1.
+LJN=dict(setsyr.PKN); niu.reg('LJN',lambda:R3.SC['LJ'](),'LJNL',R3.LITS['LJL'],LJN,((.70,.71,.76),(.30,.40,.48),(.42,.34,.40),None),R_SHOP,(-.3,.65,.7))
 LIAN='<path d="M40 52Q66 18 92 52M208 52Q234 18 260 52" stroke="#2c1512" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M122 84Q150 116 178 84" stroke="#2c1512" stroke-width="11" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="92" rx="26" ry="16" fill="#ff7a70" opacity=".6"/><ellipse cx="262" cy="92" rx="26" ry="16" fill="#ff7a70" opacity=".6"/>'
 def shanlian(c,i,q): # 山尖上的笑脸和好感
-    p=shanjian(q,1.)[0]; v=np.array(c.cam[:3])-p; w=q[2]*.92; p=p+v/np.linalg.norm(v)*q[2]*1.9; svb(c,'lian',LIAN,300,140,p[0],p[1]-w*.42,p[2],w,rot=(.22 if q[0]<0 else -.22 if q[0]>0 else 0)); hao(c,p[0],p[1]+w*.75,p[2],fen(15),3,(46,46,40,40,38,34,34)[i])
+    p=shanjian(q,1.)[0]; v=np.array(c.cam[:3])-p; w=q[2]*.60; p=p+v/np.linalg.norm(v)*q[2]*1.9; svb(c,'lian',LIAN,300,140,p[0],p[1]-w*.42,p[2],w,rot=(.22 if q[0]<0 else -.22 if q[0]>0 else 0)); i in(2,3) or hao(c,p[0],p[1]+w*1.0,p[2],fen(15),3,(46,46,40,40,38,34,34)[i])
 # ---------- 第15天：山一座座弯腰看你 ----------
 @tk(0,0,0,1,'XSW',XWL,[(0,0,R_(*niu.CAM15),4.6)])
 def _(c):
@@ -39,26 +41,26 @@ def _(c):
             if abs(x)>6.5 and r.random_sample()<.30+.02*abs(x)/2: continue
             L.append((z+r.uniform(-.25,.25),x,r.randint(3),r.randint(12)))
     for z,x,q,w in sorted(L,reverse=True): rw(c,W25,RS7[w],x,z,'p%d'%q,flip=x>0,h=300 if z<8 else 220,rig=(dict(sR=-1.6,eR=-.1,sL=-1.3,eL=0,lean=.14),dict(sR=-2.6,eR=-.2,sL=2.5,eL=.2,lean=.08),dict(sR=-1.9,eR=-.5,sL=.6,eL=-.6,lean=.18))[q],**HAPPY)
-    svb(c,'tai',TAI,900,900,0,RJ-2.4,16.5,7.6)
+    svb(c,'tai',TAI,900,900,0,RJ-2.2,12.5,5.6)
     for w,x,z,f in(('mo',-1.55,4.9,0),('caih',1.5,4.9,1),('lfy',3.0,5.2,1),('jiyin',-3.1,5.3,0)): p,a=on(W25,x,z); ren_(c,w,p[0],p[1],p[2],'qian',rot=a*ROT,flip=bool(f),h=620,rig=dict(sR=-1.7,eR=-.1,sL=-1.35,eL=-.05,lean=.16),eyes='happy',mouth='none' if w in('mo','jiyin') else 'smile'); w in('mo','lfy') and hao(c,p[0]+.2*S_(a)-(.35 if w=='mo' else 0),2.16+p[1],p[2],'1677万',3,44)
     Z(c,-.05,3.6,y=.07,eyes='wide',mouth='frown',look=(-6,0),sweat=True,armR=-2.0,eR=-1.2,fR='fist',armL=1.7,eL=1.3,fL='fist',lean=.22,walk=True,hy=4)
     dutch(c,3,1.05); tian(c,'25','1677万')
 # ---------- 第31天：天睁开眼，伸手摸摸你的头 ----------
 YAN='''<defs><radialGradient id="w" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fffdf6"/><stop offset=".7" stop-color="#fff0d8"/><stop offset="1" stop-color="#e8b890"/></radialGradient><radialGradient id="i" cx=".5" cy=".62" r=".62"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffc23c"/><stop offset=".85" stop-color="#e0801c"/><stop offset="1" stop-color="#a04c10"/></radialGradient><clipPath id="k"><path d="M60 330C240 90 960 90 1140 330C960 500 240 500 60 330Z"/></clipPath><filter id="b"><feGaussianBlur stdDeviation="16"/></filter></defs>
 <path d="M60 330C240 90 960 90 1140 330C960 500 240 500 60 330Z" fill="#fff0c8" opacity=".9" filter="url(#b)"/><g clip-path="url(#k)"><rect width="1200" height="600" fill="url(#w)"/><circle cx="600" cy="318" r="178" fill="url(#i)"/>'''+''.join(f'<path d="M600 318L{600+170*math.cos(a):.0f} {318+170*math.sin(a):.0f}" stroke="#fff0a0" stroke-width="3" opacity=".45"/>' for a in np.linspace(0,6.28,48))+'''<path d="M600 418C500 344 496 262 552 254C580 250 594 270 600 288C606 270 620 250 648 254C704 262 700 344 600 418Z" fill="#4a1c10"/><circle cx="540" cy="240" r="34" fill="#fff"/><circle cx="668" cy="392" r="18" fill="#fff" opacity=".9"/><path d="M40 330C240 70 960 70 1160 330L1160 380C960 150 240 150 40 380Z" fill="#7a3c20" opacity=".35"/></g>
-<path d="M60 330C240 90 960 90 1140 330" fill="none" stroke="#5a2c1c" stroke-width="20" stroke-linecap="round"/><path d="M120 262Q90 220 84 176M236 184Q216 140 218 98M964 184Q984 140 982 98M1080 262Q1110 220 1116 176" stroke="#5a2c1c" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="190" cy="488" rx="90" ry="34" fill="#ff8a7a" opacity=".55" filter="url(#b)"/><ellipse cx="1010" cy="488" rx="90" ry="34" fill="#ff8a7a" opacity=".55" filter="url(#b)"/>'''
-@tk(2,0,2,1,'LJ',LJL,[(2,0,R_(.35,.38,2.75,.0,2.95,6.6,640),3.6)])
+<path d="M60 330C240 90 960 90 1140 330" fill="none" stroke="#5a2c1c" stroke-width="20" stroke-linecap="round"/><path d="M120 262Q90 220 84 176M236 184Q216 140 218 98M964 184Q984 140 982 98M1080 262Q1110 220 1116 176" stroke="#5a2c1c" stroke-width="16" fill="none" stroke-linecap="round"/>'''
+@tk(2,0,2,1,'LJN',LJN,[(2,0,R_(.35,.38,2.75,.0,2.95,6.6,640),3.6)])
 def _(c):
     storm(c,(),.12)
     c.w.bill(tex('tianyan',lambda:np.ascontiguousarray(np.array(_svg('tianyan',1200,600,YAN)).astype(np.uint8)).copy()),-1.5,22,40,27,c.cam,y=20.5,fl=36,L=(1.,0),out=c.out,op=.97)
     for i in range(14): a=i/14*6.283; yunb(c,-1.5+22*math.cos(a)+.6*S_(i*3),29+13.5*S_(a),21-i%3,19+3*(i%3),i,.85,(.62,.46,.50))
-    Z(c,-.55,6.0,eyes='wide',mouth='flat',look=(2,-1),blink=97,armR=-.5,eR=-.9,armL=.5,eL=.9,fR='palm',fL='palm',hy=16)
-    c.w.bill(tex(('t3','ys'),lambda:niu.yunshou()),2.22,5.9,8.17,8.17/2,c.cam,y=.54,fl=36,L=(1.,0),out=c.out)
+    Z(c,-.55,6.0,eyes='wide',brow=.4,sweat=True,mouth='flat',look=(2,-4),blink=9,armR=-.5,eR=-.9,armL=.5,eL=.9,fR='palm',fL='palm',hy=16)
+    c.w.bill(tex(('t3','ys'),lambda:niu.yunshou()),2.22,5.9,8.17,8.17*15/26,c.cam,y=.54,fl=36,L=(1.,0),out=c.out)
     def f(F,J):
         r=np.random.RandomState(12)
         for b,(x0,sg,z) in enumerate(((-11.5,-1,9.),(-16.5,-1,13.),(9.8,1,9.),(13.5,1,12.),(19.,1,15.))):
             P=[]
-            for q in np.linspace(0,1,34): P.append((x0*(.78+.22*S_(q*1.57))+r.uniform(-.2,.2),24-25*q,z+r.uniform(-.1,.1)))
+            for q in np.linspace(0,1,34): P.append((x0*(.78+.22*S_(q*1.57))+r.uniform(-.28,.28),24-25*q,z+r.uniform(-.1,.1)))
             Q=[J(*p)[0] for p in P]; k=J(0,1,z)[1]
             for w,col,al in((.62,(255,170,140),.30),(.27,(255,215,175),.62),(.11,(255,250,238),1.)): F.rib(Q,k*w,col,al,True,ta=.02,tb=.3)
             for i0 in(16,21,26):
@@ -74,7 +76,7 @@ def _(c):
         R=D0+RQ_*S_((d-D0)/RQ_) ; n=int(6.28*R/1.05)
         for i in range(n):
             a=i/n*6.283+d*1.3+r.uniform(-.05,.05); x,z=d*S_(a),ZC+d*math.cos(a); p=W32(np.array([[x,0,z]],float))[0]
-            if p[2]<3.2 or (p[2]<5.6 and p[1]<3): continue
+            if p[2]<3.2 or (p[0]<-3.3 and p[1]<1.6 and p[2]<7.5) or (p[0]>6 and p[1]<5 and p[2]<8) or (p[2]<5.6 and p[1]<3): continue
             L.append((p[2],x,z,W0[r.randint(len(W0))],r.randint(3)))
     for _,x,z,w,q in sorted(L,reverse=True): p,a=on(W32,x,z); ren_(c,w,p[0],p[1],p[2],'q%d'%q,rot=a*ROT,flip=p[0]>0,h=240,rig=(dict(sR=-2.6,eR=-.2,sL=2.5,eL=.2),dict(sR=-1.7,eR=-.1,sL=-1.3,eL=0,lean=.14),dict(sR=-2.2,eR=-.3,sL=2.2,eL=.3))[q],eyes='none' if w in('gl','jf1') else 'happy',mouth='none')
     A(c,'hl2',1.05,5.75,y=.466,eyes='open',mouth='flat',brow=.1,flip=True,look=(-2,0),armR=-.10,eR=-.05,armL=.10,eL=.05); hao(c,1.05,2.52,5.75,'0',0,72)

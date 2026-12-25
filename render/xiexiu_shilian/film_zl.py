@@ -12,7 +12,7 @@ F32=np.float32
 bodyfig=film_dj.bodyfig
 def rensp(who,key,h=300,rig=None,flip=False,lit=1.,**o): # 远处成片的人：先画成一张牌子
     def f():
-        im=bodyfig(who,h,rig or {},sc=2.6,lt=((-.5,.7,.5),(.70*lit,.71*lit,.73*lit),(.32*lit,.40*lit,.45*lit),(.22*lit,.30*lit,.38*lit)),psi=8,**o); im=np.ascontiguousarray(im.clip(0,255).astype(np.uint8)); return im[:,::-1].copy() if flip else im
+        im=bodyfig(who,h,rig or {},sc=2.6,lt=((-.5,.7,.5),(.64*lit,.69*lit,.74*lit),(.32*lit,.40*lit,.45*lit),(.22*lit,.30*lit,.38*lit)),psi=8,**o); im=np.ascontiguousarray(im.clip(0,255).astype(np.uint8)); return im[:,::-1].copy() if flip else im
     return tex(('rsp',who,key,flip,h),f)
 def ren_(c,who,x,y,z,key='a',s=1.,flip=False,rot=0.,op=1.,h=300,fl=36,**o):
     t=rensp(who,key,h,flip=flip,**o); k=1.75/300*s*SIZE.get(who,1.); w_,h_=460*k,430*k; ax=soft.FX/soft.CW; fy=(soft.CH-soft.FY)/soft.CH*h_
