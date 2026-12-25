@@ -36,11 +36,15 @@ def _(c):
     Z(c,x,6.05,look=(5,1) if t>2.6 else (3,0),armR=-.2,eR=-.3,armL=.15,mouth='smile' if t<3.2 else 'flat')
     if t>3.6: H(c,1.55,6.95,1,1,46)
     gun_(c,1,1)
-@G1(1,'JS',JSL,(-.25,1.45,1.95,.35,1.15,6.6,1300),(-.15,1.42,2.55,.45,1.12,6.6,1370),4.3)
-def _(c):
-    t=c.t; a=sm_(.3,.9,t)*(1-sm_(2.4,3.,t)); b=sm_(4.0,4.6,t)
-    A(c,'tz',1.55,6.95,flip=True,mouth='none',eyes='open' if t<2.4 else 'happy',look=(4,0),armR=-.35-1.0*a-.9*b,eR=-.6+.2*a,fR='palm',armL=.3,eL=-.4,lean=.08*a)
-    Z(c,-.95,6.05,eyes='wide' if .9<t<4 else 'open',mouth='flat' if t<3.2 else 'smile',look=(5,2) if t<2.6 else (5,0),armR=-.2-1.0*b,eR=-.3,armL=.2,eL=-.4,fR='open',handR=n_(shi,'shi') if b>.15 else None,lean=.05*b)
+C1=[(1,0,R_(-.25,1.45,1.95,.35,1.15,6.6,1300),4.3),(1,1,R_(-.15,1.42,2.55,.45,1.12,6.6,1370),3.9)]; GP=3.4/7.24
+@tk(1,0,1,GP,'JS0',JS0,C1)
+def _(c): shoujia(c,c.t)
+@tk(1,GP,1,1,'JS',JSL,C1)
+def _(c): shoujia(c,c.t+3.4)
+def shoujia(c,t): # 手挡在牌子前面抹一下，一百变成九十九
+    a=sm_(2.5,3.1,t)*(1-sm_(3.7,4.2,t)); b=sm_(5.0,5.6,t)
+    A(c,'tz',1.55,6.95,flip=True,mouth='none',eyes='open' if t<4 else 'happy',look=(4,0),armR=-.35-1.0*a-.9*b,eR=-.6+.2*a,fR='palm',armL=.3,eL=-.4,lean=.08*a)
+    Z(c,-.95,6.05,eyes='wide' if 3.5<t<4.8 else 'open',mouth='flat' if t<4.2 else 'smile',look=(5,2) if t<4.6 else (5,0),armR=-.2-1.0*b,eR=-.3,armL=.2,eL=-.4,fR='open',handR=n_(shi,'shi') if b>.15 else None,lean=.05*b)
     H(c,1.55,6.95,1,1,46); gun_(c,1,1)
 # ================= 第四天：百药园 =================
 CB=(-.35,1.55,.35,.0,1.22,6.3,1090)
@@ -67,13 +71,13 @@ def _(c): # 他自己给自己把脉
 def _(c):
     t=c.t; u=sm_(.0,2.2,t); x=-3.4+2.3*u; w=t>2.6
     for i,(k,x1,z,x0,t0) in enumerate((('jf',.75,5.95,.5,2.0),('jf1',1.95,6.5,1.0,2.2),('jf2',3.0,6.2,1.7,2.35))):
-        q=sm_(t0,t0+1.,t); q<=0 or A(c,k,x0+(x1-x0)*q,z+5.5*(1-q),flip=True,eyes='none' if k=='jf' else 'open',mouth='none' if k=='jf' else 'frown',brow=-.8,armR=-.5-1.5*q,eR=-.2,fR='fist',handR=dao_(-6),armL=.4,eL=-.6,lean=.10,look=(4,0))
+        q=sm_(t0,t0+1.,t); q<=0 or A(c,k,x0+(x1-x0)*q,z+5.5*(1-q),flip=True,eyes='open',mouth='none' if k=='jf' else 'frown',brow=-.8,armR=-.5-1.5*q,eR=-.2,fR='fist',handR=dao_(-6),armL=.4,eL=-.6,lean=.10,look=(4,0))
     Z(c,x-.18*sm_(2.6,2.9,t),6.0,walk=None if t<2.5 else False,eyes='wide' if w else 'open',mouth='flat',look=(5,0),armR=-.2-1.2*sm_(2.6,3.,t),eR=-.3-.9*sm_(2.6,3.,t),armL=.2+1.0*sm_(2.6,3.,t),eL=.3+.9*sm_(2.6,3.,t),fR='palm' if w else 'open',fL='palm' if w else 'open',lean=-.08*w,sweat=t>3)
     jolt(c,c.T-c.t+2.95,7); gun_(c,4,8,.40,.5)
 @G1(6,'SD',SDL,(.10,1.42,1.15,.20,1.10,6.2,1190),(.02,1.38,1.85,.05,1.08,6.2,1260),4.9)
 def _(c):
     t=c.t; s=t>1.7; k=sm_(1.7,2.3,t); g=sm_(3.4,4.2,t); g2=sm_(4.6,5.3,t); hd=dai_('#8a5ac0')
-    A(c,'jf',.75-.10*g,5.95,flip=True,eyes='none',mouth='none',faceExtra=n_(hgren.leih,'leih') if s else None,armR=(-2.2+.1*S_(t*20)*(t<.8))*(1-k)-.35*k-1.05*g*(g<1 or 1)*(1 if t<7.5 else 1),eR=-.2,fR='fist',handR=dao_(-6) if t<2.0 else (hd if g>.05 and t<4.7 else None),armL=.35,eL=-.6,lean=.10+.10*g,hy=12*g,blink=9 if s else 0)
+    A(c,'jf',.75-.10*g,5.95,flip=True,eyes='none' if s else 'open',mouth='none',brow=0 if s else -.8,**(dict(faceExtra=n_(hgren.leih,'leih')) if s else {}),armR=(-2.2+.1*S_(t*20)*(t<.8))*(1-k)-.35*k-1.05*g*(g<1 or 1)*(1 if t<7.5 else 1),eR=-.2,fR='fist',handR=dao_(-6) if t<2.0 else (hd if g>.05 and t<4.7 else None),armL=.35,eL=-.6,lean=.10+.10*g,hy=12*g,blink=9 if s else 0)
     if 1.95<t<2.7: v=(t-1.95)/.75; c.F(lambda F,J:F.rib([J(.95+.16*q-.0*v,max(.05,1.1-1.4*v*v)+.35*q*(1-v),5.75)[0] for q in(0,.5,1)],J(1,1,5.8)[1]*.05,(225,215,200),1.,False,ta=.05,tb=.4))
     for i,(n,x,z,col,T0) in enumerate((('jf1',1.95,6.5,'#c8503a',2.4),('jf2',3.0,6.2,'#3a8aa8',2.7))):
         e=sm_(T0,T0+.6,t); f=sm_(3.9+.5*i,4.6+.5*i,t); A(c,n,x-.25*f,z,flip=True,eyes='none' if e>.3 else 'open',mouth='frown',brow=-.8*(1-e),faceExtra=n_(hgren.lei(),'leij%d'%(i+1)) if e>.3 else None,armR=-2.0*(1-e)-.3*e-1.15*f,eR=-.2-.1*f,fR='fist',handR=dao_(-6) if e<.35 else dai_(col) if f>.05 else None,armL=.4,eL=-.6,lean=.12,hy=5*f,blink=9 if e>.3 else 0)
@@ -229,10 +233,10 @@ def tian_(c,k,cx=0.): # 天上的口子：k=1 全开，0 合上
     if k>.02:
         def f(F,J):
             for w,col,a in((8.6,(255,200,150),.22),(5.2,(255,226,170),.45),(2.9,(240,248,255),.95)):
-                P=[J(cx+(-12+24*u)+.5*S_(u*9),24+1.0*S_(u*5+1),60.)[0] for u in np.linspace(0,1,26)]; F.rib(P,J(0,24,60)[1]*w*k,col,a*min(1,k*2),True,ta=.5,tb=.5)
-            F.glow(*J(cx,24,60)[0],J(0,24,60)[1]*9*k,(255,220,165),.55*k)
+                P=[J(cx+(-12+24*u)+.5*S_(u*9),31+1.0*S_(u*5+1),60.)[0] for u in np.linspace(0,1,26)]; F.rib(P,J(0,24,60)[1]*w*k,col,a*min(1,k*2),True,ta=.5,tb=.5)
+            F.glow(*J(cx,31,60)[0],J(0,31,60)[1]*8*k,(255,220,165),.55*k)
         c.F(f)
-def dcam(z,ly=2.35,f=1080): return (0,1.05,z,0,ly,7.,f)
+def dcam(z,ly=2.42,f=1010): return (0,1.05,z,0,ly,7.,f)
 @G1(24,'LJ',LJL,(-.2,1.75,-.55,.0,1.95,7.,1010),(-.05,1.25,.05,.0,2.45,7.,980),6.4,fade=.45)
 def _(c):
     t=c.t; u=sm_(.2,3.0,t); x=-2.6+2.6*u; k=sm_(3.4,4.2,t); tian_(c,sm_(3.6,5.6,t)); storm(c,(c.T-c.t+5.9,),.40)
@@ -244,8 +248,8 @@ def lei31(c,t,T0,L=1.1): # 雷从口子里下来，到头顶拐个弯飞走
     fr=int(t*25)//2
     def f(F,J):
         r=np.random.RandomState(40+fr); P=[]
-        for q in np.linspace(0,1,18): P.append((-.1+.14*S_(q*9)+r.uniform(-.13,.13),8.6-5.2*q,6.35))
-        for q in np.linspace(.06,1,20): a=q*math.pi*.60; P.append((-.1+4.4*q**1.15+r.uniform(-.06,.06),3.35-.40*S_(q*3.14)+1.9*q*q+r.uniform(-.08,.08),6.35+.6*q))
+        for q in np.linspace(0,1,18): P.append((-.1+.14*S_(q*9)+r.uniform(-.13,.13),8.6-5.75*q,6.35))
+        for q in np.linspace(.06,1,20): a=q*math.pi*.60; P.append((-.1+4.4*q**1.15+r.uniform(-.06,.06),2.85-.32*S_(q*3.14)+2.1*q*q+r.uniform(-.08,.08),6.35+.6*q))
         n=int(len(P)*min(1.,u*1.9)); b0=int(len(P)*max(0.,(u-.95)/.5)); Q=[J(*p)[0] for p in P[b0:max(b0+2,n)]]; k=J(0,1,6.35)[1]
         if len(Q)>2:
             for w,col,a in((.44,(255,190,150),.30),(.20,(255,226,180),.60),(.085,(255,250,235),1.)): F.rib(Q,k*w,col,a,True,ta=.02,tb=.25)
@@ -254,14 +258,14 @@ def lei31(c,t,T0,L=1.1): # 雷从口子里下来，到头顶拐个弯飞走
                     p=np.array(P[i0]); B_=[p]
                     for _ in range(6): p=p+[sg*r.uniform(.08,.24),r.uniform(-.24,.02),0]; B_.append(p)
                     F.rib([J(*q)[0] for q in B_],k*.035,(255,240,215),.9,True,ta=.05,tb=.6)
-        .45<u<1.2 and F.glow(*J(-.1,3.2,6.35)[0],k*1.4,(255,220,170),.5)
+        .45<u<1.2 and F.glow(*J(-.1,2.72,6.35)[0],k*1.4,(255,220,170),.5)
     c.F(f)
 @G1(25,'LJ',LJL,dcam(.0),dcam(.35),6.4)
 def _(c):
     t=c.t; tian_(c,1.); T0=2.5; storm(c,(),.45); m=T0+.55; w=t>m
     Z(c,-.10,6.35,eyes='closed' if t<m+.25 else 'wide',look=(6,-6),mouth='smile' if t<m else 'flat',armR=-1.35-.4*sm_(1.4,2.2,t)*(not w),eR=-.35,fR='palm',armL=1.35,eL=.35,fL='palm',lean=-.05,tilt=.10*sm_(m,m+.4,t))
     lei31(c,t,T0); lei31(c,t,T0+2.0,.9); jolt(c,c.T-c.t+m,14); flash(c,.28*max(0,1-abs(t-m)/.12)); flash(c,.35*max(0,1-abs(t-T0-2.45)/.12)); gun_(c,31,31)
-@G1(26,'LJ',LJL,dcam(.35),(0,1.30,.95,0,1.95,7.,1020),6.2)
+@G1(26,'LJ',LJL,dcam(.35),(0,1.25,.85,0,2.15,7.,1010),6.2)
 def _(c):
     t=c.t; k=1-sm_(1.6,5.2,t); tian_(c,k); storm(c,(),.45+.15*(1-k)); d=sm_(4.8,5.6,t); a=sm_(2.2,2.8,t)*(1-d)
     Z(c,-.10,6.35,eyes='wide' if t<5. else 'half',look=(3,-8) if t<5 else (0,6),mouth='flat' if t<3 else 'frown',brow=.4,armR=-.3-1.9*a,eR=-.4+.2*a,fR='palm' if a>.3 else 'open',armL=.2+1.9*a,eL=.4-.2*a,fL='palm' if a>.3 else 'open',lean=-.05*a+.10*d,tilt=.08*d)
@@ -270,7 +274,7 @@ def _(c):
 def zgx(c,a,b=0.): # 阵上的光：a 平时的微光，b 开阵那一下的光柱
     def f(F,J):
         b>.02 and F.glow(*J(1.05,.6,8.9)[0],J(1,1,8.9)[1]*2.2,(200,245,140),.4*b)
-        for i in range(10): u=(c.T*.35+i*.37)%1; q=i*2.4+c.T*.2; F.dot(*J(1.05+1.7*math.cos(q),.55+1.9*u,8.9+1.7*S_(q))[0],J(1,1,8.9)[1]*.028*(1-u*.6),(215,255,190),.8*(1-u)*(.4+a),False)
+        for i in range(10 if a else 0): u=(c.T*.35+i*.37)%1; q=i*2.4+c.T*.2; F.dot(*J(1.05+1.7*math.cos(q),.55+1.9*u,8.9+1.7*S_(q))[0],J(1,1,8.9)[1]*.028*(1-u*.6),(215,255,190),.8*(1-u)*(.4+a),False)
         if b>.02:
             for w,al in((3.6,.30),(2.4,.45),(1.2,.75)): p,k=J(1.05,.45,8.9); q=J(1.05,5.6,8.9)[0]; F.rib([p+(q-p)*u for u in np.linspace(0,1,8)],k*w*b,(225,255,190),al*min(1,b*1.5),True,ta=.0,tb=.3)
     c.F(f)
@@ -282,18 +286,18 @@ def _(c):
     gun_(c,31,32,.5,.5)
 @G1(28,'CSZ',CSL,(-.10,1.42,1.25,.0,1.15,6.4,1190),(-.05,1.40,1.85,.02,1.15,6.4,1260),4.8)
 def _(c): # 走近，停在你面前；眼睛没往你身上落
-    t=c.t; zgx(c,.35); x=2.9-2.05*sm_(.0,2.6,t); s=t>3.0; q=sm_(3.2,3.7,t)
+    t=c.t; zgx(c,0); x=2.9-2.05*sm_(.0,2.6,t); s=t>3.0; q=sm_(3.2,3.7,t)
     A(c,'hl2',x,5.95,flip=True,eyes='half',look=(-1,0),armR=-.2-.75*q*(1-sm_(5.2,5.8,t)),eR=-.3-.35*q,fR='palm' if q>.3 else 'open',armL=.2,eL=-.3)
     Z(c,-.95,6.15,eyes='wide' if t<4.6 else 'open',look=(5,0) if t<3 else (5,-6),mouth='flat',armR=-.6,eR=-1.3,armL=.6,eL=1.3,lean=-.04)
     s and hao(c,x,HD,5.95,'0',0,54); gun_(c,32,32)
 @G1(29,'CSZ',CSL,(-.55,1.42,2.75,-.85,1.28,6.2,1430),(-.62,1.42,3.35,-.88,1.32,6.2,1500),3.4)
 def _(c):
-    t=c.t; zgx(c,.35); k=sm_(2.8,3.6,t)
+    t=c.t; zgx(c,0); k=sm_(2.8,3.6,t)
     Z(c,-.95,6.15,eyes='wide' if t<2.9 else 'happy' if t>5.0 else 'open',look=(5,-4),mouth='flat' if t<3.0 else 'smile',faceExtra=n_(leiyan,'leiyan') if t>2.9 else None,brow=.4*k,armR=-.75*k-.2,eR=-1.7*k-.2,armL=.75*k+.2,eL=1.7*k+.2,tilt=.06*k)
     gun_(c,32,32)
 @G1(30,'CSZ',CSL,(.45,1.42,2.85,.85,1.18,6.0,1420),(.55,1.36,3.55,.88,1.14,6.0,1500),3.)
 def _(c): # 他摸出玉简，低头看；画面上放大那块玉简
-    t=c.t; zgx(c,.35); a=sm_(.4,1.1,t); k=sm_(2.5,3.0,t)*(1-sm_(7.75,7.95,t))
+    t=c.t; zgx(c,0); a=sm_(.4,1.1,t); k=sm_(2.5,3.0,t)*(1-sm_(7.75,7.95,t))
     A(c,'hl2',.85,5.95,flip=True,eyes='open' if t>1 else 'half',look=(2,7) if t>.9 else (0,0),armR=-.3-.60*a,eR=-.4-1.15*a,handR=n_(yujian,'yj') if a>.3 else None,armL=.25,eL=-.4,tilt=.06*a)
     if k>.01: dim(c,1-.45*k,1+11*k); yj(c,k)
     gun_(c,32,32)
@@ -304,7 +308,7 @@ def yj(c,k):
     im=_svg('yujian2',800,860,s+'</g>'); f=.86*(.88+.12*k); q=cv2.resize(im,None,fx=f,fy=f,interpolation=cv2.INTER_AREA); c.post(lambda V:ov(V,q,960-q.shape[1]/2,455-q.shape[0]/2+60*(1-k),k))
 @G1(31,'CSZ',CSL,(-.05,1.42,1.95,.05,1.18,6.2,1290),(.25,1.40,2.75,.45,1.20,6.2,1380),4.2)
 def _(c):
-    t=c.t; zgx(c,.35); l=t>1.6; w=t>4.3; b=sm_(4.3,4.6,t)
+    t=c.t; zgx(c,0); l=t>1.6; w=t>4.3; b=sm_(4.3,4.6,t)
     A(c,'hl2',.85+.12*b,5.95,walk=False,flip=True,eyes='open' if t<3.6 else 'half' if not w else 'wide',look=(2,7) if not l else (5,0),armR=-.9-.2*b,eR=-1.55,handR=n_(yujian,'yj'),armL=.25+.4*b,eL=-.4+1.6*b,fL='palm' if w else 'open',lean=-.10*b,brow=.4*b,sweat=t>4.7,tilt=.04*(l and not w))
     Z(c,-.95,6.15,eyes='happy' if 2.2<t<4.6 else 'open' if t<2.3 else 'wide',mouth='smile' if 2.2<t<4.8 else 'flat',look=(5,0),armR=-.2-1.6*sm_(2.3,2.7,t)*(1-sm_(4.6,5.0,t)),eR=-.35-.3*S_(t*9)*(2.5<t<4.7),fR='palm' if 2.4<t<4.9 else 'open',armL=.2)
     hao(c,.85+.12*b,HD+.10*math.exp(-max(0,t-4.2)*6)*(t>4.2),5.95,'0' if t<4.2 else '1',0 if t<4.2 else 2,54); gun_(c,32,32)

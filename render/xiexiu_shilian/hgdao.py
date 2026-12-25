@@ -9,11 +9,11 @@ Y=lambda x,z:float(dg(x,z)); n_=people._n
 XIN='M0 9C-3 3 -14 2 -14 -6C-14 -13 -4 -14 0 -7C4 -14 14 -13 14 -6C14 2 3 3 0 9Z'
 SE={0:('#5a6470','#c9d2da'),1:('#d8506a','#ffd0d8'),2:('#e0344e','#ffc2cc'),3:('#c0142e','#ffb0a8')}
 def hao(c,x,y,z,t,k=1,s=44,dy=0.): # 头顶的好感：一颗心加一个数。k 越大越红
-    X,Y_=kit.proj(c.cam,x,y,z); a,b=SE[k]; w=int(s*(.62*len(t)+1.75)); h=int(s*1.45); p=14
+    X,Y_=kit.proj(c.cam,x,y,z); a,b=SE[k]; w=int(s*(sum(1. if ord(q)>255 else .30 if q=='.' else .60 for q in t)+1.85)); h=int(s*1.45); p=14
     im=_svg(f'hao{t}{k}{s}',w+2*p,h+2*p+10,f'<rect x="{p}" y="{p+5}" width="{w}" height="{h}" rx="{h/2}" fill="#1c1418" opacity=".35"/><rect x="{p}" y="{p}" width="{w}" height="{h}" rx="{h/2}" fill="#fffaf2" stroke="{a}" stroke-width="{s*.10:.1f}"/><path transform="translate({p+s*.82:.1f} {p+h/2+s*.05:.1f}) scale({s*.030:.3f})" d="{XIN}" fill="{a if k else "none"}" stroke="{a}" stroke-width="2.4"/><text x="{p+(w+s*1.25)/2:.1f}" y="{p+h/2+s*.36:.1f}" font-family="Noto Sans CJK SC" font-weight="900" font-size="{s}" text-anchor="middle" fill="{a}">{t}</text>')
     c.post(lambda V:ov(V,im,X-im.shape[1]/2,Y_-im.shape[0]+dy))
 def tian(c,d,n): # 左上角：第几天，好感多少
-    w=int(250+62*len(d)); w2=int(170+44*len(n)); im=_svg('tian'+d+n,760,250,f'<g><rect x="16" y="22" width="{w}" height="104" rx="18" fill="#1a1216" opacity=".78"/><text x="42" y="98" font-family="Noto Sans CJK SC" font-weight="900" font-size="68" fill="#fff6e4">第 <tspan fill="#ffc83a">{d}</tspan> 天</text><rect x="16" y="138" width="{w2}" height="72" rx="16" fill="#c8203a" opacity=".92"/><path transform="translate(56 176) scale(1.5)" d="{XIN}" fill="#fff"/><text x="90" y="192" font-family="Noto Sans CJK SC" font-weight="900" font-size="46" fill="#fff">{n}</text></g>'); c.post(lambda V:ov(V,im,30,24))
+    w=int(206+44*len(d)); w2=int(104+sum(46 if ord(q)>255 else 14 if q=='.' else 28 for q in n)); im=_svg('tian'+d+n,760,250,f'<g><rect x="16" y="22" width="{w}" height="104" rx="18" fill="#1a1216" opacity=".78"/><text x="42" y="98" font-family="Noto Sans CJK SC" font-weight="900" font-size="68" fill="#fff6e4">第 <tspan fill="#ffc83a">{d}</tspan> 天</text><rect x="16" y="138" width="{w2}" height="72" rx="16" fill="#c8203a" opacity=".92"/><path transform="translate(56 176) scale(1.5)" d="{XIN}" fill="#fff"/><text x="90" y="192" font-family="Noto Sans CJK SC" font-weight="900" font-size="46" fill="#fff">{n}</text></g>'); c.post(lambda V:ov(V,im,30,24))
 def fen(d): n=2**(d-1); return str(n) if n<10**6 else '%d万'%(n//10**4) if n<10**8 else ('%.1f亿'%(int(n/10**7)/10)).replace('.0亿','亿') if n<2*10**9 else '%d亿'%(n//10**8)
 def gun_(c,d0,d1,per=.24,hold=.45): # 左上角的天数一天一天翻过去
     k=int(min(d1-d0,max(0,(c.t-hold)/per))) if d1>d0 else 0; tian(c,str(d0+k),fen(d0+k)); return d0+k
