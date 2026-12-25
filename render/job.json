@@ -1,1 +1,1 @@
-{"name": "yaowang_tu", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_yw.py {a} {o}", "from": 0, "to": 3, "parts": 3, "clean": false, "env": {"SPP": "24", "SPPL": "18", "KSPP": "20", "BGS": "1", "BEATS": "b_lfy2.json", "STORY": "s_lfy2.json", "AT": "133 73.4 82.9"}}
+{"name": "yaowang_tu2", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_yw.py {a} {o}", "from": 0, "to": 3, "parts": 3, "clean": false, "env": {"SPP": "24", "SPPL": "18", "KSPP": "20", "BGS": "1", "BEATS": "b_lfy2.json", "STORY": "s_lfy2.json", "AT": "133 73.4 82.9"}}
