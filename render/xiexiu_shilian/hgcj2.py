@@ -23,7 +23,7 @@ def byy():
     b=B(); r=RN(81); f=lambda x,z:np.maximum(np.abs(x)-4.6,0)**1.5*.42*np.clip((z-3)/6,0,1.2)+np.clip(z-15,0,99)*.06+.05*nz(x,z)-.03
     di_(b,'byd',f,(-24,24),(-4,40),56,(1,1,1)); g=lambda x,z:float(f(np.array([[x]]),np.array([[z]]))[0,0])
     b.put(M('byl',lambda:part(np.array([[s*(.82+.10*math.sin(z*1.7+s)),.02,z] for z in np.linspace(-3,13.2,90) for s in(-1,1)],float),gridT(90,2)[:,[0,2,1]],(1,1,1),N=np.tile([0,1.,0],(180,1))),40),(0,.02,0),tint=(.44,.40,.34))
-    PL=[('#8a4fb8','#c490e8','#5a2f88'),('#c23a4a','#f08a7a','#7a1f2c'),('#2f8f8a','#8ae0cc','#1c5a58'),('#d8a030','#ffe08a','#8a6018'),('#4a78c8','#a0c8ff','#26468a'),('#6aa03c','#c4e07a','#3c6a22')]; k=0
+    PL=[('#7a5a9a','#a88ac0','#4a6a3a'),('#7a3024','#b0603c','#4a1a14'),('#5a8a78','#a8c8b0','#3a5a4a'),('#b08a3c','#d8c078','#6a5020'),('#5a74a0','#94a8c8','#486a3c'),('#8a5a30','#b88a50','#4a3018')]; k=0
     for s in(-1,1):
         for j,z in enumerate((5.0,7.05,9.1,11.1)): # 药畦：木框、黑土、一排排灵药
             x0,x1=s*1.15,s*4.35; a,c=min(x0,x1),max(x0,x1); box(b,a,c,-.05,.17,z,z+1.35,40,'#5a4030',.02); C='#8a5e3c'
@@ -33,10 +33,14 @@ def byy():
             for u in np.arange(a+.24,c-.1,.42):
                 for v in(.33,.98):
                     X,Z=u+r.uniform(-.05,.05),z+v+r.uniform(-.05,.05); yw=r.uniform(0,6)
-                    if kind==0: b.put(M(('yao0',P[0]),lambda P=P:cong(300+k,(P[0],P[1],P[2]),900,(.10,.17),.42),47),(X,.34,Z),yw,.30*r.uniform(.85,1.15))
-                    elif kind==1: b.put(M('lzh',lingzhi,50),(X,.16,Z),yw,1.15*r.uniform(.8,1.2),tint=H(P[0])); b.put(M('lzh',lingzhi,50),(X+.13,.15,Z-.08),yw+2,.7,tint=H(P[1]))
+                    if kind==0:
+                        b.put(M(('yao0',k),lambda k=k:cong(300+k,('#4a6a30','#6a8a3c','#3a5626'),2600,(.09,.15),.34),47),(X,.30,Z),yw,.27*r.uniform(.8,1.2))
+                        for _ in range(9): b.put(M(('xh',P[0]),lambda P=P:cong(340,(P[0],P[1]),46,(.35,.6),.62),47),(X+r.normal(0,.12),.40+r.uniform(-.04,.12),Z+r.normal(0,.12)),r.uniform(0,6),.030*r.uniform(.7,1.3))
+                    elif kind==1: b.put(M('lzh',lingzhi,50),(X,.16,Z),yw,.85*r.uniform(.6,1.25),(r.normal(0,.12),r.normal(0,.12)),H(P[0])); [b.put(M('lzh',lingzhi,50),(X+r.uniform(-.17,.17),.15,Z+r.uniform(-.16,.16)),yw+q,r.uniform(.28,.6),(r.normal(0,.2),r.normal(0,.2)),H(P[q%2])) for q in range(3)]
                     elif kind==2: b.put(M(('tfy',P[0]),lambda P=P:tuftm(33,60,.30,(P[0],P[1])),47),(X,.14,Z),yw,1.35*r.uniform(.8,1.2)); b.put(M(('zhu',P[1]),lambda:sph(10,14),51),(X,.50,Z),0,.032,tint=HL(P[1],.05))
                     else: b.put(M(('hu9',P[0]),hua(P[1],'#fff2c0',6),47),(X,.15,Z),yw,1.9*r.uniform(.8,1.1)); b.put(M(('jue',1),lambda:jue(1),47),(X+.1,.13,Z),yw,.30)
+    for i in range(1500):
+        z=r.uniform(-1,13); q=r.choice([-1,1]); x=q*(.82+.10*math.sin(z*1.7+q)+r.normal(.03,.055)); b.put(M(('cp',i%5,0),lambda i=i:tuftm(20+i%5,46,.15,('#4f6a2e','#8a9a4a')),47),(x,.0,z),r.uniform(0,6),r.uniform(.3,.85))
     # 茅屋
     X,Z=2.3,14.2; y=.02; box(b,X-1.9,X+1.9,y-.2,2.05,Z,Z+2.4,43,'#c8a878',.02); [box(b,X+u-.07,X+u+.07,y-.2,2.15,Z-.05,Z+.02,42,'#6a4430',.012) for u in(-1.85,-.62,.62,1.85)]; box(b,X-.5,X+.5,0,1.72,Z-.04,Z,42,'#7a5036',.01); lattice(b,X-1.6,X-.85,.75,1.5,Z-.03,'#5a3a28','#ffd9a0',.7); lattice(b,X+.85,X+1.6,.75,1.5,Z-.03,'#5a3a28','#ffd9a0',.7)
     for s in(-1,1): # 茅草顶
@@ -56,6 +60,11 @@ def byy():
         x,z=r.uniform(-9,9),r.uniform(1.5,15)
         if abs(x)<1.0 or (1.0<abs(x)<4.5 and 4.8<z<12.6): continue
         b.put(M(('cp',i%5,0),lambda i=i:tuftm(20+i%5,46,.15,('#4f7a2e','#9cb84e')),47),(x,g(x,z)-.01,z),r.uniform(0,6),r.uniform(.5,1.15))
+    for i in range(9000):
+        x=r.choice([-1,1])*r.uniform(4.5,17.5); z=r.uniform(1.,26)
+        b.put(M(('pc',i%6),lambda i=i:tuftm(120+i%6,60,.26,(('#4a5e2a','#7a8440'),('#5a6a30','#94904c'))[i%2]),47),(x,g(x,z)-.03,z),r.uniform(0,6),r.uniform(.7,1.7))
+    for i in range(46):
+        x=r.choice([-1,1])*r.uniform(4.9,11); z=r.uniform(3,20); k=r.uniform(.10,.42); b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,g(x,z)+k*.1,z),r.uniform(0,6),k,tint=HL('#8a8478')*r.uniform(.8,1.1))
     yuanshan(b,((-34,62,7.6,1.0,-6),(-14,84,7.,1.15,-6),(12,90,7.,1.3,-6),(36,64,7.8,.95,-6),(-60,90,9.,1.1,-6),(62,92,9.,1.1,-6))); return b
 BYL=dict(setsyr.PKN); reg('BYY',byy,'BYL',E((-.62,.56,-.52),(4.5,3.75,2.75),'#2f7cc0','#7cc0e2','#d9ece8','#fff2d2','#dcebe6',fogd=.006,ctop=-60.,cden=0.,expo=.98,sk=.98,gk=.5,cl=1.),BYL,real.DAYL,.60)
 # ================= 荒山窄道：两边石壁，翻了的板车 =================
@@ -65,8 +74,8 @@ def shandao():
     b=B(); r=RN(91); f=lambda x,z:.10*nz(x,z,.7,2)-.05+np.clip(np.abs(x)-3.6,0,9)**1.2*.5
     di_(b,'sdd_',f,(-14,14),(-3,60),40,(.46,.38,.30))
     for s in(-1,1):
-        for i in range(120): z=r.uniform(3.5,34); y=r.uniform(-.2,1)*(4.6+.05*z); k=r.uniform(.9,1.9); y=y*min(1,(z-1.5)/6); x=s*(4.0+.55*math.sin(z*.5+s)+y*.20+r.uniform(0,1.4)+k*.35); b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,y,z),r.uniform(0,6),k,tint=HL('#a8866a')*r.uniform(.72,1.08))
-    for i in range(260): x,z=r.uniform(-4.4,4.4),r.uniform(1,24); k=r.uniform(.02,.12)*(2 if r.random()<.06 else 1); b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,k*.25,z),r.uniform(0,6),k,tint=HL('#9a7c62')*r.uniform(.8,1.1))
+        for i in range(120): z=r.uniform(3.5,34); y=r.uniform(-.2,1)*(4.6+.05*z); k=r.uniform(.9,1.9); y=y*min(1,(z-1.5)/6); x=s*(4.0+.55*math.sin(z*.5+s)+y*.20+r.uniform(0,1.4)+k*.35); b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,y,z),r.uniform(0,6),k,tint=HL('#9c8470')*r.uniform(.72,1.08))
+    for i in range(260): x,z=r.uniform(-4.4,4.4),r.uniform(1,24); k=r.uniform(.02,.12)*(2 if r.random()<.06 else 1); b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(x,k*.25,z),r.uniform(0,6),k,tint=HL('#948472')*r.uniform(.8,1.1))
     # 翻倒的板车、散落的箱子
     X,Z=3.05,8.6; yw=-.35; c,s_=math.cos(yw),math.sin(yw); b.put(M('ban',lambda:boxm(1.9,.07,1.0,.02),42),(X,.62,Z),yw,1.,(-.95,0),H('#8a5c3a')); [b.put(M(('bant',i),lambda:boxm(1.9,.28,.05,.012),42),(X+u*0,.62+v,Z+w),yw,1.,(-.95,0),H('#74492c')) for i,(u,v,w) in enumerate(((0,.42,-.22),(0,-.38,.30)))]
     b.put(M('lunz',lunzi,48),(X-.72,.80,Z-.62),yw+.1,1.15,(-.95+0,0),H('#7a5030')); b.put(M('lunz',lunzi,48),(1.55,.07,8.35),.6,1.1,(math.pi/2-.06,0),H('#7a5030')); gun(b,(X-.9,.35,Z-.1),(X-2.1,.10,Z-.9),.04,'#8a5c3a')
@@ -135,8 +144,8 @@ def zy(fan=0):
         for i in range(9-j%2): b.put(M('chai',lambda:tube([(0,0,-.32),(0,.0,.32)],[.075,.07],(1,1,1),12,8),48),(-5.2+i*.158+.08*(j%2),.08+j*.135,8.55),0,1.,tint=HL('#8a5e3c')*r.uniform(.8,1.15)); b.put(M('chaid',lambda:cylm(.066,.066,.006,20),42),(-5.2+i*.158+.08*(j%2),.08+j*.135,8.225),0,1.,(-math.pi/2,0),H('#e0b880'))
     gun(b,(4.75,.0,9.0),(4.95,1.55,9.9),.022,'#a87a44'); b.put(M('szt',lambda:tuftm(77,120,.55,('#b08a44','#d8b870')),57),(4.72,.02,8.98),0,1.)
     for i,(x,z,s) in enumerate(((5.9,11.5,1.05),(-9.3,12.5,1.1),(8.8,15,1.25),(4.9,17,1.2),(-4.,18.5,1.25),(-13,18,1.3),(13,19,1.3))): R3.maple(b,x,z,s,i)
-    RX=[M('fall2',lambda:maple_leaf(9,('#e8a02e','#d8702a','#f0c04a'),1),47)]
-    for i in range(420): b.put(RX[0],(r.normal(1.5,4.),.02,r.uniform(1,10.)),r.uniform(0,6),1.05*r.uniform(.7,1.2))
+    RX=[]
+    for i in range(2600): b.put(M(('fl3',i%3),lambda i=i:maple_leaf(i%3,('#c8882c','#a85a22','#d8b050'),1),47),(r.normal(2.2,4.2),.012+.02*r.random(),r.uniform(.6,10.)),r.uniform(0,6),r.uniform(.8,1.7),(r.normal(0,.35),r.normal(0,.35)))
     for i in range(160):
         x,z=r.uniform(-8,8),r.uniform(2,10)
         if abs(x)<3.2: continue
@@ -153,11 +162,11 @@ def xtd():
         box(b,-X,X,i*1.05,i*1.05+.05,Z-.04,Z,41,'#5f7c88',.01)
     for s in(-1,1): # 两排盘龙玉柱
         for j,z in enumerate((5.6,9.0,12.4)):
-            x=s*4.55; b.put(M('yzh',lambda:lun([(.001,0),(.72,0),(.72,.22),(.56,.34),(.50,.5),(.46,7.6),(.56,7.8),(.62,8.0),(.001,8.0)],50,120),50),(x,0,z),tint=H('#8ab4b0')); [b.put(M('yzq',lambda:lun([(.475,0),(.53,.03),(.53,.17),(.475,.20)],50,16),53),(x,y,z),tint=H('#d8b050')) for y in(.62,3.6,6.9)]
-            P=[(.56*math.cos(a),.95+a*.40,.56*math.sin(a)) for a in np.linspace(0,14,90)]; b.put(M('long',lambda:tube(P,[.03]+[.10]*70+[.07]*19,(1,1,1),12,320),53),(x,0,z),j*1.2,1.,tint=H('#c8a04a'))
+            x=s*4.55; b.put(M('yzh',lambda:lun([(.001,0),(.72,0),(.72,.22),(.56,.34),(.50,.5),(.46,7.6),(.56,7.8),(.62,8.0),(.001,8.0)],90,260),41),(x,0,z),tint=H('#a8b4ac')); [b.put(M('yzq',lambda:lun([(.475,0),(.53,.03),(.53,.17),(.475,.20)],50,16),53),(x,y,z),tint=H('#d8b050')) for y in(.62,3.6,6.9)]
+            P=[(.56*math.cos(a),.95+a*.40,.56*math.sin(a)) for a in np.linspace(0,14,90)]; b.put(M('long',lambda:tube(P,[.03]+[.10]*70+[.07]*19,(1,1,1),12,320),53),(x,0,z),j*1.2,1.,tint=H('#8a6a34'))
     # 三层祭台
     CZ=10.6
-    for i,q in enumerate((3.3,2.75,2.2)): b.put(M(('jt',i),lambda q=q:lun([(.001,0),(q,0),(q+.03,.04),(q+.03,.24),(q-.04,.30),(.001,.30)],96,40),50),(0,.28*i,CZ),tint=HL('#7f9ea4')*(.92+.05*i)); b.put(M(('jtl',i),lambda q=q:tube([(q*math.cos(a),0,q*math.sin(a)) for a in np.linspace(0,6.283,60)],[.028]*60,(1,1,1),8,160),53),(0,.28*i+.30,CZ),tint=H('#d8b050'))
+    for i,q in enumerate((3.3,2.75,2.2)): b.put(M(('jt',i),lambda q=q:lun([(.001,0),(q,0),(q+.03,.04),(q+.03,.24),(q-.04,.30),(.001,.30)],96,40),41),(0,.28*i,CZ),tint=HL('#7f9ea4')*(.92+.05*i)); b.put(M(('jtl',i),lambda q=q:tube([(q*math.cos(a),0,q*math.sin(a)) for a in np.linspace(0,6.283,60)],[.028]*60,(1,1,1),8,160),53),(0,.28*i+.30,CZ),tint=H('#d8b050'))
     # 虚天鼎：圆肚、三足、双耳
     G='#4f8a80'; y0=.86; b.put(M('xtd',lambda:lun([(.001,.72),(.55,.74),(.98,.95),(1.20,1.30),(1.24,1.62),(1.14,1.90),(1.06,2.02),(1.22,2.10),(1.24,2.20),(1.02,2.20),(.98,2.05),(.001,1.5)],96,120),53),(0,y0,CZ),tint=H(G))
     for y,q in((1.28,1.215),(1.72,1.235)): b.put(M(('dw',q),lambda q=q:tube([(q*math.cos(a),0,q*math.sin(a)) for a in np.linspace(0,6.283,50)],[.035]*50,(1,1,1),8,160),53),(0,y0+y,CZ),tint=H('#c8a850'))
@@ -167,7 +176,7 @@ def xtd():
     for s in(-1,1): # 长明灯
         for z in(4.2,7.4): b.put(M('cmd',lambda:lun([(.001,0),(.26,0),(.26,.08),(.09,.16),(.06,1.05),(.20,1.18),(.24,1.30),(.001,1.24)],40,60),53),(s*2.9,0,z),tint=H('#8a9a8a')); b.put(M('cmh',lambda:sph(14,18,sc=(.7,1.5,.7)),51),(s*2.9,1.42,z),0,.10,tint=np.array([.20,.62,1.])*.10)
     return b
-XTL=dict(setsyr.CJN); reg('XTD',xtd,'XTL',E((0,1,0),(0,0,0),'#2a4456','#2a4456','#34566a','#ffffff','#000000',fogd=.0,cl=0,gk=0,expo=1.35,sk=.55,lamps=[(0,4.0,10.4,3.4,8.0,12.5,.5)]+[(s*2.9,1.62,z,.8,2.0,3.2,.12) for s in(-1,1) for z in(4.2,7.4)]+[(-.5,4.6,1.2,14.,13.4,12.8,.9)]),XTL,((.62,.62,.64),(.34,.32,.30),(.30,.24,.18),(0,3.2,9.,(.62,.42,.20),.8)),.42,(-.35,.75,-.5))
+XTL=dict(setsyr.CJN); reg('XTD',xtd,'XTL',E((0,1,0),(0,0,0),'#2a4456','#2a4456','#34566a','#ffffff','#000000',fogd=.0,cl=0,gk=0,expo=1.35,sk=.55,lamps=[(0,4.0,10.4,4.0,7.0,9.4,.5)]+[(s*2.9,1.62,z,.8,2.0,3.2,.12) for s in(-1,1) for z in(4.2,7.4)]+[(-.5,4.6,1.2,14.,13.4,12.8,.9)]),XTL,((.62,.62,.64),(.34,.32,.30),(.30,.24,.18),(0,3.2,9.,(.62,.42,.20),.8)),.42,(-.35,.75,-.5))
 # ================= 空城：人都从城门里出来了 =================
 def cm():
     b=B(); r=RN(121); f=lambda x,z:.06*nz(x,z,.4,2)-.03; di_(b,'cmd_',f,(-60,60),(-6,90),56,(1.05,1.0,.85))
@@ -216,7 +225,7 @@ def jing_(b,x,y,z,k,c,r): # 一簇灵石晶
     for i in range(6): a=i*1.05; h=(1.,.7,.55,.62,.45,.5)[i]; b.put(M('jk',lambda:lun([(.001,0),(.13,0),(.15,.62),(.001,1.)],6,12),50),(x+.10*k*math.cos(a)*(i>0),y,z+.10*k*math.sin(a)*(i>0)),a,k*h,(.35*math.sin(a)*(i>0),-.35*math.cos(a)*(i>0)),H(c)); 
     b.put(M('jkg',lambda:sph(10,12),51),(x,y+.22*k,z-.12*k),0,.05*k,tint=HL(c,.10))
 def csz():
-    b=B(); box(b,-12,12,-1,12,15.2,15.6,41,'#4a443c',.02);  r=RN(141); f=lambda x,z:.09*nz(x,z,.8,2)-.05; di_(b,'csd',f,(-10,10),(-4,16),41,HL('#8a8478')); C='#8a7f74'
+    b=B(); box(b,-12,12,-1,12,15.2,15.6,41,'#4a443c',.02);  r=RN(141); f=lambda x,z:.09*nz(x,z,.8,2)-.05; di_(b,'csd',f,(-10,10),(-4,16),41,HL('#8a8478')); C='#827c74'
     shibi(b,r,230,lambda x,y,k:not(abs(x-.1)<1.0 and 5.6<y),lambda x,y:12.6-.07*x*x,C,(-.4,8.),(-8,8),(1.0,2.0))
     for s in(-1,1):
         for i in range(120): z=r.uniform(2.,12.5); y=r.uniform(-.3,8); k=r.uniform(.9,1.8); b.put(M(('rk',i%6),lambda i=i:rockm(i%6),41),(s*(5.4+k*.4-.05*y*y*.5+r.uniform(0,.7)),y,z),r.uniform(0,6),k,tint=HL(C)*r.uniform(.70,1.06))
