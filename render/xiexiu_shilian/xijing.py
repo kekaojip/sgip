@@ -45,8 +45,19 @@ def jue(seed): # 蕨叶一丛
         a=i*2*math.pi/11+r.uniform(-.2,.2); l=r.uniform(.7,1.); u=np.linspace(.08,1,22); d=np.array([math.cos(a),0,math.sin(a)]); p=d*(u*l*.85)[:,None]+np.array([0,1,0])*(l*.95*np.sin(u*2.25))[:,None]*.80; D=np.gradient(p,axis=0); D/=np.linalg.norm(D,axis=1,keepdims=True); S=np.cross(D,[0,1.,0]); S/=np.linalg.norm(S,axis=1,keepdims=True)
         for s in(-1,1): L=.22*np.sin(np.pi*np.clip(u*.86+.12,0,1))+.02; dd=S*s*.92+D*.42; dd/=np.linalg.norm(dd,axis=1,keepdims=True); Q.append(ye_(p,dd,D,L,L*.18,np.tile(H('#6f9f3e'),(22,1))*(.7+.5*u[:,None]),r,.1))
     o=np.cumsum([0]+[len(k[0]) for k in Q]); return tuple(np.concatenate([k[i] for k in Q]) for i in range(3))+(np.concatenate([k[3]+o[i] for i,k in enumerate(Q)]).astype(np.int32),)
+GG=(('#3f6f2c','#6f9a3c','#2f5a28','#87ab48'),('#5a8a34','#8fae48','#3f6a2a','#a8bf5c'))
+def shu(b,x,z,s,sd,y): # 阔叶树：枝上一团团细叶：枝上一团团细叶
+    P=[(0,-.3,0),(.12,1.2,0),(-.08,2.5,.08),(.10,3.6,0)]; b.put(M('kt',lambda:tube(P,[.25,.19,.15,.09],(1,1,1),14,50),48),(x,y,z),sd,s,tint=H('#7a5c48')); q=RN(sd+5)
+    for i in range(13): a=i*2.4+sd; h=2.9+.22*i; l=1.6*math.sqrt(max(.08,1-((h-4.1)/1.9)**2)); p=np.array([math.cos(a)*l,h,math.sin(a)*l]); b.put(M(('kb',i%5),lambda:tube([(0,2.,0),(p+[0,2.2,0])/2,p],[.07,.045,.018],(1,1,1),8,14),48),(x,y,z),0,s,tint=H('#6b5040')); G1,G2=GG; b.put(M(('ky',i%4),lambda i=i:cong(190+i%4,(G1,G2)[i%2],5200,(.055,.09)),47),(x+p[0]*s,y+p[1]*s,z+p[2]*s),q.uniform(0,6),1.02*s)
 def yanse(): return H('#8e8a7c'),H('#a39a86'),H('#7c7f78'),H('#b0a08a')
-def gu():
+def ping(b,x,y,z,k=1.,c='#e8efe8',s='#c4301f'): # 小瓷药瓶，红布塞
+    b.put(M('pin1',lambda:lun([(.001,0),(.052,0),(.074,.03),(.080,.075),(.066,.12),(.034,.15),(.026,.175),(.034,.195),(.001,.196)]),50),(x,y,z),0,k,tint=H(c)); b.put(M('pin2',lambda:sph(14,20,sc=(1,.7,1)),57),(x,y+.208*k,z),0,.034*k,tint=H(s))
+def lun(P,n=48,m=60): # 顺滑的旋转体
+    from scipy.interpolate import PchipInterpolator
+    P=np.array(P,float); s=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(P,axis=0).T))]); u=np.linspace(0,s[-1],m); return R3.cylm(0,0,0,n,[(float(a),float(b)) for a,b in zip(PchipInterpolator(s,P[:,0])(u),PchipInterpolator(s,P[:,1])(u))],False)
+PS=(2.86,6.16) # 平石中心，石面高 PH
+PH=.335
+def gu(yao=False):
     b=B(); r=RN(8)
     n,m=560,620; q=np.linspace(0,1,n); zz=-4+70*q**2.3; u=np.linspace(-1,1,m); xx=np.sign(u)*np.abs(u)**1.8*62; X,Z=np.meshgrid(xx,zz); nz=noise3(np.stack([X*.10,Z*.10,0*X+3],-1).reshape(-1,3),5,4).reshape(X.shape); Y=dg(X,Z)+nz*np.clip((Z-10)/14,0,1)*2.0
     V=np.stack([X,Y,Z],-1); T=gridT(n,m); a,b_,c=V.reshape(-1,3)[T[0]]; T=T if np.cross(b_-a,c-a)[1]>0 else T[:,[0,2,1]]; gx=np.gradient(Y,axis=1)/np.gradient(X,axis=1); gz=np.gradient(Y,axis=0)/np.gradient(Z,axis=0); N=np.stack([-gx,np.ones_like(gx),-gz],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True)
@@ -65,7 +76,11 @@ def gu():
         if s>0 and -.4<x<2.2 and k>.055: continue # 躺着的人影子落在这儿
         shi(x,z,k)
     for x,dz,k in ((-1.75,-.10,.17),(-1.42,.12,.11),(1.95,.05,.19),(2.32,-.18,.13),(.62,-.32,.085),(-3.1,.2,.22),(3.6,.0,.24)): shi(x,float(xiz(x))+dz,k,1.5 if k<.12 else 1.15) # 水里露头的石头
-    for x,z,k,yw in ((2.75,6.75,.62,.4),(3.45,6.2,.36,1.9),(2.18,6.98,.24,3.),(-3.75,6.5,.34,.8),(-3.3,6.15,.17,2.2),(4.6,7.9,.8,.2)): b.put(M(('ln',3 if k>.5 else 5),lambda:luan(3),41),(x,float(dg(x,z))+k*.34,z),yw,k,tint=np.array(H('#a89f8c'))) # 大石头
+    for x,z,k,yw in ((2.75,6.75,.62,.4),(2.18,6.98,.24,3.),(-3.75,6.5,.34,.8),(-3.3,6.15,.17,2.2),(4.6,7.9,.8,.2)): b.put(M(('ln',3 if k>.5 else 5),lambda:luan(3),41),(x,float(dg(x,z))+k*.34,z),yw,k,tint=np.array(H('#a89f8c'))) # 大石头
+    b.put(M('pshi',lambda:luan(6,(1.,.30,.52)),41),(PS[0],float(dg(*PS))+.10,PS[1]),.05,.98,tint=np.array(H('#b2a893')))
+    if yao: # 平石上留的药瓶和纸条
+        for u,v,c in ((-.30,.02,'#e8efe8'),(-.12,-.06,'#a9cfc4'),(.05,.03,'#e8efe8')): ping(b,PS[0]+u,PH+.02,PS[1]+v,1.25,c)
+        R3.box(b,PS[0]+.20,PS[0]+.48,PH+.012,PH+.02,PS[1]-.14,PS[1]+.06,57,'#fbf4e0',.002,.25)
     cc=(('#4f7a2e','#9cb84e'),('#3f6f2c','#86aa44'),('#6a8a34','#b8c460'))
     for i in range(5200): # 细草皮，铺满
         x,z=r.uniform(-7,7),r.uniform(4.6,11.5); ed=abs(z-float(xiz(x)))-float(bw(x))
@@ -78,7 +93,7 @@ def gu():
         i3=int(r.integers(3)); b.put(M(('tfg2',i%4,i3),lambda i=i,i3=i3:tuftm(i%4,80,.24,cc[i3]),47),(x,float(dg(x,z))-.02,z),r.uniform(0,6),r.uniform(.5,1.25))
     for i in range(60): # 芦苇
         x=r.uniform(-8,8); s=r.choice([-1,1]); z=float(xiz(x))+s*(float(bw(x))+r.uniform(-.02,.16))
-        if abs(x)<2.7: continue
+        if abs(x)<2.7 or (s>0 and x>0 and x<4.6): continue
         b.put(M(('luw',i%4),lambda i=i:tuftm(10+i%4,60,.24,('#5f8a34','#c2b45c')),47),(x,float(dg(x,z))-.02,z),r.uniform(0,6),r.uniform(1.6,2.6),sy=r.uniform(2.4,4.0))
     HU=(('#f7f3ea','#f0bc3c'),('#f4c542','#c4782a'),('#e98fae','#f6dc7a'),('#8f9fe0','#f6e27a'))
     for i in range(150):
@@ -94,12 +109,11 @@ def gu():
     for i in range(700):
         x,z=r.uniform(-18,18),r.uniform(11,26); i3=int(r.integers(3)); b.put(M(('tfg2',i%4,i3),lambda i=i,i3=i3:tuftm(i%4,80,.24,cc[i3]),47),(x,float(dg(x,z))+.05,z),r.uniform(0,6),r.uniform(1.,2.2))
     liu(b,-3.35,8.35,1.0,float(dg(-3.35,8.35)))
-    def kuo(x,z,s,sd): # 阔叶树：枝上一团团细叶
-        y=float(dg(x,z)); P=[(0,-.3,0),(.12,1.2,0),(-.08,2.5,.08),(.10,3.6,0)]; b.put(M('kt',lambda:tube(P,[.25,.19,.15,.09],(1,1,1),14,50),48),(x,y,z),sd,s,tint=H('#7a5c48')); q=RN(sd+5)
-        for i in range(13): a=i*2.4+sd; h=2.9+.22*i; l=1.6*math.sqrt(max(.08,1-((h-4.1)/1.9)**2)); p=np.array([math.cos(a)*l,h,math.sin(a)*l]); b.put(M(('kb',i%5),lambda:tube([(0,2.,0),(p+[0,2.2,0])/2,p],[.07,.045,.018],(1,1,1),8,14),48),(x,y,z),0,s,tint=H('#6b5040')); b.put(M(('ky',i%4),lambda i=i:cong(190+i%4,(G1,G2)[i%2],5200,(.055,.09)),47),(x+p[0]*s,y+p[1]*s,z+p[2]*s),q.uniform(0,6),1.02*s)
+    kuo=lambda x,z,s,sd:shu(b,x,z,s,sd,float(dg(x,z)))
     for i,(x,z,s) in enumerate(((5.3,10.4,.95),(-8.3,12.8,1.1),(9.3,14.,1.15),(3.6,17.5,1.1),(-4.6,19,1.15),(-13,18,1.2),(13.5,20,1.25))): kuo(x,z,s,i)
     for i,(x,z,s) in enumerate(((-6.4,15.5,1.1),(7.2,19,1.15),(-1.8,24,1.2),(1.6,27,1.2),(-17,25,1.3),(17,27,1.3))): R3.pine(b,x,z,s,i,float(dg(x,z))+.1,1 if x<0 else -1)
     for i,(x,z,w,k,y) in enumerate(((-40,74,7.,1.0,-6),(-18,92,8.,1.05,-6),(10,84,7.,1.25,-6),(34,78,7.6,.95,-6),(58,96,9.,1.05,-6),(-66,100,10.,1.,-6),(-4,120,9.,1.3,-6))): b.put(M(('pk',i%5),lambda i=i:R3.peak(i%5+3),44),(x,y,z),i*1.9,w,sy=w*k)
     return b
 XCL=dict(setsyr.PKN); reg('XC',gu,'XCL',E((.66,.52,-.50),(4.5,3.75,2.75),'#2f7cc0','#7cc0e2','#d9ece8','#fff2d2','#dcebe6',fogd=.0066,ctop=-60.,cden=0.,expo=.98,sk=.98,gk=.5,cl=1.),XCL,real.DAYL,.60)
 XDL=dict(setsyr.PKN); reg('XD',gu,'XDL',E((-.70,.38,-.50),(5.0,3.35,1.95),'#4a80b8','#a8c4cc','#f4dcae','#ffd490','#eedcb8',fogd=.0066,ctop=-60.,cden=0.,expo=1.0,sk=.90,gk=.9,cl=1.),XDL,((.60,.62,.65),(.18,.34,.47),(.12,.22,.32),None),.60)
+XEL=dict(setsyr.PKN); reg('XE',lambda:gu(True),'XEL',E((.72,.30,-.52),(4.7,3.5,2.35),'#5a8cc0','#b4cede','#f2e4cc','#ffe2b0','#e8e4d8',fogd=.012,ctop=-60.,cden=0.,expo=.98,sk=.92,gk=.8,cl=1.),XEL,((.60,.64,.68),(.20,.34,.44),(.14,.24,.32),None),.58) # 清早有雾，平石上留着药瓶
