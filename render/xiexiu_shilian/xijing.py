@@ -79,8 +79,8 @@ def gu(yao=False):
     for x,z,k,yw in ((2.75,6.75,.62,.4),(2.18,6.98,.24,3.),(-3.75,6.5,.34,.8),(-3.3,6.15,.17,2.2),(4.6,7.9,.8,.2)): b.put(M(('ln',3 if k>.5 else 5),lambda:luan(3),41),(x,float(dg(x,z))+k*.34,z),yw,k,tint=np.array(H('#a89f8c'))) # 大石头
     b.put(M('pshi',lambda:luan(6,(1.,.30,.52)),41),(PS[0],float(dg(*PS))+.10,PS[1]),.05,.98,tint=np.array(H('#b2a893')))
     if yao: # 平石上留的药瓶和纸条
-        for u,v,c in ((-.30,.02,'#e8efe8'),(-.12,-.06,'#a9cfc4'),(.05,.03,'#e8efe8')): ping(b,PS[0]+u,PH+.02,PS[1]+v,1.25,c)
-        R3.box(b,PS[0]+.20,PS[0]+.48,PH+.012,PH+.02,PS[1]-.14,PS[1]+.06,57,'#fbf4e0',.002,.25)
+        for u,v,c in ((-.30,.02,'#e8efe8'),(-.12,-.06,'#a9cfc4'),(.05,.03,'#e8efe8')): ping(b,PS[0]+u+(.42 if yao==2 else 0),PH+.02,PS[1]+v,1.25,c)
+        yao==1 and R3.box(b,PS[0]+.20,PS[0]+.48,PH+.012,PH+.02,PS[1]-.14,PS[1]+.06,57,'#fbf4e0',.002,.25)
     cc=(('#4f7a2e','#9cb84e'),('#3f6f2c','#86aa44'),('#6a8a34','#b8c460'))
     for i in range(5200): # 细草皮，铺满
         x,z=r.uniform(-7,7),r.uniform(4.6,11.5); ed=abs(z-float(xiz(x)))-float(bw(x))
@@ -117,3 +117,4 @@ def gu(yao=False):
 XCL=dict(setsyr.PKN); reg('XC',gu,'XCL',E((.66,.52,-.50),(4.5,3.75,2.75),'#2f7cc0','#7cc0e2','#d9ece8','#fff2d2','#dcebe6',fogd=.0066,ctop=-60.,cden=0.,expo=.98,sk=.98,gk=.5,cl=1.),XCL,real.DAYL,.60)
 XDL=dict(setsyr.PKN); reg('XD',gu,'XDL',E((-.70,.38,-.50),(5.0,3.35,1.95),'#4a80b8','#a8c4cc','#f4dcae','#ffd490','#eedcb8',fogd=.0066,ctop=-60.,cden=0.,expo=1.0,sk=.90,gk=.9,cl=1.),XDL,((.60,.62,.65),(.18,.34,.47),(.12,.22,.32),None),.60)
 XEL=dict(setsyr.PKN); reg('XE',lambda:gu(True),'XEL',E((.72,.30,-.52),(4.7,3.5,2.35),'#5a8cc0','#b4cede','#f2e4cc','#ffe2b0','#e8e4d8',fogd=.012,ctop=-60.,cden=0.,expo=.98,sk=.92,gk=.8,cl=1.),XEL,((.60,.64,.68),(.20,.34,.44),(.14,.24,.32),None),.58) # 清早有雾，平石上留着药瓶
+XFL=dict(setsyr.PKN); reg('XF',lambda:gu(2),'XFL',R3.LITS['XEL'],XFL,((.60,.64,.68),(.20,.34,.44),(.14,.24,.32),None),.58) # 纸条已经拿在他手里

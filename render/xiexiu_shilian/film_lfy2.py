@@ -119,7 +119,7 @@ def _(c): # 并排坐在石头上，一巴掌拍得韩立往前一栽
 def _(c):
     t=c.t; u=sm_(.3,3.6,t); x=-1.2+3.0*u; w=t>3.5
     LF(c,x,6.1,y=Y(x,6.1),look=(2,0) if t<2.8 else (5,5),eyes='open' if t<3.7 else 'wide' if t<5. else 'open',mouth='smile' if t<2.6 else 'flat',faceExtra=mei('ping') if t<3.6 else mei('jing') if t<5 else mei('tong'),armR=-.2-.2*w,eR=-.3-.5*w,armL=.15,lean=.10*w,tilt=.05*w)
-@tk(12,0,12,1,'XE',XEL,[(12,0,R_(2.20,1.18,2.45,2.05,1.06,6.1,1450),4),(12,1,R_(2.12,1.18,3.15,2.0,1.10,6.1,1540),3.4)],every=.24)
+@tk(12,0,12,1,'XF',XFL,[(12,0,R_(2.20,1.18,2.45,2.05,1.06,6.1,1450),4),(12,1,R_(2.12,1.18,3.15,2.0,1.10,6.1,1540),3.4)],every=.24)
 def _(c):
     t=c.t; d=sm_(3.6,4.4,t); LF(c,1.80,6.1,y=Y(1.8,6.1),eyes='open',look=(5,5) if t<3.5 else (6,-4),faceExtra=mei('tong') if t<4.6 else mei('ping'),armR=-1.55+.35*d,eR=-.95+.25*d,handR=n_(zhi,'zhi'),armL=.12,eL=-.25,tilt=.10*(1-d)-.05*d,lean=.03*(1-d),mouth='flat' if t<5. else 'smile')
 @tk(13,0,13,1,'HA',HAL,[(13,0,R_(-.62,1.18,1.35,-.02,1.25,6.2,1230),5),(13,1,R_(-.50,1.18,2.05,.06,1.26,6.2,1310),4.3)],fade=.45)
