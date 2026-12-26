@@ -1,1 +1,1 @@
-{"name": "lfy3_tu2", "dir": "render/xiexiu_shilian", "cmd": "bash tu.sh film_lfy3t.py {a} {o}", "from": 0, "to": 2, "parts": 2, "clean": false, "env": {"SPP": "24", "SPPL": "18", "KSPP": "20", "BGS": "1", "BEATS": "b_lfy3t.json", "STORY": "s_lfy3t.json", "AT": "6 9"}}
+{"name": "lfy_sqsp", "dir": "render/xiexiu_shilian", "cmd": "bash seg.sh film_sqsp.py {a} {b} {o}", "from": 0, "to": 430, "parts": 18, "clean": true, "env": {"SPP": "16", "BGS": "1", "BEATS": "b_sqsp.json", "STORY": "s_sqsp.json"}}
