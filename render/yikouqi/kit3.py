@@ -188,5 +188,5 @@ def draw(c,who,x,z,o,q,i,t,m):
         else: o['open']=qz(a*1.25,.2); o['mw']=qz(3.6+1.8*b,.6)
     vy=0. if snap else float(v_[ix['hy']]); sq=float(np.clip(.0011*vy,-.05,.05))*(abs(rot)<.3); wq=(1+.7*sq)*(1-.16*(1-abs(bq))); hq_=1-sq
     o['t']=0.; o['rig']=R; key=('k3',who,world.key_({k:a for k,a in o.items() if k!='rig'}),repr(R)); tx=world.live(key,lambda:world.svgimg(420,340,lambda g_:person_rig(g_,210,328,300,1,who,o),2.4)); k=1.75/300*size
-    c.w.bill(tx,x,z,420*k*wq,340*k*hq_,c.cam,y=y-12*k*hq_+dy,ground=y,fl=1,L=L,flip=fb<0,rot=rot,piv=(0,12*k*hq_),out=c.out)
+    c.w.bill(tx,x,z,420*k*wq,340*k*hq_,c.cam,y=y-12*k*hq_+dy,ground=y,fl=o.get('ying',1),L=L,flip=fb<0,rot=rot,piv=(0,12*k*hq_),out=c.out)
 def install(lib6,film): wind3.install(lib6); lib6.run=run; film.jolt=jolt_(film.jolt)

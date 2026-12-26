@@ -13,9 +13,9 @@ def _(c):
     c.M('hdie',-1.15,6.45,blink=1.,eyes='open',mouth='flat',brow=.4,armR=-.3,armL=-.8,eL=-1.1,handL=yangan,look=(4,3)); c.M('sanshu',2.45,6.9,flip=True,eyes='happy',mouth='smile',armR=-1.5,eR=-.9,fR='palm')
 @kk(1,'LG',DAY,R_(1.5,19.9,7.6,.25,22.1,12.,1000),4.2) # 日头当空，别人到顶了，他还挂在半道
 def _(c):
-    x=.05; z=LGZ(x,21.)-.18; c.M('hlq',x+.02,z,y=20.6,size=KID,eyes='strain',mouth='teeth',sweat=1,armR=-2.75,eR=-.1,armL=-2.35,eL=-.35,handR=hg,lean=-.10,look=(0,-4))
+    x=.05; z=LGZ(x,21.)-.18; pa=dict(contact=0,ying=0); c.M('hlq',x-.36,z,y=20.6,size=KID,eyes='strain',mouth='teeth',sweat=1,armR=-2.05,eR=-.45,armL=-1.75,eL=-.35,handR=hg,lean=.06,stL=.6,**pa)
     for n,x,e,m in (('tong0',-1.75,'happy','grin'),('tong2',1.5,'happy','grin'),('tong3',.35,'happy','smile')): c.M(n,x,LGZ(x,24)+.75,y=YH+.05,size=.78,flip=x>0,eyes=e,mouth=m,armR=-1.9 if x<0 else -2.4,eR=-.3)
-    c.M('ztie',1.75,LGZ(1.7,20)-.2,y=20.0,size=.80,flip=True,eyes='strain',mouth='teeth',sweat=1,armR=-2.75,eR=-.1,armL=-2.3,eL=-.4); c.M('qx0',-1.72,LGZ(-1.7,20)-.2,y=19.7,blink=1.,eyes='open',mouth='flat',brow=.4,armR=-2.7,eR=-.1,armL=-1.2,eL=-.3,look=(4,-6))
+    c.M('ztie',2.10,LGZ(1.7,20)-.2,y=20.0,size=.80,flip=True,eyes='strain',mouth='teeth',sweat=1,armR=-2.0,eR=-.45,armL=-1.7,eL=-.35,lean=.06,**pa); c.M('qx0',-2.12,LGZ(-1.7,20)-.2,y=19.7,blink=1.,eyes='open',mouth='flat',brow=.4,armR=-1.95,eR=-.4,armL=-1.6,eL=-.4,look=(4,-6),**pa)
     c.F(lambda F,J:(F.glow(1640,110,330,(150,225,255),.8),F.dot(1640,110,58,(215,250,255),1,False)))
 @kk(2,'LG',DAY,R_(-.2,1.45,1.4,.15,1.12,6.2,1330),4.4) # 墨大夫一指，点了他和张铁
 def _(c):

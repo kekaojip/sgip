@@ -48,7 +48,7 @@ def pingni(P,O,ink,G,E): P('M-3 30h9v9q9 4 9 14q0 10 -13 10t-13 -10q0 -10 8 -14Z
 def pinglv(P,O,ink,G,E): O(1,48,24,24,'#c8ffd8',op=.28); P('M-3 30h9v9q9 4 9 14q0 10 -13 10t-13 -10q0 -10 8 -14Z','#43a873',ink,1.8); P('M-4 25h11v7h-11Z','#2f7f58',ink,1.4); P('M-7 54q0 5 5 6',None,'#d2f8dd',2.2); P('M4 44q-5 4 0 9q5 -4 0 -9M4 53v5',None,'#cfe89a',1.4)
 def wanzi(P,O,ink,G,E): P('M-4 40Q-12 30 -3 24Q6 18 0 8M10 42Q18 34 11 26',None,'#8a5aa8',2.6,.85); O(4,55,9,9,'#5a3470',ink,1.9); O(1,52,2.6,2.2,'#d0a4e4')
 def xinz(P,O,ink,G,E): # 信：几行字，底下画了个扎橙头带往远处走的小人
-    P('M-26 28L26 22L33 84L-19 91Z','#f8efd6',ink,2); [P(f'M{-15+i*9} 34L{-12+i*9} 54',None,'#4a3f34',2.2) for i in range(4)]; O(5,65,7,7,'#fffdf4',ink,1.5); P('M-2 62.5L12 61',None,'#e8892c',3.4); P('M-2 62.5l-6 -2M-2 62.5l-6 3',None,'#e8892c',2); P('M5 72L6 79M6 79l-4 6M6 79l5 5',None,ink,1.8); P('M14 80q6 -2 11 -6',None,'#8a7a5c',1.6)
+    G('rotate(82 4 58)'); P('M-26 28L26 22L33 84L-19 91Z','#f8efd6',ink,2); [P(f'M{-15+i*9} 34L{-12+i*9} 54',None,'#4a3f34',2.2) for i in range(4)]; O(5,65,7,7,'#fffdf4',ink,1.5); P('M-2 62.5L12 61',None,'#e8892c',3.4); P('M-2 62.5l-6 -2M-2 62.5l-6 3',None,'#e8892c',2); P('M5 72L6 79M6 79l-4 6M6 79l5 5',None,ink,1.8); P('M14 80q6 -2 11 -6',None,'#8a7a5c',1.6); E()
 def duanjian(P,O,ink,G,E): jian(-80)(P,O,ink,G,E)
 def yao1(P,O,ink,G,E): O(3,53,5,5,'#7fc48a',ink,1.6); O(1.4,51,1.5,1.3,'#e6ffe6')
 def doupn(P,O,ink,G,E): P('M-8 40Q2 36 12 41Q34 56 32 92Q22 86 14 94Q4 86 -6 94Q-14 86 -20 90Q-22 62 -8 40Z','#4a5058',ink,2.4); P('M-2 46Q-9 68 -8 86M6 46Q15 66 14 86',None,'#2b3036',1.8)
@@ -115,7 +115,7 @@ def f_yu(g): [g.fill(El(x,116,6,10),'#1f3a2a') for x in (100,142)]; g.ln(cr([[86
 def shimen(g): # 石门破了一个大豁口
     W_,H_=1.5*U,2.2*U; g.fill(rect(W_,H_),'#2a2a2c'); P=cr([[0,0,1],[W_,0,1],[W_,H_*.30,1],[W_*.8,H_*.36,1],[W_*.72,H_*.24,1],[W_*.5,H_*.33,1],[W_*.36,H_*.2,1],[W_*.2,H_*.42,1],[W_*.26,H_*.62,1],[W_*.12,H_*.8,1],[W_*.18,H_,1],[0,H_,1]],4,True); g.shp(P,'#a39c88',3,'#3a3c38'); [g.ln(cr([[W_*a,H_*b],[W_*(a+.05),H_*(b+.07)],[W_*(a+.02),H_*(b+.13)]],3),2,'#3a3c38',.8,.1,.4) for a,b in ((.1,.1),(.4,.05),(.7,.08),(.06,.5),(.08,.66))]
 def suishi(g): q=np.random.RandomState(2); [rock(g,40+i*34,86-(i%3)*6,q.uniform(18,34),q.uniform(20,44),['#a9a48f','#bdb49c','#96937f'][i%3],i+3) for i in range(7)]
-def beizi(g): g.shp(R4(3,3,197,57),'#5f7f86',2.4,'#26302f',lambda:[g.ln(cr([[x,4],[x+6,30],[x,56]],3),1.5,'#33484a',.7,.1,.1) for x in range(18,196,22)]); g.fill(R4(5,5,195,14),'#a9c2c0',.8)
+def beizi(g): g.fill(R4(0,0,200,60),'#4f6e75'); g.shp(R4(3,3,197,57),'#5f7f86',2.4,'#26302f',lambda:[g.ln(cr([[x,4],[x+6,30],[x,56]],3),1.5,'#33484a',.7,.1,.1) for x in range(18,196,22)]); g.fill(R4(5,5,195,14),'#a9c2c0',.8)
 def wuq(S): # 这一段的小件
     if 'zhu' in S: return S
     herbs(S); sets3.hlthings(S); b=lambda k,w,h,f,W,H,sc=2: S.__setitem__(k,(bake('qx_'+k,w,h,f,sc),W,H))

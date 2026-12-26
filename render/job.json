@@ -1,1 +1,1 @@
-{"name": "qixuan_tu2", "dir": "render/yikouqi", "cmd": "bash tu_job.sh {a} {b} {o}", "from": 0, "to": 14, "parts": 14, "clean": false}
+{"name": "qixuan_tu3", "dir": "render/yikouqi", "cmd": "bash tu_job.sh {a} {b} {o}", "segs": [[1,2],[6,7]], "from": 0, "to": 14, "parts": 2, "clean": false}
