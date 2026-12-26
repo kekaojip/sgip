@@ -1,1 +1,1 @@
-{"name":"qixuan_ds","dir":"render/yikouqi","cmd":"python3 ds.py seg {a} {b} {o}","from":0,"to":800,"parts":16,"clean":false}
+{"name":"qixuan_ds","dir":"render/yikouqi","cmd":"python3 ds.py seg {a} {b} {o}","from":750,"to":800,"parts":2,"clean":false}

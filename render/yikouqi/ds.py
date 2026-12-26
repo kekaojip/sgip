@@ -195,7 +195,7 @@ def _(c):
     s=c.T-g0; op=s>.75; fall=ez((s-1.45)/.45)**2
     c.M('hlz',1.05,4.6,size=.93,sit=True,flip=True,handR=hg,blink=1.,eyes='closed' if not op else 'open',mouth='flat',brow=-.4*op,armR=-.5,eR=-.8,armL=-.5,eL=-.8,lean=.05*math.sin(s*5),hy=1.5*math.sin(s*5),look=(3,0) if s>1.2 else (0,0),tilt=.0)
     c.M('mo2',-1.75-.1*fall,4.75,size=TALL,sit=True,eyes='closed',mouth='flat',armR=-.1,eR=-.1,armL=-.1,eL=-.1,tilt=-.32,lean=-.10,rot=1.25*fall)
-    v=ez((s-1.6)/.9); c.P('yuhun',2.35+.04*math.sin(s*44)*(s>.9)+1.2*v,5.3+.4*v,.9-.1*(s>1.6),y=1.45+.05*math.sin(s*4)+.1*v,fl=36,key=-.1)
+    v=ez((s-1.6)/.9); c.P('yuhun',2.35+.04*math.sin(s*44)*(s>.9)+.62*v,5.3-.1*v,.9-.1*(s>1.6),y=1.45+.05*math.sin(s*4)+.1*v,fl=36,key=-.1)
     def f(F,J):
         k=J(0,1,4.5)[1]; F.glow(*J(1.05,1.0,4.5)[0],k*.9,GR,.28*(1-ez((s-.75)/1.2))); v=(s-.75)/.9; ring(F,J,1.05,4.6,v,2.4)
         [puff(F,J,-2.4,4.6,(s-1.88)/.6,d,6,.9,5+d) for d in (-1,1)]
