@@ -1,1 +1,1 @@
-{"name":"qixuan_zong","dir":"render/yikouqi","cmd":"python3 zong.py seg {a} {b} {o}","from":0,"to":3666,"parts":18,"clean":false}
+{"name":"qixuan_lf","dir":"render/yikouqi","cmd":"python3 lf.py seg {a} {b} {o}","from":0,"to":407,"parts":12,"clean":false}
