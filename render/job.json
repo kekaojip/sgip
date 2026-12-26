@@ -1,1 +1,1 @@
-{"name": "haogan2", "dir": "render/xiexiu_shilian", "cmd": "bash seg.sh film_v2.py {a} {b} {o}", "from": 4150, "to": 4715, "parts": 18, "clean": true, "env": {"SPP": "16", "BGS": "1", "BEATS": "b_v2.json", "STORY": "s_v2.json"}, "old": "51874889411"}
+{"name": "lijia", "dir": "render/yikouqi", "cmd": "bash one_job.sh {a} {b} {o}", "from": 0, "to": 250, "parts": 10, "clean": true, "cuts": [0,25,50,75,100,125,150,175,200,225,250]}
