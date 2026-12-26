@@ -151,6 +151,9 @@ def _(c):
         v=(s-hit)/.55
         if 0<v<1: burst(F,J,2.0,1.45,4.5,v,1,.7,6)
     c.F(f); jolt(c,S0[9]+1.2,7)
+_f2=people.LOOK['ztie2']['faceExtra']
+def tb2(P,O,ink,G,E): _f2(P,O,ink,G,E); P('M29 -15L32 11M26 -4l9 -2.5M27 4l9 -2.5',None,'#a8584e',2.6) # 野狼帮那场留的疤
+people.CAST['ztie2b']=people.CAST['ztie2']; people.LOOK['ztie2b']=dict(people.LOOK['ztie2'],faceExtra=tb2)
 KZ=K(0,eo=1.,sm=0.,aR=-.2)+sum([K(1.75+i*.24,aR=-2.05,eR=-.15,tilt=.06)+K(1.87+i*.24,aR=-1.55,eR=-.15,tilt=-.04) for i in range(6)],[])+K(3.25,aR=-.2,eR=-.4,tilt=.14,psi=22.,pitch=.3)+K(3.55,tilt=0.,ba=.5,br=0.)+K(4.35,lean=.20,aR=-1.85,eR=-.05,aL=-1.6,eL=-.1,pitch=.4)+K(4.85,lean=-.06,hy=8.,sq=.93)+K(5.12,lean=-.40,bend=-14.,aR=-1.3,eR=-.3,aL=-1.1,hy=4.,sq=1.10,ba=0.,mo=.4)+zuo(5.62)+K(5.62,aR=-.4)+tai(5.8)+lian(5.8,'pa')+K(6.3,mo=.12,es=1.36)+K(8.7,hy=0.,lean=.05,sq=1.,aR=-.35,aL=-.2,eR=-.4,eL=-.3,mo=.1,es=1.15,bend=0.)+K(10.2,lean=.16,bend=9.,pitch=-.6,ly=0.,eo=0.,es=1.,mo=0.,sm=-.8,br=.8,tilt=.08)+K(11.2,aL=-1.05,eL=-.15)
 YZ=Yan('hlz',S0[10],14.2,[(0,-3.4,6.4),(2.24,-1.55,6.3),(3.6,-1.55,6.3),(4.3,-.52,6.35),(5.1,-.52,6.35),(5.62,-1.35,6.3),(8.9,-1.35,6.3),(10.1,-.05,6.45),(14.3,-.05,6.45)],KZ,size=.93,face=[(0,1)],hold=[(0,hg,None),(5.32,hong_(doupn),None),(8.75,hg,None)],up=[(0,0),(5.2,0),(5.42,.14),(5.62,0),(14,0)],dou=[(6.0,8.6,.45),(10.6,14,.35)])
 # ================= 10 石屋外：扯下斗篷，是张铁 =================
@@ -163,7 +166,7 @@ def zhang(c):
     if s>3.6: X,Z,_,w_,_=way(c,(10,3.6/14,-1.55,6.3),(10,4.3/14,-.62,6.35))
     if s>6.0: X,Z,_,w_,_=way(c,(10,6.0/14,-.62,6.35),(10,6.5/14,-1.0,6.3))
     if s<pull+.12: c.M('tienu',.85,6.9,size=JU,flip=True,mouth='none',eyes='none',armR=0,armL=0)
-    else: c.M('ztie2',.85,6.9,size=JU,flip=True,snap=1,eyes='half',mouth='flat',blush=0,armR=0,armL=0)
+    else: c.M('ztie2b',.85,6.9,size=JU,flip=True,snap=1,eyes='half',mouth='flat',blush=0,armR=0,armL=0)
     wv=1.7<s<3.3; rh=U_(s,4.35,.35); aft=s>pull+.12; low=U_(s,10.2,1.0)
     YZ.fang(c); c.F(lambda F,J:[puff(F,J,-1.35,6.2,(s-5.66)/.6,d,6,.8,4+d) for d in (-1,1)])
     if s>8.72: v=min(1,(s-8.72)/.35); t,a,b=c.S['dplou']; c.w.bill(t,-1.25,6.2,a,b,c.cam,y=.45*(1-v*v),fl=0,out=c.out)
@@ -176,7 +179,7 @@ def zhang(c):
 _M=[]
 def MEM_(): # 前面演过的那一下，缩小贴在角上
     if not _M:
-        q=cv2.imread('jiyi.png')[300:930,640:1760]; q=cv2.resize(q,(620,349),interpolation=cv2.INTER_AREA); h,w=q.shape[:2]; m=np.zeros((h,w),np.uint8); cv2.ellipse(m,(w//2,h//2),(w//2-14,h//2-12),0,0,360,255,-1,cv2.LINE_AA); m=cv2.GaussianBlur(m,(0,0),7); g=np.float32(cv2.cvtColor(q,cv2.COLOR_BGR2GRAY))[...,None]; q=q*.55+g*np.array([.40,.44,.48])+6; al=m[...,None]/255.; _M.append(np.dstack([(q*al).clip(0,255),m]).astype(np.uint8))
+        q=cv2.imread('jiyi.png')[270:900,470:1590]; q=cv2.resize(q,(620,349),interpolation=cv2.INTER_AREA); h,w=q.shape[:2]; m=np.zeros((h,w),np.uint8); cv2.ellipse(m,(w//2,h//2),(w//2-14,h//2-12),0,0,360,255,-1,cv2.LINE_AA); m=cv2.GaussianBlur(m,(0,0),7); g=np.float32(cv2.cvtColor(q,cv2.COLOR_BGR2GRAY))[...,None]; q=q*.55+g*np.array([.40,.44,.48])+6; al=m[...,None]/255.; _M.append(np.dstack([(q*al).clip(0,255),m]).astype(np.uint8))
     return _M[0]
 from kit import ov
 if __name__=='__main__': chu(sys.argv,SEC)
