@@ -23,7 +23,7 @@ def _(c):
         c.F(f)
     h=B(t,.25,2.0,.4); c.M('hniang',1.22,5.75,flip=True,eyes='open' if t<7.1 else 'closed',mouth='smile' if t<2.2 else 'flat' if t<go else 'frown',brow=.55,armR=-.30-.85*h-1.75*B(t,6.9,9.5,.4),eR=-.15-.4*(1-h)-1.1*B(t,6.9,9.5,.4),armL=-.30-.75*h,eL=-.3-.5*(1-h),lean=.18*h,look=(3,6) if t<go else (-3,3))
     c.M('hdie',-1.35,6.45,eyes='open',mouth='flat',brow=.4,armR=-.3-1.2*U_(t,7.4,.4),eR=-.2,armL=-.8,eL=-1.1,handL=yangan,tilt=.10*max(0,math.sin((t-5.2)*7))*(5.2<t<6.1),look=(4,3))
-    s=.5+.5*math.sin(t*7); X,Z,_,m_,_=way(c,(0,.68,2.75,6.75),(0,.82,3.75,6.05)); c.M('sanshu',X,Z,flip=True,walk=m_,eyes='happy',mouth='smile',armR=-.4-1.4*U_(t,5.2,.35)-.5*s*(5.5<t<8.4),eR=-.6,fR='palm',lean=.05)
+    s=.5+.5*math.sin(t*7); X,Z,_,m_,_=way(c,(0,.68,2.75,6.75),(0,.82,3.75,6.05)); c.M('sanshu',X,Z,flip=not(6.02<t<7.42),walk=m_,eyes='happy',mouth='smile',armR=-.4-1.4*U_(t,5.2,.35)-.5*s*(5.5<t<8.4),eR=-.6,fR='palm',lean=.05)
     for i,(kk_,x_,z_) in enumerate((('ji1',-2.6,4.9),('ji2',-3.2,5.7))): p=max(0,math.sin(t*4.2+i*2.1)); c.P(kk_,x_+.1*math.sin(t*.8+i),z_,1.,rot=-.75*p**3,flip=i==1)
 # ================= 2 车上：看着红绳忍住泪，爹娘变小 =================
 ZC=lambda s:4.6+.62*s+.19*s*s

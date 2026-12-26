@@ -9,7 +9,7 @@ def pai(a,b):
 Q=[(t,pai(a,b)) for t,a,b in P]; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x)))
 def die(im,t): # 第 t 秒叠上去：换字时亮一下
     i=max(k for k in range(len(Q)) if t>=Q[k][0]-1e-6); v=t-Q[i][0]; q=Q[i][1]; a=ez(v/.4) if i==0 else 1.; k=0. if i==0 else 1-ez(v/.9)
-    if t>134.5: a*=1-ez((t-134.5)/.8)
+    pass
     z=1+.10*k*ez(v/.12); q=cv2.resize(q,None,fx=z,fy=z,interpolation=cv2.INTER_LINEAR) if z>1.002 else q; h,w=q.shape[:2]; x,y=46,42; al=q[...,3:]/255*a; r=im[y:y+h,x:x+w]
     if k>.01: X0,Y0,X1,Y1=0,0,min(1920,x+w+90),y+h+80; m=np.zeros((Y1,X1),np.float32); cv2.rectangle(m,(x,y),(x+w,y+h),1,-1); m=cv2.GaussianBlur(m,(0,0),22)[...,None]; im[:Y1,:X1]=np.clip(im[:Y1,:X1]+m*k*np.array([120,190,235]),0,255).astype(np.uint8)
     r[:]=(r*(1-al)+(q[...,:3]*(1+.25*k)).clip(0,255)*al+.5).astype(np.uint8); return im
