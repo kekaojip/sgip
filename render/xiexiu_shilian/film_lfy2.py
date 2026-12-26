@@ -5,7 +5,7 @@ from leng import *
 import kit
 from chuanyue import *
 kit.SH[:]=[]
-import jingren,jingren2
+import jingren,jingren2,yaowang
 from xijing import *
 from changlfy import *
 from jingren import mei
@@ -41,10 +41,7 @@ def zhi(P,O,ink,G,E): # 纸条：几行字，底下一个笑脸
 def cup(P,O,ink,G,E): P('M-8 41h18q-1 12 -9 12t-9 -12Z','#e9e0cc'); P('M4 41h6q-1 12 -9 12q5 -3 3 -12Z','#b9a988',op=.8); O(1,41,9,3.,'#8f4a2a'); O(1,40.6,7.4,2.,'#d08a48')
 def ce(P,O,ink,G,E): # 仙官的名册
     G('translate(2 46) rotate(-14)'); P('M-15 -9H17V17H-15Z','#7a5818'); P('M-14 -10H1V15H-14ZM2 -10H17V15H2Z','#fbf5e2'); [P(f'M-11 {y}h9M5 {y}h9',None,'#6a5a60',1.2,.8) for y in(-5,-1,3,7,11)]; P('M1.4 -10V15',None,'#c8b88c',1.6); E()
-def chi_(P,O,ink,G,E): # 背上的翅膀
-    for s,k in ((-1,'#7fd4ea'),(1,'#b9a6ee')):
-        for i in range(9): a=math.radians(-62+i*15); L=84-abs(i-2.5)*7; G(f'translate({s*10} -84) rotate({math.degrees(a)*s:.0f}) scale({s} 1)'); P(f'M0 -5C{L*.4:.0f} -11 {L*.8:.0f} -8 {L:.0f} 0C{L*.8:.0f} 6 {L*.4:.0f} 7 0 5Z',mix(k,'#ffffff',.55+.04*i)); P(f'M6 0H{L*.86:.0f}',None,'#ffffff',1.2,.8); E()
-        P(f'M{s*6} -72Q{s*10} -104 {s*40} -112',None,'#e2b04a',5.)
+from film_lfy_yi import chi as chi_
 def HL(c,x,z,**o): c.M('hl2',x,z,**dict(dict(eyes='open',mouth='flat'),**o))
 def LF(c,x,z,**o): c.M('lfy',x,z,**dict(dict(eyes='open',mouth='flat'),**o))
 def hui(t,T0=1.05): # 一下一下抡刀：0 举着 1 劈到底
@@ -126,11 +123,11 @@ def _(c):
 def _(c): # 妖王搂着他喝酒，问他贵姓。他眼珠一转
     t=c.t; q=.05*math.sin(t*3.2); a=sm_(3.0,3.6,t); b=sm_(5.4,6.1,t)
     c.M('hl2',-.52,6.02,eyes='open' if t<1.6 else 'wide' if t<5.2 else 'happy',mouth='flat' if t<5.4 else 'smile',look=(4,-3) if t<2.6 else (-7,1) if t<4.0 else (7,1) if t<4.9 else (4,-3),brow=0 if t<1.6 else .5 if t<5.2 else 0,sweat=1.6<t<6.2,tilt=-.08+.05*b,lean=-.06+.06*b,armR=-.55-.95*b,eR=-1.3-.2*b,handR=n_(cup,'cup'),armL=.2,eL=-.5)
-    c.M('fx2',.74,5.95,size=1.26,flip=True,eyes='happy' if t<1.0 else 'open' if t<5.6 else 'happy',mouth='smile',look=(5,4),lean=.05+.10*sm_(.6,1.3,t)+.03*q,tilt=.05+q,armR=-1.35+.12*q,eR=.05,armL=.6+.4*math.sin(t*1.4),eL=1.2,handL=n_(cup,'cup'))
+    c.M('yw',.74,5.95,size=1.26,flip=True,eyes='happy' if t<1.0 else 'open' if t<5.6 else 'happy',mouth='smile',look=(5,4),lean=.05+.10*sm_(.6,1.3,t)+.03*q,tilt=.05+q,armR=-1.35+.12*q,eR=.05,armL=.6+.4*math.sin(t*1.4),eL=1.2,handL=n_(cup,'cup'))
 @tk(14,0,14,1,'HB',HBL,[(14,0,R_(-1.05,1.35,.75,-.75,1.65,7.2,1090),6.2),(14,.45,R_(-1.05,1.35,.85,-.75,1.65,7.2,1100),6.2),(14,1,R_(-.95,1.30,.95,-.35,2.35,8.,1090),7)])
 def _(c): # 一回头，翅膀没了，人背着翅膀飞远了
     t=c.t; u=sm_(.2,1.5,t); x=1.35-1.35*u; w=t>1.9; p=sm_(3.3,3.7,t)
-    c.M('fx2',x,6.9,size=1.22,flip=t<3.0,eyes='happy' if t<1.7 else 'wide',mouth='smile' if t<1.8 else 'flat' if t<3.4 else 'frown',look=(3,1) if t<3. else (5,-8),armR=-.4-.4*w-1.35*p,eR=-.6-.2*w+.4*p+.14*p*math.sin(t*22),armL=.4+.3*w,eL=.7,fR='open' if p<.5 else 'fist',lean=.08*w*(1-p)-.05*p,tilt=.04-.12*p)
+    c.M('yw',x,6.9,size=1.22,flip=t<3.0,eyes='happy' if t<1.7 else 'wide',mouth='smile' if t<1.8 else 'flat' if t<3.4 else 'frown',look=(3,1) if t<3. else (5,-8),armR=-.4-.4*w-1.35*p,eR=-.6-.2*w+.4*p+.14*p*math.sin(t*22),armL=.4+.3*w,eL=.7,fR='open' if p<.5 else 'fist',lean=.08*w*(1-p)-.05*p,tilt=.04-.12*p)
     if t>2.4: v=(t-2.4)/4.1; c.M('hl2',-.6+7.0*v,17.,y=4.1+3.4*v+.18*math.sin(t*5),contact=0,walk=False,snap=1,rot=-.42,size=1.35,back=n_(chi_,'chi'),eyes='happy',mouth='smile',armR=-1.4,eR=-.1,armL=.8,eL=.2,hy=0)
 # ================= 四、回来人已经不在了 =================
 @tk(15,0,15,1,'CT',CTL,[(15,0,R_(-.25,1.55,.55,.0,1.42,7.,1130),5.6),(15,1,R_(-.15,1.48,1.75,.05,1.32,7.,1230),4.8)],fade=.6)

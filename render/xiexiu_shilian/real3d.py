@@ -151,7 +151,7 @@ def red(cave):
 def tiles(b,x0,x1,yf,z0,z1,col='#6f7f7c',n=None): # 一垄一垄的瓦：yf(u) 给屋面高度，u 从檐口 0 到脊 1
     n=int((x1-x0)/.24);us=np.linspace(0,1,26);P=np.stack([0*us,[yf(u) for u in us],z0+(z1-z0)*us],1);key=('tl',round(z1-z0,2),round(P[-1,1]-P[0,1],2),round(P[8,1]-P[0,1],2));m1=M(key+(1,),lambda:tube(P-[0,P[0,1],z0],[.062]*2,(1,1,1),12,60),55);w=(x1-x0)/n
     for i in range(n+1): b.put(m1,(x0+i*w,P[0,1],z0),tint=H(col));b.put(M('dang',lambda:sph(10,16,sc=(1,1,.4)),55),(x0+i*w,P[0,1],z0-.01*np.sign(z1-z0)),0,.075,tint=np.array(H(col))*1.1)
-    V=np.array([[x,P[j,1]-.035,P[j,2]] for j in range(26) for x in (x0,x1)],float);b.put(M(key+(2,x0,x1),lambda:part(V,gridT(26,2),(1,1,1)),55),tint=np.array(H(col))*.7)
+    V=np.array([[x,P[j,1]-.035,P[j,2]] for j in range(26) for x in (x0,x1)],float);b.put(M(key+(2,x0,x1,round(z0,2),round(P[0,1],2)),lambda:part(V,gridT(26,2),(1,1,1)),55),tint=np.array(H(col))*.7)
 def gate():
     b=B();b.put(M('gr',lambda:plane(-300,300,-40,400),56),(0,-.012,0));b.put(M('path',lambda:(lambda m:(m[0],m[1],m[2]*[1,1,1,.4],m[3]))(plane(-1.75,1.75,-6,40)),40),(0,.004,0),tint=(.488,.488,.488));G=13.;EL=.48;peaks(b,5,-10);isle_(b,-27,20,74,7.,1,2);isle_(b,30,24,92,6.5,3);isle_(b,2,14,120,6.,2)
     for s in (-1,1):

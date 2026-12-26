@@ -1,6 +1,6 @@
 # 按底图多少估时间分机器：python3 fenl.py 段数 → segs
 import sys,math,json; K=int(sys.argv[1]); sys.argv=['x','none']
-import os,importlib; F=importlib.import_module(os.environ.get('PIAN','film_lfy2'))
+import film_lfy2 as F
 from leng import kit
 S=sorted(kit.SH,key=lambda s:s['t0']); N=round(S[-1]['t1']*25); W=[0.]*N; nb=0; CT=dict(XC=105,XD=105,XE=105,CT=80)
 for s in S:
