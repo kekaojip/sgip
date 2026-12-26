@@ -46,6 +46,9 @@ TALL,JU=1.09,1.36 # 墨大夫瘦高，铁奴是巨汉
 # ================= 手里的东西 =================
 def pingni(P,O,ink,G,E): P('M-3 30h9v9q9 4 9 14q0 10 -13 10t-13 -10q0 -10 8 -14Z','#8a6f4c',ink,1.8); P('M-4 26h11v6h-11Z','#7a5f40',ink,1.4); P('M-6 48q4 5 9 3M4 44q5 2 6 8',None,'#4fae7c',2.6)
 def pinglv(P,O,ink,G,E): O(1,48,24,24,'#c8ffd8',op=.28); P('M-3 30h9v9q9 4 9 14q0 10 -13 10t-13 -10q0 -10 8 -14Z','#43a873',ink,1.8); P('M-4 25h11v7h-11Z','#2f7f58',ink,1.4); P('M-7 54q0 5 5 6',None,'#d2f8dd',2.2); P('M4 44q-5 4 0 9q5 -4 0 -9M4 53v5',None,'#cfe89a',1.4)
+def pingz(P,O,ink,G,E): G('rotate(72 1 47)'); pinglv(P,O,ink,G,E); E() # 胳膊平举时瓶口朝上
+def pingn2(P,O,ink,G,E): G('rotate(72 1 47)'); pingni(P,O,ink,G,E); E()
+def pingd(P,O,ink,G,E): G('rotate(205 1 47)'); pinglv(P,O,ink,G,E); E() # 往外倒
 def wanzi(P,O,ink,G,E): P('M-4 40Q-12 30 -3 24Q6 18 0 8M10 42Q18 34 11 26',None,'#8a5aa8',2.6,.85); O(4,55,9,9,'#5a3470',ink,1.9); O(1,52,2.6,2.2,'#d0a4e4')
 def xinz(P,O,ink,G,E): # 信：几行字，底下画了个扎橙头带往远处走的小人
     G('rotate(82 4 58)'); P('M-26 28L26 22L33 84L-19 91Z','#f8efd6',ink,2); [P(f'M{-15+i*9} 34L{-12+i*9} 54',None,'#4a3f34',2.2) for i in range(4)]; O(5,65,7,7,'#fffdf4',ink,1.5); P('M-2 62.5L12 61',None,'#e8892c',3.4); P('M-2 62.5l-6 -2M-2 62.5l-6 3',None,'#e8892c',2); P('M5 72L6 79M6 79l-4 6M6 79l5 5',None,ink,1.8); P('M14 80q6 -2 11 -6',None,'#8a7a5c',1.6); E()
@@ -120,7 +123,7 @@ def wuq(S): # 这一段的小件
     if 'zhu' in S: return S
     herbs(S); sets3.hlthings(S); b=lambda k,w,h,f,W,H,sc=2: S.__setitem__(k,(bake('qx_'+k,w,h,f,sc),W,H))
     b('zhu',3.4*U,8*U,zhu_,3.4,8.,1.1); b('yizi',200,304,yiz,.95,1.44); b('dacao',300,430,dacao,1.45,2.08,2); b('miao',80,64,xiaocao,.26,.21,3); b('mohun',240,240,qiu('#fff0a0','#f2b632','#a8701c',f_mo),.92,.92); b('yuhun',240,240,qiu('#d8ffe0','#52c98a','#2f7f58',f_yu),.62,.62); b('sui',280,110,suishi,1.6,.63); b('xin',60,44,lambda g:(g.shp(np.array([[4,10],[50,4],[57,34],[9,41]],float),'#fbf3dc',2,'#3a2c1c'),[g.ln(np.array([[14.+i*9,13-i],[17+i*9,34-i]]),2,'#4a3f34',.9,.1,.2) for i in range(4)]),.30,.22,4)
-    b('niping',80,120,ping_(1),.17,.255,4); b('lvping',80,120,ping_(0),.17,.255,4); b('toudai',160,56,tdai,.55,.19,3); return S
+    b('niping',80,120,ping_(1),.17,.255,4); b('lvping',80,120,ping_(0),.17,.255,4); b('dplou',220,70,lambda g:(g.shp(cr([[6,62,1],[20,30],[60,16],[96,26],[130,8],[176,24],[214,62,1],[110,68]],5,True),'#4a5058',2.6,'#33282b'),[g.ln(cr([[x,24],[x-8,42],[x+4,62]],3),2,'#2b3036',.9,.1,.1) for x in (46,92,140,178)]),.95,.30); b('toudai',160,56,tdai,.55,.19,3); return S
 # ================= 场景 LG：炼骨崖 =================
 YH=24. # 崖高
 def lg_build():
@@ -170,7 +173,7 @@ def sg_prop(w,S,cam,big=None):
         for i in range(3):
             x=-3.2-i*3.3; z=5.4+j*2.7
             for a in np.arange(-1.2,1.25,.48):
-                for b in (-.6,0,.6): put(w,S,'h'+'abcd'[(i+j*2)%4],x+a+q.uniform(-.06,.06),z+b,cam,o,q.uniform(.75,1.05),y=.16,fl=0)
+                for b in (-.6,0,.6): put(w,S,'miao' if i+j==0 else 'h'+'abcd'[(i+j*2)%4],x+a+q.uniform(-.06,.06),z+b,cam,o,q.uniform(.75,1.05),y=.16,fl=0) # 最前那块只种小苗，好跟催熟的比
     for k,x,z,s in (('pine',-13,9,1.1),('maple',13.6,16,1.05),('pine',1.8,19.5,1.),('pine',-12.5,20,1.2),('maple',-2.6,21.5,1.),('pine',15,8,1.1),('maple',12.4,22,1.1),('pine',-7,23,1.1)): tree(w,k,x,z,cam,o,s)
     for x,z in ((-13.4,14),(-14,6.5),(14.5,12)): put(w,S,'zhu',x,z,cam,o,.9)
     put(w,S,'vat',2.35,9.7,cam,o,.9); put(w,S,'rock',2.6,3.4,cam,o,.7); put(w,S,'rock2',-7.6,3.6,cam,o,.8)

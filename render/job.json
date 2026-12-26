@@ -1,1 +1,1 @@
-{"name": "qixuan_d1", "dir": "render/yikouqi", "cmd": "python3 d1.py seg {a} {b} {o}", "from": 0, "to": 1000, "parts": 14, "clean": false}
+{"name": "qixuan_d2", "dir": "render/yikouqi", "cmd": "python3 d2.py seg {a} {b} {o}", "from": 0, "to": 2387, "parts": 18, "clean": false}
