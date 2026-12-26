@@ -1,1 +1,1 @@
-{"name": "lijia3", "dir": "render/yikouqi", "cmd": "bash one_job.sh {a} {b} {o}", "from": 0, "to": 250, "parts": 10, "clean": true, "cuts": [0,25,50,75,100,125,150,175,200,225,250]}
+{"name": "lijia4", "dir": "render/yikouqi", "cmd": "bash one_job.sh {a} {b} {o}", "from": 0, "to": 250, "parts": 10, "clean": true, "cuts": [0,25,50,75,100,125,150,175,200,225,250]}

@@ -118,7 +118,7 @@ def lunzi(g): # 木轮
 def peng(g): # 车篷：蓝灰粗布，一道道竹撑
     W_,H_=2.6*U,1.35*U; g.fill(rect(W_,H_),g.lg([(0,'#7f97a0'),(.5,'#a9bcbf'),(1,'#6f8790')],0,0,W_,0)); q=np.random.RandomState(8)
     for _ in range(26): x,y=q.uniform(0,W_),q.uniform(0,H_); g.fill(np.array([[x+50*math.cos(t),y+34*math.sin(t)] for t in np.linspace(0,6.28,14)]),['#5f7882','#c3d0cc','#8f9f98'][q.randint(3)],.28,12)
-    [g.ln(np.array([[0,y],[W_,y+3.]]),7,'#4f646e',.9,0,0) for y in (4,H_*.33,H_*.66,H_-4)]; [g.ln(np.array([[0,y-3],[W_,y]]),2,'#dfe8e2',.7,0,0) for y in (H_*.33,H_*.66)]; g.shp(cr([[300,60,1],[352,56,1],[356,100,1],[304,104,1]],3,True),'#c2a884',1.8,'#5a4636'); [g.ln(np.array([[304+i*9,56.],[307+i*9,66]]),1.5,'#5a4636',1,0,0) for i in range(6)]
+    [g.ln(np.array([[0,y],[W_,y+3.]]),7,'#4f646e',.9,0,0) for y in (4,H_*.33,H_*.66,H_-4)]; [g.ln(np.array([[0,y-3],[W_,y]]),2,'#dfe8e2',.7,0,0) for y in (H_*.33,H_*.66)]
 def dao_(g): # 稻草
     q=np.random.RandomState(5); g.fill(rect(1.2*U,.9*U),'#c9a85c')
     for _ in range(420): x,y=q.uniform(-10,1.2*U),q.uniform(0,.9*U); a=q.normal(0,.6); l=q.uniform(20,60); g.ln(np.array([[x,y],[x+l*math.cos(a),y+l*math.sin(a)]]),2,['#e6cc84','#b08c44','#f3e0a4','#8f7034'][q.randint(4)],.9,.1,.3,0)
