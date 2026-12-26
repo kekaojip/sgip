@@ -37,6 +37,7 @@ def zhuaji(P,O,ink,G,E): # 小妹两个揪揪
 def heye(P,O,ink,G,E): # 三叔：软帽、小胡子、双下巴
     P('M-36 -18Q-40 -62 2 -64Q42 -64 40 -20Q4 -38 -36 -18Z','#5a2f4a',ink,2.4); P('M-36 -20Q4 -40 40 -22L40 -13Q4 -30 -37 -11Z','#d9ab4a',ink,1.8); O(12,-29,5,5,'#7fc4b0',ink,1.4); P('M-24 -46Q0 -58 26 -48',None,'#93607f',1.6)
     P('M12 15Q4 11 -2 17Q-4 13 -8 13M16 15Q24 11 30 17Q32 13 36 13',None,'#2b2523',3); P('M-6 33Q13 42 32 31',None,'#c9b294',1.7)
+def maobei(P,O,ink,G,E): P('M-38 -14Q-40 -62 2 -64Q42 -64 41 -14Q4 -2 -38 -14Z','#5a2f4a',ink,2.4); P('M-39 -18Q2 -4 42 -18L42 -8Q2 6 -39 -8Z','#d9ab4a',ink,1.8)
 def duzi(P,O,ink,G,E): # 缎子袍、圆肚子、团花
     P('M-24 -92Q-38 -66 -31 -42Q0 -29 33 -42Q40 -66 22 -92Q0 -102 -24 -92Z','#8f4470',ink,2.4); P('M-22 -88Q-33 -66 -28 -46',None,'#d793b8',2.8,.9); P('M-10 -95Q4 -80 20 -92',None,'#e6c06a',2.6)
     for x,y,q in ((3,-74,8),(-18,-60,6),(23,-60,6)): O(x,y,q,q,'#a95a86','#e6c06a',1.5); P(f'M{x-q*.5} {y}q{q*.5} -{q*.6} {q} 0q-{q*.5} {q*.6} -{q} 0',None,'#e6c06a',1.2)
@@ -263,7 +264,7 @@ _cz,_cy,_ly=P2(*CZ),P2(*CY),P2(*LY); _S=np.linspace(0,5.6,29)
 @tk(1,0,1,1,'LU',MORN,[(1,s/5.6,R_(.12*(1-s/5.6),float(_cy(s)),float(_cz(s)),.0,float(_ly(s)),float(ZC(s)),1350),max(1.6,float(ZC(s)-.75-_cz(s)) if s<2 else 4.6)) for s in _S],dof=.7,every=.16)
 def _(c):
     s=c.T-CUT; z=ZC(s); P=che(c,0,z,0.,roll=z-4.,horse=False); j=.012*math.sin(c.T*11); X,_,Z=P(-.74,.02,0); wv=U_(s,3.0,.35); wipe=U_(s,1.15,.2)*(1-U_(s,1.95,.25))
-    c.M('sanshu',*P(1.25,.03,0)[[0,2]],y=.62+j,sit=True,rear=True,armR=-.9,eR=-.7,armL=-.9,eL=-.7,handR=bianh,L=(.92,.0))
+    c.M('sanshu',*P(1.55,.03,0)[[0,2]],y=.30+j,sit=True,rear=True,faceExtra=maobei,front=None,armR=-.9,eR=-.7,armL=-.9,eL=-.7,L=(.92,.0))
     c.M('hli',X,Z,y=.60+j,sit=True,size=KID,eyes='open' if wipe<.5 else 'closed',mouth='none',faceExtra=yao if wipe<.5 else cayan,brow=0,armR=-.62-1.75*wipe-1.30*wv-.32*math.sin(s*10)*(wv>.9),eR=-.95-.75*wipe+.72*wv,armL=-.62,eL=-.95,tilt=.03*math.sin(s*2.2)+.07*wipe,hy=1.2*math.sin(c.T*11),lean=0.)
     # 爹娘背影：镜头从两人中间退出来
     c.M('hniang',1.12,.25,rear=True,faceExtra=niangbei,front=None,beltItems=weibei,armR=-.3-1.75*U_(s,2.5,.4)-.24*math.sin(s*7)*(s>2.9),eR=-.35,armL=-.5-1.4*U_(s,4.3,.4),eL=-.8-.9*U_(s,4.3,.4),tilt=.05*U_(s,4.3,.5)); c.M('hdie',-1.18,.35,rear=True,faceExtra=diebei,armR=-.2,armL=-.35,eL=-.7,handL=yangan,tilt=.02)
