@@ -12,9 +12,9 @@ HL=lambda f:(lambda *a:f(*a[:5])) if f else None # 手里的东西
 ez=lambda x:(lambda q:q*q*(3-2*q))(min(1.,max(0.,x)))
 MIR=('psi','lx','lean','bend','tilt','hx')
 class Yan:
-    def __init__(s,who,T0,T,lu,K,size=1.,up=(),hold=(),rot=(),ti=(),dou=(),face=None,L=(1.04,0)):
+    def __init__(s,who,T0,T,lu,K,size=1.,up=(),hold=(),rot=(),ti=(),dou=(),face=None,L=(1.04,0),ran=None):
         """up [(秒,离地米)…] 直线连；hold [(秒,右手,左手)…]；rot [(秒,弧度)…] 整个人转；ti [(起,止)] 蹬腿；dou [(起,止,力度)] 发抖；face [(秒,±1)…] 硬定朝向"""
-        s.who,s.T0,s.T,s.size,s.L=who,T0,T,size,L; s.hold=list(hold) or [(0,None,None)]; s.rot,s.ti,s.dou=list(rot),list(ti),list(dou)
+        s.who,s.T0,s.T,s.size,s.L,s.ran=who,T0,T,size,L,ran; s.hold=list(hold) or [(0,None,None)]; s.rot,s.ti,s.dou=list(rot),list(ti),list(dou)
         lt=np.array([p[0] for p in lu],float); lx=np.array([p[1] for p in lu],float); lz=np.array([p[2] for p in lu],float); n=int(T*50)+2; g=np.arange(n)/50
         sm=lambda v:np.convolve(np.pad(np.interp(g,lt,v),4,mode='edge'),np.ones(9)/9,'valid'); s.X,s.Z=sm(lx),sm(lz); s.g=g; ut=[p[0] for p in up] or [0]; uh=[p[1] for p in up] or [0]; s.U=np.interp(g,ut,uh)
         v=np.hypot(np.gradient(s.X),np.gradient(s.Z))*50; s.dist=np.cumsum(v)/50; s.v=v; air=np.array([any(a<=t<b for a,b in s.ti) for t in g])|(s.U>.03); s.run=np.clip((v-.35)/1.1,0,1)*(1-air)
@@ -43,10 +43,18 @@ class Yan:
             if a<=t<b: st['tilt']+=.05*k*math.sin(t*46); st['hx']+=1.6*k*math.sin(t*52); st['aR']+=.10*k*math.sin(t*49); st['aL']+=.10*k*math.sin(t*44+1)
         for a,b in s.ti:
             if a<=t<b: w=min(1,(t-a)/.15,(b-t)/.15); st['fA']=(-9+17*math.sin(t*17)*w,-8-9*max(0,math.cos(t*17))*w); st['fB']=(11-17*math.sin(t*17)*w,-8-9*max(0,-math.cos(t*17))*w)
-        r=float(np.interp(t,[p[0] for p in s.rot],[p[1] for p in s.rot])) if s.rot else 0.; h=[p for p in s.hold if p[0]<=t+1e-9][-1]; k=1.75/300*s.size; W,H=figs.CW*k,figs.CH*k; fy=(figs.CH-figs.FY)*k
-        tx=live(('yan',id(s),round(t*50),h[0]),lambda:_u8(pup.draw(st,s.who,holdR=HL(h[1]),holdL=HL(h[2]),fR='open' if h[1] is None or getattr(h[1],'__name__','').startswith('hong') else 'fist',sc=2.6)))
-        c.w.bill(tx,x,z,W,H,c.cam,y=y-fy,ax=figs.FX/figs.CW if fl>0 else 1-figs.FX/figs.CW,ground=o.pop('ground',0.),fl=1,L=s.L,flip=fl<0,rot=-r*fl,piv=(0,fy+o.pop('zz',0.)),out=c.out,**o); return x,y,z,fl
-def _u8(q): return np.ascontiguousarray((np.clip(q[...,[2,1,0,3]],0,1)*255+.5).astype(np.uint8))
+        r=float(np.interp(t,[p[0] for p in s.rot],[p[1] for p in s.rot])) if s.rot else 0.; h=[p for p in s.hold if p[0]<=t+1e-9][-1]; k=1.75/300*s.size*o.pop('big',1.); x+=o.pop('dx',0.); y+=o.pop('dy_',0.); z=o.pop('z_',z); W,H=figs.CW*k,figs.CH*k; fy=(figs.CH-figs.FY)*k
+        tx=live(('yan',id(s),round(t*50),h[0]),lambda:_u8(pup.draw(st,s.who,holdR=HL(h[1]),holdL=HL(h[2]),fR='open' if h[1] is None or getattr(h[1],'__name__','').startswith('hong') else 'fist',sc=2.6),s.ran))
+        c.w.bill(tx,x,z,W,H,c.cam,y=y-fy,ax=figs.FX/figs.CW if fl>0 else 1-figs.FX/figs.CW,ground=o.pop('ground',0.),fl=o.pop('fl',1),L=s.L,flip=fl<0,rot=-r*fl,piv=(0,fy+o.pop('zz',0.)),out=c.out,**o); return x,y,z,fl
+def jin(c=(1.,.80,.36),m=.62): # 元神的颜色：整个人罩一层光色
+    def f(q): g=(q[...,:3]@np.array([.35,.5,.15],np.float32))[...,None]; q=q.copy(); q[...,:3]=q[...,:3]*(1-m)+(g*.72+q[...,3:]*.28)*np.array(c,np.float32)*m; return q
+    return f
+def shou(A,t,x,y,big=1.,dx=0.,dy_=0.,zui=False): # 他右手（zui=True 是嘴）在世界里的位置，跟 fang 用一样的 big dx dy_
+    from rig import hand
+    t=min(A.T,max(0.,t-A.T0)); q=next((q for q in A.seg if q[0]-1e-6<=t<=q[1]+.021),A.seg[-1]); s=q[2].at(t-q[0]); fl=A.fl[min(len(A.g)-1,int(t*50))]; _,w,a=hand(16,-89,s['aR']-s['eR']*.5,s['eR'],1.); p=np.array([w[0]-6.5*math.sin(a),w[1]+6.5*math.cos(a)+57]); m_=pup.head_xf(s)[0]((41*math.sin(math.radians(s['psi'])),21-s['pitch']*11)); c,n=math.cos(s['lean']),math.sin(s['lean'])
+    p=pup.warp_pt(np.array(m_) if zui else np.array([c*p[0]-n*p[1]+s['hx'],n*p[0]+c*p[1]-57+s['hy']]),s); k=1.75/185*A.size*big; return x+dx+fl*p[0]*k,y+dy_-p[1]*k
+def _u8(q,f=None):
+    q=f(q) if f else q; return np.ascontiguousarray((np.clip(q[...,[2,1,0,3]],0,1)*255+.5).astype(np.uint8))
 # ================= 现成动作：每个返回一串关键点 =================
 K=lambda t,**k:[(t,k)]
 def zhan(t): return K(t,hy=0.,hx=0.,sq=1.,lean=0.,bend=0.,tilt=0.,kn=0.,aR=.1,aL=-.05,eR=-.3,eL=-.3)               # 站回来
@@ -62,3 +70,15 @@ def han(t,n=3,d=.36,h=20.): return sum([K(t+i*d,bend=15.,lean=.42,hy=h,mo=.6,eo=
 def kou(t): return K(t,aR=-2.05,eR=-1.55,aL=-1.95,eL=-1.6,pitch=.3)                                                   # 两手抠脖子
 def daxiao(t,n=5,d=.24): return K(t,lean=-.20,pitch=.6,aR=.7,aL=.8,eR=-1.6,eL=-1.7,eo=-1.,mo=.9,sm=1.,mw=1.3,br=.2,ba=.5)+sum([K(t+i*d,sq=.94,hy=5.)+K(t+i*d+.12,sq=1.05,hy=-1.) for i in range(n)],[]) # 仰头大笑，肩膀一颠一颠
 def yaotou(t,n=3,d=.22): return sum([K(t+i*d,psi=-14.,tilt=-.12)+K(t+i*d+d/2,psi=22.,tilt=.12) for i in range(n)],[]) # 拼命摇头
+# ================= 动作表：python3 dong.py 图.jpg 人物 =================
+def biao(out,who='hlz'):
+    import cv2
+    W=[('jing',jing(.3)),('sha',sha(.3)),('zhuang',zhuang(.3)+zhan(.8)),('zuo',zuo(.3)+tai(.6)),('pu',pu(.3)),('shen',shen(.3)),('han',lian(0,'ku')+han(.3)),('kou',lian(0,'pa')+kou(.3)),('daxiao',daxiao(.3)),('yaotou',lian(0,'yao')+yaotou(.3,4))]
+    R=[]
+    for n,k in W:
+        A=pup.Actor(who,k,2.,lambda t:(0.,.3*max(0,4*((t-.46)/.42)*(1-(t-.46)/.42)) if n=='jing' and .46<t<.88 else 0.)); row=[]
+        for t in (.2,.36,.46,.56,.72,.95,1.2):
+            s=A.at(t); q=_u8(pup.draw(s,who,sc=.6)); b=np.full((q.shape[0]+40,200,3),(214,226,232),np.uint8); y=30-round(s['up']/pup.MPU*300/185*.6); x=q.shape[1]//2-100; q=q[:,x:x+200]; q=q[max(0,-y):]; y=max(0,y); r=b[y:y+len(q)]; q=q[:len(r)]; r[:]=np.clip(r*(1-q[...,3:]/255.)+q[...,:3],0,255); row.append(b)
+        h=np.hstack(row); cv2.putText(h,n,(10,30),0,.9,(60,60,60),2); R.append(h)
+    m=len(R)//2; cv2.imwrite(out,np.hstack([np.vstack(R[:m]),np.vstack(R[m:])]))
+if __name__=='__main__': import sys,qixuan; biao(sys.argv[1],*sys.argv[2:3])
