@@ -103,7 +103,7 @@ def bun(P,O,c,ink,k,front):
         v=max(0.,min(1.,.75-e*k*.75+.0));x=e*(41-5*abs(k))
         if v>.05:O(x,8,6*v,7,WH,ink,1.8);v>.6 and P(f'M{x+e*-3*-1:.1f} 5q{-e*4} -3 {-e*5} 1t{e*2} 5',None,ink,.9,.6)
 # ---------- 画 ----------
-import cast as CS
+
 SHC=dict(lai='#c26f35',en='#6d3f58',bu='#4f7f6d',ye='#c79b3f',min='#8d7862')
 def draw(s,who='lai',holdR=None,holdL=None,fR='open',fL='open',sc=3.2):
     g=Ink(1);out=[];ink=INK;c=people.CAST[who];sx=who in SHC;col=SHC.get(who,c['cloth']);LK=people.LOOK.get(who,{});dk,lt=mix(col,'#22141a',.35),mix(col,'#ffe2b0',.42);deg=math.degrees

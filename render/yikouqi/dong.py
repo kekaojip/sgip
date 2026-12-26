@@ -44,7 +44,7 @@ class Yan:
         for a,b in s.ti:
             if a<=t<b: w=min(1,(t-a)/.15,(b-t)/.15); st['fA']=(-9+17*math.sin(t*17)*w,-8-9*max(0,math.cos(t*17))*w); st['fB']=(11-17*math.sin(t*17)*w,-8-9*max(0,-math.cos(t*17))*w)
         r=float(np.interp(t,[p[0] for p in s.rot],[p[1] for p in s.rot])) if s.rot else 0.; h=[p for p in s.hold if p[0]<=t+1e-9][-1]; k=1.75/300*s.size*o.pop('big',1.); x+=o.pop('dx',0.); y+=o.pop('dy_',0.); z=o.pop('z_',z); W,H=figs.CW*k,figs.CH*k; fy=(figs.CH-figs.FY)*k
-        tx=live(('yan',id(s),round(t*50),h[0]),lambda:_u8(pup.draw(st,s.who,holdR=HL(h[1]),holdL=HL(h[2]),fR='open' if h[1] is None or getattr(h[1],'__name__','').startswith('hong') else 'fist',sc=2.6),s.ran))
+        tx=live(('yan',id(s),round(t*50),h[0],getattr(s,'lk',0)),lambda:_u8(pup.draw(st,s.who,holdR=HL(h[1]),holdL=HL(h[2]),fR='open' if h[1] is None or getattr(h[1],'__name__','').startswith('hong') else 'fist',sc=2.6),s.ran))
         c.w.bill(tx,x,z,W,H,c.cam,y=y-fy,ax=figs.FX/figs.CW if fl>0 else 1-figs.FX/figs.CW,ground=o.pop('ground',0.),fl=o.pop('fl',1),L=s.L,flip=fl<0,rot=-r*fl,piv=(0,fy+o.pop('zz',0.)),out=c.out,**o); return x,y,z,fl
 def jin(c=(1.,.80,.36),m=.62): # 元神的颜色：整个人罩一层光色
     def f(q): g=(q[...,:3]@np.array([.35,.5,.15],np.float32))[...,None]; q=q.copy(); q[...,:3]=q[...,:3]*(1-m)+(g*.72+q[...,3:]*.28)*np.array(c,np.float32)*m; return q
