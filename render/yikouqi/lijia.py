@@ -98,6 +98,9 @@ def ma(g): # 马身子，朝右
     g.shp(cr([[70,150],[96,120],[160,124],[226,132],[286,112],[338,108],[362,140],[360,190],[338,232],[280,250],[200,254],[134,250],[92,232],[68,196]],6,True),g.lg([(0,L),(.45,C),(1,'#74452a')],0,108,0,254),3,INK,lambda:([g.ln(cr(p,4),1.8,'#74452a',.6,.2,.4) for p in ([[120,160],[106,196],[118,232]],[[330,140],[318,176],[326,214]],[[180,240],[230,246],[280,238]])],g.fill(cr([[110,132],[170,132],[230,140],[300,122],[230,134],[170,126]],4,True),'#e6b984',.55,4)))
     for x in (88,344): g.shp(cr([[x-20,214],[x-10,268],[x-13,316],[x-9,342],[x-15,384,1],[x+15,384,1],[x+9,342],[x+11,316],[x+15,268],[x+24,214]],4,True),C,2.8,INK); g.fill(cr([[x-14,366],[x+13,366],[x+16,385,1],[x-16,385,1]],3,True),'#33241c'); g.fill(cr([[x-17,222],[x-4,266],[x+20,220]],4,True),C)
     g.shp(cr([[200,126],[250,120],[262,170],[258,250],[206,254],[196,180]],5,True),'#c9593f',2.2,INK,lambda:[g.ln(np.array([[204.,y],[258,y-4]]),2.4,'#e6c06a',.9,0,0) for y in (138,244)]); g.ln(cr([[336,110],[352,170],[338,232]],5),9,'#4a3024',1,0,0); g.ln(cr([[336,110],[352,170],[338,232]],5),4,'#8a5a3c',1,0,0); g.ln(np.array([[0,196],[346,190.]]),9,'#4a3222',1,0,0); g.ln(np.array([[0,194],[346,188.]]),5,'#b08a58',1,0,0)
+def mahou(g): # 马屁股和后腿，从车后面看
+    for x in (62,138): g.shp(cr([[x-22,120],[x-17,190],[x-13,250],[x-17,318,1],[x+17,318,1],[x+13,250],[x+17,190],[x+22,120]],4,True),'#8a5732',2.8,INK); g.fill(R4(x-17,303,x+17,319),'#33241c')
+    g.shp(cr([[34,130],[28,80],[52,34],[100,18],[148,34],[172,80],[166,130],[130,164],[100,140],[70,164]],6,True),g.lg([(0,'#c08a56'),(1,'#8a5732')],0,18,0,164),3,INK); g.shp(cr([[90,40],[84,110],[74,190],[84,250,1],[100,262,1],[116,250,1],[126,190],[116,110],[110,40]],5,True),'#3a2620',2.4,INK); [g.ln(cr([[96+i*4,60],[90+i*8,150],[88+i*9,236]],4),1.4,'#7a5a48',.7,.1,.5) for i in range(3)]
 def mawei(g): g.shp(cr([[66,8],[40,16],[24,60],[26,120],[14,178,1],[40,160],[56,110],[58,60],[78,30]],5,True),'#3a2620',2.4,INK); [g.ln(cr([[58,18+i*3],[36+i*5,70],[34+i*4,130]],4),1.4,'#7a5a48',.7,.1,.5) for i in range(4)]
 def matou(g): # 脖子和头，转轴在左下
     C='#9a6238'; L='#c08a56'
@@ -127,7 +130,7 @@ def things_(S):
     if 'ji1' in S: return S
     b=lambda k,w,h,f,W,H,sc=2: S.__setitem__(k,(bake('yk_'+k,w,h,f,sc),W,H))
     b('yumi',140,240,yumi,.60,1.03); b('lajiao',100,230,lajiao,.36,.83); b('ji1',160,150,ji_('#f3ead6','#d9c9a8'),.46,.43,3); b('ji2',160,150,ji_('#b8683a','#8a4626'),.44,.41,3); b('chai',1.7*U,1.15*U,chai,1.7,1.15); b('duo',264,250,caoduo,2.6,2.46,1.6); b('cai',120,76,cai_,.52,.33,2.4); b('mai',140,180,maizi,.74,.95,2.4)
-    S['ma']=(bake('yk_ma',400,390,ma,1.7),400/175,390/175); S['mawei']=(bake('yk_mawei',90,190,mawei,1.7),90/175,190/175); S['matou']=(bake('yk_matou',290,255,matou,1.7),290/175,255/175)
+    S['ma']=(bake('yk_ma',400,390,ma,1.7),400/175,390/175); S['mawei']=(bake('yk_mawei',90,190,mawei,1.7),90/175,190/175); S['mahou']=(bake('yk_mahou',200,324,mahou,1.7),200/200,324/200); S['matou']=(bake('yk_matou',290,255,matou,1.7),290/175,255/175)
     return S
 def TEX(): W=dict(lun=bake('yk_lun',240,240,lunzi,1.8),peng=bake('yk_peng',2.6*U,1.35*U,peng,1.3),ban=t_wood('ykban',2.,.36,'#a07a4e',False,True,3),bans=t_wood('ykbans',1.2,.36,'#94703f',False,True,3),mu=t_wood('ykmu',.4,.4,'#7a5636'),cao=bake('yk_cao',1.2*U,.9*U,dao_,1.4),kou=t_wood('ykkou',1.2,.08,'#5a6f78',False)); return W
 _TX=[]
@@ -140,7 +143,7 @@ def che(c,x,z,h,roll=0.,horse=True): # x,z 车厢中心；h 车头朝向（0 朝
     q(B(L1,-HW,BY),B(L1,HW,BY),B(L0,HW,BY),B(L0,-HW,BY),X['cao'],L=Ls((0,1,0))); q(B(L0,-HW,BY-.02),B(L0,HW,BY-.02),B(L0,HW,BY-.14),B(L0,-HW,BY-.14),X['bans'],(0,0,1,.5),L=Ls(-F))
     for s in (-1,1): # 两边栏板，里外两面
         q(B(L0,s*HW,BY+.26),B(L1,s*HW,BY+.26),B(L1,s*HW,BY-.14),B(L0,s*HW,BY-.14),X['ban'],L=Ls(R*s)); q(B(L0,s*(HW-.05),BY+.26),B(L1,s*(HW-.05),BY+.26),B(L1,s*(HW-.05),BY),B(L0,s*(HW-.05),BY),X['ban'],L=(.80,.05)); q(B(L0,s*HW,BY+.26),B(L0,s*(HW-.05),BY+.26),B(L0,s*(HW-.05),BY-.14),B(L0,s*HW,BY-.14),X['mu'],L=Ls(-F)); q(B(L0,s*HW,BY+.265),B(L1,s*HW,BY+.265),B(L1,s*(HW-.05),BY+.265),B(L0,s*(HW-.05),BY+.265),X['ban'],(0,0,1,.2),L=Ls((0,1,0)))
-    n=18; r=HW+.03; a=[math.pi*i/n for i in range(n+1)]; A=[(-r*math.cos(t),BY+.24+1.12*math.sin(t)**.8) for t in a]; u0,u1=-.18,1.0
+    n=18; r=HW+.03; a=[math.pi*i/n for i in range(n+1)]; A=[(-r*math.cos(t),BY+.24+1.50*math.sin(t)**.72) for t in a]; u0,u1=-.18,1.0
     for i in range(n):
         (v0,y0),(v1,y1)=A[i],A[i+1]; m=R*(v0+v1)/2/r+np.array([0,math.sin((a[i]+a[i+1])/2),0]); q(B(u0,v0,y0),B(u1,v0,y0),B(u1,v1,y1),B(u0,v1,y1),X['peng'],(.1,i/n,.9,(i+1)/n),L=Ls(m)); q(B(u0,v0*.97,y0-.03),B(u1,v0*.97,y0-.03),B(u1,v1*.97,y1-.03),B(u0,v1*.97,y1-.03),X['peng'],(.1,i/n,.9,(i+1)/n),L=(.62,.0))
         for U0,nn in ((u0,-F),(u1,F)): q(B(U0-.01,v0*1.03,y0+.03),B(U0-.01,v1*1.03,y1+.03),B(U0-.01,v1*.93,y1-.07),B(U0-.01,v0*.93,y0-.07),X['kou'],(0,0,.3,1),L=Ls(nn))
@@ -153,6 +156,7 @@ def che(c,x,z,h,roll=0.,horse=True): # x,z 车厢中心；h 车头朝向（0 朝
     for s in (-1,1): q(P(L1,s*.42,.60),P(3.1,s*.34,.86),P(3.1,s*.34,.79),P(L1,s*.42,.52),X['ban'],(0,.4,1,.6),L=Ls(R*s))
     if horse:
         hb=.03*math.sin(c.T*1.7); t,a_,b_=c.S['ma']; w.bill(t,*P(2.35,0,0)[[0,2]],a_,b_,c.cam,out=out,fl=1); t,a_,b_=c.S['mawei']; w.bill(t,*(P(1.28,0,0)[[0,2]]),a_,b_,c.cam,y=.36,out=out,fl=0,rot=.10*math.sin(c.T*2.6),piv=(.1,b_*.95)); t,a_,b_=c.S['matou']; w.bill(t,*(P(3.62,0,0)[[0,2]]),a_,b_,c.cam,y=1.08,out=out,fl=0,rot=hb-.05,piv=(-a_*.42,.1),key=-.05)
+    else: t,a_,b_=c.S['mahou']; w.bill(t,*(P(2.0,.02*math.sin(c.T*5),0)[[0,2]]),a_,b_,c.cam,y=.02*abs(math.sin(c.T*10)),out=out,fl=1)
     return P
 # ================= 场景 JA：韩家门口 =================
 def ja_build():
@@ -242,7 +246,7 @@ def _(c):
     # 哥姐在篱笆门口
     c.M('hjie',-2.35,7.25,size=.92,eyes='open' if t<2.6 else 'happy',mouth='flat' if t<2.6 else 'smile',armR=-.25-2.0*U_(t,2.6,.3)-.28*math.sin(t*11)*(t>2.9),eR=-.35,armL=-.2,look=(3,0)); c.M('hge',-3.15,7.45,size=.94,eyes='open',mouth='flat',armR=-.2,armL=-.2,look=(4,0))
     # 娘：系包袱 → 摸脸 → 手伸着
-    a=-1.18+.13*math.sin(t*13)*fix if t<1.45 else -1.62 if t<go+.15 else -1.35; c.M('hniang',-.80+.10*U_(t,go,.6),5.72,eyes='open' if t<1.4 else 'half' if t<2.4 else 'open',mouth='smile' if t<go else 'frown',brow=.55,armR=a,eR=-.55 if t<go else -.12,armL=-1.02-.13*math.sin(t*13+1)*fix if t<1.45 else -.55,eL=-.75,lean=.20 if t<go else .20-.10*U_(t,go,.5),hy=7 if t<go else 2,look=(3,5) if t<go else (4,2),fR='palm' if t>1.4 else 'open')
+    a=-1.18+.13*math.sin(t*13)*fix if t<1.45 else -1.62 if t<go+.15 else -1.35; c.M('hniang',-.80+.10*U_(t,go,.6),5.72,eyes='open' if t<1.4 else 'open',mouth='smile' if t<go else 'frown',brow=.55,armR=a,eR=-.55 if t<go else -.12,armL=-1.02-.13*math.sin(t*13+1)*fix if t<1.45 else -.55,eL=-.75,lean=.20 if t<go else .20-.10*U_(t,go,.5),hy=7 if t<go else 2,look=(3,5) if t<go else (4,2),fR='palm' if t>1.4 else 'open')
     # 爹：手搭在肩上，嘱咐两句，点头
     pat=.10*max(0,math.sin((t-.2)*9))*(t<1.3); c.M('hdie',.66,6.10,flip=t<go+.35,eyes='open',mouth='flat',brow=.35,armR=-1.05-pat if t<go else -.25,eR=-.35,armL=-.75 if t<go else -.95,eL=-1.1,handL=yangan,tilt=.10*max(0,math.sin((t-.55)*7))*(.5<t<1.5),lean=.12 if t<go else .02,look=(4,5) if t<go else (4,3))
     # 小妹：拽着袖子，跟两步，站住
@@ -259,7 +263,7 @@ _cz,_cy,_ly=P2(*CZ),P2(*CY),P2(*LY); _S=np.linspace(0,5.6,29)
 @tk(1,0,1,1,'LU',MORN,[(1,s/5.6,R_(.12*(1-s/5.6),float(_cy(s)),float(_cz(s)),.0,float(_ly(s)),float(ZC(s)),1350),max(1.6,float(ZC(s)-.75-_cz(s)) if s<2 else 4.6)) for s in _S],dof=.7,every=.16)
 def _(c):
     s=c.T-CUT; z=ZC(s); P=che(c,0,z,0.,roll=z-4.,horse=False); j=.012*math.sin(c.T*11); X,_,Z=P(-.74,.02,0); wv=U_(s,3.0,.35); wipe=U_(s,1.15,.2)*(1-U_(s,1.95,.25))
-    c.M('sanshu',*P(1.25,.24,0)[[0,2]],y=.62+j,sit=True,rear=True,armR=-.9,eR=-.7,armL=-.9,eL=-.7,handR=bianh,L=(.92,.0))
+    c.M('sanshu',*P(1.25,.03,0)[[0,2]],y=.62+j,sit=True,rear=True,armR=-.9,eR=-.7,armL=-.9,eL=-.7,handR=bianh,L=(.92,.0))
     c.M('hli',X,Z,y=.60+j,sit=True,size=KID,eyes='open' if wipe<.5 else 'closed',mouth='none',faceExtra=yao if wipe<.5 else cayan,brow=0,armR=-.62-1.75*wipe-1.30*wv-.32*math.sin(s*10)*(wv>.9),eR=-.95-.75*wipe+.72*wv,armL=-.62,eL=-.95,tilt=.03*math.sin(s*2.2)+.07*wipe,hy=1.2*math.sin(c.T*11),lean=0.)
     # 爹娘背影：镜头从两人中间退出来
     c.M('hniang',1.12,.25,rear=True,faceExtra=niangbei,front=None,beltItems=weibei,armR=-.3-1.75*U_(s,2.5,.4)-.24*math.sin(s*7)*(s>2.9),eR=-.35,armL=-.5-1.4*U_(s,4.3,.4),eL=-.8-.9*U_(s,4.3,.4),tilt=.05*U_(s,4.3,.5)); c.M('hdie',-1.18,.35,rear=True,faceExtra=diebei,armR=-.2,armL=-.35,eL=-.7,handL=yangan,tilt=.02)
