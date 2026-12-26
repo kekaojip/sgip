@@ -1,1 +1,1 @@
-{"name":"sidou","dir":"render/yikouqi","cmd":"python3 zd.py seg {a} {b} {o}","from":0,"to":1249,"parts":18,"clean":false}
+{"name":"haogan10","dir":"render/yikouqi","cmd":"python3 m10.py seg {a} {b} {o}","from":0,"to":1949,"parts":18,"clean":false}
