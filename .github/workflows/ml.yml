@@ -1,0 +1,42 @@
+# 查案片 02 马良：20 台机器各渲两段，拼成无声画面放 chaan-out 分支。声音和字幕在本机后期做
+name: chaan-ml
+on:
+  push:
+    branches: [render-chaan]
+    paths: ['chaan/整片.txt']
+permissions:
+  contents: write
+concurrency: chaan-ml
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix: {p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc g++
+          pip install --quiet numpy scipy opencv-python-headless pillow
+      - run: cd chaan/ml && time bash part.sh ${{ matrix.p }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'seg${{ matrix.p }}', path: chaan/ml/seg, retention-days: 3, compression-level: 0}
+  join:
+    needs: part
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: seg, merge-multiple: true}
+      - run: |
+          set -e
+          ls seg/*.mp4 | sort | sed "s/.*/file '&'/" > a.txt; wc -l a.txt
+          ffmpeg -v error -y -f concat -safe 0 -i a.txt -c copy film.mp4
+          ffprobe -v error -show_entries stream=nb_frames,duration -of compact film.mp4
+          mkdir out && split -b 80m -d -a 2 film.mp4 out/film.mp4. && echo "$GITHUB_SHA" > out/sha.txt
+          cd out && git init -q -b chaan-out && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "马良 ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" chaan-out
