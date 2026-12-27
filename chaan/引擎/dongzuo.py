@@ -40,7 +40,7 @@ def 拍桌(a,t,p,k=None,both=False):
     k=k or 近手(a,t)
     # p 桌面上那一点（世界坐标）。手抡过头顶再砸，身子压下去，震一下
     s=1 if k=='R' else -1;ks='RL' if both else k
-    for q in ks:shou(a,t-.50,q,(34,-14,56),.24);a.shou(t-.05,q,'palm')
+    for q in ks:shou(a,t-.50,q,(46,-12,48),.24);a.shou(t-.05,q,'palm')
     a.k(t-.50,.26,fr=-14,ag=-.05,to=12*s*(not both));q0=p
     for i,q in enumerate(ks):a.an(t-.07,q,(p[0]+(.16 if q=='R' else -.16)*both,p[1],p[2]),1,.07)
     a.k(t-.07,.08,fr=20,ag=.22,to=-8*s*(not both));a.dou(t,t+.16,1.3);a.k(t+.18,.2,fr=14,ag=.12);return t+.3
@@ -84,7 +84,7 @@ def 偷看(a,t,k=None,side=1):
     # 从东西后头探出半个身子，手扶着边，看一眼又缩回去一点
     a.k(t-.1,.14,ag=.14,to=-8*side,sway=-5*side);a.k(t+.08,.26,sway=17*side,inc=15*side,ag=.24,cab=9*side,wide=6);shou(a,t+.05,k,(15,24,-4),.2);a.shou(t,k,'palm');a.k(t+.70,.10,sway=9*side,inc=8*side);a.k(t+.86,.2,sway=17*side,inc=15*side);return t+1.1
 def 凑近说(a,t,k=None,side=1):
-    k=k or 近手(a,t)
+    k=k or other(近手(a,t))
     # 交头接耳：身子歪过去，一只手挡着嘴
     a.k(t-.1,.12,inc=-4*side);a.k(t,.28,inc=16*side,fr=7,sway=8*side,cab=7*side);shou(a,t+.05,k,(11,27,26),.22);a.shou(t,k,'palm');a.biao(t+.3,mouth='talk',eyes='half');return t+.5
 def 听(a,t,side=1):a.k(t,.24,cab=9*side,fr=5,nod=.05,to=6*side);a.k(t+.5,.1,nod=.24);a.k(t+.64,.14,nod=.04);a.k(t+.86,.1,nod=.20);a.k(t+1.,.2,nod=0);return t+1.2 # 听的人歪头、点两下

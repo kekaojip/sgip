@@ -119,7 +119,7 @@ def JI(c,k,keys,T0,T1,x,z,walk=(),hop=(),flip=False,y=0.,size=1.,page=None,crumb
     if talk and o>.10 and s['es']<1.25:s['mo']=max(s['mo'],.12+.62*o)
     if abs((c.T+x)%3.7-1.8)<.06 and s['eo']>.5:s['eo']=0.
     lt,_=real.light(c,X,y,z,fb);D=max(.8,math.hypot(X-c.cam[0],z-c.cam[2]));px=c.cam[5]*2.2*size/D/300;sc=1.2 if px<.8 else 1.8 if px<1.5 else 2.6
-    q=pai.draw(dict(s,up=0.),sc)[...,[2,1,0,3]];q=soft.relight(np.ascontiguousarray(q),(-900*sc,-900*sc,20*sc),sc,*lt);q=np.ascontiguousarray((np.clip(q,0,1)*255+.5).astype(np.uint8))
+    q=pai.draw(dict(s,up=0.,mir=flip),sc)[...,[2,1,0,3]];q=soft.relight(np.ascontiguousarray(q),(-900*sc,-900*sc,20*sc),sc,*lt);q=np.ascontiguousarray((np.clip(q,0,1)*255+.5).astype(np.uint8))
     tx=world.live(('ji',k,c.T),lambda:q);kk=1.75/300*size;Y=y+s['up'];fy=(pai.CH-pai.FY)*kk
     if s['up']<.05:real.blob(c,X,y,z,size*1.05)
     c.w.bill(tx,X,z,pai.CW*kk,pai.CH*kk,c.cam,y=Y-fy,ground=y-fy*0,fl=1,L=(1,0),flip=flip,piv=(0,fy),out=c.out);c.out[-1][-3]=c.out[-2][-3]=36

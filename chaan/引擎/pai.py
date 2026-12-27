@@ -57,8 +57,8 @@ MEAT='M22 -140C14 -133 13 -127 18 -121C22 -116 26 -118 27 -113C29 -107 36 -107 3
 def _arm(g,x,y,hx,hy,col,b):
     L=math.hypot(hx-x,hy-y);b*=min(1,52/max(L,1));mx,my=(x+hx)/2-(hy-y)*b,(y+hy)/2+(hx-x)*b;g.P(f'M{x} {y}Q{mx:.1f} {my:.1f} {hx:.1f} {hy:.1f}',None,col,6.4);a=math.atan2(hy-my,hx-mx);c,s=math.cos(a),math.sin(a)
     return lambda:(g.O(hx+4*c,hy+4*s,7,7,WH),g.P(f'M{hx+6*c-2*s:.1f} {hy+6*s+2*c:.1f}l{2.6*c:.1f} {2.6*s:.1f}',None,INK,1,.6))
-def _page(g,x,y,k,r,pg):
-    g.g(f'translate({x:.1f} {y:.1f}) rotate({r:.1f}) scale({k:.3f})');g.P('M-17 -23L11 -24L18 -16V22L-17 24Z','#cdb48a',None,0,.9);b='M-19 -25L10 -25.5L17 -18L16 22Q0 19 -18 23Z';g.P(b,g.lin(-18,-24,17,22,(0,'#fbf3de'),(1,'#ead8b0')));g.P('M10 -25.5L9 -17L17 -18Z','#cfb27c');g.P('M-14.5 -24V21',None,'#c96a4a',.8,.7)
+def _page(g,x,y,k,r,pg,mir=False): # mir：整个人左右翻的时候，书页再翻回来，字才是正的
+    g.g(f'translate({x:.1f} {y:.1f}) rotate({r:.1f}) scale({-k if mir else k:.3f} {k:.3f})');g.P('M-17 -23L11 -24L18 -16V22L-17 24Z','#cdb48a',None,0,.9);b='M-19 -25L10 -25.5L17 -18L16 22Q0 19 -18 23Z';g.P(b,g.lin(-18,-24,17,22,(0,'#fbf3de'),(1,'#ead8b0')));g.P('M10 -25.5L9 -17L17 -18Z','#cfb27c');g.P('M-14.5 -24V21',None,'#c96a4a',.8,.7)
     a,b_=pg;t=lambda s,yy,z,c:g.o.append(f'<text x="1" y="{yy}" text-anchor="middle" font-family="{FONT}" font-weight="700" font-size="{z}" fill="{c}">{s}</text>');t(a,-8,5.4 if len(a)<8 else 4.8,'#a8432f');n=len(b_);t(b_,3.4,min(9,27/max(n,1)),'#33282b')
     for i,q in enumerate((9,13,17)):g.P(f'M-11 {q}h{(23,21,13)[i]}',None,'#b39c72',1.1,.7)
     g.e()
@@ -75,7 +75,7 @@ def draw(s,sc=3.2):
         if not(abs(x-fx)<28 and -109<y<-70):g.O(x,y,a,b,('#f6d594','#a8622a','#c9802f')[i%3],.95,r)
     g.P(MEAT,'#fbeed2');g.P('M19 -127q4 4 6 9M28 -111q5 3 9 7',None,'#e3c190',1.6);g.e();g.e()
     pg=max(0.,min(1.15,s['pg']));q=min(1,pg/.4);o=max(0,(pg-.4)/.6)
-    if .02<pg<=.4:_page(g,22,-48-34*q,.95,4,s['page'])
+    if .02<pg<=.4:_page(g,22,-48-34*q,.95,4,s['page'],s.get('mir'))
     B='M-46 -66L-20 -61.5L4 -60L30 -62L51 -67L46 -22L-41 -22Z';g.P(B,g.lin(-46,0,50,0,(0,'#cda873'),(.35,'#e2c28e'),(1,'#bd945e')));g.clip(B);g.P('M-60 -40H60V-31H-60Z','#5f7480');g.O(-22,-50,7,4.6,'#a9783f',.4);g.O(26,-27,9,4,'#a9783f',.35);g.P('M-34 -64L-30 -22M39 -64L35 -22',None,'#a9804c',1.4,.8);g.P('M-46 -66L-20 -61.5L4 -60L30 -62L51 -67',None,'#f3dcb2',3.4);g.e();g.P('M30 -62L51 -67L43 -50Z','#f0d8ab');g.P('M30 -62L43 -50',None,'#a9804c',1.1,.7)
     # 脸
     x0,y0=-1+11*(tn-.1),-92+s['ly']*.3
@@ -94,7 +94,7 @@ def draw(s,sc=3.2):
     if pg>.02: # 右手先伸进袋口，再把书页举起来
         gx,gy=22,-62-20*q;tx,ty=56,-66;hx=hx*(1-min(1,pg*6))+(gx+(tx-gx)*o)*min(1,pg*6);hyy=hyy*(1-min(1,pg*6))+(gy+(ty-gy)*o)*min(1,pg*6)
     h=_arm(g,38,-61,hx,hyy,'#c9802f',.14 if hyy>-70 else -.14*-1)
-    if pg>.4:_page(g,22+(76-22)*o,-82-22*o,.95+.75*o,4+3*o,s['page'])
+    if pg>.4:_page(g,22+(76-22)*o,-82-22*o,.95+.75*o,4+3*o,s['page'],s.get('mir'))
     h();g.e();g.e()
     g.d.append(f'<mask id="bt" maskUnits="userSpaceOnUse" x="-200" y="-300" width="400" height="400"><rect x="-200" y="-300" width="400" height="400" fill="#fff"/><path d="{BITE}" fill="#000"/></mask>')
     return svgr.svg(f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(CW*sc)}" height="{round(CH*sc)}" viewBox="0 0 {CW} {CH}"><defs>{"".join(g.d)}</defs><g transform="translate({FX} {FY}) scale({300/185})">{"".join(g.o)}</g></svg>',round(CW*sc),round(CH*sc))

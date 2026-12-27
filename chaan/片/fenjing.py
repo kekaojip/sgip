@@ -190,63 +190,21 @@ def GOLDML(c,x,z,h,a): # 真仙的金身：一个金色的大马良
     if 'gml' not in _t:
         Rg=dict(fA=(-13,0),fB=(13,0),hx=0,hy=0,lean=0,tilt=0,hem=4,sR=.7,eR=-.5,sL=.7,eL=-.5,iR=.6,iL=.6,tail=tuple(tuple((X-8*j*.2,-66+8*j) for j in range(6)) for X in(-20,-15)),eo=1,brow=-.6);q=soft.image('ml',dict(K['ml'],rig=Rg,eyes='open',mouth='teeth'),5.,0,1.,0,((.4,.5,.6),(.62,.60,.60),(.24,.24,.26),(.3,.2,.2)),2.6).astype(np.float32);l=(q[...,:3]@np.array([.114,.587,.299],np.float32))/255;A=q[...,3]/255;q[...,0]=40*A+l*120;q[...,1]=120*A+l*130;q[...,2]=190*A+l*65;_t['gml']=world.reg('gml',q.clip(0,255).astype(np.uint8))
     W=h*soft.CW/soft.CH*1.35;c.w.bill(_t['gml'],x,z,W,h*1.35,c.cam,y=-.9,fl=36,L=(1,0),op=.93*a,key=.2,out=c.out)
-# ---- 动作升级小样：19b、20a、20b 用 guge.py + dongzuo.py 重做。场景、机位、光都没动，只换人怎么动 ----
-import guge as G,dongzuo as D
-def REN_(who,x,z,r,a,b,**o):return G.Ren(who,x,z,r,a,b,**{**K.get(who,{}),**o})
-T9=seg('19b')[0];TA,TB,TC=seg('20a')[0],seg('20b')[0],seg('20b')[1]
-# 19b 马良：硬撑着，金身一散整个人往后一仰，膝盖一软跪下去，再抬手看自己
-M1=REN_('mlw',.1,8.2,14,T9,TA);q=t_('19b',.40)
-M1.biao(T9-.3,eyes='strain',mouth='teeth',brow=-1.);M1.k(T9-.4,.1,ag=.30,fr=12,wide=7);D.shou(M1,T9-.4,'R',(30,14,-24),.1);D.shou(M1,T9-.4,'L',(30,14,-24),.1);M1.shou(T9-.4,'R','fist').shou(T9-.4,'L','fist');M1.dou(T9-.4,q,1.)
-M1.k(q-.14,.12,ag=.5,fr=20);M1.k(q,.10,ag=0,fr=-20,nod=-.25,wide=4);D.shou(M1,q,'R',(46,2,16),.10);D.shou(M1,q+.02,'L',(46,0,12),.10);M1.shou(q,'R','zhang').shou(q,'L','zhang');M1.biao(q,eyes='wide',mouth='o',brow=1.);M1.k(q+.30,.2,fr=-6,nod=0)
-D.跪(M1,q+.62,False);M1.biao(q+.70,eyes='closed',mouth='frown',brow=.6);M1.k(q+.80,.14,fr=26,nod=.25);D.shou(M1,q+.72,'L',(17,30,-52),.16);M1.k(q+1.14,.24,fr=8,nod=.12);D.shou(M1,q+1.10,'R',(9,34,-12),.24);M1.shou(q+1.1,'R','palm');M1.kan(q+1.12,lambda t:M1_h);M1.biao(q+1.24,eyes='open',mouth='o',brow=1.);M1_h=(.02,.70,7.9)
-# 20a 韩立：走过来，蹲下捡虫子，起身掂一下；马良从右边冲过来刹住；韩立吓得弹开，虫子脱手，又给接住
-BZ=(-.40,.08,5.50);H1=REN_('hq',-2.72,5.7,90,TA-.6,TB);w1=D.走(H1,TA-.45,1.76,0,1.12);H1.biao(TA-.5,eyes='half',mouth='flat');H1.kan(TA+.25,BZ)
-g0=w1-.02;D.捡(H1,g0,'L',BZ,.38);g1=g0+.38;H1.biao(g1+.35,eyes='happy',mouth='smile')
-H1.k(g1+.5,.18,cab=7,fr=2);D.shou(H1,g1+.42,'L',(8,38,-19),.22)
-s0=t_('20a',.40);M2=REN_('mlw',4.7,6.05,-90,s0-1.1,TB);M2.biao(s0-1.,eyes='angry',mouth='teeth',brow=-1.);s1=D.急停(M2,s0-.52,-3.55,0,2.35)-.6;M2.biao(s1+.02,eyes='wide',mouth='frown',brow=.8);M2.kan(s1-.1,lambda t:(H1_x(t),1.4,5.7))
-H1_x=lambda t:H1.W[H1.ix(t),0]*H1.m
-h0=s1-.10;H1.kan(h0-.30,lambda t:(1.2,1.35,6.));D.吓退(H1,h0,-.42,0,.5);BP=(-.98,1.02,5.42);c0=min(h0+.80,TB-.16);H1.kan(h0+.22,lambda t:(-1.02,1.35+2.9*max(0,(t-h0-.06)*(c0-t))/(c0-h0)**2,5.4));D.接(H1,c0,'L',BP);H1.biao(c0+.02,eyes='open',mouth='o',brow=.8)
-def bug(t): # 虫子在哪：地上 → 手里 → 飞起来 → 手里
-    if t<g1:return (*BZ,.40)
-    if t<h0+.06:u=min(1,(t-g1)/.25);p=H1.mano(t,'L');return (p[0]*u+BZ[0]*(1-u),(p[1]+.07)*u+BZ[1]*(1-u),p[2]*u+BZ[2]*(1-u)-.07,.40-.12*u)
-    if t<c0:
-        a=np.array(H1.mano(h0+.06,'L'))+[0,.07,-.07];b=np.array(BP)+[0,.05,-.07];u=(t-h0-.06)/(c0-h0-.06);p=a*(1-u)+b*u;return (p[0]+.42*min(1,u/.10)*(1-u),p[1]+2.9*u*(1-u),p[2],.28)
-    p=H1.mano(t,'L');return (p[0],p[1]+.06,p[2]-.07,.28)
-# 20b 俩人对着：马良一指，韩立退半步护住虫子；各自摸出瓶子；瓶子一震，拽着人往中间拖，脱手飞起来，俩人往后一仰
-b0,b1,b2=TB,t_('20b',.40),t_('20b',.70);H2=REN_('hq',-1.42,5.75,78,TB,TC);M3=REN_('mlw',1.38,5.85,-78,TB,TC)
-H2.biao(TB-.4,eyes='open',mouth='flat',brow=.8);M3.biao(TB-.4,eyes='angry',mouth='talk',brow=-1.)
-D.shou(H2,TB-.4,'L',(17,30,-16),.05);H2.shou(TB-.4,'L','grab');D.shou(H2,TB-.02,'L',(17,6,-44),.16);D.指(M3,TB+.24,'R',0,.50);D.后退(H2,TB+.34,-.20,0,.36)
-def flask(who,sx,lk): # 瓶子的路：手里 → 被拽着往中间窜 → 飞到半空
-    x0=who.x+sx*.58;end=(-.42 if sx>0 else .62,1.57,5.5)
-    def f(t):
-        u=float(np.clip((t-b1)/(b2-b1),0,1));u=u*u*(3-2*u);j=(.018+.02*u)*(t>b1);p=(x0+sx*.34*u+j*math.sin(t*63+sx),(.80 if sx>0 else .78)+.10*u+j*math.sin(t*71),5.42)
-        if t>b2:w=min(1,(t-b2)/.30);w=1-(1-w)**3;p=tuple(a*(1-w)+b*w for a,b in zip(p,end));p=(p[0]+.012*math.sin(t*60),p[1]+.03*math.sin(t*7+sx),p[2])
-        return p
-    return f
-for who,sx,n in((H2,1,'L'),(M3,-1,'R')):
-    f=flask(who,sx,n);who.ping=f;m=D.other(n);D.shou(who,b1-.52,n,(16,4,-46),.14);who.shou(b1-.45,n,'grab');who.an(b1-.30,n,f,1,.18);who.kan(b1-.24,f)
-    who.shou(b1+.10,m,'grab');who.an(b1+.08,m,lambda t,f=f:(f(t)[0],f(t)[1]-.10,f(t)[2]+.10),1,.14);who.biao(b1+.06,eyes='wide',mouth='teeth',brow=.9);who.k(b1+.10,.2,ag=.34,fr=-14,wide=4);who.move(b1+.22,b2-b1-.22,sx*.30,0,.2,.1,back=True)
-    who.k(b2-.06,.16,wR=0,wL=0);D.吓退(who,b2+.02,-sx*.34,0,.42,'o')
-def lt_(c,w,z):REN(c,w)
-REN=G.REN
-@sh('19b',0,'19b',1,'KENG','KEN',[('19b',0,R_(.5,1.9,-2.4,.1,2.6,10,1050),10),('19b',1,R_(.3,1.6,.2,.1,1.5,8,1200),7.4)],fade=.0)
-def _(c):
-    f=c.T;a0=seg('19b')[0];white(c,1-ease((f-a0)/.75));k=ease((f-t_('19b',.42))/.9);REN(c,M1);GOLDML(c,.1,9.4,7.4,(1-k)*.92)
-    c.F(lambda F,J:([F.dot(*J(.1+3.2*math.sin(i*2.4)*(.4+.6*k),1.2+4.2*((i*.37)%1)+1.5*k,9.2)[0],J(0,1,9)[1]*(.03+.03*(i%3)),(90,200,255),k*(1-k)*3.6,False) for i in range(46)] if k>0 else 0,F.glow(*J(.1,3,9.4)[0],J(0,1,9)[1]*4,GOLD2,.6*(1-k)),[F.soft(*J(-5+1.1*i,.5+.3*math.sin(i),9+i%3)[0],J(0,1,9)[1]*1.4,(165,165,172),.45*(1-.5*k)) for i in range(10)]));ash(c)
-@sh('20a',0,'20a',1,'KENG','KEN',[('20a',0,R_(-1.9,1.2,1.4,-.9,.9,5.6,1250),4.2),('20a',.45,R_(-1.5,1.3,1.6,-.45,1.05,5.8,1280),4),('20a',1,R_(-1.2,1.55,.8,.0,1.35,6,1230),5)])
-def _(c):
-    REN(c,H1);REN(c,M2);x,y,z,w=(0,0,0,0) if isinstance(c,Dry) else bug(c.T);w and (lambda q:BUG(c,q[0],q[1],q[2],q[3],1.,True))(G.qian(c,(x,y,z),w,.55 if c.T>g1-.02 else .02));ash(c);f=c.T;c.F(lambda F,J:0<f-h0<.4 and lines(F,.5*(1-(f-h0)/.4),int(f*25),np.array([960,520])))
-    if not isinstance(c,Dry) and abs(f-s1+.05)<.5:c.F(lambda F,J:[F.soft(*J(s_x-.25*i*u-.1,.08+.10*u*(i+1),5.9)[0],J(0,1,6)[1]*(.10+.22*u),(120,135,160),.45*(1-u)) for u in [np.clip((f-s1+.25)/.6,0,1)] for i in range(4)])
-s_x=.95
-@sh('20b',0,'20b',1,'KENG','KEN',[('20b',0,R_(-.05,1.5,1.0,.06,1.36,6,1330),4.6),('20b',.55,R_(.0,1.45,1.5,.06,1.40,6,1360),4),('20b',1,R_(.0,1.45,1.6,.08,1.45,6,1370),3.8)])
-def _(c):
-    f=c.T;q=ease((f-b1)/.35);q2=ease((f-b2)/.4);REN(c,H2);REN(c,M3)
-    if not isinstance(c,Dry):
-        for who,k in((H2,'r'),(M3,'f')):
-            n='L' if k=='r' else 'R'
-            if f>b1-.36:u=ease((f-b1+.24)/.16);p=np.array(who.mano(f,n))+[0,0,-.07];x,y,z=p*(1-u)+np.array(who.ping(f))*u;x,y,z,w=G.qian(c,(x,y+.03,z),.30*min(1,(f-b1+.36)/.12)+.32*q2);BT_(c,k,x,y,z,w,1.,.12*math.sin(f*52+who.x)*q,.9*q)
-        if f<TB+.24:x,y,z=H2.mano(f,'L');x,y,z,w=G.qian(c,(x,y+.05,z),.28*min(1,(TB+.24-f)/.1));BUG(c,x,y,z,w,1.,True)
-    ash(c);c.F(lambda F,J:q2>.05 and [F.rib([J(x+(.35+.75*u)*math.cos(v),1.6+(.35+.75*u)*math.sin(v),5.45)[0] for v in np.linspace(0,6.3,36)],J(0,1,5.5)[1]*.03,(190,255,190),.8*(1-u)*q2,False,ta=.01,tb=.01) for x in (-.42,.62) for k in (0,.5) for u in [((f*1.5+k)%1)]])
+# 动作试场：把动作库剩下的放进真场景
+Q1,Q2,Q3,Q4=seg('19b')[0],seg('20a')[0],seg('20b')[0],seg('20b')[1]
+def jian(P,O,ink,G,E):P('M11 44L10 -40L14 -52L18 -40L17 44Z','#dfe8ec','#5a6a72',1.4);P('M4 42h20v5h-20Z','#c9a661',ink,1.4);P('M12 47h4v16h-4Z','#4a3a30',ink,1.2)
+A1=人('g4',-1.15,5.75,72,Q1,Q2);A1.biao(Q1-.3,eyes='angry',mouth='flat',brow=-1.);D.拍桌(A1,Q1+.80,(-.62,.67,5.42));A1.biao(Q1+.80,eyes='angry',mouth='talk',brow=-1.);D.松手(A1,Q1+1.5,'L');D.指(A1,Q1+2.05,hold=.5)
+A2=人('g1',.95,5.8,-70,Q1,Q2);D.一惊(A2,Q1+.86);D.跪(A2,Q1+1.45);A2.biao(Q1+1.6,eyes='closed',mouth='frown',brow=.8)
+B1=人('hq',-1.55,5.7,80,Q2,Q3);B1.item.append((0,'L',jian,-125));B1.shou(0,'L','grab');B1.biao(Q2-.3,eyes='open',mouth='flat',brow=-.6);e=D.快走(B1,Q2-.1,.75);D.挥剑(B1,Q2+1.15);D.转身就走(B1,Q2+2.55,-1.2)
+B2=人('zei',.55,5.8,-75,Q2,Q3);D.后退(B2,Q2+.55,.22);D.跌坐(B2,Q2+1.22,.32);B2.kan(Q2+1.9,lambda t:(-1.2,1.3,5.7))
+C1=人('g4',-1.35,5.1,90,Q3,Q4);D.扑(C1,Q3+.75,.72);C1.biao(Q3,eyes='angry',mouth='grin',brow=-1.)
+C2=人('bf',.62,5.0,-62,Q3,Q4);D.甩袖(C2,Q3+1.05);D.转身就走(C2,Q3+1.95,.75,1.1);C2.biao(Q3,eyes='half',mouth='flat')
+@sh('19b',0,'19b',1,'DIAN','DIA',[('19b',0,R_(-.1,1.5,1.0,.0,1.2,6,1200),4.8),('19b',1,R_(.0,1.5,1.3,.0,1.2,6,1220),4.5)])
+def _(c):REN(c,A2);REN(c,A1);STAND(c,-.25,5.35);JI(c,'t1',T0=Q1,T1=Q2,x=1.85,z=5.2,size=.75,flip=True,**排(鸡_吓(Q1+.86),鸡_探头(Q1+2.0)))
+@sh('20a',0,'20a',1,'KENG','KEN',[('20a',0,R_(-.1,1.45,1.0,.0,1.15,6,1230),4.7),('20a',1,R_(-.2,1.45,1.3,-.1,1.15,6,1230),4.4)])
+def _(c):REN(c,B2);REN(c,B1);JI(c,'t2',T0=Q2,T1=Q3,x=1.95,z=5.0,size=.72,flip=True,**排(鸡_指(Q2+.35),鸡_蹦(Q2+1.6),鸡_抖(Q2+3.0)))
+@sh('20b',0,'20b',1,'DIAN','DIA',[('20b',0,R_(.1,1.5,.6,.1,1.1,6,1200),5),('20b',1,R_(.2,1.5,.8,.2,1.1,6,1200),4.8)])
+def _(c):REN(c,C2);REN(c,C1);JI(c,'t3',T0=Q3,T1=Q4,x=1.75,z=4.75,size=.62,flip=True,**排(鸡_掏书(Q3+.4),鸡_摊手(Q3+1.7),鸡_瘫(Q3+2.7)))
 def sprout(u): # 人参：从小苗长成老参
     def d(g):
         k=.25+.75*u;g.add(f'<g transform="translate(150 300) scale({k:.3f})"><path d="M0 0C-26 6 -40 40 -30 80C-24 110 -44 130 -58 150M0 0C26 6 40 40 30 80C26 110 40 130 60 146M-8 84C-6 116 -14 140 -10 164" stroke="#d9a860" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 -6C-34 -2 -44 40 -28 84C-10 104 12 104 28 84C44 40 34 -2 0 -6Z" fill="#e8c080"/><path d="M-26 24h24M4 44h26M-28 62h26" stroke="#b98a48" stroke-width="4"/><path d="M0 -4V-120" stroke="#6a8a3a" stroke-width="9"/>'+''.join(f'<g transform="translate(0 {-60-i*22}) rotate({a})"><path d="M0 0C30 -34 76 -34 100 -8C70 16 30 16 0 0Z" fill="{"#6fa84c" if i%2 else "#8ac25e"}"/></g>' for i,a in enumerate((10,170,-20,-160,-60,-120)[:2+int(4*u)]))+(f'<circle cx="0" cy="-136" r="16" fill="#d8402f"/><circle cx="-16" cy="-124" r="11" fill="#e8604a"/><circle cx="16" cy="-124" r="11" fill="#c8301f"/>' if u>.75 else '')+'</g>')

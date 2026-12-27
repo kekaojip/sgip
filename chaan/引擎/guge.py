@@ -37,10 +37,11 @@ def ik3(A,B,l1,l2,pl): # 中间那节，弯向 pl；够不着就把末端拉回�
     L=max(L,8.);u=uni(d);c=(l1*l1-l2*l2+L*L)/(2*L);h=math.sqrt(max(l1*l1-c*c,0));return A+u*c+uni(pl-u*(pl@u))*h,B
 REST=dict(R=(23.,5.,-51.),L=(-23.,5.,-51.),fr=0.,inc=0.,to=0.,cab=0.,nod=0.,hv=0.,ag=0.,alt=0.,sit=0.,kn=0.,wR=0.,wL=0.,wide=0.,sway=0.,lead=0.)
 SPR=dict(R=(2.9,.50,-.8),L=(2.7,.50,-.8),fr=(2.3,.52,-.8),inc=(2.3,.52,-.9),to=(2.2,.55,-.8),cab=(2.6,.45,-.5),nod=(2.8,.62,-.3),hv=(2.8,.62,-.3),ag=(2.6,.50,-.6),sit=(2.8,.55,-.2),kn=(2.2,.62,-.2),sway=(1.8,.6,-.3))
+ALL=[] # 这条片子里所有新骨架人物，查动作用
 class Ren:
     def __init__(s,who,x,z,r,t0,t1,size=None,y=0.,lp=None,seed=0,**o):
         """who 人物；x,z 站哪；r 朝哪；t0~t1 片子里的秒。o 里放 fR/fL 手形、handR 手里拿的，跟 c.M 一样"""
-        s.who=who;s.x,s.z,s.y=x,z,y;s.t0,s.t1=t0-.4,t1+.3;s.n=int((s.t1-s.t0)*FPS)+2;s.o=dict(people.LOOK.get(who,{}),**o);s.size=size or s.o.pop('size',1.);s.o.pop('size',0);s.m=MU*s.size
+        ALL.append(s);s.who=who;s.x,s.z,s.y=x,z,y;s.t0,s.t1=t0-.4,t1+.3;s.n=int((s.t1-s.t0)*FPS)+2;s.o=dict(people.LOOK.get(who,{}),**o);s.size=size or s.o.pop('size',1.);s.o.pop('size',0);s.m=MU*s.size
         s.K={};s.mv=[];s.face0=[(s.t0,dict(eyes='open',mouth='flat',brow=0.))];s.gz=[];s.turn=[(s.t0,r,.3)];s.lock=dict(R=[],L=[]);s.hand=dict(R=[(s.t0,o.get('fR','open'))],L=[(s.t0,o.get('fL','open'))]);s.item=[];s.tk=[];s.seed=seed+sum(map(ord,who));s.pin=[];s.trem=[];s.B=None
     # ---- 写动作用的底层 ----
     def k(s,t,ramp=.16,**v): # 从 t 开始，用 ramp 秒去到新的值

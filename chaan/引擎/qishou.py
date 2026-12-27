@@ -2,6 +2,9 @@
 """查案片镜头的起手：现成的光、时间换算、常用小道具。场景在 mlsets.py，人物道具在 mlcast.py，小鸡排在 pai.py。每条片子自己的镜头写在 fenjing.py"""
 from mlcast import *
 import mlcast
+import guge as G,dongzuo as D;from dongzuo import 排,鸡_蹦,鸡_吓,鸡_指,鸡_探头,鸡_掏书,鸡_抖,鸡_摊手,鸡_瘫 # 新骨架和动作库：人物默认都用它，写法见 README「新动作」
+REN=G.REN;qian=G.qian
+def 人(who,x,z,r,a,b,**o):return G.Ren(who,x,z,r,a,b,**{**K.get(who,{}),**o}) # 谁、站哪、朝哪、从几秒到几秒
 _t=mlcast._t
 R_=look_at;DAYL=dict(DAY,fog=('#e8ecea',40,400,.3));INL=dict(CJL,lamps=(),fog=('#8a8a8a',90,900,.1));NGT=dict(NIGHT,fog=('#33455f',40,400,.4))
 LI={}
