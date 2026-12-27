@@ -15,6 +15,10 @@ def call(path, body, raw=False):
         time.sleep(float(os.environ.get('WAIT', 4)) * (k + 1))
 log = {}
 if J['mode'] == 'list':
+    for q in J.get('look', []):   # 只读：再按名字查别的声音库，查不到就记下原因
+        try: r = json.loads(urllib.request.urlopen(urllib.request.Request(B + q, headers={'xi-api-key': K}), timeout=60).read()); log.setdefault('look', {})[q] = [{k: str(v.get(k))[:120] for k in ('voice_id', 'name', 'origin', 'category', 'description')} for v in r.get('voices', [])][:60]
+        except urllib.error.HTTPError as e: log.setdefault('look', {})[q] = f'{e.code} ' + e.read()[:200].decode('utf8', 'replace')
+        except Exception as e: log.setdefault('look', {})[q] = str(e)[:200]
     log['mine'] = [{k: v.get(k) for k in ('voice_id', 'name', 'origin', 'description', 'created_at_unix')} for v in json.loads(urllib.request.urlopen(urllib.request.Request(B + '/v1/voices?voice_type=personal', headers={'xi-api-key': K}), timeout=60).read())['voices']]
 elif J['mode'] == 'roll':   # 位置不够时：存一个、录完、删掉、换下一个。只删名字以 zhen- 开头、而且编号写明的
     def dele(v):
