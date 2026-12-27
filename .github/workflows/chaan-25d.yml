@@ -1,0 +1,56 @@
+# 2.5D 渲染：改 chaan/25d/任务.json 就开渲。画面无声，每片单独存，拼好推到任务里写的分支
+name: chaan-25d
+on:
+  push:
+    branches: [render-chaan]
+    paths: ['chaan/25d/任务.json']
+permissions:
+  contents: write
+concurrency: chaan-25d
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {m: '${{ steps.a.outputs.m }}', out: '${{ steps.a.outputs.out }}', r: '${{ steps.a.outputs.r }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: chaan/25d}
+      - id: a
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json,re
+          d=json.load(open('chaan/25d/任务.json'));o=d['分支'];assert re.fullmatch(r'chaan-out-[a-z0-9-]+',o)
+          L=d['片'];assert len(L)<=60
+          for x in L:
+            for p,a,b in x: assert re.fullmatch(r'p[1-9]',p) and 0<=int(a)<int(b)
+          print('m='+json.dumps([{'i':i,'j':' '.join(f'{p}:{int(a)}:{int(b)}' for p,a,b in x)} for i,x in enumerate(L)]));print('out='+o);print('r='+str(int(d['光线'])))
+          PY
+  part:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix: {x: '${{ fromJSON(needs.plan.outputs.m) }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: chaan/25d}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - env: {J: '${{ matrix.x.j }}', R: '${{ needs.plan.outputs.r }}'}
+        run: |
+          cd chaan/25d && tar xJf 程序.tar.xz && mkdir -p seg; export SKILL=$PWD PROJ=$PWD
+          for t in $J; do IFS=: read p a b <<< "$t"; mkdir -p w/$p; time ./bin/$p segmento w/$p $a $b seg/${p}_$(printf %04d $a)_$(printf %04d $b).mp4 --raios $R; rm -rf w/$p; done; ls -la seg
+      - uses: actions/upload-artifact@v4
+        with: {name: 'seg${{ matrix.x.i }}', path: chaan/25d/seg, retention-days: 3, compression-level: 0}
+  join:
+    needs: [plan, part]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: seg, merge-multiple: true}
+      - env: {OUT: '${{ needs.plan.outputs.out }}'}
+        run: |
+          cd seg && ls -la && echo "$GITHUB_SHA" > sha.txt && git init -q -b "$OUT" && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "2.5D 画面 ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$OUT"
