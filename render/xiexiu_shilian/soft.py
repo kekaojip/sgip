@@ -5,7 +5,7 @@ import people,figs,pup,rig
 from ink import Ink,mix
 from rig import legs,arm,hand,pd,tails
 from pup import bun
-F=np.float32;wk=people.wk;WH=people.WHITE;INK=people.INK;CW,CH,FX,FY=460,430,230,366;K=300/185
+F=np.float32;wk=people.wk;WH=people.WHITE;INK=people.INK;CW,CH,FX,FY=460,480,230,416;K=300/185
 def person(g,who,o,psi,pitch,sit):
     R=o['rig'];c=people.CAST[who];out=[];ink=INK;deg=math.degrees
     def P(d,f=None,b=None,w=1,op=1):out.append(f'<path d="{d}" fill="{f or "none"}" stroke="{b or "none"}" stroke-width="{w*(wk if b==ink else 1):.2f}" opacity="{op}" stroke-linecap="round" stroke-linejoin="round"/>')
@@ -77,7 +77,7 @@ def relight(q,head,u,Ld,amb,sun,rim,hu=None): # 平面小人鼓起来，吃场�
         M_=np.zeros((h,w),np.uint8);cv2.fillPoly(M_,[np.round(hu).astype(np.int32)],255,cv2.LINE_AA);M_=M_.astype(F)/255;m_=cv2.resize(M_,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA);l_=cv2.resize(li,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA);sg=11*u*.25;lb=cv2.GaussianBlur(l_*m_[...,None],(0,0),sg)/np.maximum(cv2.GaussianBlur(m_,(0,0),sg),.02)[...,None]
         lb=cv2.resize(lb,(w,h),interpolation=cv2.INTER_LINEAR);li=li*(1-M_[...,None])+np.maximum(lb,.0)*M_[...,None]
     global GRN
-    if GRN is None:r=np.random.default_rng(3);GRN=cv2.GaussianBlur(r.normal(0,1,(1600,1600)).astype(F),(0,0),1.0)*2.+cv2.resize(cv2.GaussianBlur(r.normal(0,1,(200,200)).astype(F),(0,0),1.6),(1600,1600),interpolation=cv2.INTER_CUBIC)*2.2
+    if GRN is None:r=np.random.default_rng(3);GRN=cv2.GaussianBlur(r.normal(0,1,(1840,1600)).astype(F),(0,0),1.0)*2.+cv2.resize(cv2.GaussianBlur(r.normal(0,1,(200,200)).astype(F),(0,0),1.6),(1600,1840),interpolation=cv2.INTER_CUBIC)*2.2
     wh=(q[...,:3].min(2)>.80*q[...,3]).astype(F);g=1+GRN[:h,:w]*.013*(1-.95*wh);c=q[...,:3]*li*g[...,None]
     return np.dstack([np.minimum(np.maximum(c,0),al),al])
 GRN=None
