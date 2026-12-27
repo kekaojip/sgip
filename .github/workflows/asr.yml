@@ -19,7 +19,7 @@ jobs:
           python3 - <<'PY'
           import glob,json,os,soundfile as sf,numpy as np
           from faster_whisper import WhisperModel
-          m=WhisperModel('medium',device='cpu',compute_type='int8',cpu_threads=4);o={}
+          m=WhisperModel('large-v3',device='cpu',compute_type='int8',cpu_threads=4);o={}
           for f in sorted(glob.glob('/tmp/v/*.wav')):
               a,r=sf.read(f,dtype='float32');a=np.interp(np.arange(0,len(a),r/16000),np.arange(len(a)),a).astype('float32');s,_=m.transcribe(a,language='zh',word_timestamps=True,beam_size=5,initial_prompt='以下是普通话的句子，凡人修仙传，马良，韩立，盖灵城，九元观，冰凤，血祭，瓶灵，灵王。')
               s=list(s);k=os.path.basename(f)[:-4];o[k]=dict(t=''.join(x.text for x in s),w=[[w.word,round(w.start,2),round(w.end,2)] for x in s for w in x.words]);print(k,o[k]['t'],flush=True)
