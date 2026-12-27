@@ -418,7 +418,12 @@ def REN(c,s,contact=1): # 镜头里：REN(c,人)
     if isinstance(c,Dry):return
     t=c.T;s.B or s.build();i=s.ix(t);x,z=s.W[i,0]*s.m,s.W[i,1]*s.m;lt,lk=real.light(c,x,s.y,z,1);sc=real.scale(c,x,z,s.size);tx=world.live(('guge',id(s),round(t,4),lk),lambda:fig(s,t,c.cam,lt,sc)[0]);k=s.size*1.75/300;fy=(CH-FY)*k
     if contact:
-        for k_,A,kn,an,yw,pr,con in s.J[i]['legs']:p=s.dian(an);h=max(0,p[1]-s.y-.05);h<.35 and real.blob(c,p[0]+.03*math.sin(yw),s.y,p[2],s.size*.46*(1-h*2))
+        for k_,A,kn,an,yw,pr,con in s.J[i]['legs']:p=s.dian(an);h=max(0,p[1]-s.y-.05);h<.35 and real.blob(c,p[0]+.05*math.sin(yw),s.y,p[2]-.05*math.cos(yw)*(1 if math.cos(yw)>0 else .3),s.size*.50*(1-h*2))
         q=s.C['sit'][i]+s.C['kn'][i]*.6;p=s.dian(s.J[i]['H']);q>.2 and real.blob(c,p[0],s.y,p[2],s.size*q)
     c.w.bill(tx,x,z,CW*k,CH*k,c.cam,y=s.y-fy,ground=s.y,fl=1 if contact else 0,L=(1,0),piv=(0,fy),out=c.out)
-    for j in((-2,-1) if contact else (-1,)):c.out[j][-3]=36
+    # 脚伸到身子前面时会被地面切掉：整张牌往镜头挪一点、同比缩小，画面上一模一样，脚露出来
+    X,Y,Z,yw=c.cam[:4];nn=V(math.sin(yw),math.cos(yw),0);J=s.J[i];d0=float((s.W[i]*s.m-V(X,Z,0))@nn);off=max([0.]+[-float((q-s.W[i])@nn) for l in J['legs'] for q in(l[3],l[2])]+[-float((b-s.W[i])@nn) for *_,b in J['arms'] if b[2]<25])*s.m+.10*s.size;f=max(.5,(d0-off)/d0)
+    del c.out[-2:];c.w.bill(tx,X+(x-X)*f,Z+(z-Z)*f,CW*k*f,CH*k*f,c.cam,y=Y+(s.y-fy-Y)*f,fl=0,L=(1,0),out=c.out)
+    for j in(-2,-1):c.out[j][-3]=36
+def qian(c,p,w,by=.55): # 手里的东西要压在人前面：沿着镜头的视线往前挪，画面上位置大小不变。返回 (x,y,z,大小)
+    X,Y,Z=c.cam[:3];d=math.hypot(p[0]-X,p[2]-Z);g=max(.4,(d-by)/d);return X+(p[0]-X)*g,Y+(p[1]-Y)*g,Z+(p[2]-Z)*g,w*g

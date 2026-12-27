@@ -89,3 +89,22 @@ def 凑近说(a,t,k=None,side=1):
     a.k(t-.1,.12,inc=-4*side);a.k(t,.28,inc=16*side,fr=7,sway=8*side,cab=7*side);shou(a,t+.05,k,(11,27,26),.22);a.shou(t,k,'palm');a.biao(t+.3,mouth='talk',eyes='half');return t+.5
 def 听(a,t,side=1):a.k(t,.24,cab=9*side,fr=5,nod=.05,to=6*side);a.k(t+.5,.1,nod=.24);a.k(t+.64,.14,nod=.04);a.k(t+.86,.1,nod=.20);a.k(t+1.,.2,nod=0);return t+1.2 # 听的人歪头、点两下
 def 一惊(a,t):a.k(t-.05,.06,ag=.14);a.k(t+.02,.07,alt=5,fr=-7,nod=-.12);a.k(t+.10,.09,alt=0);shou(a,t,'R',(23,17,-22),.09);shou(a,t+.02,'L',(23,17,-22),.09);a.biao(t,eyes='wide',mouth='o',brow=1.);a.k(t+.3,.3,fr=-3,ag=.06);return t+.4
+# ================= 小鸡排自己的 =================
+# 用法：JI(c,'2j',T0=…,T1=…,x=…,z=…,**排(鸡_蹦(t1),鸡_指(t2),鸡_吓(t3)))。每样返回 (keys, 跳, 掉渣)
+def 排(*A,start=()):
+    k=list(start);h=[];c=[]
+    for a in A:k+=a[0];h+=a[1];c+=a[2]
+    return dict(keys=sorted(k,key=lambda q:q[0]),hop=sorted(h),crumbs=sorted(c))
+def 鸡_蹦(t,n=2,h=.20): # 高兴，原地蹦
+    k=[];H=[]
+    for i in range(n):a=t+i*.44;k+=[(a-.12,dict(sq=.88,hy=6,ry=22,qy=22)),(a,dict(sq=1.16,hy=-2,rx=30,ry=-42,qx=-28,qy=-42,rot=7*(-1)**i,eo=-1,sm=1.2,mo=.5)),(a+.32,dict(sq=.87,hy=5))];H.append((a,.32,h))
+    return k+[(t+n*.44,dict(sq=1.,hy=0,rot=0,eo=1,mo=0,rx=26,ry=27,qx=-23,qy=27))],H,[t+.33]
+def 鸡_吓(t): # 先缩成一团，再弹起来，渣掉一地
+    return [(t-.10,dict(sq=.86,hy=7,eo=0,rx=8,ry=4,qx=-8,qy=4)),(t,dict(sq=1.24,hy=-3,eo=1,es=1.34,br=1.,sm=-.4,mo=.6,rot=-12,rx=40,ry=-32,qx=-38,qy=-30)),(t+.34,dict(sq=.88,hy=5,mo=.2)),(t+.50,dict(sq=1.,hy=2,rot=-7,rx=16,ry=2,qx=-14,qy=2)),(t+1.1,dict(es=1.,br=.4,rot=0,hy=0,rx=26,ry=27,qx=-23,qy=27))],[(t,.32,.22)],[t+.02,t+.34]
+def 鸡_指(t,up=0.,hold=.8):return [(t-.18,dict(rot=-9,sq=.93,rx=8,ry=12,turn=.2)),(t,dict(rot=11,sq=1.07,rx=50,ry=-10-up,turn=.95,qx=-30,qy=16)),(t+.14,dict(sq=1.)),(t+hold,dict(rot=0,rx=26,ry=27,qx=-23,qy=27))],[],[]
+def 鸡_探头(t,side=1):return [(t-.14,dict(rot=-7*side,hy=4)),(t,dict(rot=21*side,turn=.9*side,es=1.18,lx=4*side,hy=0,rx=14,ry=-6,qx=-14,qy=6)),(t+.62,dict(rot=12*side)),(t+.80,dict(rot=23*side,br=.7)),(t+1.3,dict(rot=0,es=1.,lx=0,br=0,rx=26,ry=27,qx=-23,qy=27))],[],[]
+def 鸡_掏书(t):return [(t-.20,dict(rot=7,hy=5,rx=10,ry=30,ly=4,turn=.1)),(t,dict(pg=1.,rot=-5,hy=-2,sq=1.07,ly=0,turn=.3)),(t+.18,dict(sq=1.,rot=0,hy=0,sm=1.))],[],[t-.02]
+def 鸡_抖(t): # 抖掉一身渣，像小狗甩水
+    return [(t+i*.11,dict(rot=24*(-1)**i,sq=1.04 if i%2 else .95,eo=0,rx=34,ry=8,qx=-32,qy=8)) for i in range(6)]+[(t+.66,dict(rot=0,sq=1.,eo=1,rx=26,ry=27,qx=-23,qy=27))],[],[t+.05,t+.22,t+.38]
+def 鸡_摊手(t,hold=.7):return [(t-.12,dict(hy=5,sq=.92,rx=14,ry=16,qx=-14,qy=16)),(t,dict(hy=-2,sq=1.05,rx=44,ry=-2,qx=-42,qy=-2,rot=6,br=.9,sm=-.2)),(t+hold,dict(hy=0,sq=1.,rot=0,rx=26,ry=27,qx=-23,qy=27,br=0,sm=.9))],[],[]
+def 鸡_瘫(t):return [(t-.1,dict(sq=1.1,rot=4)),(t,dict(sq=.80,hy=13,rot=-10,eo=.35,sm=-.5,rx=36,ry=22,qx=-34,qy=22)),(t+.2,dict(sq=.88)),(t+.34,dict(sq=.83))],[],[t+.04]

@@ -202,7 +202,7 @@ D.跪(M1,q+.62,False);M1.biao(q+.70,eyes='closed',mouth='frown',brow=.6);M1.k(q+
 # 20a 韩立：走过来，蹲下捡虫子，起身掂一下；马良从右边冲过来刹住；韩立吓得弹开，虫子脱手，又给接住
 BZ=(-.40,.08,5.50);H1=REN_('hq',-2.72,5.7,90,TA-.6,TB);w1=D.走(H1,TA-.45,1.76,0,1.12);H1.biao(TA-.5,eyes='half',mouth='flat');H1.kan(TA+.25,BZ)
 g0=w1-.02;D.捡(H1,g0,'L',BZ,.38);g1=g0+.38;H1.biao(g1+.35,eyes='happy',mouth='smile')
-H1.k(g1+.5,.18,cab=7,fr=2);D.shou(H1,g1+.42,'L',(6,31,-6),.22)
+H1.k(g1+.5,.18,cab=7,fr=2);D.shou(H1,g1+.42,'L',(8,38,-19),.22)
 s0=t_('20a',.40);M2=REN_('mlw',4.7,6.05,-90,s0-1.1,TB);M2.biao(s0-1.,eyes='angry',mouth='teeth',brow=-1.);s1=D.急停(M2,s0-.52,-3.55,0,2.35)-.6;M2.biao(s1+.02,eyes='wide',mouth='frown',brow=.8);M2.kan(s1-.1,lambda t:(H1_x(t),1.4,5.7))
 H1_x=lambda t:H1.W[H1.ix(t),0]*H1.m
 h0=s1-.10;H1.kan(h0-.30,lambda t:(1.2,1.35,6.));D.吓退(H1,h0,-.42,0,.5);BP=(-.98,1.02,5.42);c0=min(h0+.80,TB-.16);H1.kan(h0+.22,lambda t:(-1.02,1.35+2.9*max(0,(t-h0-.06)*(c0-t))/(c0-h0)**2,5.4));D.接(H1,c0,'L',BP);H1.biao(c0+.02,eyes='open',mouth='o',brow=.8)
@@ -210,7 +210,7 @@ def bug(t): # 虫子在哪：地上 → 手里 → 飞起来 → 手里
     if t<g1:return (*BZ,.40)
     if t<h0+.06:u=min(1,(t-g1)/.25);p=H1.mano(t,'L');return (p[0]*u+BZ[0]*(1-u),(p[1]+.07)*u+BZ[1]*(1-u),p[2]*u+BZ[2]*(1-u)-.07,.40-.12*u)
     if t<c0:
-        a=np.array(H1.mano(h0+.06,'L'))+[0,.07,-.07];b=np.array(BP)+[0,.05,-.07];u=(t-h0-.06)/(c0-h0-.06);p=a*(1-u)+b*u;return (p[0]+1.5*u*(1-u),p[1]+2.9*u*(1-u),p[2],.28)
+        a=np.array(H1.mano(h0+.06,'L'))+[0,.07,-.07];b=np.array(BP)+[0,.05,-.07];u=(t-h0-.06)/(c0-h0-.06);p=a*(1-u)+b*u;return (p[0]+.42*min(1,u/.10)*(1-u),p[1]+2.9*u*(1-u),p[2],.28)
     p=H1.mano(t,'L');return (p[0],p[1]+.06,p[2]-.07,.28)
 # 20b 俩人对着：马良一指，韩立退半步护住虫子；各自摸出瓶子；瓶子一震，拽着人往中间拖，脱手飞起来，俩人往后一仰
 b0,b1,b2=TB,t_('20b',.40),t_('20b',.70);H2=REN_('hq',-1.42,5.75,78,TB,TC);M3=REN_('mlw',1.38,5.85,-78,TB,TC)
@@ -235,7 +235,7 @@ def _(c):
     c.F(lambda F,J:([F.dot(*J(.1+3.2*math.sin(i*2.4)*(.4+.6*k),1.2+4.2*((i*.37)%1)+1.5*k,9.2)[0],J(0,1,9)[1]*(.03+.03*(i%3)),(90,200,255),k*(1-k)*3.6,False) for i in range(46)] if k>0 else 0,F.glow(*J(.1,3,9.4)[0],J(0,1,9)[1]*4,GOLD2,.6*(1-k)),[F.soft(*J(-5+1.1*i,.5+.3*math.sin(i),9+i%3)[0],J(0,1,9)[1]*1.4,(165,165,172),.45*(1-.5*k)) for i in range(10)]));ash(c)
 @sh('20a',0,'20a',1,'KENG','KEN',[('20a',0,R_(-1.9,1.2,1.4,-.9,.9,5.6,1250),4.2),('20a',.45,R_(-1.5,1.3,1.6,-.45,1.05,5.8,1280),4),('20a',1,R_(-1.2,1.55,.8,.0,1.35,6,1230),5)])
 def _(c):
-    REN(c,H1);REN(c,M2);x,y,z,w=(0,0,0,0) if isinstance(c,Dry) else bug(c.T);w and BUG(c,x,y,z,w,1.,True);ash(c);f=c.T;c.F(lambda F,J:0<f-h0<.4 and lines(F,.5*(1-(f-h0)/.4),int(f*25),np.array([960,520])))
+    REN(c,H1);REN(c,M2);x,y,z,w=(0,0,0,0) if isinstance(c,Dry) else bug(c.T);w and (lambda q:BUG(c,q[0],q[1],q[2],q[3],1.,True))(G.qian(c,(x,y,z),w,.55 if c.T>g1-.02 else .02));ash(c);f=c.T;c.F(lambda F,J:0<f-h0<.4 and lines(F,.5*(1-(f-h0)/.4),int(f*25),np.array([960,520])))
     if not isinstance(c,Dry) and abs(f-s1+.05)<.5:c.F(lambda F,J:[F.soft(*J(s_x-.25*i*u-.1,.08+.10*u*(i+1),5.9)[0],J(0,1,6)[1]*(.10+.22*u),(120,135,160),.45*(1-u)) for u in [np.clip((f-s1+.25)/.6,0,1)] for i in range(4)])
 s_x=.95
 @sh('20b',0,'20b',1,'KENG','KEN',[('20b',0,R_(-.05,1.5,1.0,.06,1.36,6,1330),4.6),('20b',.55,R_(.0,1.45,1.5,.06,1.40,6,1360),4),('20b',1,R_(.0,1.45,1.6,.08,1.45,6,1370),3.8)])
@@ -244,8 +244,8 @@ def _(c):
     if not isinstance(c,Dry):
         for who,k in((H2,'r'),(M3,'f')):
             n='L' if k=='r' else 'R'
-            if f>b1-.36:u=ease((f-b1+.24)/.16);p=np.array(who.mano(f,n))+[0,0,-.07];x,y,z=p*(1-u)+np.array(who.ping(f))*u;BT_(c,k,x,y+.03,z-.03,.30*min(1,(f-b1+.36)/.12)+.32*q2,1.,.12*math.sin(f*52+who.x)*q,.9*q)
-        if f<TB+.24:x,y,z=H2.mano(f,'L');BUG(c,x,y+.05,z-.07,.28*min(1,(TB+.24-f)/.1),1.,True)
+            if f>b1-.36:u=ease((f-b1+.24)/.16);p=np.array(who.mano(f,n))+[0,0,-.07];x,y,z=p*(1-u)+np.array(who.ping(f))*u;x,y,z,w=G.qian(c,(x,y+.03,z),.30*min(1,(f-b1+.36)/.12)+.32*q2);BT_(c,k,x,y,z,w,1.,.12*math.sin(f*52+who.x)*q,.9*q)
+        if f<TB+.24:x,y,z=H2.mano(f,'L');x,y,z,w=G.qian(c,(x,y+.05,z),.28*min(1,(TB+.24-f)/.1));BUG(c,x,y,z,w,1.,True)
     ash(c);c.F(lambda F,J:q2>.05 and [F.rib([J(x+(.35+.75*u)*math.cos(v),1.6+(.35+.75*u)*math.sin(v),5.45)[0] for v in np.linspace(0,6.3,36)],J(0,1,5.5)[1]*.03,(190,255,190),.8*(1-u)*q2,False,ta=.01,tb=.01) for x in (-.42,.62) for k in (0,.5) for u in [((f*1.5+k)%1)]])
 def sprout(u): # 人参：从小苗长成老参
     def d(g):
