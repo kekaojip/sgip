@@ -1,1 +1,1 @@
-{"name": "qiongxiushi_5s", "dir": "render/qiongxiushi", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 120, "parts": 18, "clean": false, "env": {"W": "1920", "H": "1080", "SS": "1.5"}}
+{"name": "qingpinzong_5s", "dir": "render/qingpinzong", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 150, "parts": 18, "clean": false, "env": {"RAIOS": "5"}}
