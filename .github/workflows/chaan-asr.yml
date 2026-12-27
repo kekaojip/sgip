@@ -1,0 +1,45 @@
+# 核对配音：听 breeze-out 分支的录音，逐遍转文字，按拼音跟稿子比，打分。改 chaan/asr.json 就跑，结果在 chaan-asr 分支。不用任何密钥
+name: chaan-asr
+on:
+  push:
+    branches: [render-chaan]
+    paths: ['chaan/asr.json']
+permissions:
+  contents: write
+concurrency: chaan-asr
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper soundfile pypinyin
+      - run: |
+          git fetch -q --depth 1 origin breeze-out && mkdir /tmp/v && git archive FETCH_HEAD | tar x -C /tmp/v
+          python3 - <<'PY'
+          import glob,json,os,re,difflib,soundfile as sf,numpy as np
+          from faster_whisper import WhisperModel
+          from pypinyin import lazy_pinyin
+          J=json.load(open('chaan/asr.json'));T=J['文字'];D='零一二三四五六七八九'
+          def cn(m):
+              s=m.group(0)
+              if len(s)>4:return ''.join(D[int(c)] for c in s)
+              o='';z=False
+              for i,c in enumerate(s):
+                  k=len(s)-1-i;c=int(c)
+                  if c:o+=('零' if z and o else '')+('两' if c==2 and k>=2 else D[c])+['','十','百','千'][k];z=False
+                  else:z=True
+              return o or '零'
+          py=lambda s:lazy_pinyin(re.sub(r'[^\u4e00-\u9fffA-Za-z]','',re.sub(r'\d+',cn,s)))
+          m=WhisperModel('large-v3',device='cpu',compute_type='int8',cpu_threads=4);o={}
+          for f in sorted(glob.glob('/tmp/v/*.wav')):
+              k=os.path.basename(f)[:-4];n=k.rsplit('_',1)[0]
+              if n not in T:continue
+              a,r=sf.read(f,dtype='float32');a=np.interp(np.arange(0,len(a),r/16000),np.arange(len(a)),a).astype('float32');s,_=m.transcribe(a,language='zh',beam_size=5,initial_prompt=J.get('提示','以下是普通话的句子。'));t=''.join(x.text for x in s)
+              A,B=py(T[n]),py(t);q=difflib.SequenceMatcher(None,A,B,autojunk=False);bad=[' '.join(A[i:j])+'→'+' '.join(B[x:y]) for g,i,j,x,y in q.get_opcodes() if g!='equal'];o[k]=dict(t=t,fen=round(q.ratio(),3),cha=bad);print(k,o[k],flush=True)
+          json.dump(o,open('/tmp/asr.json','w'),ensure_ascii=False)
+          PY
+      - run: |
+          B=$(git -C . rev-parse FETCH_HEAD 2>/dev/null || true); cp /tmp/v/sha.txt /tmp/bsha.txt
+          git checkout -q --orphan chaan-asr && git rm -rfq . && cp /tmp/asr.json . && cp /tmp/bsha.txt . && echo "$GITHUB_SHA" > sha.txt && git add asr.json sha.txt bsha.txt
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm asr && git push -qf origin chaan-asr

@@ -1,0 +1,59 @@
+# 查案片渲染：改 chaan/整片.txt 就开渲。画面无声，拼好放到 整片.txt 里写的分支。声音和字幕在本机后期做
+name: chaan-pian
+on:
+  push:
+    branches: [render-chaan]
+    paths: ['chaan/整片.txt']
+permissions:
+  contents: write
+concurrency: chaan-pian
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {tai: '${{ steps.a.outputs.tai }}', out: '${{ steps.a.outputs.out }}', n: '${{ steps.a.outputs.n }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: chaan/片}
+      - id: a
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json,re
+          d=json.load(open('chaan/片/duan.json'));o=open('chaan/整片.txt').read().split()[0];assert re.fullmatch(r'chaan-out-[a-z0-9-]+',o)
+          print('tai='+json.dumps(list(range(len(d['台'])))));print('out='+o);print('n='+str(sum(b-a for m in d['台'] for l in m for a,b in l)))
+          PY
+  part:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix: {p: '${{ fromJSON(needs.plan.outputs.tai) }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends librsvg2-bin ffmpeg fonts-noto-cjk fonts-noto-cjk-extra gcc g++
+          pip install --quiet numpy scipy opencv-python-headless pillow
+      - run: |
+          mkdir w && cp -r chaan/引擎/. w/ && cp -r chaan/片/. w/ && cd w && tar xzf 贴图.tgz
+          time bash part.sh ${{ matrix.p }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'seg${{ matrix.p }}', path: w/seg, retention-days: 3, compression-level: 0}
+  join:
+    needs: [plan, part]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: seg, merge-multiple: true}
+      - env: {OUT: '${{ needs.plan.outputs.out }}', N: '${{ needs.plan.outputs.n }}'}
+        run: |
+          set -e
+          ls seg/*.mp4 | sort | sed "s/.*/file '&'/" > a.txt; wc -l a.txt
+          ffmpeg -v error -y -f concat -safe 0 -i a.txt -c copy film.mp4
+          test "$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 film.mp4)" = "$N"
+          mkdir out && split -b 80m -d -a 2 film.mp4 out/film.mp4. && echo "$GITHUB_SHA" > out/sha.txt
+          cd out && git init -q -b "$OUT" && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "查案片画面 ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$OUT"
