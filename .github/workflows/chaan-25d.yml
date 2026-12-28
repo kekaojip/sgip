@@ -21,7 +21,7 @@ jobs:
           d=json.load(open('chaan/25d/任务.json'));o=d['分支'];assert re.fullmatch(r'chaan-out-[a-z0-9-]+',o)
           L=d['片'];assert len(L)<=60
           for x in L:
-            for p,a,b in x: assert re.fullmatch(r'p[1-9]',p) and 0<=int(a)<int(b)
+            for p,a,b in x: assert re.fullmatch(r'p[0-9]',p) and 0<=int(a)<int(b)
           print('m='+json.dumps([{'i':i,'j':' '.join(f'{p}:{int(a)}:{int(b)}' for p,a,b in x)} for i,x in enumerate(L)]));print('out='+o);print('r='+str(int(d['光线'])))
           PY
   part:
