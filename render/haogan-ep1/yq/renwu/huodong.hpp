@@ -15,10 +15,11 @@ inline Ren& gente(Mundo&m,Quem q,Ato a,Xiang x={}){
  if(a.hL.x>90)a.hL=q==NI?V3(-.215,-.02,.640):q==ZHOU?V3(-.19,-.12,.62):V3(-.22,-.03,.72);if(a.hR.x>90)a.hR=q==NI?V3(.215,-.02,.640):q==ZHOU?V3(.19,-.12,.62):V3(.22,-.03,.72);
  auto&C=CT_();if(C.rec)throw Cap_{a,q,C.hua};if(!C.on)return gente0_(m,q,a,x);
  const double H=50;double t=C.t;int n1=int(std::lround(t*H)),n0=max(int(std::ceil(C.t0*H-1e-6)),n1-80);vector<Cap_> K;C.rec=true;for(int i=n0;i<=n1;i++){C.hua=false;try{C.f(m,i/H,C.P);}catch(Cap_&c){K.push_back(c);}}C.rec=false;if(K.empty())K.push_back({a,q,false});
- int n=int(K.size());enum{PEL,LEAN,SIDE,TW,YAW,CX,CY,CZ,LX,LY,LZ,RX,RY,RZ,PX,OX,OY,NC};vector<Serie> S(NC);Serie hx,hy,bx;int sm=C.sem;double Tb=1.35+.35*(sj_(sm,3)+1),fb=2*(sj_(sm,5)+1);
- for(int i=0;i<n;i++){const Ato&b=K[i].a;double s=(n0+i)/H;double yan=(b.suor||b.olho==PASMO)?.45:1;double di=tam(b.hL-b.hR);bool heli=di<.46&&b.hL.y<-.2;double g=yan*(heli?.75:1.45);bool xiao=b.boca==RIRA&&b.olho==RISO;bool zou=fabs(b.fL.x)<90&&fabs(b.fL.y-b.fR.y)>.02&&b.pel>k.pel*.8;if(zou)g*=.5;
+ int n=int(K.size());enum{PEL,LEAN,SIDE,TW,YAW,CX,CY,CZ,LX,LY,LZ,RX,RY,RZ,PX,OX,OY,NC};vector<Serie> S(NC);Serie hx,hy,bx;int sm=C.sem;bool gui=q==LU&&x.pi=="#EDE3DC";double Tb=1.05+.28*(sj_(sm,3)+1),fb=2*(sj_(sm,5)+1);
+ for(int i=0;i<n;i++){const Ato&b=K[i].a;double s=(n0+i)/H;double yan=gui?.55:(b.suor||b.olho==PASMO)?.75:1; // gui：伥鬼，越静越瘆人
+  double di=tam(b.hL-b.hR);bool heli=di<.46&&b.hL.y<-.2;double g=yan*(heli?1.15:1.9);bool xiao=b.boca==RIRA&&b.olho==RISO;bool zou=fabs(b.fL.x)<90&&fabs(b.fL.y-b.fR.y)>.02&&b.pel>k.pel*.8;if(zou)g*=.5;
   int j=int(std::floor((s+fb)/Tb));auto B=[&](int c){return sj_(sm*31+c,j);};int j2=int(std::floor((s+fb*1.7)/(Tb*1.6)));auto B2=[&](int c){return sj_(sm*31+c,j2);};
-  double si=2.6*g*B2(1)+.9*sin(s*1.9+fb),li=1.7*g*B2(2)+.8*sin(s*2.4+fb),px=.013*g*B2(1);
+  double si=2.6*g*B2(1)+1.5*yan*sin(s*1.9+fb),li=1.7*g*B2(2)+1.4*yan*sin(s*2.4+fb),px=.013*g*B2(1);
   double lean=b.lean+li,side=b.side+si,cx=b.cab.x+3.2*g*B(3)-.45*li,cy=b.cab.y+8.*g*B(4),cz=b.cab.z+4.6*g*B(5)-.35*si;V3 L=b.hL,R=b.hR;
   if(K[i].hua){cx+=5.*sin(s*9.3+fb)+2.*sin(s*14.5+1);lean+=3.2*sin(s*5.1);side+=3.4*sin(s*3.9+fb);cy+=7*sin(s*3.3);cz+=4*sin(s*4.4+fb);if(!heli){R.z+=.050*sin(s*8.1);R.x+=.030*sin(s*5.7);R.y-=.025*sin(s*6.6);L.z+=.030*sin(s*6.3+2);}}
   double pl=b.pel;if(xiao&&!zou){double w=std::pow(.5+.5*sin(s*1.7+fb),1.5);lean+=2.6*w*sin(s*13.);cx-=3.*w*sin(s*13.+.6);pl+=.009*w*sin(s*13.+.3);L.z+=.012*w*sin(s*13.-.5);R.z+=.012*w*sin(s*13.-.5);} // 笑得身子一颠一颠
