@@ -120,7 +120,7 @@ void braco(int s,V3 H,V3 dir,Tinta pano,Tinta punho,Tinta pele_){
  part(f,lo(S,E,W,r1*2.),hi(S,E,W,r1*1.6),t,r,.010);
  double M=k.mao;V3 z=uni(cruz(u,V3(s,0,.2)));V3 th=H+uni(V3(-s*.9,-.5,.6))*(M*.72);part([=](V3 p){double d=uniao(ell(p,H,{M,M,M*.96}),cone_(p,W-u*.02,H,M*.62,M*.7),.03);return uniao(d,cone_(p,H,th+u*(M*.35),M*.42,M*.33),.018);},H-V3(1,1,1)*(M*2.3),H+V3(1,1,1)*(M*2.3),pele_,r,.0075);(void)z;mao[s>0]=H;du[s>0]=u;}
 V3 mao[2],du[2];
-void perna(int s,V3 F,Tinta cal,Tinta sap,Tinta pele_){V3 A=F+V3(0,.015,.085),S{s*.060+o.px,0,o.pel-.02};double L=(k.pel-.085)*.503;if(w!=NI&&o.pel>k.pel*.9){S=A+V3(0,0,.26);L=.131;}V3 K=dobra(S,A,L,L,{s*o.kn,-1,.1});double rr=w==NI?.060:.052;
+void perna(int s,V3 F,Tinta cal,Tinta sap,Tinta pele_){V3 A=F+V3(0,.015,.085),S{s*.060+o.px,0,o.pel-.02};double L=(k.pel-.085)*.503;if(w!=NI&&o.pel>k.pel*.9){S=A+V3(-A.x*.35+o.qx*.3,0,.15);L=.082;}V3 K=dobra(S,A,L,L,{s*o.kn,-1,.1});double rr=w==NI?.060:.052;
  auto f=[=](V3 p){double d=uniao(cone_(p,S,K,rr*1.12,rr),cone_(p,K,A,rr,rr*.80),.04);return corte(d,A.z-.015-p.z,.02);};V3 lo{min(S.x,min(K.x,A.x))-.13,min(S.y,min(K.y,A.y))-.13,0},hi{max(S.x,max(K.x,A.x))+.13,max(S.y,max(K.y,A.y))+.13,max(S.z,K.z)+.13};part(f,lo,hi,cal,r,.011);
  (void)pele_;V3 c0=F+V3(0,-.035,.036);bool nu=o.descalco;auto t=nu?pele_:sap;part([=](V3 p){double d=ell(p,c0,{.050,.090,.046});d=uniao(d,cone_(p,F+V3(0,.03,.05),A+V3(0,0,.02),.038,.036),.04);return corte(d,.004-p.z,.01);},F-V3(.09,.16,.01),F+V3(.09,.12,.17),t,r,.0085);
 }
