@@ -1,6 +1,8 @@
 #!/bin/bash
 # 第 a 到 b 镜各抽 4 帧：kan.sh a b 出到哪
 set -e
+[ -n "$DONG" ] && [ $1 != 99 ] && { python3 dongzuo.py $1 $2 $3; exit; }
+[ $1 = 99 ] && [ -n "$DONG" ] && { echo ok > $3.txt; exit; }
 [ $1 = 99 ] && { bash ../haogan-asr/run.sh $3; exit; }
 python3 - $1 $2 $3 <<'P'
 import json,sys,subprocess,os

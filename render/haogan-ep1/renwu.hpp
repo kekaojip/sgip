@@ -11,14 +11,14 @@ inline Xiang liu_(){return {.pi="#EDE3DC",.yi="#A9C2C4",.yi2="#8FACB2",.bian="#5
 inline Xiang lao_(){return {.yi="#EFEFEA",.yi2="#9FB7D0",.bian="#34507A",.dai="#C89A3A",.tou=LAOREN,.hu=1,.yu=1};} // 玄霜宗长老
 inline Xiang jie_(){return {.yi="#DCE6F2",.yi2="#8FA9CC",.bian="#34507A",.dai="#5B7FB0",.shi="#34507A",.tou=PIFA,.nv=true};} // 玄霜宗师姐
 // ================= 行头 =================
-inline No* shen_(Ren&r){No*t=r.m.vazio({},r.r);t->l=r.T;return t;} // 跟着上身歪的节点，0 是胯
+inline No* shen_(Ren&r){No*t=r.m.vazio({},r.rb?r.rb:r.r);t->l=r.T;return t;} // 跟着上身歪的节点，0 是胯
 inline void xumian(Ren&r){auto w=clay("#F6F1E4",nullptr,.98,.02,.16);No*t=shen_(r);for(auto q:{V3(-.085,-.108,.155),V3(.080,-.150,-.105),V3(-.135,-.075,-.120)}){r.part([=](V3 p){V3 v=p-q;return ell(v,{0,0,0},{.036,.026,.030})+.006*sin(v.x*110)*sin(v.z*95);},q-V3(.06,.05,.05),q+V3(.06,.05,.05),w,t,.006,3);} // 露出来的棉絮
  r.fita({{.050,-.118,.215},{.075,-.130,.185},{.060,-.132,.160}},.007,.004,w,t,2);}
 inline void duanhu(Ren&r,const string&c="#241C1C",bool chang=true){auto h=clay(c,nullptr,.85,.08,.04);for(int s:{-1,1})r.risco({{s*.012,-.118},{s*.055,-.122},{s*.098,-.146}},.012,.015,.004,h,.006); // 两撇胡子，chang 再加络腮
  if(!chang)return;vector<Ren::Me> L;for(int i=-5;i<=5;i++){double x=i*.047,z=-.205-.020*std::cos(i*.5)+.0036*i*i,y=-.90*sqrt(max(0.,.296*.296-x*x-z*z*.9));L.push_back({{x,y,z+.012},{x*1.02,y*1.03-.006,z-.030},{x*.98,y*.98,z-.066-.012*(i%2)},.030,.006});}auto f=r.mechas(L,.016);r.part(f,{-.30,-.34,-.36},{.30,.06,-.10},h,r.c,.0085,4);}
 inline void douli(Ren&r,double tilt=-10){auto g=clay("#C79F5C",[](Aqui&h){V3 p(h.p);double a=atan2(p.y,p.x),R=hypot(p.x,p.y);double k=.80+.13*sin(a*46)+.10*(fmod(R*22,1.)<.16?-1.:0.);h.cor=lin("#D2AA66")*float(k);h.emi=h.cor*.06f;},.9,.05);No*n=r.m.vazio({0,.02,.10},r.c);n->l=lugar({0,.02,.10},{rad(tilt),0,0});r.part([](V3 p){double R=hypot(p.x,p.y);double d=(p.z-(.335-.62*R+.30*R*R))*.82;d=max(fabs(d)-.012,R-.52);return d*.9;},{-.56,-.56,-.06},{.56,.56,.38},g,n,.011,6);} // 斗笠
 inline void suoyi(Ren&r,double L=.58){No*t=shen_(r);auto g=clay("#9A7A46",[](Aqui&h){V3 p(h.p);double a=atan2(p.x,-p.y);double k=.74+.20*sin(a*52+sin(p.z*30)*.8)+.12*sin(a*23+p.z*9);for(double z:{.225,.02,-.16})if(p.z<z&&p.z>z-.035)k*=.55;h.cor=lin("#B08C52")*float(max(.3,k));h.emi=h.cor*.05f;},.95,.02);
- r.part([=](V3 p){double a=atan2(p.x,-p.y),u=limita((.345-p.z)/L,0.,1.);double R=.105+.235*pow(u,.72)+.018*fabs(sin(u*9.4))+.006*sin(a*26);double d=(hypot(p.x,p.y*1.06)-R)*.80;d=fabs(d+.014)-.016;d=max(d,p.z-.345);d=max(d,(.345-L+.018*sin(a*17))-p.z);if(p.y<0)d=corte(d,-(fabs(p.x)-.030-.060*u),.012);return d;},{-.44,-.44,.33-L},{.44,.44,.38},g,t,.0115,6);
+ double bx=r.Bx,by=r.By,qx=r.o.qx,qy=r.o.qy;r.part([=](V3 p){if(p.z>0){p.x-=bx*p.z*p.z;p.y-=by*p.z*p.z;}else{p.x+=qx*p.z*3.;p.y+=qy*p.z*2.;}double a=atan2(p.x,-p.y),u=limita((.345-p.z)/L,0.,1.);double R=.105+.235*pow(u,.72)+.018*fabs(sin(u*9.4))+.006*sin(a*26);double d=(hypot(p.x,p.y*1.06)-R)*.80;d=fabs(d+.014)-.016;d=max(d,p.z-.345);d=max(d,(.345-L+.018*sin(a*17))-p.z);if(p.y<0)d=corte(d,-(fabs(p.x)-.030-.060*u),.012);return d;},{-.44,-.44,.33-L},{.44,.44,.38},g,t,.0115,6);
  r.fita({{-.06,-.13,.27},{0,-.155,.255},{.06,-.13,.27}},.009,.009,clay("#6A4E2A"),t,2.5);} // 蓑衣
 inline void luokuang(Ren&r,V3 g,double s=1){F3 A=lin("#C79A56"),D=lin("#8E6530");r.part([=](V3 p){V3 q=(p-g)*(1/s);double R=.150+.045*limita((q.z+.14)/.28,0.,1.);double d=max(hypot(q.x,q.y)-R,fabs(q.z)-.14);d=max(d,-max(hypot(q.x,q.y)-R+.022,-.10-q.z));return d*s*.9;},g-V3(.24,.24,.18)*s,g+V3(.24,.24,.18)*s,clay("#C79A56",[=](Aqui&h){V3 q(h.p);q=q-g;int i=int(floor(atan2(q.y,q.x)*8)),j=int(floor(q.z/s*24));h.cor=((i+j)&1)?A:D;h.emi=h.cor*.05f;},.9,.05),r.r,.011,6);
  const char*C[4]={"#8B4A3A","#D8CDB4","#4F6F7F","#C2A873"};for(int i=0;i<4;i++)r.bola(g+V3(.075*std::cos(i*1.57+.5),.075*sin(i*1.57+.5),.135)*s,V3(.078,.070,.062)*s,clay(C[i],nullptr,.95,.03),r.r);}
@@ -28,26 +28,27 @@ inline void wan_(Ren&r,V3 g,double s=1,int li=1){auto o=clay("#D9D4C4",[=](Aqui&
  if(!li)return;r.bola(g+V3(0,0,.022)*s,V3(.074,.074,.010)*s,clay("#E3BE78",nullptr,.2,.7,.12),r.r);if(li>1){r.bola(g+V3(.0,-.030,.050)*s,V3(.056,.046,.014)*s,clay("#FFFDF4",nullptr,.4,.4,.2),r.r);r.bola(g+V3(.0,-.034,.062)*s,V3(.026,.024,.017)*s,clay("#F2A52C",nullptr,.2,.7,.2),r.r);}} // 面汤，li=2 卧个鸡蛋
 inline void san(Ren&r,V3 g,double open=1,V3 d=V3(.05,0,1)){d=uni(d);auto z=clay("#7A5638",nullptr,.5,.3);V3 top=g+d*.82;r.fita({g-d*.10,g+d*.3,top},.011,.010,z,r.r,3);if(open>0){V3 u=uni(cruz(d,V3(0,1,0))),v=cruz(d,u);auto p_=clay("#C9A66A",[=](Aqui&h){V3 q=V3(h.p)-top;double a=atan2(ponto(q,v),ponto(q,u)),R=hypot(ponto(q,u),ponto(q,v));double k=1-.22*(fabs(sin(a*8))<.10);h.cor=lin(R>.455?"#7A3A2C":"#D3AF70")*float(k);h.emi=h.cor*.08f;},.5,.25);r.part([=](V3 p){V3 q=p-top;double z=ponto(q,d),R=sqrt(max(0.,tam(q)*tam(q)-z*z));double e=fabs(z+.66*R*R+.10*R-.02)*.80-.009;return max(e,R-.50);},top-V3(.56,.56,.30),top+V3(.56,.56,.10),p_,r.r,.012,6);r.bola(top+d*.03,{.022,.022,.030},z,r.r);}
  else r.part([=](V3 p){return cone_(p,g+d*.10,g+d*.74,.018,.050);},g+d*.4-V3(.5,.5,.5),g+d*.4+V3(.5,.5,.5),clay("#C9A66A"),r.r,.009,5);} // 油纸伞
-inline void shu(Ren&r,V3 g,double a=8){const char*C[3]={"#3F5F7A","#7A4A3A","#56704A"};for(int i=0;i<3;i++){V3 q=g+V3(.034*(i-1),0,.006*i);auto t=clay(C[i],[=](Aqui&h){V3 p=V3(h.p)-q;h.cor=lin(fabs(p.z)>.100||p.y>.066?"#EFE6D0":C[i]);h.emi=h.cor*.05f;},.8,.1);r.part([=](V3 p){V3 e=p-q;return max(max(fabs(e.x)-.013,fabs(e.y)-.075),fabs(e.z)-.108)-.003;},q-V3(.03,.10,.13),q+V3(.03,.10,.13),t,r.r,.006,3.5);}} // 夹着的几本书
+inline void shu(Ren&r,V3 g,double a=8){const char*C[3]={"#3F5F7A","#7A4A3A","#56704A"};for(int i=0;i<3;i++){V3 q=g+V3(.034*(i-1),0,.006*i);auto t=clay(C[i],[=](Aqui&h){V3 p=V3(h.p)-q;h.cor=lin(fabs(p.z)>.100||p.y>.066?"#EFE6D0":C[i]);h.emi=h.cor*.05f;},.8,.1);r.part([=](V3 p){V3 e=p-q;return max(max(fabs(e.x)-.013,fabs(e.y)-.075),fabs(e.z)-.108)-.003;},q-V3(.03,.10,.13),q+V3(.03,.10,.13),t,r.rL?r.rL:r.r,.006,3.5);}} // 夹着的几本书
 inline void caoxie(Ren&r,V3 g){auto c=clay("#D0AC68",[](Aqui&h){V3 p(h.p);h.cor=lin("#D0AC68")*float(.80+.25*(sin((p.z+p.x)*150)>0));h.emi=h.cor*.06f;},.95,.03,.05);for(int s:{-1,1}){V3 q=g+V3(s*.085,0,-.075);r.part([=](V3 p){double d=ell(p,q,{.062,.040,.125});return corte(d,-ell(p,q+V3(0,-.040,.035),{.042,.040,.075}),.010);},q-V3(.09,.08,.15),q+V3(.09,.08,.15),c,r.r,.007,5);}} // 一双草鞋
-inline void caoxi(Ren&r){F3 A=lin("#C6A25C"),D=lin("#97763E");auto t=clay("#C6A25C",[=](Aqui&h){V3 q(h.p);int i=int(floor(q.x*30)),j=int(floor((q.z-q.y)*24));h.cor=((i+j)&1)?A:D;h.emi=h.cor*.05f;},.95,.03);r.part([=](V3 p){double y=p.y,x=p.x;double hh=.365-1.05*(sqrt(pow(max(0.,-.20-y),2)+.0036)-.06)-.80*x*x+.008*sin(x*17+y*9);hh=.5*(hh+.02+sqrt((hh-.02)*(hh-.02)+.0012));double d=(fabs(p.z-hh)-.020)*.62;d=max(d,fabs(x+.02*sin(y*30))-.40);d=max(d,-y-.56+.03*sin(x*31));return max(d,y+.045);},{-.46,-.62,-.01},{.46,.02,.46},t,r.r,.0125,6);} // 半张破草席搭在腿上
+inline void caoxi(Ren&r){F3 A=lin("#C6A25C"),D=lin("#97763E");auto t=clay("#C6A25C",[=](Aqui&h){V3 q(h.p);int i=int(floor(q.x*30)),j=int(floor((q.z-q.y)*24));h.cor=((i+j)&1)?A:D;h.emi=h.cor*.05f;},.95,.03);r.part([=](V3 p){double y=p.y,x=p.x;double hh=.365-1.05*(sqrt(pow(max(0.,-.20-y),2)+.0036)-.06)-.80*x*x+.008*sin(x*17+y*9);hh=.5*(hh+.02+sqrt((hh-.02)*(hh-.02)+.0012));double d=(fabs(p.z-hh)-.020)*.62;d=max(d,fabs(x+.02*sin(y*30))-.40);d=max(d,-y-.56+.03*sin(x*31));return max(d,y+.045);},{-.46,-.62,-.01},{.46,.02,.46},t,r.rb?r.rb:r.r,.0125,6);} // 半张破草席搭在腿上
 // ================= 老虎 =================
-struct Hupo{double yaw=38,s=.60,kou=0;V3 tou{8,6,0};double bu=0;}; // 转身、大小、张嘴、头的角度、迈步
+struct Hupo{double yaw=38,s=.60,kou=0;V3 tou{8,6,0};double bu=0,hb=0,wei=0,qi=0;}; // hb 后腿迈步 wei 尾巴甩 qi 身子起伏
+ // 转身、大小、张嘴、头的角度、迈步
 inline F3 humao_(V3 p,double k){float n=ru_(F3(p.x*k,p.y*k*.35,p.z*k));return F3(1,1,1)*(.80f+.36f*n);} // 毛的深浅
 inline void hu_(Mundo&m,V3 P,Hupo q){
- const F3 O=lin("#C8702C"),O2=lin("#E3A05A"),W=lin("#F1E6D2"),K=lin("#16100E");No*r=m.vazio(P);r->l=lugar(P,{0,0,rad(q.yaw)},{q.s,q.s,q.s});
+ const F3 O=lin("#C8702C"),O2=lin("#E3A05A"),W=lin("#F1E6D2"),K=lin("#16100E");P.z+=q.qi*.02;No*r=m.vazio(P);r->l=lugar(P,{rad(1.2*q.qi),0,rad(q.yaw)},{q.s,q.s,q.s*(1+.02*q.qi)});
  auto PT=[&](Fd f,V3 a,V3 b,Tinta c,No*pai,double st=.014,double px=6){return molda(m,f,a,b,c,pai,st,px);};
  // 身上的花纹：从脊背往下收尖，粗细不匀，有的分叉
  auto wen=[=](V3 p,double u,double dn){double n=ru_(F3(p.x*3.1+4,p.y*2.6,p.z*3.1)),n2=ru_(F3(p.x*7+1,p.y*5,p.z*7));double w=sin(u*2*PI+(n-.5)*4.6+(n2-.5)*1.4);double th=.12+.75*dn+(n2-.5)*.55;return double(sst(th,th+.16,w));};
  auto pi=clay("#C8702C",[=](Aqui&h){V3 p(h.p);double dn=limita((.80-p.z)/.42,0.,1.);bool leg=p.z<.42;F3 c=mixf(O,O2,sst(.80,.46,p.z));double bel=sst(.53,.47,p.z)*sst(.36,.40,p.z)*sst(.14,.09,fabs(p.x));c=mixf(c,W,bel*.8);c=mixf(c,W,sst(.03,-.08,p.y)*sst(.12,.03,fabs(p.x))*sst(.76,.60,p.z)*.9);c=mixf(c,W,sst(.09,.03,p.z)*.75);
    (void)leg;double lg=sst(.50,.40,p.z),s=mistura(wen(p,p.y*5.2+fabs(p.x)*.8,dn*.85)*sst(-.02,.06,p.y),wen(p,p.z*8.5+p.y*1.2,.50),lg);h.cor=mixf(c*humao_(p,30),K,s);h.emi=h.cor*.05f;},.88,.08,.07);
- double b=q.bu;V3 fa{-.15,-.16+.14*b,.055},fb{.15,.18-.14*b,.055};
+ double b=q.bu;V3 fa{-.15,-.16+.14*b,.055+.10*max(0.,q.hb)},fb{.15,.18-.14*b,.055+.10*max(0.,-q.hb)};
  PT([=](V3 p){double d=ell(p,{0,.17,.66},{.215,.34,.265});d=uniao(d,ell(p,{0,.62,.655},{.185,.44,.205}),.10);d=uniao(d,ell(p,{0,1.02,.665},{.205,.30,.245}),.10);for(int s:{-1,1})d=uniao(d,ell(p,{s*.115,.10,.865},{.075,.18,.085}),.07);return uniao(d,cone_(p,{0,.02,.76},{0,-.26,.735},.185,.165),.10);},{-.32,-.52,.30},{.32,1.42,1.06},pi,r,.016,6);
  auto leg=[&](V3 a,V3 e,V3 w,V3 f,double r0,double r1){V3 lo{min(a.x,f.x)-.22,min(min(a.y,e.y),min(w.y,f.y))-.26,-.01},hi{max(a.x,f.x)+.22,max(max(a.y,e.y),max(w.y,f.y))+.26,a.z+.22};PT([=](V3 p){double d=uniao(cone_(p,a,e,r0,r1),cone_(p,e,w,r1,.058),.05);d=uniao(d,cone_(p,w,f+V3(0,.05,.03),.058,.056),.04);d=uniao(d,ell(p,f+V3(0,-.03,0),{.088,.115,.058}),.05);for(int i=-1;i<=1;i++)d=uniao(d,ell(p,f+V3(i*.045,-.115+.02*abs(i),-.008),{.030,.040,.038}),.012);return corte(d,.002-p.z,.008);},lo,hi,pi,r,.0125,6);
   for(int i=-1;i<=1;i++){V3 c=f+V3(i*.045,-.150+.02*abs(i),-.012);PT([=](V3 p){return cone_(p,c,c+V3(0,-.034,-.022),.0105,.002);},c-V3(.03,.07,.05),c+V3(.03,.03,.03),clay("#EDE3CC",nullptr,.3,.6),r,.006,2);}};
  leg({-.15,.10,.64},{-.165,.10+.4*fa.y,.37},{-.155,fa.y+.06,.17},fa,.125,.078);leg({.15,.10,.64},{.165,.16+.3*fb.y,.37},{.155,fb.y+.07,.17},fb,.125,.078);
- leg({-.13,1.04,.62},{-.165,.86,.38},{-.155,1.14,.23},{-.155,1.05,.055},.165,.095);leg({.13,1.04,.62},{.165,.98,.36},{.155,1.32,.24},{.155,1.26,.055},.165,.095);
- {vector<V3> T=Ren::suave({{0,1.24,.74},{.02,1.46,.62},{.02,1.66,.44},{.0,1.88,.42},{-.03,2.04,.58},{-.05,2.06,.78}},8);auto tc=clay("#C8702C",[=](Aqui&h){V3 p(h.p);double u=0,B=9;for(size_t i=0;i<T.size();i++){double d=tam(p-T[i]);if(d<B)B=d,u=i/(T.size()-1.);}h.cor=mixf(mixf(O,O2,.4)*humao_(p,30),K,max(sst(.1,.4,sin(u*46)),sst(.86,.88,u)));h.emi=h.cor*.05f;},.9,.06);PT([=](V3 p){double d=9;for(size_t i=0;i+1<T.size();i++)d=min(d,cone_(p,T[i],T[i+1],.050,.048));return d;},{-.16,1.12,.30},{.16,2.20,.94},tc,r,.012,5);}
+ leg({-.13,1.04,.62},{-.165,.86,.38},{-.155,1.14-.13*q.hb,.23+.05*max(0.,-q.hb)},{-.155,1.05-.15*q.hb,.055+.08*max(0.,-q.hb)},.165,.095);leg({.13,1.04,.62},{.165,.98,.36},{.155,1.26+.13*q.hb,.24+.05*max(0.,q.hb)},{.155,1.18+.15*q.hb,.055+.08*max(0.,q.hb)},.165,.095);
+ {vector<V3> T=Ren::suave({{0,1.24,.74},{.02+.04*q.wei,1.46,.62},{.02+.12*q.wei,1.66,.44},{.22*q.wei,1.88,.42},{-.03+.32*q.wei,2.04,.58},{-.05+.38*q.wei,2.06,.78}},8);auto tc=clay("#C8702C",[=](Aqui&h){V3 p(h.p);double u=0,B=9;for(size_t i=0;i<T.size();i++){double d=tam(p-T[i]);if(d<B)B=d,u=i/(T.size()-1.);}h.cor=mixf(mixf(O,O2,.4)*humao_(p,30),K,max(sst(.1,.4,sin(u*46)),sst(.86,.88,u)));h.emi=h.cor*.05f;},.9,.06);PT([=](V3 p){double d=9;for(size_t i=0;i+1<T.size();i++)d=min(d,cone_(p,T[i],T[i+1],.050,.048));return d;},{-.56,1.12,.30},{.52,2.20,.94},tc,r,.012,5);}
  // 头
  No*c=m.vazio({},r);V3 H{0,-.42,.80};c->l=lugar(H,{rad(q.tou.x),rad(q.tou.z),rad(q.tou.y)},{1.16,1.16,1.16});double o=.105*q.kou;
  Fd hf=[=](V3 p){double d=ell(p,{0,.03,.020},{.196,.20,.142});d=uniao(d,cone_(p,{0,-.10,.062},{0,-.275,.012},.092,.066),.08);for(int s:{-1,1}){d=uniao(d,ell(p,{s*.128,-.03,-.055},{.098,.120,.100}),.07);d=uniao(d,ell(p,{s*.052,-.280,-.050},{.070,.066,.052}),.030);d=uniao(d,ell(p,{s*.090,-.158,.094},{.062,.044,.022}),.028);}
@@ -87,7 +88,7 @@ inline void hu_(Mundo&m,V3 P,Hupo q){
 inline double j_(double t,double a,double b){return suv_((t-a)/max(.01,b-a));} // a 到 b 从 0 变 1
 inline V3 mv(V3 a,V3 b,double k){return a+(b-a)*k;}
 inline void huo_(Ato&a,double t,double f,double g=1){a.pel+=huxi(t,f);a.cab=a.cab+V3(1.2*sin(t*1.3+f),2.2*sin(t*.83+f*1.7),1.4*sin(t*.97+f*.6))*g;if(a.olho==NORM&&pisca(t,f))a.olho=MEIO;} // 活着：喘气、眨眼、头慢慢动
-inline int shuo(double t,double f=0){double s=fmod(t*2.9+f,3.);return s<.55?O_:s<1.2?RIRA:s<1.7?SORR:s<2.3?O_:RETA;} // 说话的嘴
+inline int shuo(double t,double f=0){CT_().hua=true;double s=fmod(t*2.9+f,3.);return s<.55?O_:s<1.2?RIRA:s<1.7?SORR:s<2.3?O_:RETA;} // 说话的嘴
 inline Ato zuo_(V3 P,double yaw){Ato a;a.pos=P;a.yaw=yaw;a.pel=.215;a.kn=.55;a.fL={-.17,-.36,0};a.fR={.17,-.36,0};a.lean=5;a.hL={-.17,-.33,.43};a.hR={.17,-.33,.43};return a;}
 inline Ato dun_(V3 P,double yaw){Ato a;a.pos=P;a.yaw=yaw;a.pel=.30;a.kn=.6;a.fL={-.17,-.14,0};a.fR={.17,-.16,0};a.lean=10;a.hL={-.18,-.30,.48};a.hR={.18,-.30,.48};return a;}
 inline Ren& NI_(Mundo&m,Ato a){Ren&r=gente(m,NI,a,ni_());xumian(r);return r;}
@@ -106,7 +107,7 @@ R3_(s2_lao,2){Ato a;a.pos=P;a.yaw=30;double c=pula(q,.5,.7)+pula(q,2.0,.7);a.hL=
 R3_(s2_jia,2){Ato a;a.pos=P;a.yaw=-20;double c=sin(t*4.);a.hL={-.30,-.10,1.22+.05*c};a.hR={.32,-.12,1.27-.05*c};a.pel=.78+.02*fabs(c);a.olho=RISO;a.boca=RIRA;a.cab={-4,0,4*c};gente(m,LU,a,{.yi="#C8D6E8",.yi2="#7F9CC4",.bian="#34507A",.dai="#C89A3A",.shi="#34507A",.tou=FAJI});}
 // ---- 3 老虎
 R3_(s3_ni,3){Ato a;a.pos=P;double z=1-j_(q,2.0,2.5),u=q*4.2;zoulu(a,u,.26*z+.05,.13);a.yaw=kk(q,Q1{{0,-10},{2.1,-10},{2.6,14}});a.lean=16*z-5*(1-z);a.hL={-.32,-.18+.12*sin(u*PI)*z,1.02+.10*(1-z)};a.hR={.33,-.18-.12*sin(u*PI)*z,1.00+.12*(1-z)};a.cab={-4,kk(q,Q1{{.7,0},{1.0,26},{1.5,26},{1.8,0},{2.2,0},{2.7,30}}),0};a.olho=PASMO;a.boca=O_;a.b1=.024;a.b2=-.008;a.suor=true;NI_(m,a);}
-R3_(s3_hu,3){double z=1-j_(q,1.7,2.15),h=j_(q,1.75,2.05)*(1-.55*j_(q,3.2,3.7));hu_(m,P,{.yaw=-16,.s=.98,.kou=.12+1.05*h,.tou={4-9*h+2*sin(t*2.),-2,5+3*sin(q*22)*h*exp(-2.2*max(0.,q-2.))},.bu=1+.9*sin(q*7.5)*z});}
+R3_(s3_hu,3){double z=1-j_(q,1.7,2.15),h=j_(q,1.75,2.05)*(1-.55*j_(q,3.2,3.7));hu_(m,P,{.yaw=-16,.s=.98,.kou=.12+1.05*h,.tou={4-9*h+2*sin(t*2.),-2,5+3*sin(q*22)*h*exp(-2.2*max(0.,q-2.))},.bu=1+1.1*sin(q*7.5)*z,.hb=cos(q*7.5)*z,.wei=sin(t*3.1)*.8,.qi=sin(q*15.)*z*.8-1.6*h*(q<3.2)+.5*sin(t*2.2)*(1-z)});}
 // ---- 5 到 7 神像后头
 inline void xizi(Ren&r,double t,double dy){caoxi(r);(void)t;(void)dy;}
 R3_(s5_ni,5){Ato a=zuo_(P,-22);double w=j_(q,1.45,1.62);a.lean=kk(q,Q1{{0,16},{1.45,16},{1.75,-4}});a.hL={-.12,-.32,.46};a.hR={.13,-.32,.47};a.cab={kk(q,Q1{{0,16},{1.45,17},{1.62,-10},{2.3,-14}})+3*mola(t,S_[5]+.62,12,6),kk(q,Q1{{1.7,0},{2.2,14}}),kk(q,Q1{{0,14},{1.45,14},{1.7,0}})};a.olho=w>.5?PASMO:MEIO;a.boca=w>.5?O_:RETA;a.b1=.020*w;a.pel+=huxi(t);xizi(NI_(m,a),t,0);}
@@ -123,7 +124,7 @@ R3_(s15_jia,15){double w=1-j_(q,4.6,5.2);Ato a;a.pos=P;a.yaw=14;zoulu(a,q*3.1+.5
 R3_(s15_yi,15){double w=1-j_(q,5.2,5.8);Ato a;a.pos=P;a.yaw=-14;zoulu(a,q*3.1+.9,.22*w,.12);a.lean=9;a.hR={.20,-.28,1.10};a.boca=shuo(t,2.);Ren&r=YI_(m,a,true);douli(r);tiao(r,1,.025*sin(q*3.1*2*PI+1)*w,.85);}
 R3_(s15_liuzi,15){double w=1-j_(q,5.4,6.);Ato a;a.pos=P;a.yaw=10;zoulu(a,q*3.2+.3,.22*w,.12);a.lean=8;a.hL={-.26,-.12,1.36};a.hR={.26,-.12,1.36};a.olho=RISO;a.boca=RIRA;Ren&r=gente(m,NI,a,liuzi_());suoyi(r);douli(r,-4);}
 R3_(s16_zhao,16){double e=Lp_[17][1]-S_[16],d=j_(q,e-1.2,e-.65),f=j_(q,e-.45,e+.05),w=j_(q,e+.15,e+.55);Ato a;a.pos=P;a.yaw=kk(q,Q1{{e-.3,4},{e+.4,-14}});a.pel=.72-.30*d+.30*f;a.lean=5+22*d-24*f;a.kn=.2+.5*d-.5*f;double y=-.62*(d);a.hL=mv({-.20,-.30,1.10},{-.24,-.36,.52},d-f*0.);a.hL=mv(a.hL,{-.27,-.08,.74},f);a.hR=mv(mv({.30,-.12,.86},{.24,-.30,.58},d),mv({.24,-.10,.78},{.17+.05*sin(t*5),-.27,1.30},w),f);a.boca=w>.5?RETA:shuo(t);if(q<2)a.boca=shuo(t);a.cab={8*d-8*f,kk(q,Q1{{0,-12},{1.2,10},{e+1.2,0},{e+2.,-14}}),0};huo_(a,t,3,.5);Ren&r=ZH_(m,a,true);(void)y;if(w>.3)mabu(r,a.hR+V3(0,-.03,.02),"#C9BFA8");
- if(f<.05){double z=-.46*d*.72;biandan(r,{-.20,-.62,1.13+z},{-.20,.60,1.12+z});double b=max(0.,.46+z)-0.;b=max(.145,.46+z);sheng(r,{-.20,-.58,1.12+z},{-.33,-.60,b+.16});sheng(r,{-.20,-.58,1.12+z},{-.07,-.60,b+.16});luokuang(r,{-.20,-.60,b},.92);}else{luokuang(r,{-.20,-.60,.135},.92);r.fita({{-.42,-.42,.02},{0,-.50,.03},{.40,-.46,.02}},.017,.017,clay("#B48A52",nullptr,.6,.2),r.r,4);}}
+ if(f<.05){double z=-.46*d*.72;biandan(r,{-.20,-.62,1.13+z},{-.20,.60,1.12+z});double b=max(0.,.46+z)-0.;b=max(.145,.46+z);sheng(r,{-.20,-.58,1.12+z},{-.33,-.60,b+.16});sheng(r,{-.20,-.58,1.12+z},{-.07,-.60,b+.16});luokuang(r,{-.20,-.60,b},.92);}else{r.r=r.rb;luokuang(r,{-.20,-.60,.135},.92);r.fita({{-.42,-.42,.02},{0,-.50,.03},{.40,-.46,.02}},.017,.017,clay("#B48A52",nullptr,.6,.2),r.r,4);}}
 R3_(s16_ni,16){Ato a;a.pos=P;double e=La_[18]-S_[16];a.yaw=148;a.hL={-.12,-.22,.92};a.hR={.12,-.22,.94};a.cab={kk(q,Q1{{0,2},{e,2},{e+.3,-12}}),kk(q,Q1{{0,-8},{2.,6}}),kk(q,Q1{{e+.4,0},{e+.8,8}})};huo_(a,t,0,.6);NI_(m,a);}
 R3_(s17_jia,17){Ato a;a.pos=P;a.yaw=18;a.lean=8;a.hL={-.16,-.30,.80};a.hR={.18,-.30,.80};a.boca=RETA;a.cab={6,-6,0};huo_(a,t,1);Ren&r=JI_(m,a,true);for(int i=0;i<5;i++)r.fita({{-.32,-.32+.03*(i%2),.82+.035*i},{0,-.34,.83+.035*i},{.32,-.32+.02*(i%3),.82+.035*i}},.024,.022,clay(i%2?"#7A5638":"#5E4230"),r.r,3);}
 inline void hu2(Ren&r,V3 g){auto c=clay("#B8743A",nullptr,.25,.7,.05);r.bola(g,{.105,.105,.095},c,r.r);r.fita({g+V3(-.10,0,.06),g+V3(0,0,.18),g+V3(.10,0,.06)},.010,.010,clay("#8A5228",nullptr,.3,.6),r.r,3);r.fita({g+V3(.09,-.01,0),g+V3(.16,-.02,.04),g+V3(.18,-.02,.10)},.022,.012,c,r.r,3);}
@@ -172,7 +173,7 @@ R3_(s35_zhao,35){double z=La_[41]-S_[35],p=j_(q,z,z+.35);Ato a=zuo_(P,38);a.hL={
 inline void gun(Ren&r,V3 g,double w){r.fita({g+V3(-.16,.14,-.07),g+V3(-.09,-.22,.10),g+V3(-.03,-.52,.25)},.013,.009,clay("#6A4E34"),r.r,3);caoxie(r,g+V3(-.03+.012*sin(w),-.50,.23));}
 R3_(s36_ni,36){double z=Lp_[43][1]-S_[36],e=Lp_[43][2]-S_[36];Ato a=zuo_(P,50);a.lean=mistura(20,8,j_(q,e-.5,e));a.descalco=q>z+1.3;double u=j_(q,e-.45,e+.1);V3 g=mv({.10,-.44,.20},{.13,-.40,.46+.012*sin(t*1.8)},u);a.hR=g;a.hL=mv({-.10,-.44,.18},g+V3(-.18,.02,-.04),u);a.cab={mistura(14,0,u),mistura(0,6,u),0};a.olho=u>.6?RISO:NORM;a.boca=u>.6?RIRA:TORTA;huo_(a,t,0,.4);Ren&r=NI_(m,a);if(u>.05)gun(r,g,t*2.);}
 inline void sz_(Ren&r,V3 p){r.part([=](V3 q){V3 e=q-p;return max(max(fabs(e.x),fabs(e.y)),fabs(e.z))-.026;},p-V3(.05,.05,.05),p+V3(.05,.05,.05),clay("#F6F0E0",nullptr,.4,.4,.2),r.r,.006,3);}
-inline void du_yi(Mundo&m,double t,V3 P,double q){double c=fmod(q,1.9);bool th=c>.9;Ato a=dun_(P,40);a.lean=14;a.hL={-.18,-.30,.42};a.hR=th?kk(c,Q3{{.9,{.18,-.34,.70}},{1.05,{.20,-.50,.46}},{1.7,{.18,-.38,.50}}}):V3(.16+.03*sin(t*22),-.36,.70);a.cab={10,0,0};a.boca=th?RIRA:TORTA;a.b1=-.012;huo_(a,t,2,.4);Ren&r=YI_(m,a);if(th)for(int i=0;i<3;i++){double u=min(1.,(c-.98-.03*i)/.45),h=u<0?0:.20*fabs(sin(u*PI*2.))*(1-u);if(u>0)sz_(r,{.16+.09*i+.02*u,-.48-.12*u-.05*(i%2),.03+h});}}
+inline void du_yi(Mundo&m,double t,V3 P,double q){double c=fmod(q,1.9);bool th=c>.9;Ato a=dun_(P,40);a.lean=14;a.hL={-.18,-.30,.42};a.hR=th?kk(c,Q3{{.9,{.18,-.34,.70}},{1.05,{.20,-.50,.46}},{1.7,{.18,-.38,.50}}}):V3(.16+.03*sin(t*22),-.36,.70);a.cab={10,0,0};a.boca=th?RIRA:TORTA;a.b1=-.012;huo_(a,t,2,.4);Ren&r=YI_(m,a);r.r=r.rb;if(th)for(int i=0;i<3;i++){double u=min(1.,(c-.98-.03*i)/.45),h=u<0?0:.20*fabs(sin(u*PI*2.))*(1-u);if(u>0)sz_(r,{.16+.09*i+.02*u,-.48-.12*u-.05*(i%2),.03+h});}}
 inline void du_jia(Mundo&m,double t,V3 P,double q){double c=fmod(q,1.9);bool w=c>1.4||q<.0;Ato a=dun_(P,-44);a.lean=12-8*w;double k=w?1:0;a.hL=mv({-.18,-.30,.48},{-.34,-.20,.92},k);a.hR=mv({.18,-.30,.48},{.30,-.22,.94},k);a.olho=w?RISO:NORM;a.boca=w?RIRA:O_;a.cab={w?-6.:12.,0,0};huo_(a,t,1,.5);JI_(m,a);}
 inline void du_liu(Mundo&m,double t,V3 P,double q){double c=fmod(q,1.9);bool w=c>1.4;Ato a=dun_(P,2);a.lean=14;a.cab={12,0,0};a.olho=w?RISO:PASMO;a.olhar={0,-.3};a.boca=w?RIRA:O_;huo_(a,t,4,.5);gente(m,NI,a,liuzi_());}
 R3_(s38_yi,38){du_yi(m,t,P,q);}
@@ -225,7 +226,7 @@ inline vector<Jue> juese(){return {{"s0_ni",S_[0],S_[1],"bai@5",s0_ni},
 {"s17_yi",S_[17],S_[18],"wu@4",s17_yi},
 {"s17_liuzi",S_[17],S_[18],"wu@4",s17_liuzi},
 {"s18_ni",S_[18],S_[19],"wu@3",s18_ni},
-{"s19_zhao",S_[19],S_[20],"wu@6",s19_zhao},
+{"s19_zhao",S_[19],S_[20],"wu@6",s19_zhao,-0.10},
 {"s19_jia",S_[19],S_[20],"wu@6",s19_jia},
 {"s19_yi",S_[19],S_[20],"wu@6",s19_yi},
 {"s19_liuzi",S_[19],S_[20],"wu@6",s19_liuzi},
@@ -252,9 +253,9 @@ inline vector<Jue> juese(){return {{"s0_ni",S_[0],S_[1],"bai@5",s0_ni},
 {"s30_yi",S_[30],S_[31],"huang@13",s30_yi},
 {"s30_liuzi",S_[30],S_[31],"huang@13",s30_liuzi},
 {"s31_ni",S_[31],S_[32],"huang@11",s31_ni},
-{"s32_zhao",S_[32],S_[33],"huang@11",s32_zhao},
+{"s32_zhao",S_[32],S_[33],"huang@11",s32_zhao,-0.12},
 {"s33_cun",S_[33],S_[34],"bai",s33_cun},
-{"s34_zhao",S_[34],S_[35],"huang@11",s34_zhao},
+{"s34_zhao",S_[34],S_[35],"huang@11",s34_zhao,-0.08},
 {"s35_ni",S_[35],S_[36],"huang@13",s35_ni},
 {"s35_zhao",S_[35],S_[36],"huang@13",s35_zhao},
 {"s36_ni",S_[36],S_[37],"huang@13",s36_ni,-0.24},
