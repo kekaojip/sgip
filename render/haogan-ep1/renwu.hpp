@@ -126,7 +126,7 @@ R3_(s15_liuzi,15){double w=1-j_(q,5.4,6.);Ato a;a.pos=P;a.yaw=10;zoulu(a,q*3.2+.
 R3_(s16_zhao,16){double e=Lp_[17][1]-S_[16],d=j_(q,e-1.2,e-.65),f=j_(q,e-.45,e+.05),w=j_(q,e+.15,e+.55);Ato a;a.pos=P;a.yaw=kk(q,Q1{{e-.3,4},{e+.4,-14}});a.pel=.72-.30*d+.30*f;a.lean=5+22*d-24*f;a.kn=.2+.5*d-.5*f;double y=-.62*(d);a.hL=mv({-.20,-.30,1.10},{-.24,-.36,.52},d-f*0.);a.hL=mv(a.hL,{-.27,-.08,.74},f);a.hR=mv(mv({.30,-.12,.86},{.24,-.30,.58},d),mv({.24,-.10,.78},{.17+.05*sin(t*5),-.27,1.30},w),f);a.boca=w>.5?RETA:shuo(t);if(q<2)a.boca=shuo(t);a.cab={8*d-8*f,kk(q,Q1{{0,-12},{1.2,10},{e+1.2,0},{e+2.,-14}}),0};huo_(a,t,3,.5);Ren&r=ZH_(m,a,true);(void)y;if(w>.3)mabu(r,a.hR+V3(0,-.03,.02),"#C9BFA8");
  if(f<.05){double z=-.46*d*.72;biandan(r,{-.20,-.62,1.13+z},{-.20,.60,1.12+z});double b=max(0.,.46+z)-0.;b=max(.145,.46+z);sheng(r,{-.20,-.58,1.12+z},{-.33,-.60,b+.16});sheng(r,{-.20,-.58,1.12+z},{-.07,-.60,b+.16});luokuang(r,{-.20,-.60,b},.92);}else{r.r=r.rb;luokuang(r,{-.20,-.60,.135},.92);r.fita({{-.42,-.42,.02},{0,-.50,.03},{.40,-.46,.02}},.017,.017,clay("#B48A52",nullptr,.6,.2),r.r,4);}}
 R3_(s16_ni,16){Ato a;a.pos=P;double e=La_[18]-S_[16];a.yaw=148;a.hL={-.12,-.22,.92};a.hR={.12,-.22,.94};a.cab={kk(q,Q1{{0,2},{e,2},{e+.3,-12}}),kk(q,Q1{{0,-8},{2.,6}}),kk(q,Q1{{e+.4,0},{e+.8,8}})};huo_(a,t,0,.6);NI_(m,a);}
-R3_(s17_jia,17){Ato a;a.pos=P;a.yaw=18;a.lean=8;a.hL={-.16,-.30,.80};a.hR={.18,-.30,.80};a.boca=RETA;a.cab={6,-6,0};{double b=pula(fmod(q+.5,1.5),.2,.6);a.pel+=.035*b;a.hL.z+=.05*b;a.hR.z+=.05*b;a.lean-=5*b;a.side+=5*sin(t*2.1);a.cab.y+=16*sin(t*1.3);}huo_(a,t,1);Ren&r=JI_(m,a,true);for(int i=0;i<5;i++)r.fita({{-.32,-.32+.03*(i%2),.82+.035*i},{0,-.34,.83+.035*i},{.32,-.32+.02*(i%3),.82+.035*i}},.024,.022,clay(i%2?"#7A5638":"#5E4230"),r.r,3);}
+R3_(s17_jia,17){Ato a;a.pos=P;a.yaw=18;a.lean=8;a.hL={-.16,-.27,.79};a.hR={.18,-.27,.79};a.boca=RETA;a.cab={6,-6,0};{double b=pula(fmod(q+.5,1.5),.2,.6);a.pel+=.035*b;a.hL.z+=.05*b;a.hR.z+=.05*b;a.lean-=5*b;a.side+=5*sin(t*2.1);a.cab.y+=16*sin(t*1.3);}huo_(a,t,1);Ren&r=JI_(m,a,true);for(int i=0;i<5;i++)r.fita({{-.32,-.32+.03*(i%2),.82+.035*i},{0,-.34,.83+.035*i},{.32,-.32+.02*(i%3),.82+.035*i}},.024,.022,clay(i%2?"#7A5638":"#5E4230"),r.r,3);}
 inline void hu2(Ren&r,V3 g){auto c=clay("#B8743A",nullptr,.25,.7,.05);r.bola(g,{.105,.105,.095},c,r.r);r.fita({g+V3(-.10,0,.06),g+V3(0,0,.18),g+V3(.10,0,.06)},.010,.010,clay("#8A5228",nullptr,.3,.6),r.r,3);r.fita({g+V3(.09,-.01,0),g+V3(.16,-.02,.04),g+V3(.18,-.02,.10)},.022,.012,c,r.r,3);}
 R3_(s17_yi,17){Ato a;a.pos=P;a.yaw=-20;a.hR={.26,-.22,.92};a.boca=TORTA;{double b=pula(fmod(q+.2,1.8),.5,.8);a.hR=a.hR+V3(0,-.04,.10)*b;a.cab.y+=kk(q,Q1{{0,-10},{.6,22},{1.4,22},{1.8,-14}});a.lean+=6*b;a.side-=4*sin(t*1.9);}huo_(a,t,2);Ren&r=YI_(m,a,true);hu2(r,a.hR+V3(.01,-.04,-.12));}
 R3_(s17_liuzi,17){Ato a;a.pos=P;a.yaw=6;a.hL={-.13,-.24,.78};a.hR={.13,-.24,.78};a.olho=RISO;a.boca=SORR;{double b=pula(fmod(q,.9),.1,.45);a.pel+=.035*b;a.side+=6*sin(t*3.5);a.cab.x-=8*b;a.cab.y+=12*sin(t*1.6);}huo_(a,t,3);Ren&r=gente(m,NI,a,liuzi_());for(int i=0;i<4;i++)wan_(r,{0,-.27,.84+.045*i},1,0);}
@@ -209,7 +209,7 @@ inline vector<Jue> juese(){return {{"s0_ni",S_[0],S_[1],"bai@5",s0_ni},
 {"s2_lao",S_[2],S_[3],"bai@4",s2_lao},
 {"s2_jia",S_[2],S_[3],"bai@4",s2_jia},
 {"s3_ni",S_[3],S_[4],"wu",s3_ni},
-{"s3_hu",S_[3],S_[4],"wu",s3_hu,-0.07},
+{"s3_hu",S_[3],S_[4],"wu",s3_hu,-0.10},
 {"s5_ni",S_[5],S_[6],"wu@8",s5_ni,0.13},
 {"s6_ni",S_[6],S_[7],"wu@11",s6_ni,0.13},
 {"s7_ni",S_[7],S_[8],"wu@7",s7_ni,0.05},
@@ -220,7 +220,7 @@ inline vector<Jue> juese(){return {{"s0_ni",S_[0],S_[1],"bai@5",s0_ni},
 {"s15_jia",S_[15],S_[16],"wu",s15_jia},
 {"s15_yi",S_[15],S_[16],"wu",s15_yi},
 {"s15_liuzi",S_[15],S_[16],"wu",s15_liuzi},
-{"s16_zhao",S_[16],S_[17],"wu@5",s16_zhao,0.04},
+{"s16_zhao",S_[16],S_[17],"wu@5",s16_zhao,0.055},
 {"s16_ni",S_[16],S_[17],"wu@5",s16_ni},
 {"s17_jia",S_[17],S_[18],"wu@4",s17_jia},
 {"s17_yi",S_[17],S_[18],"wu@4",s17_yi},
@@ -244,7 +244,7 @@ inline vector<Jue> juese(){return {{"s0_ni",S_[0],S_[1],"bai@5",s0_ni},
 {"s26_ni",S_[26],S_[27],"huang@20",s26_ni},
 {"s27_ni",S_[27],S_[28],"huang@12",s27_ni},
 {"s28_ni",S_[28],S_[29],"huang@12",s28_ni},
-{"s28_zhao",S_[28],S_[29],"huang@12",s28_zhao,-0.01},
+{"s28_zhao",S_[28],S_[29],"huang@12",s28_zhao,-0.03},
 {"s29_ni",S_[29],S_[30],"huang@13",s29_ni},
 {"s29_zhao",S_[29],S_[30],"huang@13",s29_zhao,-.05},
 {"s30_ni",S_[30],S_[31],"huang@13",s30_ni},
