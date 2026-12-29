@@ -24,7 +24,7 @@ inline void luokuang(Ren&r,V3 g,double s=1){F3 A=lin("#C79A56"),D=lin("#8E6530")
 inline void biandan(Ren&r,V3 a,V3 b){r.fita({a,(a+b)*.5+V3(0,0,.035),b},.017,.017,clay("#B48A52",nullptr,.6,.2),r.r,4);}
 inline void sheng(Ren&r,V3 a,V3 b){r.fita({a,(a+b)*.5,b},.007,.007,clay("#7A5C36"),r.r,2);}
 inline void wan_(Ren&r,V3 g,double s=1,int li=1){auto o=clay("#D9D4C4",[=](Aqui&h){double z=h.p.z-g.z;h.cor=lin(z>.030*s&&z<.040*s?"#5C7A8A":"#E2DCCB");h.emi=h.cor*.07f;},.3,.5,.1);r.part([=](V3 p){V3 q=(p-g)*(1/s);double d=corte(ell(q,{0,0,.045},{.088,.088,.088}),q.z-.045,.004);d=corte(d,-ell(q,{0,0,.050},{.076,.076,.074}),.004);return min(d,max(hypot(q.x,q.y)-.040,fabs(q.z+.040)-.012))*s;},g-V3(.11,.11,.07)*s,g+V3(.11,.11,.08)*s,o,r.r,.0065,4);
- if(!li)return;r.bola(g+V3(0,0,.022)*s,V3(.074,.074,.010)*s,clay("#E3BE78",nullptr,.2,.7,.12),r.r);if(li>1){r.bola(g+V3(.012,-.022,.036)*s,V3(.046,.040,.012)*s,clay("#FFFDF4",nullptr,.4,.4,.2),r.r);r.bola(g+V3(.012,-.028,.046)*s,V3(.021,.020,.012)*s,clay("#F2A52C",nullptr,.2,.7,.2),r.r);}} // 面汤，li=2 卧个鸡蛋
+ if(!li)return;r.bola(g+V3(0,0,.022)*s,V3(.074,.074,.010)*s,clay("#E3BE78",nullptr,.2,.7,.12),r.r);if(li>1){r.bola(g+V3(.0,-.030,.050)*s,V3(.056,.046,.014)*s,clay("#FFFDF4",nullptr,.4,.4,.2),r.r);r.bola(g+V3(.0,-.034,.062)*s,V3(.026,.024,.017)*s,clay("#F2A52C",nullptr,.2,.7,.2),r.r);}} // 面汤，li=2 卧个鸡蛋
 inline void san(Ren&r,V3 g,double open=1,V3 d=V3(.05,0,1)){d=uni(d);auto z=clay("#7A5638",nullptr,.5,.3);V3 top=g+d*.82;r.fita({g-d*.10,g+d*.3,top},.011,.010,z,r.r,3);if(open>0){V3 u=uni(cruz(d,V3(0,1,0))),v=cruz(d,u);auto p_=clay("#C9A66A",[=](Aqui&h){V3 q=V3(h.p)-top;double a=atan2(ponto(q,v),ponto(q,u)),R=hypot(ponto(q,u),ponto(q,v));double k=1-.22*(fabs(sin(a*8))<.10);h.cor=lin(R>.455?"#7A3A2C":"#D3AF70")*float(k);h.emi=h.cor*.08f;},.5,.25);r.part([=](V3 p){V3 q=p-top;double z=ponto(q,d),R=sqrt(max(0.,tam(q)*tam(q)-z*z));double e=fabs(z+.66*R*R+.10*R-.02)*.80-.009;return max(e,R-.50);},top-V3(.56,.56,.30),top+V3(.56,.56,.10),p_,r.r,.012,6);r.bola(top+d*.03,{.022,.022,.030},z,r.r);}
  else r.part([=](V3 p){return cone_(p,g+d*.10,g+d*.74,.018,.050);},g+d*.4-V3(.5,.5,.5),g+d*.4+V3(.5,.5,.5),clay("#C9A66A"),r.r,.009,5);} // 油纸伞
 inline void shu(Ren&r,V3 g,double a=8){const char*C[3]={"#3F5F7A","#7A4A3A","#56704A"};for(int i=0;i<3;i++){V3 q=g+V3(.034*(i-1),0,.006*i);auto t=clay(C[i],[=](Aqui&h){V3 p=V3(h.p)-q;h.cor=lin(fabs(p.z)>.100||p.y>.066?"#EFE6D0":C[i]);h.emi=h.cor*.05f;},.8,.1);r.part([=](V3 p){V3 e=p-q;return max(max(fabs(e.x)-.013,fabs(e.y)-.075),fabs(e.z)-.108)-.003;},q-V3(.03,.10,.13),q+V3(.03,.10,.13),t,r.r,.006,3.5);}} // 夹着的几本书
@@ -82,7 +82,7 @@ inline void hu_(Mundo&m,V3 P,Hupo q){
 }
 // ================= 分镜 =================
 #define JS(n) inline void n(Mundo&m,double t,V3 P)
-inline Ato zuo_(V3 P,double yaw){Ato a;a.pos=P;a.yaw=yaw;a.pel=.17;a.kn=.55;a.fL={-.17,-.36,0};a.fR={.17,-.36,0};a.lean=5;a.hL={-.17,-.33,.50};a.hR={.17,-.33,.50};return a;} // 坐地上，膝盖支着
+inline Ato zuo_(V3 P,double yaw){Ato a;a.pos=P;a.yaw=yaw;a.pel=.215;a.kn=.55;a.fL={-.17,-.36,0};a.fR={.17,-.36,0};a.lean=5;a.hL={-.17,-.33,.50};a.hR={.17,-.33,.50};return a;} // 坐地上，膝盖支着
 // 1 2 面摊
 JS(s1_ni){Ato a;a.pos=P;a.yaw=16;a.hL={-.20,-.26,.94};a.hR={.34,-.16,1.10};a.boca=RIRA;a.olho=RISO;Ren&r=gente(m,NI,a,ni_());mabu(r,{-.20,-.30,.97});}
 JS(s1_jie){Ato a;a.pos=P;a.yaw=-52;zoulu(a,.4,.12,.09);a.pel=.77;a.lean=1;a.cab={0,-8,0};a.boca=RETA;gente(m,LU,a,jie_());}
@@ -114,7 +114,7 @@ JS(s10_ni){Ato a=zuo_(P,38);a.lean=-6;a.hL={-.30,-.24,.74};a.hR={.28,-.26,.78};a
 JS(s10_liuzi){Ato a;a.pos=P;a.yaw=-50;a.lean=-9;a.fL={-.12,-.30,.26};a.fR={.11,.06,0};a.hL={-.14,-.26,.82};a.hR={.14,-.26,.82};a.cab={14,-6,0};a.olho=PASMO;a.boca=O_;a.b1=.022;Ren&r=gente(m,NI,a,liuzi_());for(int i=0;i<6;i++)wan_(r,{.012*sin(i*2.),-.29,.88+.045*i},1,0);}
 // 11 12 一碗面汤
 JS(s11_ni){Ato a=zuo_(P,-38);a.lean=10;a.hL={-.14,-.42,.42};a.hR={.12,-.42,.43};a.cab={6,0,0};a.olho=PASMO;a.olhar={-.1,-.25};a.boca=O_;a.b1=.020;xumian(gente(m,NI,a,ni_()));}
-JS(s11_zhao){Ato a;a.pos=P;a.yaw=44;a.pel=.30;a.kn=.6;a.fL={-.17,-.14,0};a.fR={.17,-.16,0};a.lean=10;a.hL={-.12,-.43,.52};a.hR={.13,-.43,.52};a.boca=SORR;a.cab={4,0,0};Ren&r=gente(m,NI,a,zhao_());duanhu(r);wan_(r,{.01,-.50,.55},1.35,2);}
+JS(s11_zhao){Ato a;a.pos=P;a.yaw=44;a.pel=.30;a.kn=.6;a.fL={-.17,-.14,0};a.fR={.17,-.16,0};a.lean=10;a.hL={-.12,-.43,.50};a.hR={.13,-.43,.50};a.boca=SORR;a.cab={4,0,0};Ren&r=gente(m,NI,a,zhao_());duanhu(r);wan_(r,{.01,-.50,.52},1.45,2);}
 JS(s12_ni){Ato a=zuo_(P,-10);a.lean=-3;a.hL={-.135,-.31,.60};a.hR={.135,-.31,.60};a.cab={-9,0,0};a.olho=RISO;a.boca=O_;Ren&r=gente(m,NI,a,ni_());xumian(r);wan_(r,{0,-.345,.625},1.35,0);}
 JS(s12_zhao){Ato a;a.pos=P;a.yaw=26;a.pel=.30;a.kn=.6;a.fL={-.17,-.14,0};a.fR={.17,-.16,0};a.hL={-.22,-.26,.62};a.hR={.30,-.24,.86};a.olho=PASMO;a.boca=O_;a.b1=.018;Ren&r=gente(m,NI,a,zhao_());duanhu(r);r.fita({{.30,-.27,.88},{.28,-.34,1.08},{.24,-.38,1.24}},.013,.012,clay("#8A6238"),r.r,3);r.bola({.235,-.385,1.27},{.055,.035,.045},clay("#6E4A2A"),r.r);}
 // 13 围着火堆打听

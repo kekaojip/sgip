@@ -47,7 +47,7 @@ def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
         if not k: return
         n=min(k,key=lambda q:abs(q-n));f=f'{PRJ}/dz/{who}_{n:04d}.png'
     if ding: X,Y,Z=c.cam[:3];real.blob(c,x,0,z,.85*size);x,z,size,y=X+ding*(x-X),Z+ding*(z-Z),size*ding,Y*(1-ding);ying=0
-    H_=1080/390*size*sy;W_=468/390*size*sx;y0=.405*size*sy;g=y if di is None else di
+    H_=1080/390*size*sy;W_=468/390*size*sx;y0=.383*size*sy;g=y if di is None else di
     if ying: real.blob(c,x,g,z,size*.85*max(.25,1-(y-g)*.25))
     c.w.bill(world.live(('dz',who,n),lambda:cv2.imread(f,-1)),x,z,W_,H_,c.cam,y=y-y0,ground=g,fl=1,ax=.5+dx*390/468,L=(1,0),out=c.out);c.out[-1][-3]=c.out[-2][-3]=36
 # ================= 画面上的字 =================
