@@ -130,7 +130,7 @@ def RD(c,w,x,z,size=1.,y=0.,sh=1,sx=1.,sy=1.,gy=None):
     H_=1080/390*size*sy;W_=468/390*size*sx;y0=.405*size*sy;g=y if gy is None else gy
     if sh: real.blob(c,x,g,z,size*.85*max(.25,1-(y-g)*.25))
     c.w.bill(world.live(('dz',w,n),lambda:cv2.imread(f'dz/{w}{n:04d}.png',-1)),x,z,W_,H_,c.cam,y=y-y0,ground=g,fl=1,ax=.6 if w=='i' else .5,L=(1,0),out=c.out);c.out[-1][-3]=c.out[-2][-3]=36
-RNG=dict(a=(0,54),b=(55,139),c=(55,139),d=(55,139),f=(55,139),e=(140,171),g=(172,246),h=(172,246),i=(247,364),j=(247,364))
+RNG=dict(a=(0,54),b=(55,139),c=(0,139),d=(55,139),f=(55,139),e=(140,171),g=(172,246),h=(172,246),i=(247,364),j=(247,364))
 def tg(c,who,n,x,y,z,hot=0,t0=0.,k=.35,fi=1): # 会弹一下的小字
     s=c.T-t0
     if s<0: return
@@ -161,7 +161,7 @@ def _(c): # 见过你的人，每天涨一点
     t=c.T;n=1+sum(t>=q for q in TICK);last=max([q for q in TICK if t>=q],default=None)
     RD(c,'c',-6.55,7.62,1.0,0,0);RD(c,'d',-4.75,5.6);RD(c,'f',-1.15,5.5);RD(c,'b',-3.05,3.9,1.02)
     for who,x,y,z,t0 in (('烧饼大娘',-6.55,1.90,7.62,2.30),('路过的年轻人',-4.45,2.42,5.6,2.62),('周福生',-1.15,1.85,5.5,2.94)): tg(c,who,n,x,y,z,0,last or t0,.22 if last else .35,last is None);[up1(c,x,y,z,q,22*(len(who)+6)+88) for q in TICK]
-    for q in TICK: dark(c,.55*max(0,1-abs(t-q+.05)/.13)) # 一天一天过去：天色闪一下
+    for q in TICK: dark(c,.16*max(0,1-abs(t-q+.05)/.20)) # 一天一天过去：天色闪一下
 @tk(2,0,2,1,'MEN',MENL,[(2,0,R_(-6.35,1.42,4.35,-6.52,1.52,7.6,1420),3),(2,1,R_(-6.40,1.42,4.62,-6.54,1.50,7.6,1420),3)])
 def _(c): # 一百点满
     t=c.T;u=ease((t-5.65)/.62);n=int(round(7+93*u));RD(c,'e',-6.55,7.62,1.0,0,0);hot=n>=100

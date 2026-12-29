@@ -52,7 +52,7 @@ inline void zou(Mundo&m,char w,double t,V3 P){double b=0;for(double q:TICK)b+=pu
 struct Tar{char w;double t;};
 const double FPS=25,X4[4]={-1.8,-.6,.6,1.8};
 inline vector<vector<Tar>> lista(){int st=getenv("PASSO")?atoi(getenv("PASSO")):1;vector<vector<Tar>>o;auto por=[&](vector<vector<double>>G,string ws){vector<Tar>v;for(size_t i=0;i<ws.size();i++)for(int f=int(ceil(G[i][0]*FPS-1e-6));f<int(ceil(G[i][1]*FPS-1e-6));f+=st)v.push_back({ws[i],f/FPS});if(const char*e=getenv("FAIXA")){int a=0,b=0;sscanf(e,"%d %d",&a,&b);vector<Tar>u;for(auto&q:v){int f=int(lround(q.t*FPS));if(f>=a&&f<b)u.push_back(q);}v=u;}for(size_t i=0;i<v.size();i+=4)o.push_back(vector<Tar>(v.begin()+i,v.begin()+min(v.size(),i+4)));};
- por({{0,2.2},{2.2,5.6},{2.2,5.6},{5.6,6.85},{2.2,5.6},{2.2,5.6}},"abcedf");por({{6.85,9.85},{6.85,9.85}},"gh");por({{9.85,14.6},{9.85,14.6}},"ij");return o;}
+ por({{0,2.2},{2.2,5.6},{0,5.6},{5.6,6.85},{2.2,5.6},{2.2,5.6}},"abcedf");por({{6.85,9.85},{6.85,9.85}},"gh");por({{9.85,14.6},{9.85,14.6}},"ij");return o;}
 inline void quadro(Mundo&m,const vector<Tar>&v,bool br){
  auto t=mat(br?"#FFFFFF":"#000000");t->crua=true;t->cor=br?F3(1,1,1):F3(0,0,0);t->tinta=F3(1,1,1);No*n=m.caixa({60,.1,60},{0,14,0},t,{.bis=0});n->rebate=false;n->sombra=false;char w=v[0].w;int g=w>='i'?2:w>='g'?1:0;
  m.ceu("ceu_dia",{.amb=g==2?"#DDBCAA":g==1?"#E6C4AC":"#FFF1E0",.forca=g==2?.52:g==1?.54:.70,.chao=g==2?"#96705C":g==1?"#A87E62":"#D8C0A4"});if(g==2){m.sol({.55,.70,-.62},1.9,"#FFDDB4",4);m.luz({3,3,3},60,"#7FA8FF",.5);}else if(g==1)m.sol({.35,.70,-.62},1.9,"#FFDFB4",4);else m.sol({.62,.52,-.60},2.6,"#FFE6C4",4);
