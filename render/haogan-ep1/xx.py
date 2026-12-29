@@ -58,7 +58,7 @@ def renwu(F,raios=5): # 画这些帧要用的人物，画过的不重画
         if q.returncode and not(su and os.path.exists(r+'/_obra/juese.txt')): e=r+'/_obra/erro.txt';t=open(e,errors='ignore').read() if os.path.exists(e) else '';die('人物没画成\n'+('\n'.join([l for l in t.split('\n') if 'error' in l][:8]) or (q.stdout+q.stderr)[-1500:]))
     if old!=h or not os.path.exists(r+'/_obra/juese.txt'): eng([0],1,1)
     J=[l.split() for l in open(r+'/_obra/juese.txt')]
-    need=sorted({f for f in F for n,a,b,_ in J if int(a)<=f<=int(b) and not os.path.exists(f'{P}/dz/{n}_{f:04d}.png')})
+    need=sorted({g for f in F for n,a,b,_ in J if int(a)<=f<=int(b) for g in [max(int(a),f//2*2)] if not os.path.exists(f'{P}/dz/{n}_{g:04d}.png')}) # 人物隔一帧画一次，镜头每帧都动
     if need:
         env['SHIKE']=','.join(map(str,need));run([r+'/_obra/filme','segmento',r,'0','0',r+'/k.mp4','--limpo'],env={**env,'SKILL':P+'/yq/motor'},capture_output=True)
         L=[l.split() for l in open(r+'/_obra/lista.txt')];eng(need,(max(int(l[0]) for l in L)+1)*2);kou()
@@ -78,7 +78,7 @@ def kou():
 def cj(*a,**e): so();return run([sys.executable,'gongju.py',*map(str,a)],cwd=P+'/yq/changjing',env={**os.environ,'PRJ':P,'BEATS':P+'/beats.json','STORY':P+'/story.json',**e}).returncode
 def pangbai():
     if not os.path.exists('pangbai.txt'): return True
-    z=lambda s:re.sub(r'[\W_]+','',s);t=z(open('pangbai.txt',encoding='utf8').read());c=z(''.join(x[2] for x in json.load(open('story.json'))['cues']))
+    z=lambda s:re.sub(r'[\W_]+','',s);t=z(re.sub(r'(?m)^【.*】$','',open('pangbai.txt',encoding='utf8').read()));c=z(''.join(x[2] for x in json.load(open('story.json'))['cues']))
     if t==c: print('字幕和旁白原文一字不差');return True
     i=next((i for i,(a,b) in enumerate(zip(t,c)) if a!=b),min(len(t),len(c)));print(f'✗ 字幕和旁白原文对不上，从这里开始不同：\n  原文 …{t[max(0,i-8):i+14]}\n  字幕 …{c[max(0,i-8):i+14]}');return False
 def cha(): renwu([]);a=cj('cha');b=pangbai();return a==0 and b

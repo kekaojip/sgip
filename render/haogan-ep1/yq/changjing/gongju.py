@@ -43,7 +43,7 @@ def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
     n=int(round(c.T*FPS))
     if CHA is not None: CHA.append((who,n)); return
     if who not in JUE: raise SystemExit(f'renwu.hpp 里没有角色 {who}')
-    lo,hi,dx=JUE[who];n=max(lo,min(hi,n));f=f'{PRJ}/dz/{who}_{n:04d}.png'
+    lo,hi,dx=JUE[who];n=max(lo,min(hi,n)//2*2);f=f'{PRJ}/dz/{who}_{n:04d}.png'
     if not os.path.exists(f):
         k=[int(q[len(who)+1:-4]) for q in os.listdir(PRJ+'/dz') if q[:len(who)+1]==who+'_' and q[len(who)+1:-4].isdigit()]
         if ZHEN[0]==int(round(c.T*FPS)): raise SystemExit(f'缺图：{who} 第 {n} 帧没画出来')
