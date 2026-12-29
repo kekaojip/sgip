@@ -137,7 +137,7 @@ def tg(c,who,n,x,y,z,hot=0,t0=0.,k=.35,fi=1): # 会弹一下的小字
     X,Y=proj(c.cam,x,y,z)[:2]
     def d(g):
         kc='#ff4a30' if hot else '#ffd75a';f=f'{SF} font-size="44" stroke="#1c1512" stroke-width="9" stroke-linejoin="round" paint-order="stroke"';g.add(f'<text x="390" y="78" text-anchor="middle" {f} fill="#fffaf0">【{who}，好感度<tspan font-size="{66 if hot else 52}" fill="{kc}">{n}</tspan>】</text>')
-    im=pic(('tg',who,n,hot),780,110,d,1.);v=1+k*math.exp(-s*9)*math.cos(s*22);im=cv2.resize(im,None,fx=v,fy=v,interpolation=cv2.INTER_LINEAR) if abs(v-1)>.01 else im
+    im=pic(('tg',who,n,hot),780,110,d,1.);v=1+k*math.exp(-s*11);im=cv2.resize(im,None,fx=v,fy=v,interpolation=cv2.INTER_LINEAR) if abs(v-1)>.01 else im
     c.post(lambda V:ov(V,im,min(1910-im.shape[1],max(10,X-im.shape[1]/2)),max(8,Y-im.shape[0]),min(1,s*12) if fi else 1.))
 def up1(c,x,y,z,t0,dx=0): # 冒上去的 +1
     s=c.T-t0
@@ -155,12 +155,12 @@ def _(c): # 从天上掉下来
             p0,k=J(-3.05,6.2,4.0);p1,_k=J(-3.05,0,4.0);P=[p0+(p1-p0)*v for v in np.linspace(0,1,8)];F.rib(P,k*.95,(255,236,190),.34*a,False,ta=.98,tb=.98);F.rib(P,k*.42,(255,248,226),.55*a,False,ta=.98,tb=.98);F.glow(*J(-3.05,max(.3,y+.8),4.0)[0],k*1.5,(255,240,200),.55*a)
         if t<.5: [F.rib([J(-3.05+dx,y+1.7+l*.1,3.95)[0],J(-3.05+dx,y+2.6+l*.2,3.95)[0]],J(0,1,3.95)[1]*.02,(255,255,250),.75,False,ta=.4,tb=.9) for l,dx in enumerate((-.42,-.22,.05,.26,.45))]
         for d_ in (-1,1): real.puff(F,J,-3.05+.12*d_,3.75,s/.95,d_,11,1.25,3+d_)
-    c.F(g);flash(c,max(0,1-t/.16)*.9,(255,252,240));jolt(c,.5,15.,7.)
+    c.F(g);flash(c,max(0,1-t/.16)*.9,(255,252,240));jolt(c,.5,8.,10.)
 @tk(1,0,1,1,'MEN',MENL,[(1,0,R_(-3.1,1.45,-.75,-3.15,1.45,6,1270),5),(1,1,R_(-3.12,1.42,-.25,-3.17,1.45,6,1270),5)])
 def _(c): # 见过你的人，每天涨一点
     t=c.T;n=1+sum(t>=q for q in TICK);last=max([q for q in TICK if t>=q],default=None)
     RD(c,'c',-6.55,7.62,1.0,0,0);RD(c,'d',-4.75,5.6);RD(c,'f',-1.15,5.5);RD(c,'b',-3.05,3.9,1.02)
-    for who,x,y,z,t0 in (('烧饼大娘',-6.55,1.90,7.62,2.30),('路过的年轻人',-4.45,2.42,5.6,2.62),('周福生',-1.15,1.85,5.5,2.94)): tg(c,who,n,x,y,z,0,last or t0,.22 if last else .35,last is None);[up1(c,x,y,z,q,22*(len(who)+6)+88) for q in TICK]
+    for who,x,y,z,t0 in (('烧饼大娘',-6.55,1.90,7.62,2.30),('路过的年轻人',-4.45,2.42,5.6,2.62),('周福生',-1.15,1.85,5.5,2.94)): tg(c,who,n,x,y,z,0,last or t0,.10 if last else .28,last is None);[up1(c,x,y,z,q,22*(len(who)+6)+88) for q in TICK]
     for q in TICK: dark(c,.16*max(0,1-abs(t-q+.05)/.20)) # 一天一天过去：天色闪一下
 @tk(2,0,2,1,'MEN',MENL,[(2,0,R_(-6.35,1.42,4.35,-6.52,1.52,7.6,1420),3),(2,1,R_(-6.40,1.42,4.62,-6.54,1.50,7.6,1420),3)])
 def _(c): # 一百点满
