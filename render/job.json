@@ -1,1 +1,10 @@
-{"name": "nessie", "dir": "render/nessie", "cmd": "python3 film.py {a} {b} {o}", "from": 0, "to": 1700, "parts": 18, "cuts": [0, 110, 221, 331, 441, 557, 675, 778, 852, 938, 1046, 1152, 1230, 1309, 1401, 1511, 1577, 1639, 1700], "clean": false, "env": {}}
+{
+  "name": "ocean-ep01-10s",
+  "dir": "render/ocean_10s",
+  "cmd": "env PROJ=$PWD sh ../chushibiao10/motor/historia.sh segmento . {a} {b} {o}.mp4 --limpo --raios 3",
+  "from": 0,
+  "to": 300,
+  "parts": 18,
+  "clean": false,
+  "env": {}
+}
