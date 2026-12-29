@@ -1,0 +1,1 @@
+{"name": "haogan-yangpian", "dir": "render/haogan-yp", "cmd": "bash run.sh {a} {b} {o}", "from": 0, "to": 365, "parts": 18, "cuts": [0, 18, 37, 55, 76, 97, 118, 140, 156, 172, 197, 222, 247, 267, 287, 307, 327, 346, 365], "clean": false, "env": {"SPP": "16", "BGS": "1"}}
