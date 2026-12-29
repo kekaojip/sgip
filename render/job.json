@@ -6,5 +6,6 @@
   "to": 300,
   "parts": 18,
   "clean": false,
-  "env": {}
+  "env": {},
+  "retry": 1
 }
