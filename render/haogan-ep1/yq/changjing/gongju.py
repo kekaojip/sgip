@@ -51,6 +51,7 @@ def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
         n=min(k,key=lambda q:abs(q-n));f=f'{PRJ}/dz/{who}_{n:04d}.png'
     el=JIAO.get(who,.05)
     if ding is None and el>.1: ding=1-min(.2,.44*math.sin(el)*size/max(.5,c.cam[1])) # 往下看时脚会探到身前，整张牌子顺着视线挪近一点，不让地面削掉
+    if el>.17 and ding!=1: h_=.30*math.sin(el)*size;d_=(z-c.cam[2])*h_/(c.cam[1]+h_);[real.blob(c,x+q*size,0,z-d_,.36*size) for q in (-.15,.15)] # 往前伸的两只脚底下也要有影子
     if ding: X,Y,Z=c.cam[:3];real.blob(c,x,0,z,.85*size);x,z,size,y=X+ding*(x-X),Z+ding*(z-Z),size*ding,Y*(1-ding);ying=0
     H_=1080/390*size*sy;W_=468/390*size*sx;y0=(1.3846-.98*math.cos(el)-.022)*size*sy;g=y if di is None else di
     if ying: real.blob(c,x,g,z,size*.85*max(.25,1-(y-g)*.25))
