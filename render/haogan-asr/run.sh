@@ -2,7 +2,7 @@
 # 把 breeze-out 里的配音听写成字
 set -e
 pip install -q --break-system-packages faster-whisper
-git fetch -q --depth 1 origin breeze-out; mkdir -p /tmp/v; git archive FETCH_HEAD | tar x -C /tmp/v
+git fetch -q --depth 1 origin breeze-out; mkdir -p /tmp/v; git -C "$(git rev-parse --show-toplevel)" archive FETCH_HEAD | tar x -C /tmp/v
 python3 - "$1" <<'P'
 import glob,json,sys
 from faster_whisper import WhisperModel
