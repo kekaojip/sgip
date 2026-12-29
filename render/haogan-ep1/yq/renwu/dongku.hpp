@@ -34,7 +34,9 @@ struct Tar{int j,f,l;};struct Ye{vector<Tar> v;string g;};
 const double FPS_=25,X4_[4]={-.6,.6,-1.8,1.8};
 struct Deng{string amb;double f;string chao;V3 d;double s;string sc;double el;bool ye;};
 /// 灯光要和场景配：bai 白天外头 wu 屋里白天或油灯 ye 月夜 huang 黄昏火光 chen 清晨山里 fu 屋里俯拍（棺材那种机位）
-inline Deng deng_(const string&g){if(g=="wu")return{"#E6C4AC",.54,"#A87E62",{.35,.70,-.62},1.9,"#FFDFB4",.05,0};if(g=="ye")return{"#94A8DC",.56,"#66749C",{.62,.40,-.62},1.9,"#DCE8FF",.05,0};if(g=="huang")return{"#C8B4C8",.56,"#94807C",{.62,.40,-.55},1.9,"#FFD8B0",.05,0};if(g=="chen")return{"#DCD0D4",.62,"#B8A088",{.62,.42,-.42},2.7,"#FFD9A6",.05,0};if(g=="fu")return{"#DDBCAA",.52,"#96705C",{.55,.70,-.62},1.9,"#FFDDB4",.26,1};return{"#FFF1E0",.70,"#D8C0A4",{.62,.52,-.60},2.6,"#FFE6C4",.05,0};}
+inline Deng deng0_(const string&g){if(g=="wu")return{"#E6C4AC",.54,"#A87E62",{.35,.70,-.62},1.9,"#FFDFB4",.05,0};if(g=="ye")return{"#94A8DC",.56,"#66749C",{.62,.40,-.62},1.9,"#DCE8FF",.05,0};if(g=="huang")return{"#C8B4C8",.56,"#94807C",{.62,.40,-.55},1.9,"#FFD8B0",.05,0};if(g=="chen")return{"#DCD0D4",.62,"#B8A088",{.62,.42,-.42},2.7,"#FFD9A6",.05,0};if(g=="fu")return{"#DDBCAA",.52,"#96705C",{.55,.70,-.62},1.9,"#FFDDB4",.26,1};return{"#FFF1E0",.70,"#D8C0A4",{.62,.52,-.60},2.6,"#FFE6C4",.05,0};}
+/// 灯光后面写 @度数，人就按镜头往下看的角度画，比如 "huang@15"。镜头俯着拍坐地上的人一定要写，不然像纸片
+inline Deng deng_(const string&g){auto k=g.find('@');Deng d=deng0_(g.substr(0,k));if(k!=string::npos)d.el=atof(g.c_str()+k+1)*PI/180;return d;}
 /// 每个角色固定一个位置（页、格），整片不变。同一个人的连续帧换位置画，视角会差几度，连起来就来回晃
 inline vector<Ye> lista_(const vector<Jue>&R){int n=int(R.size()),a=0,b=0,st=getenv("PASSO")?atoi(getenv("PASSO")):1;for(auto&r:R)b=max(b,int(ceil(r.b*FPS_-1e-6)));if(const char*e=getenv("FAIXA"))sscanf(e,"%d %d",&a,&b);
  vector<int> yg(n),ge(n);for(int i=0;i<n;i++){std::set<pair<int,int>> z;for(int j=0;j<i;j++)if(R[j].guang==R[i].guang&&R[j].a<R[i].b+.1&&R[i].a<R[j].b+.1)z.insert({yg[j],ge[j]});int y=0,g=0;while(z.count({y,g}))if(++g>3)g=0,y++;yg[i]=y;ge[i]=g;}
@@ -44,5 +46,6 @@ inline void quadro_(Mundo&m,const vector<Jue>&R,const Ye&y,bool br){auto t=mat(b
  m.ceu("ceu_dia",{.amb=d.amb,.forca=d.f,.chao=d.chao});m.sol(d.d,d.s,d.sc,4);if(d.ye)m.luz({3,3,3},60,"#7FA8FF",.5);for(auto&q:y.v)R[q.j].yan(m,q.f/FPS_,{X4_[q.l]+R[q.j].dx,0,0});}
 inline Historia pian_(vector<Jue> R){Historia h;auto L=lista_(R);string O=string(getenv("PROJ")?getenv("PROJ"):".")+"/_obra/";
  if(FILE*f=fopen((O+"lista.txt").c_str(),"w")){for(size_t k=0;k<L.size();k++)for(auto&q:L[k].v)fprintf(f,"%zu %d %s %d\n",k,q.l,R[q.j].ming.c_str(),q.f);fclose(f);}
+ if(FILE*f=fopen((O+"jiaodu.txt").c_str(),"w")){for(auto&r:R)fprintf(f,"%s %.4f\n",r.ming.c_str(),deng_(r.guang).el);fclose(f);}
  if(FILE*f=fopen((O+"juese.txt").c_str(),"w")){for(auto&r:R)fprintf(f,"%s %d %d %.4f\n",r.ming.c_str(),int(ceil(r.a*FPS_-1e-6)),int(ceil(r.b*FPS_-1e-6))-1,r.dx);fclose(f);}
  int B=getenv("HEI")?1:2;h.nq=max(1,int(L.size()))*B;for(size_t k=0;k<L.size();k++)for(int b=0;b<B;b++){Clipe c;char nm[16];snprintf(nm,16,"%c%04zu",b?'W':'K',k);c.nome=nm;c.q0=int(k)*B+b;c.q1=c.q0+1;double e=deng_(L[k].g).el;V3 P{0,-30*std::cos(e),.98+30*std::sin(e)};c.cam={{double(c.q0),P,{0,0,.98},11700},{c.q0+1.,P,{0,0,.98},11700}};c.sol={.6,.5,-.6};c.tons={.csombra="#000000",.florada=0,.vinheta=0};c.ab=[](double){return 0.;};c.viva=0;c.realce=0;auto y=L[k];c.mundo=[R,y,b](Mundo&m){quadro_(m,R,y,b);};c.cena=[](Quadro&,int){};h.clipes.push_back(c);}return h;}

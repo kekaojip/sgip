@@ -30,9 +30,12 @@ def jing(chang,jitou,hud='',guang=None,dan=0.):
     def dec(fn): SH.append(dict(t0=t0,t1=t1,b=i,set=chang,st=chang,li=CH[guang or chang],cams=[(t0+s,R_(*k),5) for s,k in J],A=R_(*J[0][1]),fn=fn,hud=None,fade=dan,dof=.8,every=.32,jie=False)); return fn
     return dec
 # ================= 人物牌子 =================
-JUE={}
+JUE={};JIAO={}
 def _juese():
     for l in open(PRJ+'/.rw/_obra/juese.txt'): n,a,b,d=l.split();JUE[n]=(int(a),int(b),float(d))
+    f_=PRJ+'/.rw/_obra/jiaodu.txt'
+    if os.path.exists(f_):
+        for l in open(f_): n,e=l.split();JIAO[n]=float(e)
 CHA=None; ZHEN=[None]
 def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
     """把 renwu.hpp 里的角色 who 放到 (x,z)。y 离地多高（跳、坐炕、站墙头），di 影子落在哪个高度；sx sy 落地时压扁用。
@@ -46,8 +49,10 @@ def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
         if ZHEN[0]==int(round(c.T*FPS)): raise SystemExit(f'缺图：{who} 第 {n} 帧没画出来')
         if not k: return
         n=min(k,key=lambda q:abs(q-n));f=f'{PRJ}/dz/{who}_{n:04d}.png'
+    el=JIAO.get(who,.05)
+    if ding is None and el>.1: ding=1-min(.2,.44*math.sin(el)*size/max(.5,c.cam[1])) # 往下看时脚会探到身前，整张牌子顺着视线挪近一点，不让地面削掉
     if ding: X,Y,Z=c.cam[:3];real.blob(c,x,0,z,.85*size);x,z,size,y=X+ding*(x-X),Z+ding*(z-Z),size*ding,Y*(1-ding);ying=0
-    H_=1080/390*size*sy;W_=468/390*size*sx;y0=.383*size*sy;g=y if di is None else di
+    H_=1080/390*size*sy;W_=468/390*size*sx;y0=(1.3846-.98*math.cos(el)-.022)*size*sy;g=y if di is None else di
     if ying: real.blob(c,x,g,z,size*.85*max(.25,1-(y-g)*.25))
     c.w.bill(world.live(('dz',who,n),lambda:cv2.imread(f,-1)),x,z,W_,H_,c.cam,y=y-y0,ground=g,fl=1,ax=.5+dx*390/468,L=(1,0),out=c.out);c.out[-1][-3]=c.out[-2][-3]=36
 # ================= 画面上的字 =================
@@ -97,7 +102,7 @@ def _ftex(k,n=20):
     return np.dstack([im,a*255]).clip(0,255).astype(np.uint8)
 def huo(c,x,y,z,s=1.,a=1.): # 一簇火。大小 s
     k=int((c.T+x)*25)//2%20
-    if a>.02 and CHA is None: c.w.bill(tex('fire%d'%k,lambda:_ftex(k)),x,z,.62*s,.87*s,c.cam,y=y-.06*s,fl=36,out=c.out,L=(1.,0),op=min(.97,a),key=-.05); c.F(lambda F,J:F.glow(*J(x,y+.3*s,z)[0],J(x,y,z)[1]*.7*s,G_,.28*a))
+    if a>.02 and CHA is None: c.w.bill(tex('fire%d'%k,lambda:_ftex(k)),x,z,.62*s,.87*s,c.cam,y=y-.06*s,fl=36,out=c.out,L=(1.,0),op=min(.97,a),key=-.05); c.F(lambda F,J:F.glow(*J(x,y+.3*s,z)[0],J(x,y,z)[1]*.55*s,G_,.16*a))
 # ================= 接上项目 =================
 jolt=lambda *a:None;lib6.POPS=[];lib6.huaye=lambda *a:None
 def hudof(t):
