@@ -1,6 +1,7 @@
 #!/bin/bash
 # 第 a 到 b 镜各抽 4 帧：kan.sh a b 出到哪
 set -e
+[ $1 = 99 ] && { bash ../haogan-asr/run.sh $3; exit; }
 python3 - $1 $2 $3 <<'P'
 import json,sys,subprocess,os
 a,b,o=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];S=json.load(open('shijian.json'))['S']
