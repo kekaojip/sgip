@@ -17,7 +17,11 @@ inline bool pisca(double t,double f){double s=fmod(t+f,2.3);return s<.09;}
 /// 站着喘气，加到 pel 上
 inline double huxi(double t,double f=0){return .004*sin(t*2.6+f);}
 /// 走路：u 是走了几步。改 fL fR hL hR
-inline void zoulu(Ato&a,double u,double bu=.20,double k=.13){double s=sin(u*PI),c=cos(u*PI);a.fL={-k*.8,-bu*s,.10*max(0.,c)};a.fR={k*.8,bu*s,.10*max(0.,-c)};double kk_=min(1.,bu/.16);a.pel=(a.pel<0?.70:a.pel)-(.010+.026*fabs(s))*kk_+.012*kk_*fabs(c);a.hL={-.22+.03*kk_*s,.21*s*kk_-.07,.67+.07*fabs(s)*kk_};a.hR={.22+.03*kk_*s,-.21*s*kk_-.07,.67+.07*fabs(s)*kk_};a.lean+=4;}
+inline double zou_(int c,double u){u-=floor(u);double x=u*32;int i=int(x)&31;double f=x-floor(x);auto P=[&](int k){return double(ZOU_[(i+k+32)&31][c]);};double a=P(-1),b=P(0),d=P(1),e=P(2);return b+.5*f*(d-a+f*(2*a-5*b+4*d-e+f*(3*(b-d)+e-a)));}
+/// 走路：真人步态。u 走了几步，bu 半个步幅（.22 是平常走），k 两脚分开。脚着地时跟地面不打滑：每步前进 1.58*bu
+inline void zoulu(Ato&a,double u,double bu=.20,double k=.13){double z=bu/.28,le=.635,p=u/2;double hip=a.pel<0?.72:a.pel;for(int s=0;s<2;s++){double ph=p+s*.5;double y=zou_(0,ph)*le*z,h=zou_(1,ph)*le*min(1.,z*1.1),fi=zou_(2,ph)*min(1.,z);h=fi>0?max(0.,h-.125*sin(rad(fi))):max(0.,h-.035*sin(rad(-fi)));V3 F{(s?1:-1)*k*.62,y,h};(s?a.fR:a.fL)=F;(s?a.pR:a.pL)=fi;}
+ double w=min(1.,z);a.zb=w;a.pel=hip-.018*w+zou_(5,p)*le*w;a.px+=(zou_(6,p)*le*.55)*w;a.lean+=(3+zou_(7,p))*w;a.side+=zou_(8,p)*w;a.tw+=zou_(9,p)*w;
+ for(int s=0;s<2;s++){double ph=p+s*.5;V3 H{(s?1:-1)*.215,zou_(3,ph)*.62*w-.05,.655+max(0.,zou_(4,ph))*.35*w};(s?a.hR:a.hL)=H;}}
 // ---- 常用小道具。g 是手的位置，放在 Ren& r=gente(…) 之后调用
 inline Tinta shaobing_(){return clay("#D9A052",[](Aqui&q){q.cor=mixf(lin("#E2B064"),lin("#B97830"),sst(.4,.7,Bloco::o().em(F3(q.p)*12.f)));},.7,.2);}
 inline Tinta kaorou_(){return clay("#D98C42",[](Aqui&h){h.cor=mixf(lin("#E8AC62"),lin("#B86A2C"),sst(.35,.7,Bloco::o().em(F3(h.p)*9.f)));h.emi=h.cor*.06f;},.4,.4);}
@@ -43,7 +47,7 @@ inline vector<Ye> lista_(const vector<Jue>&R){int n=int(R.size()),a=0,b=0,st=get
  vector<int> K;if(const char*e=getenv("SHIKE")){std::stringstream q(e);string w;while(std::getline(q,w,','))K.push_back(atoi(w.c_str()));}else for(int f=a;f<b;f+=st)K.push_back(f);
  vector<Ye> o;for(int f:K){map<pair<string,int>,Ye> M;for(int i=0;i<n;i++)if(f>=int(ceil(R[i].a*FPS_-1e-6))&&f<int(ceil(R[i].b*FPS_-1e-6))){auto&q=M[{R[i].guang,yg[i]}];q.g=R[i].guang;q.v.push_back({i,f,ge[i]});}for(auto&q:M)o.push_back(q.second);}return o;}
 inline void quadro_(Mundo&m,const vector<Jue>&R,const Ye&y,bool br){auto t=mat(br?"#FFFFFF":"#000000");t->crua=true;t->cor=br?F3(1,1,1):F3(0,0,0);t->tinta=F3(1,1,1);No*n=m.caixa({60,.1,60},{0,14,0},t,{.bis=0});n->rebate=false;n->sombra=false;Deng d=deng_(y.g);
- m.ceu("ceu_dia",{.amb=d.amb,.forca=d.f,.chao=d.chao});m.sol(d.d,d.s,d.sc,4);if(d.ye)m.luz({3,3,3},60,"#7FA8FF",.5);for(auto&q:y.v){auto&C=CT_();C=Ctx_();C.f=R[q.j].yan;C.t=q.f/FPS_;C.t0=R[q.j].a;C.P={X4_[q.l]+R[q.j].dx,0,0};C.sem=int(Fonte::letras(R[q.j].ming).size())*7+R[q.j].ming.back()+R[q.j].ming[1]*13+R[q.j].ming[2]*5;C.on=!getenv("YING");C.f(m,C.t,C.P);C.on=false;}}
+ m.ceu("ceu_dia",{.amb=d.amb,.forca=d.f,.chao=d.chao});m.sol(d.d,d.s,d.sc,4);if(d.ye)m.luz({3,3,3},60,"#7FA8FF",.5);for(auto&q:y.v){auto&C=CT_();C=Ctx_();C.ming=R[q.j].ming;C.f=R[q.j].yan;C.t=q.f/FPS_;C.t0=R[q.j].a;C.P={X4_[q.l]+R[q.j].dx,0,0};C.sem=int(Fonte::letras(R[q.j].ming).size())*7+R[q.j].ming.back()+R[q.j].ming[1]*13+R[q.j].ming[2]*5;C.on=!getenv("YING");C.f(m,C.t,C.P);C.on=false;}}
 inline Historia pian_(vector<Jue> R){Historia h;auto L=lista_(R);string O=string(getenv("PROJ")?getenv("PROJ"):".")+"/_obra/";
  if(FILE*f=fopen((O+"lista.txt").c_str(),"w")){for(size_t k=0;k<L.size();k++)for(auto&q:L[k].v)fprintf(f,"%zu %d %s %d\n",k,q.l,R[q.j].ming.c_str(),q.f);fclose(f);}
  if(FILE*f=fopen((O+"jiaodu.txt").c_str(),"w")){for(auto&r:R)fprintf(f,"%s %.4f\n",r.ming.c_str(),deng_(r.guang).el);fclose(f);}

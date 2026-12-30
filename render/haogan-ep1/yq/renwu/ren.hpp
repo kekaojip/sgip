@@ -19,8 +19,8 @@ struct Xiang{
 };
 inline string se_(const string&v,const string&d){return v.empty()?d:v;}
 inline string an_(const string&h,double k){int r,g,b;sscanf(h.c_str(),"#%02x%02x%02x",&r,&g,&b);char o[8];auto q=[&](int v){return int(limita(v*k,0.,255.));};snprintf(o,8,"#%02X%02X%02X",q(r),q(g),q(b));return o;} // 同色深一点
-enum Olho{NORM,PASMO,RISO,MEIO};enum Boca{SORR,RETA,O_,RIRA,TORTA,CHEIA};
-struct Ato{V3 pos{};double yaw=0,s=1;double pel=-1;double lean=0,side=0;V3 hL{99,0,0},hR{99,0,0},cL{-.5,.8,-.5},cR{.5,.8,-.5},fL{99,0,0},fR{99,0,0};double kn=.2;V3 cab{};int olho=NORM,boca=SORR;double b1=0,b2=0;bool suor=false,noite=false,descalco=false,dama=false;V2 olhar{};double tw=0,px=0,dbx=0,dby=0,sq=0,fx=0,fy=0,qx=0,qy=0;}; // 后一排是 huodong.hpp 算的：转肩 挪胯 弯腰 压扁拉长 头发和衣摆甩
+enum Olho{NORM,PASMO,RISO,MEIO,BI};enum Boca{SORR,RETA,O_,RIRA,TORTA,CHEIA,PING};
+struct Ato{V3 pos{};double yaw=0,s=1;double pel=-1;double lean=0,side=0;V3 hL{99,0,0},hR{99,0,0},cL{-.5,.8,-.5},cR{.5,.8,-.5},fL{99,0,0},fR{99,0,0};double kn=.2;V3 cab{};int olho=NORM,boca=SORR;double b1=0,b2=0;bool suor=false,noite=false,descalco=false,dama=false;V2 olhar{};double tw=0,px=0,dbx=0,dby=0,sq=0,fx=0,fy=0,qx=0,qy=0;double abre=-1,bs=0,pL=0,pR=0,zb=0;}; // 后一排是 huodong.hpp 算的：转肩 挪胯 弯腰 压扁拉长 头发和衣摆甩
 struct Tipo{double pel,tl,hz,hy,sw,l1,l2,ar0,ar1,mao;};
 struct Ren{
 Mundo&m;Quem w;Ato o;Xiang x;Toufa tf;bool lao;Tipo k;No*r;No*rb=nullptr,*rL=nullptr;double Bx=0,By=0;No*c=nullptr;Lugar T;Fd hf;
@@ -39,6 +39,7 @@ void risco(vector<V2>P,double r0,double r1,double r2,Tinta t,double up=.003){vec
 void olho(double s,double cx,double cz){
  double rx=.040,rz=.050;V2 lk=o.olhar;int md=o.olho;auto pr=clay("#120E14",nullptr,.5,.2,.0);
  if(md==RISO){risco({{cx-.052,cz-.016},{cx-.026,cz+.012},{cx,cz+.020},{cx+.026,cz+.012},{cx+.052,cz-.016}},.0075,.0115,.0075,pr);return;}
+ if(md==BI){risco({{cx-.040,cz-.008},{cx,cz-.018},{cx+.040,cz-.008}},.0065,.0095,.0065,pr);return;}
  if(md==PASMO){F3 br=lin("#FFFFFF"),ne=lin("#120E14");double R=.060;adesivo(cx,cz,[=](double a){return V2{R*.92*cos(a),R*1.05*sin(a)};},.004,clay("#FFFFFF",[=](Aqui&h){double x=(h.p.x-cx)/R,z=(h.p.z-cz)/R;double d=hypot(x/.92,z/1.05);F3 q=mixf(br,ne,sst(.80,.85,d));q=mixf(q,ne,1-sst(.25,.29,hypot(x-lk.x,z-lk.y)));h.cor=q;h.emi=q*.30f;},.5,.15));return;}
  if(md==MEIO){ // 半耷拉的眼皮：一条平线压着半个黑眼珠
   adesivo(cx+.006*s,cz,[=](double a){double x=rx*.92*cos(a),z=rz*.86*sin(a);if(z>.004)z=.004+(z-.004)*.05;return V2{x,z};},.004,pr);
@@ -55,14 +56,17 @@ void cabeca(){
  part(hf,{-.36,-.36,-.34},{.36,.34,.34},clay(sk,[=](Aqui&h){double t=sst(-.05,-.34,h.p.z)*.34;if(fabs(h.p.x)>(w==ZHOU?.272:w==NI?.304:.292))t=.45;if(w==ZHOU&&h.p.y<-.262&&fabs(h.p.x)<.045)t=.38;F3 q=mixf(a,b,t);if(hong>0&&h.p.y<0)q=mixf(q,sai,sst(1.15,.75,hypot((fabs(h.p.x)-hong)/.036,(h.p.z+.112)/.022))*.75);float kk=.90f+.20f*ru_(h.p*5.f);q=q*kk;h.cor=q;h.emi=q*.11f;},.62,.22,.1),c,.0105,7);
  auto dk=clay("#120E14",nullptr,.6,.1,.0);
  double ex=w==NI?.108:w==ZHOU?.100:.102,ez=w==NI?-.045:w==ZHOU?-.012:-.040;for(int s:{-1,1})olho(s,s*ex,ez);
- if(!lao&&!o.dama)for(int s:{-1,1})risco({{s*(ex-.060),ez+.082+o.b1},{s*ex,ez+.092+(o.b1+o.b2)/2},{s*(ex+.064),ez+.088+o.b2}},(w==LU?.0085:.0095)*(x.nv?.70:1),(w==LU?.010:.0125)*(x.nv?.70:1),.006*(x.nv?.7:1),dk);
+ if(!lao&&!o.dama)for(int s:{-1,1})risco({{s*(ex-.060),ez+.082+o.b1+s*o.bs},{s*ex,ez+.092+(o.b1+o.b2)/2+s*o.bs},{s*(ex+.064),ez+.088+o.b2+s*o.bs}},(w==LU?.0085:.0095)*(x.nv?.70:1),(w==LU?.010:.0125)*(x.nv?.70:1),.006*(x.nv?.7:1),dk);
  if(x.nv){for(int s:{-1,1}){if(o.olho!=RISO){double r=o.olho==PASMO?.056:.030;for(double q:{.012,.036})risco({{s*(ex+r*.80),ez+q},{s*(ex+r+.026),ez+q+.016}},.0055,.0050,.002,dk,.004);}}}
  switch(tf){case GUANGTOU:break;case FAJI:case DUANFA:cabeloNi(tf==FAJI);break;case MAWEI:case PIFA:case SHUANGWAN:cabeloLu();break;case TOUJIN:cabeloDama();break;case LAOREN:cabeloZhou(false);break;default:break;}
  if(w==ZHOU&&o.dama){for(int s:{-1,1}){risco({{s*.050,.072+o.b1},{s*.10,.086},{s*.150,.068+o.b2}},.006,.009,.005,clay("#3A2A28"));}}if(lao){auto br=clay("#ECE7DD",nullptr,.9,.05,.16);for(int s:{-1,1}){V3 p0=pele(s*.040,.058+o.b1,.006),p1=pele(s*.105,.078+(o.b1+o.b2)/2,.008),p2=pele(s*.172,.048+o.b2,.012);auto Q=suave({p0,p1,p2,p2+V3(s*.030,.000,-.060)},8);vector<double>S;for(size_t i=0;i<Q.size();i++){double u=i/(Q.size()-1.);S.push_back(.009+.013*sin(PI*pow(u,.65))*(1-.3*u));}cano(Q,S,br,c,16,3.5);}
   auto ru=clay("#A9694A",nullptr,.8,.05,.1);for(int s:{-1,1}){risco({{s*.058,-.068},{s*.10,-.082},{s*.138,-.066}},.002,.0038,.002,ru,.001);risco({{s*.100,-.120},{s*.122,-.160},{s*.108,-.205}},.002,.0045,.002,ru,.001);}for(double z:{.140,.178})risco({{-.075,z-.008},{0,z},{.075,z-.008}},.002,.0042,.002,ru,.001);barba(br);}
  double mz=w==ZHOU?-.172:-.158;
- if(!lao||o.boca==RIRA||o.boca==O_)switch(o.boca){
+ if(o.abre>.12){ // 说话：嘴形跟着表情走，只变开合。高兴时上沿平，平常时是小圆口
+  bool ri=o.boca==SORR||o.boca==RIRA;double q=limita(o.abre,0.,1.),rx=ri?.042+.008*q:.026+.004*(1-q),rz=(ri?.012+.028*q:.009+.026*q);F3 bo=lin("#3A1014"),li=lin("#D85A52");adesivo(0,mz,[=](double a){double x=rx*cos(a),z=rz*sin(a);if(ri&&z>.005)z=.005+(z-.005)*.15;return V2{x,z};},.002,clay("#3A1014",[=](Aqui&h){double z=(h.p.z-mz)/rz,x=h.p.x/rx;F3 g=mixf(bo,li,q>.4?1-sst(-.60,-.42,z+.5*x*x):0.);h.cor=g;h.emi=g*.2f;}));}
+ else if(!lao||o.boca==RIRA||o.boca==O_)switch(o.boca){
   case SORR:risco({{-.036,mz+.007},{0,mz-.008},{.036,mz+.007}},.005,.0068,.005,dk);break;
+  case PING:risco({{-.030,mz},{0,mz-.002},{.030,mz}},.0048,.0062,.0048,dk);break;
   case RETA:risco({{-.034,mz-.006},{0,mz+.005},{.034,mz-.006}},.005,.0068,.005,dk);break;
   case TORTA:risco({{-.044,mz-.006},{-.016,mz+.008},{.012,mz-.007},{.040,mz+.008}},.005,.0068,.005,dk);break;
   case O_:case RIRA:{bool ri=o.boca==RIRA;F3 bo=lin("#3A1014"),li=lin("#D85A52"),de=lin("#FFFFFF");double rx=ri?.054:.030,rz=ri?.044:.040;adesivo(0,mz,[=](double a){double x=rx*cos(a),z=rz*sin(a);if(ri&&z>.006)z=.006+(z-.006)*.12;return V2{x,z};},.002,clay("#3A1014",[=](Aqui&h){double z=(h.p.z-mz)/rz,x=h.p.x/rx;F3 q=mixf(bo,li,1-sst(-.60,-.42,z+.5*x*x));if(ri)q=mixf(q,de,sst(-.04,.02,z));if(!ri)q=mixf(q,lin("#120E14"),sst(.78,.84,hypot(x,z)));h.cor=q;h.emi=q*.2f;}));}break;
@@ -120,9 +124,9 @@ void braco(int s,V3 H,V3 dir,Tinta pano,Tinta punho,Tinta pele_){
  part(f,lo(S,E,W,r1*2.),hi(S,E,W,r1*1.6),t,r,.010);
  double M=k.mao;V3 z=uni(cruz(u,V3(s,0,.2)));V3 th=H+uni(V3(-s*.9,-.5,.6))*(M*.72);part([=](V3 p){double d=uniao(ell(p,H,{M,M,M*.96}),cone_(p,W-u*.02,H,M*.62,M*.7),.03);return uniao(d,cone_(p,H,th+u*(M*.35),M*.42,M*.33),.018);},H-V3(1,1,1)*(M*2.3),H+V3(1,1,1)*(M*2.3),pele_,r,.0075);(void)z;mao[s>0]=H;du[s>0]=u;}
 V3 mao[2],du[2];
-void perna(int s,V3 F,Tinta cal,Tinta sap,Tinta pele_){V3 A=F+V3(0,.015,.085),S{s*.060+o.px,0,o.pel-.02};double L=(k.pel-.085)*.503;if(w!=NI&&o.pel>k.pel*.9){S=A+V3(-A.x*.35+o.qx*.3,0,.15);L=.082;}V3 K=dobra(S,A,L,L,{s*o.kn,-1,.1});double rr=w==NI?.060:.052;
+void perna(int s,V3 F,Tinta cal,Tinta sap,Tinta pele_){double fi=rad(s<0?o.pL:o.pR),cf=cos(fi),sf=sin(fi);V3 E=F+V3(0,fi>0?-.095:.050,.0);auto gi=[=](V3 p){V3 d=p-E;return E+V3(d.x,d.y*cf-d.z*sf,d.y*sf+d.z*cf);};auto un=[=](V3 p){V3 d=p-E;return E+V3(d.x,d.y*cf+d.z*sf,-d.y*sf+d.z*cf);};V3 A0=F+V3(0,.015,.085),A=gi(A0),S{s*.060+o.px,0,o.pel-.02};double L=(k.pel-.085)*.503;if(w!=NI&&o.pel>k.pel*.9){S=A+V3(-A.x*.35+o.qx*.3,0,.15);L=.082;}V3 K=dobra(S,A,L,L,{s*o.kn,-1,.1});double rr=w==NI?.060:.052;
  auto f=[=](V3 p){double d=uniao(cone_(p,S,K,rr*1.12,rr),cone_(p,K,A,rr,rr*.80),.04);return corte(d,A.z-.015-p.z,.02);};V3 lo{min(S.x,min(K.x,A.x))-.13,min(S.y,min(K.y,A.y))-.13,0},hi{max(S.x,max(K.x,A.x))+.13,max(S.y,max(K.y,A.y))+.13,max(S.z,K.z)+.13};part(f,lo,hi,cal,r,.011);
- (void)pele_;V3 c0=F+V3(0,-.035,.036);bool nu=o.descalco;auto t=nu?pele_:sap;part([=](V3 p){double d=ell(p,c0,{.050,.090,.046});d=uniao(d,cone_(p,F+V3(0,.03,.05),A+V3(0,0,.02),.038,.036),.04);return corte(d,.004-p.z,.01);},F-V3(.09,.16,.01),F+V3(.09,.12,.17),t,r,.0085);
+ (void)pele_;V3 c0=F+V3(0,-.035,.036);bool nu=o.descalco;auto t=nu?pele_:sap;part([=](V3 w_){V3 p=un(w_);double d=ell(p,c0,{.050,.090,.046});d=uniao(d,cone_(p,F+V3(0,.03,.05),A0+V3(0,0,.02),.038,.036),.04);return corte(d,F.z+.004-p.z,.01);},F-V3(.09,.18,.06),F+V3(.09,.17,.26),t,r,.0085);
 }
 // ---- 身体
 void corpo(){
