@@ -1,0 +1,66 @@
+# 试看图：改 render/shikan.json 并推到 render 分支就画，结果放 shikan-out 分支。和正片 render 分开排队，互不顶掉
+name: shikan
+on:
+  push:
+    branches: [render]
+    paths: ['render/shikan.json']
+permissions:
+  contents: write
+concurrency:
+  group: shikan
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json;print('m='+json.dumps(list(range(len(json.load(open('render/shikan.json'))['cmds'])))))" >> $GITHUB_OUTPUT
+  hua:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJson(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: fonts-cache
+          key: noto-cjk-black-1
+      - name: 画
+        env:
+          I: ${{ matrix.i }}
+          CHROME: /usr/bin/google-chrome
+        run: |
+          D=/usr/share/fonts/opentype/noto; sudo mkdir -p $D; sudo cp -n fonts-cache/*.ttc $D/ && fc-cache -f || true
+          export O=$PWD/out; mkdir -p $O
+          cd "$(python3 -c "import json;print(json.load(open('render/shikan.json'))['dir'])")"
+          C="$(python3 -c "import json,os;print(json.load(open(os.environ['GITHUB_WORKSPACE']+'/render/shikan.json'))['cmds'][int(os.environ['I'])])")"
+          for n in 1 2 3; do timeout 90 npm i --no-save --no-audit --no-fund playwright-core && break; sleep 3; done
+          set -o pipefail; bash -c "$C" 2>&1 | tee $O/log-$I.txt || echo "没成" >> $O/log-$I.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sk-${{ matrix.i }}
+          path: out/
+          retention-days: 1
+  shou:
+    needs: hua
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/sk
+          merge-multiple: true
+      - run: |
+          echo "$GITHUB_SHA" > /tmp/sk/sha.txt
+          git checkout -q --orphan shikan-out && git rm -rfq . && cp -r /tmp/sk/. . && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm shikan && git push -qf origin shikan-out

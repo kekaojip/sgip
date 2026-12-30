@@ -1,0 +1,15 @@
+{
+ "shijian": "2026-12-30 14:27:08",
+ "dir": "render/qihao-yp",
+ "cmds": [
+  "node zhen.mjs ep01/zhuo.js ep01/t.json \"15,110\" - $O/zhuo",
+  "node zhen.mjs ep01/zhuo.js ep01/t.json \"155,195,320\" - $O/zhuo",
+  "node zhen.mjs ep01/zhuo.js ep01/t.json \"400,470\" - $O/zhuo",
+  "node zhen.mjs ep01/zhuo.js ep01/t.json \"540,645\" - $O/zhuo",
+  "node zhen.mjs ep01/shan.js ep01/t.json \"20,34\" - $O/shan",
+  "node zhen.mjs ep01/shan.js ep01/t.json \"70,115\" - $O/shan",
+  "node zhen.mjs ep01/shan.js ep01/t.json \"170,230\" - $O/shan",
+  "node zhen.mjs ep01/shan.js ep01/t.json \"262,275\" - $O/shan",
+  "node zhen.mjs ep01/shan.js ep01/t.json \"300,335\" - $O/shan"
+ ]
+}
