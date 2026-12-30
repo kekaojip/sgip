@@ -9,7 +9,7 @@ export const m=(k,f)=>M[k]||(M[k]=f());
 export const stone=(b='#8a8578',x=1,y=1)=>{const t=stoneT(b,x,y);return std({map:t,bumpMap:t,bumpScale:2.2})};
 export const wood=(b='#7a5a3a',x=1,y=1,n=5)=>{const t=woodT(b,x,y,n);return std({map:t,bumpMap:t,bumpScale:1.2})};
 export const steel=()=>m('st',()=>std({map:flatT('#6d7468',60),roughness:.6,metalness:.25}));
-export const LUO=o=>person({who:'man',...o}),XM=o=>person({who:'boy',...o});
+export const LUO=o=>person({who:'man',...o}),XM=o=>person({who:'boy',...o}),ZH=o=>person({who:'man',zhang:1,...o});
 export const goose=o=>dress(goose0(o),o.neck||[[0,.42,.16],[0,.6,.25],[0,.82,.2],[0,.98,.24]]);
 export const at=(g,p,ry=0,s=1)=>{g.position.set(...p);g.rotation.y=ry;g.scale.setScalar(s);sc.add(g);return g};
 export const pines=(L)=>inst(sc,pineG(),std({color:0xffffff,side:T.DoubleSide,roughness:1}),L.map(q=>({p:q.slice(0,3),s:q[3],r:[0,R(6),0],c:new T.Color().setHSL(R(.27,.36),R(.22,.34),R(.12,.2))})));

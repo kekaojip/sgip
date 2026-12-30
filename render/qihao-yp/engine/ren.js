@@ -23,8 +23,8 @@ function patch(S,f,th=.014,nu=16,nw=10,lift=0){const P=[],I=[],w=nw+1;[th+lift,-
  {const m=(nu>>1)*w+(nw>>1),q=k=>V(P[k*3],P[k*3+1],P[k*3+2]),a=q(m),b=q(m+1),c=q(m+w),fn=b.sub(a).cross(c.sub(a)),[t,an]=f((nu>>1)/nu,(nw>>1)/nw);if(fn.dot(S(t,an).n)<0)for(let i=0;i<I.length;i+=3){const x=I[i];I[i]=I[i+1];I[i+1]=x}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
 const rect=(t0,t1,a0,a1,r=0)=>(u,w)=>{const e=r?r*(1-Math.pow(1-Math.pow(Math.abs(2*u-1),4),.5)):0;return [t0+(t1-t0)*u,a0+e*Math.sign(a1-a0)+(a1-a0-2*e*Math.sign(a1-a0))*w]};
-export function person(o){const G=new T.Group(),ol=o.ol||2.6,W=o.who==='man',B_=o.who==='boy';const hip=v(o.hip||[0,.82,0]),neck=v(o.neck||[0,1.32,0]),mid=hip.clone().lerp(neck,.5).add(v(o.belly||[0,0,.012]));
- const c1=toon(W?0x4d5743:0xe2622f),c2=toon(W?0x363e2f:0xb0431f),dark=toon(0x17130f),fur=toon(0x84603f),brass=toon(0xe0b04a,{emissive:0x2a1c04}),lea=toon(0x6e3f22),skin=toon(o.skin||(W?0xe3ad84:B_?0xeebd93:0xf2c8a2));
+export function person(o){const G=new T.Group(),ol=o.ol||2.6,W=o.who==='man',Z_=!!o.zhang,B_=o.who==='boy';const hip=v(o.hip||[0,.82,0]),neck=v(o.neck||[0,1.32,0]),mid=hip.clone().lerp(neck,.5).add(v(o.belly||[0,0,.012]));
+ const c1=toon(Z_?0x5b7090:W?0x4d5743:0xe2622f),c2=toon(Z_?0x40516b:W?0x363e2f:0xb0431f),dark=toon(0x17130f),fur=toon(Z_?0x40516b:0x84603f),brass=toon(0xe0b04a,{emissive:0x2a1c04}),lea=toon(0x6e3f22),skin=toon(o.skin||(W?0xe3ad84:B_?0xeebd93:0xf2c8a2));
  const dn=hip.clone().sub(neck).normalize(),len=W?.31:.075,low=hip.clone().addScaledVector(dn,len*(o.fold?(W?.42:.8):1));
  const S=W?body(low,hip,mid,neck,[.222,.196,.178,.196,.186,.075],[.196,.172,.152,.16,.138,.072]):body(low,hip,mid,neck,B_?[.182,.186,.184,.2,.182,.075]:[.172,.182,.184,.19,.168,.072],[.152,.16,.16,.16,.134,.07],5);
  A(G,shell(S),c1,{ol});
@@ -43,8 +43,8 @@ export function person(o){const G=new T.Group(),ol=o.ol||2.6,W=o.who==='man',B_=
   const rr=[];if(W)rr.push(.084,.08,.076,.07);else for(let i=0;i<=26;i++){const t=i/26;rr.push((.088-.016*t)*(1+.09*Math.pow(Math.abs(Math.sin(t*Math.PI*6)),.9)-.05))}
   A(G,vtube([sh,e,h],rr,W?34:78,24),c1,{ol});
   A(G,vtube([h.clone().addScaledVector(dir,W?-.062:-.03),h.clone().addScaledVector(dir,.008)],W?[.083,.083]:[.066,.062],6,24),W?fur:toon(0x2b6f73),{ol:2.2});
-  if(W&&s=='L'){const m=sh.clone().lerp(e,.55),q=e.clone().sub(sh).normalize();A(G,vtube([m.clone().addScaledVector(q,-.045),m.clone().addScaledVector(q,.045)],[.0895,.088],6,24),toon(0xc43a28),{ol:2})}
-  const H=new T.Group();H.position.copy(h).addScaledVector(dir,.062);const up=Math.abs(dir.y)>.9?V(0,0,1):V(0,1,0),z=dir.clone(),X=up.clone().cross(z).normalize(),Y=z.clone().cross(X);H.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,z));G.add(H);const gm=W?toon(0xa9713c):skin;
+  if(W&&!Z_&&s=='L'){const m=sh.clone().lerp(e,.55),q=e.clone().sub(sh).normalize();A(G,vtube([m.clone().addScaledVector(q,-.045),m.clone().addScaledVector(q,.045)],[.0895,.088],6,24),toon(0xc43a28),{ol:2})}
+  const H=new T.Group();H.position.copy(h).addScaledVector(dir,.062);const up=Math.abs(dir.y)>.9?V(0,0,1):V(0,1,0),z=dir.clone(),X=up.clone().cross(z).normalize(),Y=z.clone().cross(X);H.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,z));G.add(H);const gm=W&&!Z_?toon(0xa9713c):skin;
   A(H,new T.SphereGeometry(.058,24,18),gm,{s:[1,.74,1.12],ol:2.3});A(H,vtube([[-x*.035,.008,-.012],[-x*.066,.02,.026],[-x*.05,.016,.058]],[.022,.022,.018],12,14),gm,{ol:2.1});
   [-.026,0,.026].forEach(q=>A(H,vtube([[q*1.05,.004,.03],[q*1.1,-.002,.066],[q*1.02,-.02,.084]],[.019,.0195,.016],10,12),gm,{ol:1.7}))});
  // 衣服细节
@@ -84,7 +84,8 @@ export function person(o){const G=new T.Group(),ol=o.ol||2.6,W=o.who==='man',B_=
  const my=f.my??(W?-.5:-.42);if(f.mouth=='open'){blob(.036,0x3a0f0c,0,my,1.0,1.1,f.mo||1,.3);blob(.02,0xd8604e,0,my-.07*(f.mo||1),1.022,1.05,.55*(f.mo||1),.3)}else if(f.mouth=='wavy')line([[-.24,my],[-.12,my+.055],[0,my-.02],[.12,my+.055],[.24,my]],.008);else line([[-.17,my-(f.sad??.03)],[0,my],[.17,my-(f.sad??.03)]],.008);
  if(f.sweat)A(H,new T.SphereGeometry(.02,14,12),toon(0x9fd4ef,{emissive:0x28526a}),{p:on(.85*f.sweat,.3,1.04).toArray(),s:[.8,1.35,.7],ol:1.6});
  [1,-1].forEach(x=>A(H,new T.SphereGeometry(.042,18,14),skin,{p:[x*r*.99,-.015,-.01],s:[.55,1,.8],ol:2}));
- if(W){ // 雷锋帽，护耳系在上面，脸露干净
+ if(Z_)A(H,vtube(Array.from({length:15},(_,i)=>{const a=Math.PI+(i/14-.5)*2*1.7;return on(a,.32,.97)}),[.02,.06,.07,.06,.02],40,16),toon(0x9a978f),{ol:1.8});
+ else if(W){ // 雷锋帽，护耳系在上面，脸露干净
   const cl=toon(0x566049),cap=new T.SphereGeometry(r*1.1,48,24,0,Math.PI*2,0,Math.PI*.5);A(H,cap,cl,{p:[0,.06,-.006],s:[1,1.0,1.02],r:[-.09,0,0],ol:2.8});[0,1].forEach(i=>A(H,new T.TorusGeometry(r*1.108,.0045,8,60,Math.PI),c2,{p:[0,.06,-.006],r:[-.09,i*Math.PI/2,0]}));
   A(H,vtube(Array.from({length:19},(_,i)=>{const a=(i/18-.5)*2*2.62;return[Math.sin(a)*r*1.12,.078+.02*(1-Math.cos(a))*.5+(Math.abs(a)>1.15&&Math.abs(a)<2.1?.03:0),Math.cos(a)*r*1.1]}),[.03,.05,.052,.046,.046,.052,.05,.03],70,18),fur,{ol:2.6});
   A(H,vtube([[-.1,.125,r*1.12],[0,.15,r*1.15],[.1,.125,r*1.12]],[.05,.066,.05],20,18),fur,{ol:2.4});A(H,new T.CircleGeometry(.022,24),brass,{p:[0,.165,r*1.15+.069],r:[-.12,0,0]});const st=new T.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,q=i%2?.007:.017;st[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}add(H,new T.ShapeGeometry(st),flat(0xc42a1c),{p:[0,.165,r*1.15+.072],r:[-.12,0,0],cast:false});
