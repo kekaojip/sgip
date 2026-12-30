@@ -43,7 +43,7 @@ export class Stage{
       const u=this.mA.uniforms;u.k.value=1/n;u.sd.value=i;u.pj.value=this.h/(2*Math.tan(this.cam.fov*Math.PI/360));this.q.material=this.mA;r.setRenderTarget(this.acc);r.render(this.qs,this.qc)}
     const fx=f.fx?.(t,s)||{},P=this.mP.uniforms;P.fade.value=fx.fade||0;P.tint.value.set(...(fx.tint||[0,0,0,0]));P.sd.value=Math.round(t*f.fps)%97;
     this.q.material=this.mP;r.setRenderTarget(null);r.render(this.qs,this.qc);this.text(t,s)}
-  text(t,s){const x=this.ov.getContext('2d'),k=this.h/720;x.clearRect(0,0,this.w,this.h);
+  text(t,s){const x=this.ov.getContext('2d'),k=this.h/720;this.ov.width=this.w;/*整张重置：只 clearRect 的话，有的 Chrome 会把上一帧的字留在画面上*/this.hasText=(this.film.texts||[]).some(o=>t>=o.t0&&t<o.t1);
     for(const o of this.film.texts||[]){if(t<o.t0||t>=o.t1)continue;const a=Math.min(ss(o.t0,o.t0+.3,t),1-ss(o.t1-.25,o.t1,t));
       if(o.kind==='title'){x.globalAlpha=a;const L=o.text.split('\n');x.textAlign='left';x.textBaseline='alphabetic';L.forEach((l,i)=>{const z=(i?46:34)*k;x.font=`700 ${z}px "Noto Serif CJK SC"`;x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=9*k;x.shadowOffsetY=2*k;x.fillStyle='#f6eddc';if('letterSpacing'in x)x.letterSpacing=4*k+'px';for(let q=0;q<2;q++)x.fillText(l,.058*this.w,this.h*.8+i*56*k)});x.shadowBlur=x.shadowOffsetY=0;if('letterSpacing'in x)x.letterSpacing='0px';x.globalAlpha=1}
       if(o.kind==='line'){x.globalAlpha=a;x.font=`900 ${34*k}px "Noto Sans CJK SC"`;x.textAlign='center';x.lineJoin='round';x.lineWidth=8*k;x.strokeStyle='#17120f';x.strokeText(o.text,this.w/2,this.h*.88);x.fillStyle='#fff6e0';x.fillText(o.text,this.w/2,this.h*.88);x.globalAlpha=1}
@@ -51,5 +51,5 @@ export class Stage{
         x.save();x.translate(X,Y);x.scale(z,z);x.font=`900 ${fs}px "Noto Sans CJK SC"`;const tw=x.measureText(o.text).width,bw=tw+fs*.9,bh=fs*1.75,ox=clamp((o.dx??.35)*bw,-X+bw/2+12*k,this.w-X-bw/2-12*k),oy=-bh/2-fs*1.15;
         x.beginPath();const l=ox-bw/2,tp=oy-bh/2,rr=fs*.42;x.roundRect(l,tp,bw,bh,rr);const q=clamp(0,l+rr+fs*.4,l+bw-rr-fs*.4);const tail=()=>{x.beginPath();x.moveTo(q-fs*.32,tp+bh-2*k);x.lineTo(0,-fs*.28);x.lineTo(q+fs*.32,tp+bh-2*k)};
         x.lineWidth=5.5*k;x.lineJoin='round';x.strokeStyle='#1a1613';x.fillStyle='#fbf7ea';x.stroke();x.fill();tail();x.stroke();x.fill();x.fillStyle='#fbf7ea';x.fillRect(q-fs*.3,tp+bh-6*k,fs*.6,5*k);x.fillStyle='#1a1613';x.textAlign='center';x.textBaseline='middle';x.fillText(o.text,ox,oy+fs*.04);x.restore()}}}
-  shotCanvas(){const c=this._o||(this._o=Object.assign(document.createElement('canvas'),{width:this.w,height:this.h})),x=c.getContext('2d');x.drawImage(this.r.domElement,0,0);x.drawImage(this.ov,0,0);return c}
+  shotCanvas(){const c=this._o||(this._o=Object.assign(document.createElement('canvas'),{width:this.w,height:this.h})),x=c.getContext('2d');x.drawImage(this.r.domElement,0,0);if(this.hasText)x.drawImage(this.ov,0,0);return c}
 }
