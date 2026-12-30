@@ -12,4 +12,4 @@ const P=[];for(let i=0;i<60;i++){const s=R()<.5?-1:1;P.push([s*R(8,24),R(.3,1.4)
 for(let i=0;i<26;i++)box(sc,2.3,.2,.4,std({map:flatT('#948e80',50,3,.5)}),{p:[-1.2,.1+i*.17,10+i*.32]});
 const SU=sun(sc,[-.5,.75,.6],0xffead0,2.6,12,[0,0,-1]),HM=new T.HemisphereLight(0xb7c6da,0x6b675c,1.3);sc.add(HM);
 // wu: 雾墙位置 z，雾在 z 更小的一边
-export function pai(c,o={}){sunAt(SU,[-.5,.75,.6],o.ext||9,o.at||[0,0,0]);render(sc,c,{ex:.95,ao:.45,sat:1,fog:{level:o.lv??4.2,amp:1.3,sc:.7,den:.7,wall:[0,-1,-(o.wu??-3),.8],wind:o.wind||[0,0,0],haze:.012,far:70,lit:0xf4f2ee,shade:0x93a1b7,hz:0xc9d2dc,top:0xa5b9d2,bot:0xdfe3e6,sun:[-.5,.75,.6]}})}
+export function pai(c,o={}){sunAt(SU,[-.5,.75,.6],o.ext||9,o.at||[0,0,0]);render(sc,c,{ex:.95,ao:.45,sat:1,fog:{level:o.lv??4.2,amp:1.3,sc:.7,den:o.den||.7,wall:[0,-1,-(o.wu??-3),.8],wind:o.wind||[0,0,0],haze:.012,far:70,lit:0xf4f2ee,shade:0x93a1b7,hz:0xc9d2dc,top:0xa5b9d2,bot:0xdfe3e6,sun:[-.5,.75,.6]}})}

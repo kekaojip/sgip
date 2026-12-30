@@ -1,21 +1,14 @@
 {
- "shijian": "2026-12-30 14:51:25",
+ "shijian": "2026-12-30 14:54:37",
  "dir": "render/qihao-yp",
  "cmds": [
-  "node zhen.mjs ep01/n1.js ep01/ni.json \"20,100,130\" - $O/n1",
-  "node zhen.mjs ep01/n1.js ep01/ni.json \"230,320,410\" - $O/n1",
-  "node zhen.mjs ep01/n1.js ep01/ni.json \"440,500\" - $O/n1",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"20,55,85\" - $O/n2",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"180,262\" - $O/n2",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"295,330,350\" - $O/n2",
+  "node zhen.mjs ep01/n2.js ep01/ni.json \"262,275\" - $O/n2",
   "node zhen.mjs ep01/n2.js ep01/ni.json \"375,410\" - $O/n2",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"450,470,510\" - $O/n2",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"560,610\" - $O/n2",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"690,730\" - $O/n2",
-  "node zhen.mjs ep01/n2.js ep01/ni.json \"760,840\" - $O/n2",
-  "node zhen.mjs ep01/n3.js ep01/ni.json \"20,45,60\" - $O/n3",
-  "node zhen.mjs ep01/n3.js ep01/ni.json \"90,115,135\" - $O/n3",
-  "node zhen.mjs ep01/n3.js ep01/ni.json \"180,210,260\" - $O/n3",
-  "node zhen.mjs ep01/n3.js ep01/ni.json \"280,330,370,440\" - $O/n3"
+  "node zhen.mjs ep01/n2.js ep01/ni.json \"510,600\" - $O/n2",
+  "node zhen.mjs ep01/n2.js ep01/ni.json \"690,730,760\" - $O/n2",
+  "node zhen.mjs ep01/n2.js ep01/ni.json \"800,850\" - $O/n2",
+  "node zhen.mjs ep01/n3.js ep01/ni.json \"100,115,135,150\" - $O/n3",
+  "node zhen.mjs ep01/n3.js ep01/ni.json \"180,210,265\" - $O/n3",
+  "node zhen.mjs ep01/n3.js ep01/ni.json \"285,330\" - $O/n3"
  ]
 }
