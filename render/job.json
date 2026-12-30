@@ -1,1 +1,1 @@
-{"shijian": "2026-12-30 14:04:41", "name": "qihao-yp", "dir": "render/qihao-yp", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 515, "parts": 18, "clean": false, "env": {"CHROME": "/usr/bin/google-chrome"}}
+{"shijian": "2026-12-30 14:33:56", "name": "qihao-zhuo", "dir": "render/qihao-yp", "cmd": "bash seg.sh zhuo {a} {b} {o}", "from": 0, "to": 655, "parts": 18, "clean": false, "env": {"CHROME": "/usr/bin/google-chrome"}}
