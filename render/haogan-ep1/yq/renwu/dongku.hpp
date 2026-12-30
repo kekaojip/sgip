@@ -22,6 +22,8 @@ inline double zou_(int c,double u){u-=floor(u);double x=u*32;int i=int(x)&31;dou
 inline void zoulu(Ato&a,double u,double bu=.20,double k=.13){double z=bu/.28,le=.635,p=u/2;double hip=a.pel<0?.72:a.pel;for(int s=0;s<2;s++){double ph=p+s*.5;double y=zou_(0,ph)*le*z,h=zou_(1,ph)*le*min(1.,z*1.1),fi=zou_(2,ph)*min(1.,z);h=fi>0?max(0.,h-.125*sin(rad(fi))):max(0.,h-.035*sin(rad(-fi)));V3 F{(s?1:-1)*k*.62,y,h};(s?a.fR:a.fL)=F;(s?a.pR:a.pL)=fi;}
  double w=min(1.,z);a.zb=w;a.pel=hip-.018*w+zou_(5,p)*le*w;a.px+=(zou_(6,p)*le*.55)*w;a.lean+=(3+zou_(7,p))*w;a.side+=zou_(8,p)*w;a.tw+=zou_(9,p)*w;
  for(int s=0;s<2;s++){double ph=p+s*.5;V3 H{(s?1:-1)*.215,zou_(3,ph)*.62*w-.05,.655+max(0.,zou_(4,ph))*.35*w};(s?a.hR:a.hL)=H;}}
+/// 跑：走路的步态加大，膝盖往前提，后脚跟往屁股甩，两脚都离地一下。u、bu 同上
+inline void pao(Ato&a,double u,double bu=.30,double w=1){double p=u/2;a.pel=(a.pel<0?.72:a.pel)-.03*w;zoulu(a,u,bu,.12);for(int s=0;s<2;s++){double ph=p+s*.5;ph-=floor(ph);double x=limita((ph-.70)/.42,0.,1.);if(ph<.12)x=limita((ph+.30)/.42,0.,1.);double t=sin(PI*x);V3&F=s?a.fR:a.fL;F.z+=.17*t*w;F.y-=.05*t*w;double&f=s?a.pR:a.pL;f=f*(1-.4*t*w)+35*t*w;}a.zb=1;}
 // ---- 常用小道具。g 是手的位置，放在 Ren& r=gente(…) 之后调用
 inline Tinta shaobing_(){return clay("#D9A052",[](Aqui&q){q.cor=mixf(lin("#E2B064"),lin("#B97830"),sst(.4,.7,Bloco::o().em(F3(q.p)*12.f)));},.7,.2);}
 inline Tinta kaorou_(){return clay("#D98C42",[](Aqui&h){h.cor=mixf(lin("#E8AC62"),lin("#B86A2C"),sst(.35,.7,Bloco::o().em(F3(h.p)*9.f)));h.emi=h.cor*.06f;},.4,.4);}
