@@ -51,7 +51,7 @@ export default{
   {t0:20.3,t1:22.6,cam:(t,k)=>({at:[3.75,1.95+.75*ss(21.9,22.3,t),10.4],dist:lerp(9.4,8.6,ss(0,1,k)),yaw:-.42,pitch:.46,fov:27,shake:.05*ss(K.grab,K.grab+.05,t)*(1-lin(K.grab+.2,K.grab+.7,t))})},
   {t0:22.6,t1:25,cam:(t,k)=>({at:[5.6,1.2,10.3],dist:lerp(15,25,ss(0,1,k)),yaw:-.35,pitch:lerp(.75,.92,k),fov:26})},
   {t0:25,t1:27.5,cam:(t,k)=>({at:[RX-.1,FY+.75,-9.8],dist:lerp(6.4,5.7,ss(0,.6,k)),yaw:PI-.3,pitch:.3,fov:34,focus:8,dof:.22,shadow:26})},
-  {t0:27.5,t1:K.cut,cam:(t,k)=>({at:[4.6,1.5,10.2],dist:lerp(11,12.5,ss(.3,1,k)),yaw:-.6,pitch:.56,fov:27})},
+  {t0:27.5,t1:K.cut,cam:(t,k)=>({at:[4.6,2.1,10.2],dist:lerp(11.5,13,ss(.3,1,k)),yaw:-.6,pitch:.54,fov:27})},
   {t0:K.cut,t1:K.flash,cam:(t,k)=>({at:[.8,.2,lerp(4.2,3.2,ss(0,1,k))],dist:lerp(36,34,ss(0,1,k)),yaw:-.3,pitch:.7,fov:26})},
   {t0:K.flash,t1:K.cross,cam:t=>({at:[.2,.4,.9],dist:31,yaw:.42,pitch:.62,fov:25})},
   {t0:K.cross,t1:39.4,cam:t=>{const a=DC(t);return{at:[.75,.85,a.z-.7],dist:8.6,yaw:.38,pitch:.68,fov:27}}},
@@ -87,7 +87,7 @@ export default{
  ],
  fx:t=>{const f=(a,d)=>t>=a?Math.max(0,1-(t-a)/d):0;const w=Math.max(f(K.flash,.16),f(K.flash+.8,.16),f(K.flash+1.6,.16),f(K.cross,.2));return{fade:Math.max(lin(K.snow-.28,K.snow-.02,t)*(t<K.snow?1:0),t>=K.snow?1-lin(K.snow,K.snow+.35,t):0,lin(K.end-1.2,K.end-.2,t)),tint:[1,.97,.9,w*.85]}},
  build(st){const s=st.scene,r=rng(41);
-  s.add(Q.ground(46,28,{cz:1.5}),Q.ground(120,9,{kind:'road',cz:20.6,y:-.02,seed:8}),Q.ground(120,14,{cz:32,y:.01,seed:12}),Q.ground(120,30,{cz:-27,y:-.01,seed:15}));
+  s.add(Q.ground(46,28,{cz:1.5}),Q.ground(120,10.6,{kind:'road',cz:20.2,y:-.02,seed:8}),Q.ground(120,14,{cz:32,y:.01,seed:12}),Q.ground(120,30,{cz:-27,y:-.01,seed:15}));
   // 白点：每个人站的位置
   Q.inst(new THREE.CylinderGeometry(.1,.1,.012,14),Q.mat('#e8e2d4',{roughness:.9}),SL.map(q=>({x:q.x,y:.008,z:q.z})),s).castShadow=false;
   // 四周的房子

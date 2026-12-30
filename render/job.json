@@ -1,1 +1,1 @@
-{"name": "zaocao", "dir": "render/zaocao", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 1956, "parts": 18, "clean": false, "env": {"SCALE": "1.5"}}
+{"name": "zaocao2", "dir": "render/zaocao", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 1956, "parts": 18, "clean": false, "env": {"SCALE": "1.5"}}
