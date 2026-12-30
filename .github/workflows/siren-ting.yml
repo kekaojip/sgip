@@ -1,0 +1,18 @@
+name: siren-ting
+on:
+  push:
+    branches: [siren]
+    paths: ['breeze/ting.py']
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q --break-system-packages faster-whisper; mkdir -p /tmp/zh /tmp/en /tmp/o
+          git fetch -q --depth 1 origin siren-voice-out && git archive FETCH_HEAD | tar x -C /tmp/zh; git fetch -q --depth 1 origin siren-voice-en && git archive FETCH_HEAD | tar x -C /tmp/en
+          python3 breeze/ting.py /tmp/en en /tmp/o/ting-en.json; python3 breeze/ting.py /tmp/zh zh /tmp/o/ting-zh.json
+          git checkout -q --orphan siren-ting && git rm -rfq . && cp /tmp/o/* . && git add -A && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm ting && git push -qf origin siren-ting
