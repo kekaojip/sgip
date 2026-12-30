@@ -16,6 +16,8 @@
 #include "natureza.hpp"
 #include "verde.hpp"
 Historia historia();
+/// 定格：把一段帧映射到同一帧
+inline function<int(int)>& CONGELA() { static function<int(int)> f; return f; }
 namespace comando {
 inline double agora() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 struct Pedido { string acao; fs::path pasta, saida; vector<string> itens, so; bool limpo = false; int raios = 0; };
@@ -24,7 +26,7 @@ inline Mundo monta(const Clipe& P) { Mundo w; w.q0 = P.q0; w.q1 = P.q1; if (P.mu
 /// faz os quadros que faltam de uma cena
 inline void quadros(Clipe& P, const vector<int>& qs, const fs::path& sai, double e, Grau g, bool cru = false) {
   fs::create_directories(sai); vector<int> f; for (int q : qs) if (!fs::exists(sai / fmt("q%04d.jpg", q))) f.push_back(q); if (f.empty()) { printf("   cena %s: ja estava pronta\n", P.nome.c_str()); fflush(stdout); return; } double t = agora(); Mundo w = monta(P); std::atomic<int> k{0}; std::mutex mx; double ult = t;
-  em_quadros(f, [&](int q) { grava_imagem(sai / fmt("q%04d.jpg", q), quadro_pronto(P, w, q, e, g, cru)); int n = ++k; std::lock_guard<std::mutex> l(mx); double a = agora(); if (a - ult > 20) { ult = a; printf("   cena %s: %d de %d quadros, faltam uns %.0f s\n", P.nome.c_str(), n, int(f.size()), (a - t) / n * (f.size() - n)); fflush(stdout); } });
+  em_quadros(f, [&](int q) { grava_imagem(sai / fmt("q%04d.jpg", q), quadro_pronto(P, w, CONGELA() ? CONGELA()(q) : q, e, g, cru)); int n = ++k; std::lock_guard<std::mutex> l(mx); double a = agora(); if (a - ult > 20) { ult = a; printf("   cena %s: %d de %d quadros, faltam uns %.0f s\n", P.nome.c_str(), n, int(f.size()), (a - t) / n * (f.size() - n)); fflush(stdout); } });
   printf("   cena %s (%d quadros): %.0f s\n", P.nome.c_str(), int(f.size()), agora() - t); fflush(stdout);
 }
 inline int prova(Historia& h, const Pedido& p, bool cru) {

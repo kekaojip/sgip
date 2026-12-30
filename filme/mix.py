@@ -4,7 +4,7 @@ import numpy as np
 from scipy.signal import butter,sosfilt,resample_poly,fftconvolve
 l=sys.argv[1];H=os.path.dirname(os.path.abspath(__file__));SR=48000;rng=np.random.default_rng(7)
 T=open(f'{H}/tempo_{l}.hpp').read();NQ=int(re.search(r'NQ = (\d+)',T)[1]);LS,LE=[[float(x) for x in re.search(k+r'\[71\] = \{([^}]*)',T)[1].split(',')] for k in('LS','LE')]
-V=json.load(open(f'{H}/som/voz-{l}.json'))['v']
+_=json.load(open(f'{H}/som/voz-{l}.json'));V=_['v'];C=_['c']
 def L(k,f=0): return LS[k]+(LE[k]-LS[k])*f if f<=1 else LE[k]+(f-1)*30
 N=int((NQ/30+.1)*SR);mix=np.zeros((N,2));voz=np.zeros(N);mus=np.zeros((N,2))
 t_=lambda d:np.arange(int(d*SR))/SR
@@ -61,20 +61,21 @@ def molhado(d=.7): u=t_(d);return nm(bp(no(d),120,1100)*(.4+.6*np.abs(np.sin(2*n
 rev=(no(1.6)*np.exp(-t_(1.6)/.32));rev=lp(rev,3200);rev/=np.sqrt((rev**2).sum())
 wet=lambda x,k=.35:nm(np.concatenate([x,np.zeros(int(.9*SR))])+k*fftconvolve(x,rev)[:len(x)+int(.9*SR)])
 # 撞门时刻，和 base2.hpp 一致
-Hh=[6,30,44,L(2,.55),L(3,.1),L(3,.75),LS[44]+3,LS[48]+3,LS[48]+20];q=LS[50]+4;g=34
+Hh=[11,C['zhuang'],C['men'],C['shuo']+13,C['burang'],LS[44]+3,LS[48]+3,LS[48]+20];q=LS[50]+4;g=34
 while q<LS[60]-6:
     if q<LS[52]-8 or q>LE[52]+6:Hh.append(q)
     if q>LS[53]:g=max(11.,g-1.2)
     q+=g
-for i,h in enumerate(Hh): put(wet(porta(i%4),.25),h,-4 if h in(LS[44]+3,) else -7 if h<LS[5] else -8.5 if h<LS[53] else -6.5)
+for i,h in enumerate(Hh): put(wet(porta(i%4),.25),h,-4 if h in(LS[44]+3,) else (1.5 if h==11 else -1.5) if h<LS[5] else -8.5 if h<LS[53] else -6.5)
 put(sub(),LS[44]+3,-6)
 # 环境
 rain=lambda d:chuva(d,True);rout=lambda d:chuva(d,False)
-bed(rain,0,LS[5]-10,-17);bed(rain,LS[34]-10,LS[63]+4,-17);bed(rout,L(63,.15),NQ-15,-13);bed(fogo,LS[5]-14,LS[19]-8,-25);bed(passaro,LS[19]-8,LS[20]-6,-27);bed(passaro,LS[20]-6,LS[22],-31);bed(lambda d:lp(no(d),400)/4,LS[31],LS[33]-8,-20);bed(fogo,LS[33]-8,LS[34]-12,-26)
+bed(rain,9,C['mai']+3,-19);bed(rain,LS[34]-10,LS[63]+4,-17);bed(rout,L(63,.15),NQ-15,-13);bed(fogo,L(5,.20),LS[19]-8,-25);bed(passaro,LS[19]-8,LS[20]-6,-27);bed(passaro,LS[20]-6,LS[22],-31);bed(lambda d:lp(no(d),400)/4,LS[31],LS[33]-8,-20);bed(fogo,LS[33]-8,LS[34]-12,-26)
 def zumb(d): u=t_(d);return np.sin(2*np.pi*100*u)*.5+np.sin(2*np.pi*200*u)*.25
 bed(zumb,LS[30]-8,LS[31],-35)
 # 事件
-put(madeira(240),L(2,.05),-20,.2)
+put(molhado(.8),20,-17,.1);put(madeira(240),LS[2]+4,-19,.2);put(ferro(1700,.2),C['gou']+7,-20,.1);put(ferro(1500,.2),C['gou']+16,-20,.1);put(whoosh(.25),C['zhuai']-3,-15);put(madeira(170,.3),C['zhuai']+2,-13)
+d=(C['guan']-C['shi'])/30;u=t_(d);tam=nm(bp(no(d),90,900)*(.5+.5*np.abs(np.sin(2*np.pi*(9+14*u/d)*u)))+.5*lp(no(d),180,2))*(.25+.75*(u/d));put(tam,C['shi'],-10,-.2);put(nm(lp(no(.5),260,2)*np.exp(-t_(.5)/.07)+1.2*np.sin(2*np.pi*52*t_(.5))*np.exp(-t_(.5)/.12)),C['guan'],-1.5);put(sub(1.4),C['guan'],-8)
 t0=L(5,.72);put(whoosh(.35),t0-2,-20,.2);put(nm(bp(no(.9),900,8000)*np.exp(-t_(.9)/.2)),t0+13,-15);put(ferro(1300,.3),L(6,.42),-20);put(nm(bp(no(.7),900,8000)*np.exp(-t_(.7)/.16)),L(6,.44),-19)
 put(nm(bp(no(.08),300,2500)*np.exp(-t_(.08)/.012)),L(7,.24),-17)
 for i in range(9): put(passo(i),LS[11]+14+i*13,-21,-.3+i*.1)
@@ -118,13 +119,18 @@ def musica(a,b,ns,db,cut=420,fa=2.0):
     for c,s in((0,1.),(1,1.003)):
         x=nm(pad(d,[f*s for f in ns],cut));k=min(int(fa*SR),len(x)//2);x[:k]*=np.linspace(0,1,k);x[-k:]*=np.linspace(1,0,k);i=int(a/30*SR);x=x[:N-i];mus[i:i+len(x),c]+=x*10**(db/20)
 mi=lambda m:440*2**((m-69)/12)
-musica(LS[1]-20,LS[4]+10,[mi(33),mi(40),mi(41)],-20);musica(LS[9]-10,LS[11]+30,[mi(33),mi(40),mi(48)],-24,300);musica(LS[15]-8,LS[17],[mi(32),mi(39),mi(40)],-19,500,.8)
+musica(C['shuo'],C['mai']+4,[mi(33),mi(40),mi(41)],-20);musica(LS[9]-10,LS[11]+30,[mi(33),mi(40),mi(48)],-24,300);musica(LS[15]-8,LS[17],[mi(32),mi(39),mi(40)],-19,500,.8)
 musica(LS[23],LS[28],[mi(33),mi(45),mi(48)],-25,300);musica(L(28,.6),LS[30]-10,[mi(29),mi(36),mi(41),mi(42)],-19,460,1.0);musica(LS[30]-8,LS[33]-10,[mi(38),mi(45),mi(50),mi(53)],-22,620)
 musica(LS[35],LS[41],[mi(33),mi(40),mi(41)],-22,380);musica(LS[46],LS[53],[mi(31),mi(32),mi(43)],-20,420);musica(LS[53],L(60,.1),[mi(32),mi(33),mi(44),mi(45)],-15,760,1.0)
 def dedilha(ns,a,p,db):
     for i,m in enumerate(ns):
         if m: f=mi(m);u=t_(1.6);put(nm(sum(np.sin(2*np.pi*f*h*u)*np.exp(-u*(1.8+h*1.1))/h**1.4 for h in range(1,7))),a+i*p,db,.25*np.sin(i),mus)
 dedilha([57,64,60,0,59,64,57,0,55,62,59,0,57,0],LS[12],17,-25);dedilha([57,64,69,64,60,67,64,0,57,64,69,0],LS[19]+4,16,-24);dedilha([64,0,62,0,60,0,57],L(19,1.5),20,-23)
+# 「埋」：环境声和配乐一起断
+g0,g1=int((C['mai']+3)/30*SR),int(C['shi']/30*SR)
+for z in(mix,mus): z[g0:g0+300]*=np.linspace(1,0,300)[:,None];z[g0+300:g1]=0
+g2=int((C['guan']+12)/30*SR);g3=int(L(5,.20)/30*SR)
+for z in(mix,mus): z[g2:g2+4000]*=np.linspace(1,0,4000)[:,None];z[g2+4000:g3]=0
 # 人声
 for f,s,d,x in V:
     w=wave.open(f'{H}/som/{f}');y=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(float)/32768;y=resample_poly(y,2,1);y=hp(y,70);r=np.sqrt((y[np.abs(y)>.02]**2).mean());y=np.clip(y*(.125/r),-.95,.95);i=int(s*SR);y=env(y,.008,.03)[:N-i];voz[i:i+len(y)]+=y
@@ -180,3 +186,7 @@ Style: L,{F},{S},&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''+''.join(f'Dialogue: 0,{tc(a)},{tc(max(b,a+.2))},L,,0,0,0,,{{\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)}}{p.strip(chr(34))}\n' for a,b,p in ev));print(len(ev),max(len(p) for _,_,p in ev))
+# 嘴型：每帧人声的响度
+b=[];q=SR//30
+for i in range(NQ): b.append(float(np.sqrt((voz[i*q:(i+1)*q]**2).mean())) if (i+1)*q<=N else 0)
+b=np.array(b);b=np.clip((b-.012)/.11,0,1)**.7;b=np.clip(b*(.72+.28*np.sin(np.arange(NQ)*1.9)),0,1);json.dump(dict(falas=[],palavras=[],boca=[round(float(x),3) for x in b]),open(f'{H}/som/tempo-{l}.json','w'))
