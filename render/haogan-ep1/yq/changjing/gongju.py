@@ -30,12 +30,15 @@ def jing(chang,jitou,hud='',guang=None,dan=0.):
     def dec(fn): SH.append(dict(t0=t0,t1=t1,b=i,set=chang,st=chang,li=CH[guang or chang],cams=[(t0+s,R_(*k),5) for s,k in J],A=R_(*J[0][1]),fn=fn,hud=None,fade=dan,dof=.8,every=.32,jie=False)); return fn
     return dec
 # ================= 人物牌子 =================
-JUE={};JIAO={}
+JUE={};JIAO={};BU_={}
 def _juese():
     for l in open(PRJ+'/.rw/_obra/juese.txt'): n,a,b,d=l.split();JUE[n]=(int(a),int(b),float(d))
     f_=PRJ+'/.rw/_obra/jiaodu.txt'
     if os.path.exists(f_):
         for l in open(f_): n,e=l.split();JIAO[n]=float(e)
+    f_=PRJ+'/.rw/_obra/jiao.txt'
+    if os.path.exists(f_):
+        for l in open(f_): w=l.split();BU_[(w[0],int(w[1]))]=list(map(float,w[2:]))
 CHA=None; ZHEN=[None]
 def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
     """把 renwu.hpp 里的角色 who 放到 (x,z)。y 离地多高（跳、坐炕、站墙头），di 影子落在哪个高度；sx sy 落地时压扁用。
@@ -54,7 +57,11 @@ def ren(c,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
     if el>.17 and ding!=1: h_=.30*math.sin(el)*size;d_=(z-c.cam[2])*h_/(c.cam[1]+h_);[real.blob(c,x+q*size,0,z-d_,.36*size) for q in (-.15,.15)] # 往前伸的两只脚底下也要有影子
     if ding: X,Y,Z=c.cam[:3];real.blob(c,x,0,z,.85*size);x,z,size,y=X+ding*(x-X),Z+ding*(z-Z),size*ding,Y*(1-ding);ying=0
     H_=1080/390*size*sy;W_=468/390*size*sx;y0=(1.3846-.98*math.cos(el)-.022)*size*sy;g=y if di is None else di
-    if ying: real.blob(c,x,g,z,size*.85*max(.25,1-(y-g)*.25))
+    b_=BU_.get((who,n))
+    if b_: # 走路的人：踩着的脚底下影子实，抬起来的影子小；身子底下只留淡淡一块
+        real.blob(c,x,g,z,size*.62)
+        for X_,Y_,h_ in (b_[:3],b_[3:]): real.blob(c,x+X_*size,g,z+Y_*size,size*.40*min(1,max(.35,1-5*h_)))
+    elif ying: real.blob(c,x,g,z,size*.85*max(.25,1-(y-g)*.25))
     c.w.bill(world.live(('dz',who,n),lambda:cv2.imread(f,-1)),x,z,W_,H_,c.cam,y=y-y0,ground=g,fl=1,ax=.5+dx*390/468,L=(1,0),out=c.out);c.out[-1][-3]=c.out[-2][-3]=36
 # ================= 画面上的字 =================
 def _zi(k,w,h,s): return pic(k,w,h,lambda g:g.add(s),1.)
@@ -132,7 +139,20 @@ def cha(): # 空跑所有镜头，查角色有没有在那段时间画出来
     for (b,w,m),k in bad.items(): print(f'✗ 第 {b+1} 镜 {w}：{m}，镜头里 {k[0]/FPS:.2f} 到 {(k[-1]+1)/FPS:.2f} 秒也用了他')
     for w in set(JUE)-use: print(f'· {w} 画了但没有镜头用')
     print(f'镜头 {len(SH)} 个，{TOTAL:.2f} 秒，{N} 帧，角色 {len(use)} 个',('有问题，先改' if bad else '都对得上'));return not bad
+def guiji(o):
+    global ren
+    R=[];old=ren
+    def ren(cc,who,x,z,size=1.,y=0.,di=None,sx=1.,sy=1.,ying=1,ding=None):
+        el=JIAO.get(who,.05);X0,Z0,S0,Y0=x,z,size,y
+        if ding is None and el>.1: ding=1-min(.2,.44*math.sin(el)*size/max(.5,cc.cam[1]))
+        if ding: X,Y,Z=cc.cam[:3];x,z,size,y=X+ding*(x-X),Z+ding*(z-Z),size*ding,Y*(1-ding)
+        R.append([int(round(cc.T*FPS)),who,x,z,size*sy,y,el,X0,Z0,S0,Y0]+list(map(float,cc.cam)))
+    globals()['ren']=ren;N=int(round(TOTAL*FPS));global CHA;CHA=[]
+    for n in range(N):
+        t=n/FPS;s=next(s for s in SH if t<s['t1']-1e-6 or s is SH[-1]);c=_Kong();c.T=t;c.t=t-s['t0'];c.cam=kit.track(s,t)[0];c.b=s['b'];s['fn'](c)
+    json.dump(R,open(o,'w'));print(len(R))
 if __name__=='__main__':
+    if sys.argv[1]=='guiji': guiji(sys.argv[2]);sys.exit()
     a=sys.argv[1];os.path.exists(PRJ+'/.rw/_obra/juese.txt') and _juese()
     if a=='cha': sys.exit(0 if cha() else 1)
     if a=='kan':

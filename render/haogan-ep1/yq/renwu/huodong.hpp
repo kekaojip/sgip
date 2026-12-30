@@ -2,12 +2,15 @@
 #include "ren.hpp"
 #include "ator.hpp"
 #include "zhenren.hpp"
+struct Lu_{vector<array<double,6>> p;vector<array<double,2>> di;}; // 第 6 个数是人站的高度；di 是地形：从多远开始、地面多高
+inline map<string,Lu_>& LUJING_(){static map<string,Lu_> m;return m;} // 路线：每帧 横 远 大小 视线坡度 视线横斜
+#include "lujing.hpp"
 // ================= 身体层 =================
 // 角色函数写“什么时候想变成什么样”，这里负责变得像真人：
 // 1 关节过弹簧，先后有别。2 站着、说话、坐着、笑、害怕时，身子和手叠上真人动捕的起伏（zhenren.hpp），不用随机数。
 // 3 头稳住：不跟着身子晃，也没有随机转头，只在角色函数让他看哪时转，眼睛先到头后到。4 表情照 BIAO_ 那张表，情绪变了才换，换的时候眨一下眼。
 struct Cap_{Ato a;Quem q;bool hua;};
-struct Ctx_{function<void(Mundo&,double,V3)> f;double t=0,t0=0;V3 P;int sem=0;string ming,seco;bool on=false,rec=false,hua=false;};
+struct Ctx_{function<void(Mundo&,double,V3)> f;double t=0,t0=0,el=.05;V3 P;int sem=0;string ming,seco;bool on=false,rec=false,hua=false;};
 inline Ctx_& CT_(){static thread_local Ctx_ c;return c;}
 inline Serie tan_(const Serie&X,double f,double z,double r){double w=2*PI*f,k1=z/(PI*f),k2=1/(w*w),k3=r*z/w,T=1/200.,y=X[0],v=0;Serie Y{y};for(size_t i=1;i<X.size();i++){double a=X[i-1],b=X[i],d=(b-a)*50;for(int s=0;s<4;s++){double x=a+(b-a)*(s+1)/4;y+=T*v;v+=T*(x+k3*d-y-k1*v)/k2;}Y.push_back(y);}return Y;}
 inline double sj_(int a,int b){unsigned h=unsigned(a)*73856093u^unsigned(b)*19349663u;h^=h>>13;h*=1274126177u;h^=h>>16;return (h%20001)/10000.-1;} // -1 到 1，固定的随机
@@ -29,14 +32,15 @@ inline Ren& gente(Mundo&m,Quem q,Ato a,Xiang x={}){
   double hand=heli?.0:1;V3 dL=V3(D[5],D[6],D[7])*(ar/100),dR=V3(D[8],D[9],D[10])*(ar/100);
   auto jie=[&](V3 h,V3 d){double lift=limita((h.z-b.pel-.12)/.25,0.,1.);d=d*(zuo?.55:1)*(1-.35*lift);double M=.085;double L=tam(d);return L>1e-6?d*(M*std::tanh(L/M)/L):d;}; // 手举着东西时少动
   V3 L=b.hL+jie(b.hL,dL)*hand,R=b.hR+jie(b.hR,dR)*hand;if(heli){V3 d=(jie(b.hL,dL)+jie(b.hR,dR))*.22;L=L+d;R=R+d;}
-  double li=D[0],si=D[1],px=b.px+D[3]*.0060*(zuo?0:1),pl=b.pel+D[4]*.004;double lean=b.lean+li,side=b.side+si;
-  double hc=-(b.hL.y+b.hR.y)/2-.16;if(!zou){lean+=limita(hc*22,-5.,8.);side+=limita((b.hL.x+b.hR.x)*12,-5.,5.);}double tw=b.tw+D[2]+limita((b.hR.y-b.hL.y)*(zou?20:60),-20.,20.);
+  double li=D[0]*.45,px=b.px+D[3]*.0032*(zuo?0:1),pl=b.pel+D[4]*.004;double si=-(px*57.3/k.tl)*.92+D[1]*.12; // 头稳在中间：胯往哪边挪，腰就往回弯，头不跟着走
+  double lean=b.lean+li,side=b.side+si;
+  double hc=-(b.hL.y+b.hR.y)/2-.16;if(!zou){lean+=limita(hc*22,-5.,8.);side+=limita((b.hL.x+b.hR.x)*12,-5.,5.);}double tw=b.tw+D[2]+limita((b.hR.y-b.hL.y)*(zou?12:60),-20.,20.);
   for(V3*h:{&L,&R}){double u=h->z-b.pel;h->x+=(px-b.px)*.8+rad(si)*u*.8;h->y-=rad(li)*u*.8;}
   double v[NC]={pl,lean,side,tw,b.yaw,b.cab.x,b.cab.y*.85,b.cab.z,L.x,L.y,L.z,R.x,R.y,R.z,px,b.olhar.x,b.olhar.y};for(int c=0;c<NC;c++)S[c].push_back(v[c]);}
  Ato&T0=K[n-1].a;V3 hl0=T0.hL,hr0=T0.hR;static const double P[NC][3]={{3.2,.62,-.35},{2.3,.62,-.40},{2.2,.64,-.30},{2.5,.62,-.35},{2.0,.80,0},{2.1,1.0,0},{2.0,1.0,0},{1.8,1.0,0},{3.6,.60,-.40},{3.6,.60,-.40},{3.6,.58,-.40},{3.4,.60,-.40},{3.4,.60,-.40},{3.4,.58,-.40},{3.0,.75,0},{7.,1.,0},{7.,1.,0}};
  vector<Serie> Y(NC);bool zou=T0.zb>.05;for(int c=0;c<NC;c++){double f=P[c][0];if(zou&&(c<=TW||c==PX||(c>=LX&&c<=RZ)))f=max(f,6.);Y[c]=tan_(S[c],f,zou&&c<=TW?.8:P[c][1],zou?0:P[c][2]);}auto E=[&](int c){return Y[c].back();};
  // 胸口比胯慢半拍，差出来的就是腰的弯
- double ls=tan_(Y[LEAN],2.0,.65,0).back(),ss=tan_(Y[SIDE],1.9,.62,0).back(),L_=E(LEAN),S_i=E(SIDE);
+ double ls=tan_(Y[LEAN],2.0,.65,0).back(),ss=tan_(Y[SIDE],1.9,.62,0).back(),L_=E(LEAN),S_i=E(SIDE);if(zou){ls=L_+(ls-L_)*.3;ss=S_i;} // 走路时腰的往回弯不能慢半拍，不然头又被带走
  a.pel=E(PEL);a.lean=L_*.72;a.side=S_i*.62;a.dby=limita(L_*.28+(ls-L_)*.8,-9.,9.);a.dbx=limita(S_i*.38+(ss-S_i)*.8,-9.,9.);a.tw=E(TW);a.yaw=E(YAW);a.cab={E(CX),E(CY),E(CZ)};a.hL={E(LX),min(E(LY),hl0.y+.09),E(LZ)};a.hR={E(RX),min(E(RY),hr0.y+.09),E(RZ)};a.px=E(PX);
  double xian=limita((S[CY].back()+S[YAW].back()-E(CY)-E(YAW))/26.,-1.,1.);a.olhar={limita(E(OX)+xian,-1.,1.),E(OY)}; // 眼睛先到，头后到
  V3 dL=a.hL-hl0,dR=a.hR-hr0;if(tam(hl0-hr0)<.46&&hl0.y<-.2){V3 d=(dL+dR)*.5;a.hL=hl0+d;a.hR=hr0+d;dL=dR=d;} // 两手捧一样东西，一起走
@@ -44,6 +48,10 @@ inline Ren& gente(Mundo&m,Quem q,Ato a,Xiang x={}){
  for(int i=0;i<n;i++){hx.push_back(Y[PX][i]+k.tl*rad(Y[SIDE][i])*.7+.26*rad(Y[YAW][i]+Y[CY][i])+.20*rad(Y[CZ][i]));hy.push_back(-k.tl*rad(Y[LEAN][i])-.25*rad(Y[CX][i])+.5*Y[PEL][i]);bx.push_back(Y[PX][i]+.16*rad(Y[YAW][i]+Y[TW][i])+.05*rad(Y[SIDE][i]));}
  auto lag=[&](const Serie&X,double f,double z,double g,double M){return limita((tan_(X,f,z,0).back()-X.back())*g,-M,M);};
  a.fx=lag(hx,1.7,.50,1.2,.06);a.fy=lag(hy,1.8,.50,1.1,.05);a.qx=lag(bx,1.6,.45,1.9,.065);a.qy=lag(hy,1.6,.45,.7,.045);
+ // 脚：世界方向换回身子方向，再补上镜头透视，让画面里的脚正好压在地面那个点上
+ if(a.lu){const Lu_&R=LUJING_().at(C.ming);double f=limita((t-C.t0)*25,0.,R.p.size()-1.);int i=min(int(f),int(R.p.size())-2);auto at=[&](int c){return R.p[i][c]+(R.p[i+1][c]-R.p[i][c])*(f-i);};double ta=at(3),tb=at(4),y=rad(a.yaw),gh=x.gao*x.pang;
+  for(V3*F:{&a.fL,&a.fR}){double X=F->x-F->y*tb,Y=F->y,up=F->z+Y*(ta-sin(C.el))/std::cos(C.el);F->x=(X*std::cos(y)+Y*sin(y))/gh;F->y=(-X*sin(y)+Y*std::cos(y))/gh;F->z=up/x.gao;}
+  double M=2*(k.pel-.085)*.503*.985;for(V3 F:{a.fL,a.fR}){double d=hypot(F.x-a.px,F.y+.015);a.pel=min(a.pel,F.z+.105+sqrt(max(.02,M*M-d*d)));}} // 腿够不着就把胯放低，不拖脚
  // ---- 脸
  auto bi=BIAO_().find(C.ming);double qs=t-C.t0,dq=9;Lian_ l{a.olho,a.boca,a.b1,a.b2,0},l0=l;
  if(bi!=BIAO_().end()){auto&B=bi->second;for(size_t i=0;i<B.size();i++)if(qs>=B[i].first-1e-6){l0=i?lian_(B[i-1].second):lian_(B[i].second);l=lian_(B[i].second);dq=i?qs-B[i].first:9;}}

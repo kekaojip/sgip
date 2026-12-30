@@ -18,12 +18,28 @@ inline bool pisca(double t,double f){double s=fmod(t+f,2.3);return s<.09;}
 inline double huxi(double t,double f=0){return .004*sin(t*2.6+f);}
 /// 走路：u 是走了几步。改 fL fR hL hR
 inline double zou_(int c,double u){u-=floor(u);double x=u*32;int i=int(x)&31;double f=x-floor(x);auto P=[&](int k){return double(ZOU_[(i+k+32)&31][c]);};double a=P(-1),b=P(0),d=P(1),e=P(2);return b+.5*f*(d-a+f*(2*a-5*b+4*d-e+f*(3*(b-d)+e-a)));}
-/// 走路：真人步态。u 走了几步，bu 半个步幅（.22 是平常走），k 两脚分开。脚着地时跟地面不打滑：每步前进 1.58*bu
-inline void zoulu(Ato&a,double u,double bu=.20,double k=.13){double z=bu/.28,le=.635,p=u/2;double hip=a.pel<0?.72:a.pel;for(int s=0;s<2;s++){double ph=p+s*.5;double y=zou_(0,ph)*le*z,h=zou_(1,ph)*le*min(1.,z*1.1),fi=zou_(2,ph)*min(1.,z);h=fi>0?max(0.,h-.125*sin(rad(fi))):max(0.,h-.035*sin(rad(-fi)));V3 F{(s?1:-1)*k*.62,y,h};(s?a.fR:a.fL)=F;(s?a.pR:a.pL)=fi;}
- double w=min(1.,z);a.zb=w;a.pel=hip-.018*w+zou_(5,p)*le*w;a.px+=(zou_(6,p)*le*.55)*w;a.lean+=(3+zou_(7,p))*w;a.side+=zou_(8,p)*w;a.tw+=zou_(9,p)*w;
- for(int s=0;s<2;s++){double ph=p+s*.5;V3 H{(s?1:-1)*.215,zou_(3,ph)*.62*w-.05,.655+max(0.,zou_(4,ph))*.35*w};(s?a.hR:a.hL)=H;}}
-/// 跑：走路的步态加大，膝盖往前提，后脚跟往屁股甩，两脚都离地一下。u、bu 同上
-inline void pao(Ato&a,double u,double bu=.30,double w=1){double p=u/2;a.pel=(a.pel<0?.72:a.pel)-.03*w;zoulu(a,u,bu,.12);for(int s=0;s<2;s++){double ph=p+s*.5;ph-=floor(ph);double x=limita((ph-.70)/.42,0.,1.);if(ph<.12)x=limita((ph+.30)/.42,0.,1.);double t=sin(PI*x);V3&F=s?a.fR:a.fL;F.z+=.17*t*w;F.y-=.05*t*w;double&f=s?a.pR:a.pL;f=f*(1-.4*t*w)+35*t*w;}a.zb=1;}
+/// 走路、跑步。路线来自 jingtou.py（luxian.py 导出成 lujing.hpp），脚印沿路线一个个定死，脚踩下去就不动，抬起来才往前。
+/// kz kh：路上有道门槛或台阶，在多远、多高（米）。跨它的那一步会抬高腿，脚印也不会踩在它上面
+/// a.fL a.fR 先存成“离人多远”的世界方向（右、远、高），gente 里再按最后的朝向换算回去。pa=1 是跑，k 两脚分开，bu 一步多长（身高单位）
+inline void lu_(Ato&a,double q,double k=.075,double bu=.36,double pa=0,double kz=-99,double kh=0){
+ auto it=LUJING_().find(CT_().ming);if(it==LUJING_().end())erro("lujing.hpp 里没有这条路线 "+CT_().ming);const Lu_&R=it->second;int n=int(R.p.size());
+ static thread_local map<string,vector<double>> SS;auto&S=SS[CT_().ming];if(S.empty()){S.push_back(0);for(int i=1;i<n;i++)S.push_back(S.back()+hypot(R.p[i][0]-R.p[i-1][0],R.p[i][1]-R.p[i-1][1]));}
+ double tot=S.back();auto at=[&](double f,int c){f=limita(f,0.,n-1.);int i=min(int(f),n-2);return R.p[i][c]+(R.p[i+1][c]-R.p[i][c])*(f-i);};auto sat=[&](double f){f=limita(f,0.,n-1.);int i=min(int(f),n-2);return S[i]+(S[i+1]-S[i])*(f-i);};
+ auto wo=[&](double s){double g=0;if(s<0){double dx=0,dz=0;for(int i=1;i<n;i++)if(S[i]>.05){dx=(R.p[i][0]-R.p[0][0])/S[i];dz=(R.p[i][1]-R.p[0][1])/S[i];break;}return V2{R.p[0][0]+dx*s,R.p[0][1]+dz*s};}int i=int(std::lower_bound(S.begin(),S.end(),min(s,tot-1e-9))-S.begin());i=max(1,min(i,n-1));g=S[i]>S[i-1]?(min(s,tot)-S[i-1])/(S[i]-S[i-1]):1;return V2{R.p[i-1][0]+(R.p[i][0]-R.p[i-1][0])*g,R.p[i-1][1]+(R.p[i][1]-R.p[i-1][1])*g};};
+ auto fang=[&](double s){V2 u=wo(limita(s-.25,-.3,tot-.3)),v=wo(limita(s+.25,.0,tot));double L=max(1e-6,hypot(v.x-u.x,v.y-u.y));return V2{(v.x-u.x)/L,(v.y-u.y)/L};};
+ double f=q*25,sz=at(0,2),L0=bu*sz,L=tot/max(1.,std::round(tot/L0)),s=sat(f);int e=n-1;while(e>1&&S[e-1]>tot-.004)e--;double te=e/25.;double v=(sat(f+1.5)-sat(f-1.5))/3*25/sz;double ph=s/L+.42*suv_((q-te+.12)/.42);double st=pa>.5?.40:.60,w=limita(v/.45,0.,1.);w=w*w*(3-2*w);
+ double py=at(f,5);auto di=[&](double z){double h=0;for(auto&d:R.di)if(z>=d[0])h=d[1];return h;};
+ double px=at(f,0),pz=at(f,1);double kn=std::round(tot/L);
+ for(int c=0;c<2;c++){double m=2*floor((ph+st-c)/2)+c,u=ph-m;auto yin=[&](double j){double sj=min(j,kn)*L;V2 p=wo(sj),d=fang(sj);double o=(c?1:-1)*k*sz;V2 z{p.x-d.y*o,p.y+d.x*o};if(kh>0&&fabs(z.y-kz)<.17)z.y=kz+(z.y<kz?-.17:.17);return z;}; // 右手边 = (−dz, dx)
+  V2 A=yin(m),B=yin(m+2);double D=hypot(B.x-A.x,B.y-A.y)/(2*L),g=0,h=0,fi=0;
+  if(u<=st){double x=(u+st)/(2*st);fi=(-20*max(0.,1-x/.16)+34*suv_((x-.62)/.38))*D;}else{double x=(u-st)/(2-2*st);g=x*x*(3-2*x);bool kua=kh>0&&(A.y-kz)*(B.y-kz)<0;h=sin(PI*pow(x,.80))*(pa>.5?.20:.125)*D;if(kua)h=max(h,sin(PI*pow(x,.9))*(kh/sz+.13));fi=(34+16*sin(PI*min(1.,x*1.6))-54*suv_((x-.25)/.75))*D;}
+  if(m<0&&u<=st)fi*=1;V2 F{A.x+(B.x-A.x)*g,A.y+(B.y-A.y)*g};
+  {double a0=di(A.y),b0=di(B.y),x=u<=st?0:limita((u-st)/(2-2*st),0.,1.);double g1=b0>a0?1-pow(1-x,3.):x*x*x;h+=(a0+(b0-a0)*g1-py)/sz;} // 上台阶先抬后迈，下台阶先迈后落
+  if(q>te+.30){double x=limita((q-te-.30-(c?.18:0))/.26,0.,1.);double y=rad(a.yaw),lx=(c?1:-1)*.10;V2 G{px+lx*std::cos(y)*sz,pz+lx*sin(y)*sz};double z=x*x*(3-2*x);double far=min(1.,hypot(G.x-F.x,G.y-F.y)/(.10*sz));F={F.x+(G.x-F.x)*z,F.y+(G.y-F.y)*z};h+=.035*sin(PI*x)*far;} // 站定后倒两小步，脚跟着身子转过来
+  V3 o{(F.x-px)/sz,(F.y-pz)/sz,h};(c?a.fR:a.fL)=o;(c?a.pR:a.pL)=fi;}
+ a.lu=1;a.zb=w;double hip=a.pel<0?.72:a.pel,p=ph/2+15/32.;a.pel=hip-(pa>.5?.050:.046)*w+(pa>.5?.034:.018)*std::cos(2*PI*(ph-.05)+.35*sin(2*PI*ph))*(pa>.5?-1:1)*w; // 脚一落地身子先沉下去，再撑起来，这就是分量
+ a.px+=-.020*std::cos(PI*ph)*w;a.lean+=(pa>.5?6:2.5)*w;a.tw+=zou_(9,p)*.8*w;
+ for(int c=0;c<2;c++){double x=p+c*.5;V3 H{(c?1:-1)*.215,zou_(3,x)*(pa>.5?.75:.50)*w-.05,.655+max(0.,zou_(4,x))*.35*w};(c?a.hR:a.hL)=H;}}
 // ---- 常用小道具。g 是手的位置，放在 Ren& r=gente(…) 之后调用
 inline Tinta shaobing_(){return clay("#D9A052",[](Aqui&q){q.cor=mixf(lin("#E2B064"),lin("#B97830"),sst(.4,.7,Bloco::o().em(F3(q.p)*12.f)));},.7,.2);}
 inline Tinta kaorou_(){return clay("#D98C42",[](Aqui&h){h.cor=mixf(lin("#E8AC62"),lin("#B86A2C"),sst(.35,.7,Bloco::o().em(F3(h.p)*9.f)));h.emi=h.cor*.06f;},.4,.4);}
@@ -49,9 +65,10 @@ inline vector<Ye> lista_(const vector<Jue>&R){int n=int(R.size()),a=0,b=0,st=get
  vector<int> K;if(const char*e=getenv("SHIKE")){std::stringstream q(e);string w;while(std::getline(q,w,','))K.push_back(atoi(w.c_str()));}else for(int f=a;f<b;f+=st)K.push_back(f);
  vector<Ye> o;for(int f:K){map<pair<string,int>,Ye> M;for(int i=0;i<n;i++)if(f>=int(ceil(R[i].a*FPS_-1e-6))&&f<int(ceil(R[i].b*FPS_-1e-6))){auto&q=M[{R[i].guang,yg[i]}];q.g=R[i].guang;q.v.push_back({i,f,ge[i]});}for(auto&q:M)o.push_back(q.second);}return o;}
 inline void quadro_(Mundo&m,const vector<Jue>&R,const Ye&y,bool br){auto t=mat(br?"#FFFFFF":"#000000");t->crua=true;t->cor=br?F3(1,1,1):F3(0,0,0);t->tinta=F3(1,1,1);No*n=m.caixa({60,.1,60},{0,14,0},t,{.bis=0});n->rebate=false;n->sombra=false;Deng d=deng_(y.g);
- m.ceu("ceu_dia",{.amb=d.amb,.forca=d.f,.chao=d.chao});m.sol(d.d,d.s,d.sc,4);if(d.ye)m.luz({3,3,3},60,"#7FA8FF",.5);for(auto&q:y.v){auto&C=CT_();C=Ctx_();C.ming=R[q.j].ming;C.f=R[q.j].yan;C.t=q.f/FPS_;C.t0=R[q.j].a;C.P={X4_[q.l]+R[q.j].dx,0,0};C.sem=int(Fonte::letras(R[q.j].ming).size())*7+R[q.j].ming.back()+R[q.j].ming[1]*13+R[q.j].ming[2]*5;C.on=!getenv("YING");C.f(m,C.t,C.P);C.on=false;}}
+ m.ceu("ceu_dia",{.amb=d.amb,.forca=d.f,.chao=d.chao});m.sol(d.d,d.s,d.sc,4);if(d.ye)m.luz({3,3,3},60,"#7FA8FF",.5);for(auto&q:y.v){auto&C=CT_();C=Ctx_();C.ming=R[q.j].ming;C.f=R[q.j].yan;C.el=d.el;C.t=q.f/FPS_;C.t0=R[q.j].a;C.P={X4_[q.l]+R[q.j].dx,0,0};C.sem=int(Fonte::letras(R[q.j].ming).size())*7+R[q.j].ming.back()+R[q.j].ming[1]*13+R[q.j].ming[2]*5;C.on=!getenv("YING");C.f(m,C.t,C.P);C.on=false;}}
 inline Historia pian_(vector<Jue> R){Historia h;auto L=lista_(R);string O=string(getenv("PROJ")?getenv("PROJ"):".")+"/_obra/";
  if(FILE*f=fopen((O+"lista.txt").c_str(),"w")){for(size_t k=0;k<L.size();k++)for(auto&q:L[k].v)fprintf(f,"%zu %d %s %d\n",k,q.l,R[q.j].ming.c_str(),q.f);fclose(f);}
  if(FILE*f=fopen((O+"jiaodu.txt").c_str(),"w")){for(auto&r:R)fprintf(f,"%s %.4f\n",r.ming.c_str(),deng_(r.guang).el);fclose(f);}
  if(FILE*f=fopen((O+"juese.txt").c_str(),"w")){for(auto&r:R)fprintf(f,"%s %d %d %.4f\n",r.ming.c_str(),int(ceil(r.a*FPS_-1e-6)),int(ceil(r.b*FPS_-1e-6))-1,r.dx);fclose(f);}
+ if(FILE*g=fopen((O+"jiao.txt").c_str(),"w")){Mundo m0;for(auto&r:R)if(LUJING_().count(r.ming))for(int f=int(ceil(r.a*FPS_-1e-6));f<int(ceil(r.b*FPS_-1e-6));f++){auto&C=CT_();C=Ctx_();C.ming=r.ming;C.t=f/FPS_;C.t0=r.a;C.rec=true;try{r.yan(m0,C.t,V3{0,0,0});}catch(Cap_&c){if(c.a.lu)fprintf(g,"%s %d %.4f %.4f %.4f %.4f %.4f %.4f\n",r.ming.c_str(),f,c.a.fL.x,c.a.fL.y,c.a.fL.z,c.a.fR.x,c.a.fR.y,c.a.fR.z);}C=Ctx_();}fclose(g);} // 走路的人每帧脚在哪，场景里照着给每只脚画影子
  int B=getenv("HEI")?1:2;h.nq=max(1,int(L.size()))*B;for(size_t k=0;k<L.size();k++)for(int b=0;b<B;b++){Clipe c;char nm[16];snprintf(nm,16,"%c%04zu",b?'W':'K',k);c.nome=nm;c.q0=int(k)*B+b;c.q1=c.q0+1;double e=deng_(L[k].g).el;V3 P{0,-30*std::cos(e),.98+30*std::sin(e)};c.cam={{double(c.q0),P,{0,0,.98},11700},{c.q0+1.,P,{0,0,.98},11700}};c.sol={.6,.5,-.6};c.tons={.csombra="#000000",.florada=0,.vinheta=0};c.ab=[](double){return 0.;};c.viva=0;c.realce=0;auto y=L[k];c.mundo=[R,y,b](Mundo&m){quadro_(m,R,y,b);};c.cena=[](Quadro&,int){};h.clipes.push_back(c);}return h;}
