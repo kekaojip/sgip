@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for n in 1 2 3 4; do sudo timeout 60 apt-get update -qq || true; sudo timeout 200 apt-get install -y -qq --no-install-recommends ffmpeg && break; sleep 3; done; free -m
+          pip install -q --break-system-packages imageio-ffmpeg && sudo ln -sf $(python3 -c "import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())") /usr/local/bin/ffmpeg; ffmpeg -version | head -1; g++ --version | head -1; nproc
           cd x; mkdir -p hsr/som ../o
           rm -f hsr/som/voz.wav; bash 25d-huamian-sheji/historia.sh som hsr 2>&1 | tee ../o/log.txt; ffmpeg -y -loglevel error -i hsr/som/mix.wav -c:a flac -sample_fmt s16 ../o/mix_fundo.flac; cd ..
           cp -r o /tmp/o; git checkout -q --orphan siren-mix && git rm -rfq . && cp /tmp/o/* . && git add mix_*.flac log.txt && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm mix && git push -qf origin siren-mix
