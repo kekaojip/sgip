@@ -50,3 +50,4 @@ inline void som(Mesa& M) {
   m.toca("dedo", piano, b(t(81, .62)), "A1", 3, como(.6, -11, 0, -6));
 }
 }  // namespace audio
+// 只出底，人声另混
