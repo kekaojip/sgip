@@ -7,7 +7,7 @@ inline Xiang zhao_(){return {.pi="#D99E74",.yi="#8A5A38",.yi2="#6E452A",.bian="#
 inline Xiang liuzi_(){return {.pi="#EDB98E",.yi="#7F9A5A",.bian="#46582F",.li="#F0E6CE",.dai="#C9843A",.ku="#5A4C3C",.xie="#4A3A2E",.fa="#3A2620",.tou=DUANFA,.gao=.95};} // 陈六
 inline Xiang jia_(){return {.pi="#D59A70",.yi="#5B6B72",.bian="#2C363C",.li="#DCD2BC",.dai="#8A6A3A",.ku="#3E3A3A",.xie="#3A302A",.tou=GUANGTOU,.pang=1.16};} // 胖的，光头
 inline Xiang yi_(){return {.pi="#DDA67C",.yi="#B08A4E",.bian="#5A4426",.li="#E8DCC2",.dai="#5A3A2A",.ku="#4C4640",.xie="#3A302A",.fa="#2A2220",.shi="#7A5A8A",.tou=TOUJIN,.gao=1.04};} // 瘦高，包头巾
-inline Xiang liu_(){return {.pi="#EDE3DC",.yi="#A9C2C4",.yi2="#8FACB2",.bian="#5F7F8A",.li="#F6F6F2",.dai="#56707A",.ku="#D8DCDA",.xie="#3E4850",.shi="#5F7F8A",.tou=FAJI,.yu=0};} // 柳文清：洗白的青衫，脸没血色
+inline Xiang liu_(){return {.pi="#EDE3DC",.yi="#A9C2C4",.yi2="#8FACB2",.bian="#5F7F8A",.li="#F6F6F2",.dai="#56707A",.ku="#8FACB2",.xie="#3E4850",.shi="#5F7F8A",.tou=FAJI,.yu=0};} // 柳文清：洗白的青衫，脸没血色
 inline Xiang lao_(){return {.yi="#EFEFEA",.yi2="#9FB7D0",.bian="#34507A",.dai="#C89A3A",.tou=LAOREN,.hu=1,.yu=1};} // 玄霜宗长老
 inline Xiang jie_(){return {.yi="#DCE6F2",.yi2="#8FA9CC",.bian="#34507A",.dai="#5B7FB0",.shi="#34507A",.tou=PIFA,.nv=true};} // 玄霜宗师姐
 // ================= 行头 =================

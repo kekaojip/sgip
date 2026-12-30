@@ -41,16 +41,19 @@ void olho(double s,double cx,double cz){
  if(md==RISO){risco({{cx-.052,cz-.016},{cx-.026,cz+.012},{cx,cz+.020},{cx+.026,cz+.012},{cx+.052,cz-.016}},.0075,.0115,.0075,pr);return;}
  if(md==BI){risco({{cx-.040,cz-.008},{cx,cz-.018},{cx+.040,cz-.008}},.0065,.0095,.0065,pr);return;}
  if(md==PASMO){F3 br=lin("#FFFFFF"),ne=lin("#120E14");double R=.060;adesivo(cx,cz,[=](double a){return V2{R*.92*cos(a),R*1.05*sin(a)};},.004,clay("#FFFFFF",[=](Aqui&h){double x=(h.p.x-cx)/R,z=(h.p.z-cz)/R;double d=hypot(x/.92,z/1.05);F3 q=mixf(br,ne,sst(.80,.85,d));q=mixf(q,ne,1-sst(.25,.29,hypot(x-lk.x,z-lk.y)));h.cor=q;h.emi=q*.30f;},.5,.15));return;}
- if(md==MEIO){ // 半耷拉的眼皮：一条平线压着半个黑眼珠
-  adesivo(cx+.006*s,cz,[=](double a){double x=rx*.92*cos(a),z=rz*.86*sin(a);if(z>.004)z=.004+(z-.004)*.05;return V2{x,z};},.004,pr);
-  risco({{cx-.060,cz+.006-.006*s},{cx,cz+.008},{cx+.060,cz+.006+.006*s}},.0065,.0090,.0065,pr);return;}
+ if(md==MEIO){ // 半耷拉的眼皮。眉头比眉梢高（难受、失望）时眼角往下垂，别的时候平着压
+  double xi=o.b1>o.b2?-1:1,g=.013;auto lid=[=](double x){return .010+(xi<0?-g*s*x/.060:.006*s*x/.060);};
+  adesivo(cx+.002*s,cz,[=](double a){double x=rx*.92*cos(a),z=rz*.90*sin(a),L=lid(x)-.006;if(z>L)z=L+(z-L)*.05;return V2{x,z};},.004,pr);
+  risco({{cx-.056,cz+lid(-.056)},{cx,cz+lid(0)+.003},{cx+.056,cz+lid(.056)}},.0055,.0080,.0055,pr);return;}
  F3 ne=lin("#120E14"),br=lin("#FFFFFF");cx+=.013*limita(lk.x,-1.,1.);cz+=.008*limita(lk.y,-1.,1.);adesivo(cx,cz,[=](double a){return V2{.029*cos(a),.043*sin(a)};},.005,clay("#120E14",[=](Aqui&h){double x=(h.p.x-cx),z=(h.p.z-cz);F3 q=mixf(ne,br,1-sst(.0085,.0105,hypot(x+.009,(z-.016)*.9)));h.cor=q;h.emi=q*.3f;},.5,.2));
 }
 string pele0(){return se_(x.pi,w==NI?"#F3C39C":w==ZHOU?"#E3AC86":"#F8D2B4");}
 void cabeca(){
- double ks=(w==NI?.80:w==ZHOU?.88:.86)*x.touda;V3 N=em({0,k.hy*ks,k.tl-.012+k.hz*ks});c=m.vazio(N,r);c->l=lugar(N,{rad(o.cab.x),rad(o.cab.z),rad(o.cab.y)},{ks/x.pang,ks/x.pang,ks});
+ double ks=(w==NI?.80:w==ZHOU?.88:.83)*x.touda;V3 N=em({0,k.hy*ks,k.tl-.012+k.hz*ks});if(w==LU)N.y+=.030+.50*k.tl*rad(max(0.,o.lean+.8*o.dby)),N.z+=.034; // 长袍身子薄，头要往后收，身子前倾时头也不跟着往前挂
+ c=m.vazio(N,r);c->l=lugar(N,{rad(o.cab.x),rad(o.cab.z),rad(o.cab.y)},{ks/x.pang,ks/x.pang,ks});
  if(w==ZHOU)hf=[=](V3 p){double d=ell(p,{0,0,.035},{.272,.272,.262});d=uniao(d,ell(p,{0,-.02,-.135},{.185,.195,.160}),.10);for(int s:{-1,1}){d=uniao(d,ell(p,{s*.150,-.16,-.055},{.070,.07,.045}),.06);d=uniao(d,ell(p,{s*.272,.03,-.040},{.038,.030,.075}),.025);}return uniao(d,ell(p,{0,-.268,-.058},{.036,.040,.034}),.03);};
  else{double R=w==NI?.302:.290;hf=[=](V3 p){double d=ell(p,{},{R,R*.965,R*.975});for(int s:{-1,1})d=uniao(d,ell(p,{s*(R-.002),.02,-.035},{.034,.026,.052}),.022);return d;};}
+ if(w==LU){V3 g0=em({0,.004,k.tl-.13}),g1=N+V3(0,.020,-.150);part([=](V3 p){return cone_(p,g0,g1,.062,.056);},V3(min(g0.x,g1.x)-.09,min(g0.y,g1.y)-.09,min(g0.z,g1.z)-.09),V3(max(g0.x,g1.x)+.09,max(g0.y,g1.y)+.09,max(g0.z,g1.z)+.09),clay(pele0(),nullptr,.7,.12,.06),r,.008,4);}
  string sk=pele0();F3 a=lin(sk),b=lin(x.pi.empty()?(w==ZHOU?"#C07E5C":"#DE9A74"):an_(sk,.84));
  double hong=x.nv?(w==NI?.146:.140):o.dama?.150:-1;F3 sai=lin("#EE8E86"); // 腮红画进皮肤，贴片会在侧脸露黑边
  part(hf,{-.36,-.36,-.34},{.36,.34,.34},clay(sk,[=](Aqui&h){double t=sst(-.05,-.34,h.p.z)*.34;if(fabs(h.p.x)>(w==ZHOU?.272:w==NI?.304:.292))t=.45;if(w==ZHOU&&h.p.y<-.262&&fabs(h.p.x)<.045)t=.38;F3 q=mixf(a,b,t);if(hong>0&&h.p.y<0)q=mixf(q,sai,sst(1.15,.75,hypot((fabs(h.p.x)-hong)/.036,(h.p.z+.112)/.022))*.75);float kk=.90f+.20f*ru_(h.p*5.f);q=q*kk;h.cor=q;h.emi=q*.11f;},.62,.22,.1),c,.0105,7);
@@ -154,7 +157,7 @@ void corpo(){
   part([=](V3 p){double a=atan2(p.x,-p.y),u=limita(-p.z/sl,0.,1.);double R=wa-.004+(wide-wa)*pow(u,Z?.8:1.25);double fo=(Z?.007:.013)*sin(a*(Z?8:9)+.6*sin(u*3))*sst(.1,1.,u);double d=(hypot(p.x,p.y*1.08)-R-fo)*.86;for(V3 F:{fL,fR})if(o.pel>.5&&fabs(F.y)>.015){V3 e{F.x*.9-o.px,F.y+.01,-o.pel+F.z+.06};d=uniao(d,cone_(p,{F.x*.6,0,-.10},e,.095,.098)+fo*.6,.10);} // 迈腿时袍子跟着腿鼓出去
    d=corte(d,-sl-p.z,.018);d=corte(d,p.z-.05,.03);return corte(d,-(hypot(p.x,p.y*1.08)-R*.86+ (p.z+sl)*1.6),.02);},{-.40,-.48,-sl-.02},{.40,.48,.08},ps,sk,.0115);
   auto ct=clay(se_(x.dai,Z?(o.noite?"#8F846E":x.yi.empty()?"#34282A":b0):x.yi.empty()?dk0:b0),nullptr,.85,.07);part([=](V3 p){double d=hypot(p.x,p.y*1.02)-wa-.010;d=max(d,fabs(p.z-.012)-(Z?.022:.038));return d-.006;},{-.2,-.2,-.06},{.2,.2,.08},ct,t,.009);
-  auto ma=clay(a0),mp=clay(b0);if(!Z)mp=clay(xk);braco(-1,hL,o.cL,ma,mp,pl);braco(1,hR,o.cR,ma,mp,pl);
+  auto ma=clay(a0),mp=clay(b0);if(!Z)mp=clay(xk);V3 zL=o.cL,zR=o.cR;if(w==LU){zL=V3(-.52,.55,-.62);zR=V3(.52,.55,-.62);}braco(-1,hL,zL,ma,mp,pl);braco(1,hR,zR,ma,mp,pl);
   auto cal=clay(se_(x.ku,Z?"#3E3638":"#E6EEF0")),sp=clay(se_(x.xie,Z?"#241E22":"#F6F8F8"));perna(-1,fL,cal,sp,pl);perna(1,fR,cal,sp,pl);
   if(x.weiqun<0?(Z&&!o.noite):x.weiqun>0){ // 麻布围裙
    F3 ap=lin("#CDBB98"),ap2=lin("#A8936C");auto ta=clay("#E6D6B4",[=](Aqui&h){V3 p(h.p);F3 q=ap;double z=p.z;q=mixf(q,ap2,sst(.004,.0,fabs(fabs(p.x)-.115)-.003)*.8);if(max(fabs(p.x-.02),fabs(z+.17))<.062){double e=max(fabs(p.x-.02),fabs(z+.17));q=mixf(q,ap2,sst(.052,.056,e)*.9);}h.cor=q;h.emi=q*.05f;},.95,.03);
