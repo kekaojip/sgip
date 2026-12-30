@@ -53,7 +53,7 @@ else:
     for n, w, t, ins, g, k in J['lines']:
         if w not in V or os.path.exists('STOP'): log['err'].append(f'{n} 跳过'); continue
         for i in range(k):
-            try: open(f'{O}/{n}_{i + 1}.wav', 'wb').write(call(f'/v1/text-to-speech/{V[w]}?output_format=wav_24000', dict(text=t, model_id='breeze-tts-2', language_code='zh', instructions=ins, voice_settings=dict(guidance_scale=g)), True))
+            try: open(f'{O}/{n}_{i + 1}.wav', 'wb').write(call(f'/v1/text-to-speech/{V[w]}?output_format=wav_24000', dict(text=t, model_id='breeze-tts-2', language_code=J.get('lang', 'zh'), instructions=ins, voice_settings=dict(guidance_scale=g)), True))
             except RuntimeError as e: log['err'].append(f'{n}: {e}')
     log['voices'] = V; [print(q) for q in log['err']]
 json.dump(log, open(f'{O}/log.json', 'w'), ensure_ascii=False); print('好了', len(os.listdir(O)), '个文件')
