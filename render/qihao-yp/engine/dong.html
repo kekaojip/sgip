@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><canvas id=c width=1920 height=1080 style="display:none"></canvas><canvas id=o width=1920 height=1080></canvas><div id=s></div>
+<script type=importmap>{"imports":{"three":"/engine/three/three.module.js"}}</script>
+<script type=module>
+const q=new URLSearchParams(location.search);const M=await import('/'+q.get('p'));const Z=await (await fetch('/'+q.get('z'))).json();await document.fonts.load('900 58px "Noto Sans CJK SC"');
+// 字幕：一句按逗号切开，按字数分时间
+const zi=[];Z.forEach(([a,b,t])=>{const P=t.split(/[，。？！]/).filter(x=>x);const n=P.reduce((s,x)=>s+x.length,0);let u=a;const K=[];P.forEach(x=>{const d=(b-a)*x.length/n;K.push([u,u+d,x]);u+=d});for(let i=0;i<K.length-1;i++)if(K[i][2].length+K[i+1][2].length<=11){K[i]=[K[i][0],K[i+1][1],K[i][2]+' '+K[i+1][2]];K.splice(i+1,1)}zi.push(...K)});
+const c=document.getElementById('c'),o=document.getElementById('o'),g=o.getContext('2d');
+window.info={len:M.LEN,fps:M.FPS};window.frame=async n=>{const t=n/M.FPS;M.frame(t);g.drawImage(c,0,0);const s=zi.find(x=>t+M.T0>=x[0]-.04&&t+M.T0<x[1]+.12);if(s){g.font='900 58px "Noto Sans CJK SC"';g.textAlign='center';g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#111';g.strokeText(s[2],960,990);g.fillStyle='#fff';g.fillText(s[2],960,990)}return o.toDataURL('image/jpeg',.95).slice(23)};window.done=1;
+</script>

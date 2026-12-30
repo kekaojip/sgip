@@ -1,1 +1,1 @@
-{"shijian": "2026-12-30 12:14:27", "name": "haogan-ep1", "dir": "render/haogan-ep1", "cmd": "python3 xx.py duan {a} {b} {o}", "from": 0, "to": 1, "parts": 18, "segs": [[0, 31], [31, 62], [1440, 1463], [1463, 1486], [1486, 1509], [1509, 1532]], "clean": false, "env": {"SPP": "14", "BGS": "1"}}
+{"shijian": "2026-12-30 14:04:41", "name": "qihao-yp", "dir": "render/qihao-yp", "cmd": "bash seg.sh {a} {b} {o}", "from": 0, "to": 515, "parts": 18, "clean": false, "env": {"CHROME": "/usr/bin/google-chrome"}}

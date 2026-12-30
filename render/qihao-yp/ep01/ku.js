@@ -1,0 +1,31 @@
+import * as T from 'three';import {V,v,seed,R,fbm,tex,stoneT,woodT,flatT,std,toon,add,box,rbox,vtube,beam,goose as goose0,terrain,inst,pineG,tuftG,label,render,sun,lamp,outline} from '../engine/lib.js';import {person,dress} from '../engine/ren.js';
+// 这一集共用的布景、道具和角色
+seed(11);
+export const sc=new T.Scene(),cam=(p,t,f)=>{const c=new T.PerspectiveCamera(f,16/9,.05,900);c.position.set(...p);c.lookAt(...t);return c};
+export const hemi=(a,b,i)=>sc.add(new T.HemisphereLight(a,b,i));
+export const sub=t=>document.getElementById('s').textContent=t;
+const M={};
+export const m=(k,f)=>M[k]||(M[k]=f());
+export const stone=(b='#8a8578',x=1,y=1)=>{const t=stoneT(b,x,y);return std({map:t,bumpMap:t,bumpScale:2.2})};
+export const wood=(b='#7a5a3a',x=1,y=1,n=5)=>{const t=woodT(b,x,y,n);return std({map:t,bumpMap:t,bumpScale:1.2})};
+export const steel=()=>m('st',()=>std({map:flatT('#6d7468',60),roughness:.6,metalness:.25}));
+export const LUO=o=>person({who:'man',...o}),XM=o=>person({who:'boy',...o});
+export const goose=o=>dress(goose0(o),o.neck||[[0,.42,.16],[0,.6,.25],[0,.82,.2],[0,.98,.24]]);
+export const at=(g,p,ry=0,s=1)=>{g.position.set(...p);g.rotation.y=ry;g.scale.setScalar(s);sc.add(g);return g};
+export const pines=(L)=>inst(sc,pineG(),std({color:0xffffff,side:T.DoubleSide,roughness:1}),L.map(q=>({p:q.slice(0,3),s:q[3],r:[0,R(6),0],c:new T.Color().setHSL(R(.27,.36),R(.22,.34),R(.12,.2))})));
+export const grass=(L,h=[.1,.16],hs=[.13,.2])=>inst(sc,tuftG(),std({color:0xffffff,side:T.DoubleSide,roughness:1}),L.map(q=>({p:q.slice(0,3),s:q[3]||.3,r:[0,R(6),0],c:new T.Color().setHSL(R(...h),R(.3,.48),R(...hs))})),false);
+export function tower(p,H=9){const g=new T.Group(),s=steel(),a=1.5,b=.95,c=(k,i)=>{const w=a+(b-a)*k,q=[[1,1],[1,-1],[-1,-1],[-1,1]][i%4];return [q[0]*w,k*H,q[1]*w]};for(let i=0;i<4;i++){beam(g,c(0,i),c(1,i),.13,s);for(let k=0;k<5;k++){beam(g,c(k/5,i),c((k+1)/5,i+1),.06,s);beam(g,c((k+1)/5,i),c(k/5,i+1),.06,s);beam(g,c((k+1)/5,i),c((k+1)/5,i+1),.07,s)}}
+ box(g,2.9,.1,2.9,wood('#6b5740'),{p:[0,H+.05,0]});for(let i=0;i<4;i++){const q=(k)=>{const w=[[1,1],[1,-1],[-1,-1],[-1,1]][k%4];return[w[0]*1.4,w[1]*1.4]};const[x,z]=q(i),[x2,z2]=q(i+1);beam(g,[x,H,z],[x,H+2.5,z],.09,s);beam(g,[x,H+1,z],[x2,H+1,z2],.06,s);beam(g,[x,H+.55,z],[x2,H+.55,z2],.045,s)}
+ const rf=add(g,new T.ConeGeometry(2.5,.9,4,1),std({map:flatT('#8c3b2c',50),roughness:.7}),{p:[0,H+2.95,0],r:[0,Math.PI/4,0]});beam(g,[0,H+3.2,0],[0,H+6,0],.05,s);const f=new T.PlaneGeometry(1.5,.9,20,8),fa=f.attributes.position;for(let i=0;i<fa.count;i++){const x=fa.getX(i)+.75;fa.setZ(i,Math.sin(x*5)*.12*x);fa.setY(i,fa.getY(i)-x*x*.05)}f.computeVertexNormals();add(g,f,std({color:0xc8321f,side:T.DoubleSide}),{p:[.77,H+5.4,0]});
+ g.position.set(...p);sc.add(g);return g}
+export function hut(p,ry=0){const g=new T.Group(),W=stone('#8d8675',2.4,1.1),D=5.4,E=3.6,h=2.5;box(g,D,h,E,W,{p:[0,h/2,0]});const rt=tex(512,512,(c,w,H)=>{for(let y=0;y<16;y++)for(let x=0;x<17;x++){const l=R(20,31);c.fillStyle=`hsl(215 9% ${l}%)`;c.beginPath();c.ellipse(x*32+(y%2)*16,y*32+8,16,26,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=2.5;c.stroke()}},2.2,1),rm=std({map:rt,bumpMap:rt,bumpScale:2});
+ [1,-1].forEach(s=>{box(g,D+.8,.12,2.6,rm,{p:[0,h+.62,s*1.05],r:[s*.56,0,0]})});const tri=new T.Shape([[-E/2,0],[E/2,0],[0,1.25]].map(a=>new T.Vector2(...a)));[1,-1].forEach(s=>add(g,new T.ExtrudeGeometry(tri,{depth:.2,bevelEnabled:false}),W,{p:[s*D/2-(s>0?.2:0),h,0],r:[0,Math.PI/2,0]}));
+ box(g,.95,1.95,.1,wood('#4e6b57',1,1,4),{p:[-.5,.98,E/2+.03]});const gl=new T.MeshBasicMaterial({color:new T.Color(1.9,1.0,.36)});[[1.35,0],[-1.9,0]].forEach(([x])=>{box(g,.95,.85,.05,gl,{p:[x,1.45,E/2+.02],cast:false});const w=wood('#5a4632');[[0,.45,1.1,.09],[0,-.45,1.1,.09],[-.5,0,.09,.95],[.5,0,.09,.95],[0,0,.05,.9],[0,0,.95,.05]].forEach(([a,b,c,d])=>box(g,c,d,.1,w,{p:[x+a,1.45+b,E/2+.05]}))});
+ box(g,.5,1.2,.5,stone('#77705f'),{p:[1.7,h+1.5,-.6]});g.position.set(...p);g.rotation.y=ry;sc.add(g);return g}
+export function fence(z,x0,x1,gate,o={}){const w=[wood('#6e5a44',1,1,1),wood('#7d6850',1,1,1),wood('#5d4b39',1,1,1)];for(let x=x0;x<=x1;x+=.17){if(gate&&Math.abs(x-gate)<1.02)continue;box(sc,.11,1.5+R(-.08,.08),.035,w[Math.floor(R(3))],{p:[x,.74,z],r:[0,0,R(-.035,.035)]})}[.35,1.1].forEach(y=>[[x0,gate-1],[gate+1,x1]].forEach(([a,b])=>box(sc,b-a,.08,.05,w[2],{p:[(a+b)/2,y,z-.04]})));
+ [-1.08,1.08].forEach(s=>box(sc,.17,2.1,.17,wood('#54432f',1,1,1),{p:[gate+s,1.05,z]}));const G=new T.Group();for(let i=0;i<11;i++)box(G,.13,1.62+R(-.03,.03),.04,w[i%3],{p:[-.9+i*.18,.88,0],r:[0,0,R(-.02,.02)]});[.4,1.3].forEach(y=>box(G,2,.1,.05,w[2],{p:[0,y,-.05]}));beam(G,[-.9,.4,-.06],[.9,1.3,-.06],.08,w[2]);G.position.set(gate,0,z);sc.add(G);
+ const CH=new T.Group();sc.add(CH);G.userData.chain=CH;if(o.chain){const c=std({color:0x8b8d88,metalness:.6,roughness:.4});for(let i=0;i<26;i++){const a=i/26*Math.PI*2,p=[gate+.92+Math.cos(a)*.2,1.02+Math.sin(a)*.1-.04*Math.sin(a*3),z-.1+Math.sin(a)*.09];add(CH,new T.TorusGeometry(.027,.009,8,14),c,{p,r:[i%2*1.5,a,a]})}add(CH,rbox(.12,.12,.05,.015),std({color:0xb8892c,metalness:.5,roughness:.4}),{p:[gate+.86,.86,z-.15],ol:2});add(CH,new T.TorusGeometry(.04,.01,8,16,Math.PI),c,{p:[gate+.86,.92,z-.15]})}return G}
+export function lantern(p,on=1){const g=new T.Group(),k=std({color:0x2c4a3a,roughness:.5,metalness:.3});add(g,new T.CylinderGeometry(.095,.11,.09,20),k,{ol:2});add(g,new T.SphereGeometry(.078,20,16),new T.MeshBasicMaterial({color:on?new T.Color(3.4,1.9,.7):0x222222}),{p:[0,.15,0],s:[1,1.25,1],cast:false});add(g,new T.CylinderGeometry(.045,.085,.07,18),k,{p:[0,.28,0],ol:2,cast:false});[1,-1].forEach(x=>add(g,vtube([[x*.09,.03,0],[x*.115,.16,0],[x*.06,.29,0]],[.009,.009],10,6),k,{cast:false}));add(g,new T.TorusGeometry(.09,.007,6,20,Math.PI),k,{p:[0,.3,0],cast:false});g.position.set(...p);sc.add(g);return g}
+export const stepT=()=>{const t=stoneT('#8f897b',1.6,.5,'#5d584c');return std({map:t,bumpMap:t,bumpScale:1.6})};
+export function steps(z0,n,o={}){const g=[0,std({map:flatT('#948e80',60,3,.5),bumpMap:flatT('#888',60),bumpScale:1.4}),std({map:flatT('#827d70',60,3,.5)})];for(let i=0;i<n;i++)box(sc,(o.w||2.1)+R(-.06,.06),.2,.38,g[1+i%2],{p:[R(-.03,.03),-.1-(i+1)*.17,z0+i*.32+.16],r:[R(-.012,.012),R(-.012,.012),R(-.012,.012)]})}
+
