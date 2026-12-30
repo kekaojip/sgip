@@ -1,20 +1,18 @@
 {
- "shijian": "2026-12-30 14:39:24",
+ "shijian": "2026-12-30 14:42:34",
  "dir": "render/qihao-yp",
  "cmds": [
-  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"10\" - $O/ys_nei",
-  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"35\" - $O/ys_nei",
+  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"10,35\" - $O/ys_nei",
   "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"60\" - $O/ys_nei",
-  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"85\" - $O/ys_nei",
-  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"110\" - $O/ys_nei",
+  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"85,110\" - $O/ys_nei",
   "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"135\" - $O/ys_nei",
   "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"160\" - $O/ys_nei",
-  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"185\" - $O/ys_nei",
-  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"210\" - $O/ys_nei",
-  "node zhen.mjs ep01/ys_wai.js ep01/ys.json \"10,35\" - $O/ys_wai",
-  "node zhen.mjs ep01/ys_wai.js ep01/ys.json \"60,85\" - $O/ys_wai",
-  "node zhen.mjs ep01/ys_wai.js ep01/ys.json \"110,135\" - $O/ys_wai",
-  "node zhen.mjs ep01/ys_wai.js ep01/ys.json \"160,185\" - $O/ys_wai",
-  "node zhen.mjs ep01/ys_ting.js ep01/ys.json \"10,45,60\" - $O/ys_ting"
+  "node zhen.mjs ep01/ys_nei.js ep01/ys.json \"185,210\" - $O/ys_nei",
+  "node zhen.mjs ep01/ys_wai.js ep01/ys.json \"135,185\" - $O/ys_wai",
+  "node zhen.mjs ep01/ys_wai.js ep01/ys.json \"160\" - $O/ys_wai",
+  "node zhen.mjs ep01/ys_ting.js ep01/ys.json \"10,45,60\" - $O/ys_ting",
+  "node zhen.mjs ep01/ys_ren.js ep01/ys.json \"10,30\" - $O/ys_ren",
+  "node zhen.mjs ep01/ys_ren.js ep01/ys.json \"60,80\" - $O/ys_ren",
+  "node zhen.mjs ep01/kan.js ep01/t.json \"30,5\" - $O/kan"
  ]
 }
