@@ -1,0 +1,58 @@
+# 《死人围了一夜》画面：改 rodada.txt 推到 siren 就渲。文件里每行「起帧 止帧」一段；结果放 siren-out（只换这次渲的段）
+name: siren-render
+on:
+  push:
+    branches: [siren]
+    paths: ['rodada.txt']
+permissions:
+  contents: write
+concurrency:
+  group: siren-render
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json;print('m='+json.dumps([dict(a=int(l.split()[0]),b=int(l.split()[1])) for l in open('rodada.txt') if l.strip()]))" >> $GITHUB_OUTPUT
+  seg:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ${{ fromJson(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装 ffmpeg
+        run: |
+          for n in 1 2 3 4; do sudo timeout 100 apt-get update -qq; sudo timeout 200 apt-get install -y -qq --no-install-recommends ffmpeg && break; sleep 3; done; ffmpeg -version | head -1; g++ --version | head -1; nproc
+      - name: 渲
+        env:
+          FATIA: ${{ matrix.s.a }},${{ matrix.s.b }}
+        run: |
+          cd x; time bash 25d-huamian-sheji/historia.sh final hsr --limpo
+          mkdir -p ../f ../out; i=0; for q in $(find hsr/_obra/final -name 'q*.jpg' | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do ln $q ../f/$(printf %05d $i).jpg; i=$((i+1)); done
+          echo "$i 帧"; [ $i -eq $(( ${{ matrix.s.b }} - ${{ matrix.s.a }} )) ]
+          ffmpeg -y -loglevel error -framerate 30 -i ../f/%05d.jpg -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 ../out/$(printf %05d-%05d ${{ matrix.s.a }} ${{ matrix.s.b }}).mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.s.a }}
+          path: out/
+          retention-days: 2
+  collect:
+    needs: seg
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/o
+          merge-multiple: true
+      - run: |
+          git checkout -q --orphan siren-out && git rm -rfq . && cp /tmp/o/*.mp4 . && echo $GITHUB_SHA > sha.txt && git add -A && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "画面" && git push -qf origin siren-out
