@@ -1,0 +1,3 @@
+   compilando...
+sem som/voz.wav: sai so musica e efeitos. Grave a sua voz e use o comando voz.
+mix.wav pronto: -14.01 LUFS, pico -1.60 dB, 306.77 s
