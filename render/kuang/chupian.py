@@ -54,7 +54,7 @@ with sync_playwright() as p:
     snap=lambda t:base64.b64decode(g.evaluate(f'snap({t})').split(',')[1])
     if A.check:
         import hashlib;bad=0
-        G=r'''(t=>{const s=st.shot(t);film.update(t,s,st);st.aim(s,t);let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverse(x=>{if(x.isInstancedMesh&&x.count){const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh)o.push(x.position.x,x.position.y,x.rotation.x)});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
+        G=r'''(t=>{const s=st.shot(t);film.update(t,s,st);st.aim(s,t);let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverseVisible(x=>{if(x.isInstancedMesh&&x.count){const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh)o.push(x.position.x,x.position.y,x.rotation.x)});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
         ts=[t for x,y in shots for t in (x+.01,(x+y)/2,y-.05)];one=[g.evaluate(f'{G}({t})') for t in ts];two=[g.evaluate(f'{G}({t})') for t in reversed(ts)][::-1]
         for t,x,y in zip(ts,one,two):
             if not x[0]:print('有坏数',t);bad+=1

@@ -30,6 +30,13 @@ function geoms(){
     apron:merge([box(.27,.34,.02,0,.2,.135),box(.31,.26,.02,0,-.08,.14)]),
     snowH:merge([sph(.128,0,.215,-.012,1.02,.62,1.06,14,8),sph(.05,.05,.27,.02,1.3,.6,1.2,8,6)]),
     snowS:merge([sph(.075,.155,.455,-.005,1.25,.42,1.05,10,6),sph(.075,-.155,.455,-.005,1.25,.42,1.05,10,6),sph(.07,.02,.47,-.075,1.7,.4,.8,10,6)]),
+    soot:(()=>{const g=new THREE.SphereGeometry(.1265,56,42).toNonIndexed();g.scale(.96,1.1,1.02);const p=g.attributes.position,n=g.attributes.normal,o=[],q=[],N=(x,y,z)=>Math.sin(x*31+y*17+1.3)*Math.sin(y*37-z*23+.4)+.6*Math.sin(z*61+x*43)*Math.sin(y*71+x*29)+.35*Math.sin(x*131+z*97)*Math.sin(y*149);for(let i=0;i<p.count;i+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=p.getX(i+k)/3;y+=p.getY(i+k)/3;z+=p.getZ(i+k)/3}const eye=Math.min(Math.hypot(x-.045,y-.012),Math.hypot(x+.045,y-.012));if(N(x,y,z)+(y<-.03?.12:0)>.3&&(z<0||eye>.03))for(let k=0;k<3;k++){o.push(p.getX(i+k),p.getY(i+k)+.155,p.getZ(i+k)+.004);q.push(n.getX(i+k),n.getY(i+k),n.getZ(i+k))}}const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(o,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(q,3));r.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(o.length/3*2),2));return r})(),
+    wound:merge([sph(.034,-.118,.222,.012,.42,1.15,1,8,6),sph(.022,-.112,.248,.034,.42,1,1,7,5),sph(.02,-.121,.196,-.018,.42,1,1,7,5)]),
+    bandage:(()=>{const g=new THREE.TorusGeometry(.128,.03,8,26);g.scale(1,1.02,1.25);g.rotateX(Math.PI/2+.12);g.translate(0,.222,.002);return g})(),
+    hem:lathe([[.150,.19],[.168,.13],[.178,.05],[.186,-.07],[.200,-.19],[.196,-.215],[.186,-.21],[.16,-.05]].reverse(),1.08,.86,22),
+    skirt:lathe([[.12,.14],[.165,.04],[.225,-.35],[.30,-.82],[.285,-.83],[.2,-.4],[.12,.0]].reverse(),1,.95,18),
+    hood:merge([sph(.148,0,.165,-.022,1,1.12,1.02,14,10),lathe([[.075,.0],[.13,-.03],[.2,-.12],[.19,-.14],[.1,-.05]].reverse(),1.1,.85,14)]),
+    leather:lathe([[.185,.185],[.18,.2],[.14,.215],[.132,.29],[.075,.325],[0,.33]],1,1.08,16),
     band:lathe([[.062,-.17],[.068,-.165],[.066,-.09],[.06,-.085]]),
     basket:merge([lathe([[0,-.42],[.1,-.42],[.14,-.27],[.132,-.27],[.095,-.4],[0,-.4]],1.25,.85),(()=>{const g=new THREE.TorusGeometry(.14,.009,5,14,Math.PI);g.scale(1.2,1.45,1);g.translate(0,-.27,0);return g})()]),
   };
@@ -85,13 +92,15 @@ export class People{
     const R=new M().makeTranslation(at.x,(at.y||0),at.z).multiply(new M().makeRotationY(at.yaw||0)).multiply(new M().makeScale(s,s,s)).multiply(new M().makeTranslation(0,hy,0)).multiply(new M().makeRotationZ(p.roll)).multiply(new M().makeRotationX(p.pitch));
     const pel=R.clone().multiply(new M().makeRotationX(p.lean*.3));
     this.add('pelvis',pel.clone().scale(new V(w,1,w)),l.pants);
+    if(l.hem){const a=p.lL[0],b=p.lR[0],hi=Math.max(a,b),lo=Math.min(a,b);if(hi<1.3)this.add('hem',pel.clone().multiply(new M().makeRotationX(-(hi+lo)*.16+p.lean*.42+(p.flap||0))).scale(new V(w,1,w*(1+Math.min(.45,(hi-lo)*.32)))),l.shirt)}
+    if(l.skirt)this.add('skirt',pel.clone().scale(new V(w,1,w)),l.skirt);
     const tor=pel.clone().multiply(new M().makeTranslation(0,.1,0)).multiply(new M().makeRotationFromEuler(new THREE.Euler(p.lean*.7,p.twist,p.side)));
     const tw=tor.clone().scale(new V(w,1,w));
     this.add('torso',tw,l.shirt);this.add('collar',tor,l.collar||l.shirt);
     if(l.item==='pack')this.add('pack',tw,l.pack||'#3f8f3a');if(l.apron)this.add('apron',tw,l.apron);
     const hd=tor.clone().multiply(new M().makeTranslation(0,D.torso,0)).multiply(new M().makeRotationFromEuler(new THREE.Euler(p.head,p.turn,p.tilt,'YXZ'))).scale(new V(1.08,1.08,1.08));
-    if(l.snow){this.add('snowH',hd,'#eef3f8');this.add('snowS',tw,'#eef3f8')}this.add('head',hd,l.skin);this.add('eyes',hd,'#15110f');
-    if(l.style==='cap'||l.style==='strawhat'){this.add('hair',hd,l.hair);this.add(l.style,hd,l.hat||'#555')}else this.add(l.style||'hair',hd,l.hair);
+    if(l.snow){this.add('snowH',hd,'#eef3f8');this.add('snowS',tw,'#eef3f8')}if(l.soot)this.add('soot',hd,l.soot);if(l.wound)this.add('wound',hd,'#4a1512');if(l.bandage)this.add('bandage',hd,'#efeade');this.add('head',hd,l.skin);this.add('eyes',hd,'#15110f');
+    if(l.style==='hood'){const f=hd.clone();this.add('hood',f.multiply(new M().makeTranslation(0,.0,-.028)),l.hat||'#17161a')}else if(l.style==='cap'||l.style==='strawhat'||l.style==='leather'){this.add('hair',hd,l.hair);this.add(l.style,hd,l.hat||'#555')}else this.add(l.style||'hair',hd,l.hair);
     for(const [q,sg] of [['L',1],['R',-1]]){
       const a=p['a'+q],sh=tor.clone().multiply(new M().makeTranslation(sg*D.sh*w,.42,0));
       let u,f,h;
