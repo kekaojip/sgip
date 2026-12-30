@@ -25,7 +25,7 @@ const sm=std({color:0xb9b2a0});for(let i=0;i<260;i++){const z=30.5+i*.62;box(sc,
 for(let i=0;i<10;i++)box(sc,1.9+R(-.1,.1),.09,.56,m('sl'+i%2,()=>std({map:flatT(i%2?'#8a8475':'#7d786a',60,2,.6)})),{p:[GX+R(-.05,.05),-.02,2.1+i*.57],r:[0,R(-.03,.03),0]});
 // 院子
 add(sc,new T.BoxGeometry(19,3,10.6),stone('#7f7a6c',9,1.6),{p:[2,-1.62,-3.5]});box(sc,18.6,.12,10.4,stone('#6f6b60',5,2.9),{p:[2,-.06,-3.5]});
-export const G=fence(GZ,-6.2,7.0,GX,{chain:1});const wl=()=>m('wl',()=>stone('#7d7768',.9,.8));
+export const G=fence(GZ,-6.2,7.0,GX,{chain:1});G.scale.y=.80;const wl=()=>m('wl',()=>stone('#7d7768',.9,.8));
 for(let i=0;i<8;i++)box(sc,.4,1.5,1.32,wl(),{p:[-6.5,.7,-7.9+i*1.3]});for(let i=0;i<9;i++)box(sc,.4,1.5,1.32,wl(),{p:[11.0,.7,-8.1+i*1.3]});for(let i=0;i<13;i++)box(sc,1.36,1.5,.42,wl(),{p:[-5.9+i*1.36,.7,BACK]});for(let i=0;i<3;i++)box(sc,1.34,1.5,.4,wl(),{p:[7.9+i*1.3,.7,GZ]});
 for(let i=0;i<40;i++)add(sc,new T.DodecahedronGeometry(R(.12,.22),1),m('rk',()=>std({map:flatT('#8b8576',50)})),{p:[-6.2+i*.44,1.48+R(.05),BACK+R(-.08,.08)],r:[R(3),R(3),R(3)]});
 export const HT=hut([8.7,0,-2.4],-Math.PI/2),TW=tower(TWP,TH);
