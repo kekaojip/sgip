@@ -1,7 +1,7 @@
 name: moshi
-on: {push: {branches: [moshi-gudao]}}
+on: {push: {branches: [moshi-qinwang]}}
 permissions: {contents: write}
-concurrency: {group: moshi-gudao, cancel-in-progress: true}
+concurrency: {group: moshi-qinwang, cancel-in-progress: true}
 jobs:
   duan:
     runs-on: ubuntu-latest
@@ -29,5 +29,5 @@ jobs:
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; python3 -m pip install -q --break-system-packages playwright Pillow numpy scipy
           cd moshi && { [ -f pian/sound.wav ] || [ ! -f pian/sound.json ] || python3 yin.py pian; } && python3 chupian.py pian --join 'p*.mp4' --out ../cheng.mp4 && cd ..
-          git checkout -q --orphan moshi-gudao-out && git reset -q && git add -f cheng.mp4
-          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片" && git push -qf origin moshi-gudao-out
+          git checkout -q --orphan moshi-qinwang-out && git reset -q && git add -f cheng.mp4
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片" && git push -qf origin moshi-qinwang-out
