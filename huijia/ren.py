@@ -20,35 +20,48 @@ def flat(m,uvs=1.,cyl_=None):
         i=np.linalg.inv(cyl_);l=v@i[:3,:3].T+i[:3,3];a=np.arctan2(l[...,0],l[...,2]);a=np.where(a-a[:,:1]>PI_,a-2*PI_,np.where(a-a[:,:1]<-PI_,a+2*PI_,a));uv=np.stack([a*.125,l[...,1]],-1)
     return Mesh(v.reshape(-1,3),n.reshape(-1,3),uv.reshape(-1,2),np.arange(v.shape[0]*3).reshape(-1,3),m.c[m.t].reshape(-1,4) if m.c is not None else None)
 PI_=np.pi
-def crease(m,seed,amp=.0028):
-    v=m.v;q=np.random.default_rng(seed);f=q.random(12)*6.28;x,y,z=v.T;w1=np.sin(x*9+f[0]+2*np.sin(y*7+f[1]))+np.sin(z*11+f[2]+2*np.sin(y*5+f[3]));a=np.sin(y*46+w1*2.2+x*14+f[4]);b=np.sin(y*71-w1*2.6-z*19+f[5]);k=np.clip(np.sin(x*13+y*8+f[6])*np.sin(z*12-y*9+f[7])+.35,0,1);d=(-np.abs(a)**.7*.8+-np.abs(b)**.7*.4*k+.55)*amp;m.v=v+m.n*d[:,None];m.n=smooth_n(m.v,m.t)
+def crease(m,seed,amp=.0028,I=None):
+    v=m.v;q=np.random.default_rng(seed);f=q.random(12)*6.28;x,y,z=(v@I[:3,:3].T+I[:3,3]).T if I is not None else v.T;w1=np.sin(x*9+f[0]+2*np.sin(y*7+f[1]))+np.sin(z*11+f[2]+2*np.sin(y*5+f[3]));a=np.sin(y*46+w1*2.2+x*14+f[4]);b=np.sin(y*71-w1*2.6-z*19+f[5]);k=np.clip(np.sin(x*13+y*8+f[6])*np.sin(z*12-y*9+f[7])+.35,0,1);d=(-np.abs(a)**.7*.8+-np.abs(b)**.7*.4*k+.55)*amp;m.v=v+m.n*d[:,None];m.n=smooth_n(m.v,m.t)
     if m.c is not None:m.c[:,:3]*=np.clip(1+d/amp*.20+.10*np.sin(x*23+f[8])*np.sin(y*19+f[9])*np.sin(z*21+f[10]),.35,1.4)[:,None]
     return m
 def bbox(q,pad=.03):
     return q.min(0)-pad,q.max(0)+pad
 def people(t,near=1,cars=()):
-    d=np.load(f'{HERE}/ren_{t:g}.npz');M_={k[:-2]:d[k] for k in d.files if k.endswith('.m')};C_={k[:-2]:d[k] for k in d.files if k.endswith('.c')};n=len(M_['pelvis']);used={}
+    d=LOAD(t);M_={k[:-2]:d[k] for k in d.files if k.endswith('.m')};C_={k[:-2]:d[k] for k in d.files if k.endswith('.c')};n=len(M_['pelvis']);used={}
     def mate(k,o):
         if k not in M_:return None
         q=np.linalg.norm(M_[k][:,:3,3]-o,axis=1);j=int(np.argmin(q));return j if q[j]<2e-3 else None
     for i in range(n):
         pel,tor,hd=M_['pelvis'][i],M_['torso'][i],M_['head'][i];o=pel[:3,3]
         if near and not(-.3<o[1]<2.6 and abs(o[2]+1)<1.6 and -4.6<o[0]<2.6):continue
+        if o[1]<-40:continue
+        if KEEP and not KEEP(o):BAD.append(hd[:3,3].copy());continue
         if o[1]<-5 and any(np.hypot((o[0]-x)/2.4,(o[2]-z)/1.5)<1 for x,z in cars):BAD.append(hd[:3,3].copy());continue
         yield i,dict(pel=pel,tor=tor,col=M_['collar'][i],hd=hd,ua=M_['uarm'][2*i:2*i+2],fa=M_['farm'][2*i:2*i+2],ha=M_['hand'][2*i:2*i+2],th=M_['thigh'][2*i:2*i+2],sh=M_['shin'][2*i:2*i+2],sho=M_['shoe'][2*i:2*i+2],**{k:(M_[k][j],C_[k][j]) for k in('hem','skirt','sash','bib','burn') for j in[mate(k,o)] if j is not None},**{k:(M_[k][j],C_[k][j]) for k in('hair','bun','dao','perm','veil','glass','pin','cap') for j in[mate(k,hd[:3,3])] if j is not None},c=dict(top=C_['torso'][i],pants=C_['pelvis'][i],skin=C_['head'][i],fa=C_['farm'][2*i],shoe=C_['shoe'][2*i]),cuff=[M_['cuff'][j] for j in range(len(M_.get('cuff',[]))) if np.linalg.norm(M_['cuff'][j][:3,3]-M_['farm'][2*i][:3,3])<2e-3 or np.linalg.norm(M_['cuff'][j][:3,3]-M_['farm'][2*i+1][:3,3])<2e-3])
 def tail(M):return M[:3,3]
 def cp(cl_,M,l,a,b,**q):cl_.cap(M[:3,3],(M@[0,-l,0,1])[:3],a*np.linalg.norm(M[:3,1]),b*np.linalg.norm(M[:3,1]),**q)
-BAD=[];BELT=1
+BAD=[];BELT=1;KEEP=None;FINE=1.
+class _D(dict):
+    files=property(lambda s:list(s))
+def LOAD(t):
+    if not isinstance(t,str):return np.load(f'{HERE}/ren_{t:g}.npz')
+    d=_D({k:v for k,v in np.load(f'{HERE}/dong/geo.npz').items()});q=np.load(f'{HERE}/dong/f{t}.npz')
+    for k in q.files:
+        if k.endswith('.m'):m=q[k].astype(float);d[k]=np.concatenate([m,np.broadcast_to([[[0,0,0,1.]]],(len(m),1,4))],1)
+        elif k.endswith('.c'):d[k]=q[k].astype(float)
+    return d
 def ren(t,near=1,cars=()):
-    h=.0062 if near else .0085;am=1. if near else 2.6;nw=0
+    h=.0062 if near else .0085*FINE;am=1. if near else 2.6;nw=0
+    BAD.clear()
     for i,p in people(t,near,cars):
         c=p['c'];top=(*c['top'],1);pt=(*c['pants'],1);sk='skirt' in p;pel=p['pel'];sd=i+3
         q=np.array([tail(p[a]) if p[a].ndim==2 else tail(p[a][0]) for a in('pel','tor','hd')]+[tail(m) for a in('ua','fa','ha','th','sh','sho') for m in p[a]])
         lo,hi=bbox(q,.36 if sk else .27);k=Clay()
         if not sk:
             for j in(0,1):cp(k,p['th'][j],.44,.092,.070,k=.03,col=pt);cp(k,p['sh'][j],.41,.070,.054,k=.03,col=pt)
-            k.lat(pel,pr('pelvis'),1.05,.76,k=.04,col=pt);hi2=hi.copy();lo2=lo.copy();hi2[1]=(pel@[0,.12,0,1])[1];lo2[1]=min(tail(m)[1] for m in p['sho'])-.02
-            m=k.mesh(lo2,hi2,h);crease(m,sd,.0030*am);put(flat(m),'人布');k=Clay()
+            k.lat(pel,pr('pelvis'),1.05,.76,k=.04,col=pt);hi2=hi.copy();lo2=lo.copy();hi2[1]=(pel@[0,.12,0,1])[1];lo2[1]=min(tail(m)[1] for m in p['sho'])-.02;lie=pel[1,1]<.75*np.linalg.norm(pel[:3,1])
+            if lie:lo2,hi2=lo.copy(),hi.copy()
+            m=k.mesh(lo2,hi2,h);crease(m,sd,.0030*am,np.linalg.inv(pel));put(flat(m),'人布');k=Clay()
         k.lat(p['tor'],pr('torso'),1.12,.72,col=top)
         if 'hem' in p:k.lat(p['hem'][0],pr('hem'),1.08,.86,k=.045,col=top,f=(.030,.10,sd*1.,5));k.lat(p['hem'][0],pr('hemi'),1.08,.86,k=.004,op=1,col=(1,1,1,-1))
         if sk:k.lat(p['skirt'][0],pr('skirt'),1,.95,k=.06,col=top,f=(.050,.02,sd*1.3,6));k.lat(p['skirt'][0],pr('skirti'),1,.95,k=.006,op=1,col=(1,1,1,-1))
@@ -68,8 +81,8 @@ def ren(t,near=1,cars=()):
             q_=T();q_[:3,3]=p['ua'][j][:3,3];k.add(0,q_,.20,1,1,k=.075,op=11);k.q[-1].M[3],k.q[-1].M[7],k.q[-1].M[11]=[float(e) for e in q_[:3,3]]
         if 'cap' in p and BELT:k.add(2,pel@T(0,.10,0),.5,.028,.5,.004,op=3,col=(.05,.03,.015,1));k.q[-1].d=.012;k.add(2,p['tor']@T(0,.30,0)@R('z',.75),.5,.020,.5,.004,op=3,col=(.05,.035,.02,1));k.q[-1].d=.009
         lo2=lo.copy();
-        if not sk:lo2[1]=(pel@[0,-.26,0,1])[1]
-        m=k.mesh(lo2,hi,h);crease(m,sd+50,.0026*am)
+        if not sk and pel[1,1]>=.75*np.linalg.norm(pel[:3,1]):lo2[1]=(pel@[0,-.26,0,1])[1]
+        m=k.mesh(lo2,hi,h);crease(m,sd+50,.0026*am,np.linalg.inv(p['tor']))
         if sk:
             L_=np.linalg.inv(p['skirt'][0]);l=m.v@L_[:3,:3].T+L_[:3,3];a=np.arctan2(l[:,0],l[:,2]);y=l[:,1]
             g=np.clip((-.45-y)/.38,0,1)**2*.45*(.6+.4*np.sin(a*7+y*23)*np.sin(a*3-y*11));m.c[:,:3]*=1-g[:,None]*np.array([.75,.85,1.])  # 下摆的土
@@ -77,7 +90,7 @@ def ren(t,near=1,cars=()):
                 j=.07+.09*np.abs(np.sin(a*3.5+1))*np.abs(np.sin(a*8.3))+.05*np.sin(a*13)**2+.012*np.sin(a*61)+.008*np.sin(a*117+2);e=np.clip((y+.83-j)/.012,-1,1);b=np.clip((y+.83-j)/.075,0,1);bc=p['burn'][1];w=(l[:,1]<-.3);br=np.where(b[:,None]<1,m.c[:,:3]*(hexc('#7a4a22')*(1-b[:,None])+b[:,None]),m.c[:,:3]);z_=np.where(e[:,None]<0,bc*(.35+.5*np.sin(a*91+y*140)[:,None]**2),br);m.c[:,:3]=np.where(w[:,None],z_,m.c[:,:3])
         put(flat(m),'人布')
         # 头、头发、手、鞋
-        H_=p['hd'];s=np.linalg.norm(H_[:3,0]);hk=.0042 if near else .0065;ctr=(H_@[0,.16,-.02,1])[:3];rr=.21*s
+        H_=p['hd'];s=np.linalg.norm(H_[:3,0]);hk=.0042 if near else .0065*FINE;ctr=(H_@[0,.16,-.02,1])[:3];rr=.21*s
         k=Clay();skn=(*c['skin'],1);k.add(0,H_@T(0,.155,.004),.120,.1375,.1275,k=.01,col=skn);k.add(1,H_@T(0,-.05,0),.052,.050,.12,k=.03,col=skn);k.add(0,H_@T(0,.145,.132),.016,.0225,.020,k=.010,col=skn)
         for x in(-.122,.122):k.add(0,H_@T(x,.15,-.005),.0135,.026,.020,k=.010,col=skn);k.add(0,H_@T(x*1.10,.15,.004),.006,.014,.010,k=.006,op=1,col=(1,1,1,-1))
         for x in(-.060,.060):k.add(0,H_@T(x,.120,.118),.030,.022,.03,k=.02,op=2,col=(c['skin'][0]*1.08,c['skin'][1]*.80,c['skin'][2]*.76,1));k.q[-1].d=.55
@@ -110,13 +123,14 @@ def ren(t,near=1,cars=()):
             sc=(*c['shoe'],1);k=Clay();k.add(0,M@T(0,-.038,.055),.054,.0465,.131,col=sc);k.add(2,M@T(0,-.075,.055),.050,.011,.125,.008,k=.02,col=sc);x=(M@[0,-.04,.05,1])[:3];put(flat(k.mesh(x-.17,x+.17,h)),'哑')
         nw+=1
     # 五官和零碎照搬
-    d=np.load(f'{HERE}/ren_{t:g}.npz')
+    d=LOAD(t)
     for k in('fb','fx','fm','glass','pin','cap','knife0','knife1'):
         if k+'.p' not in d.files:continue
-        P,n,m,c=d[k+'.p'],d[k+'.n'],d[k+'.m'],d[k+'.c'];pos=m[:,:3,3]
+        if k+'.m' not in d.files:continue
+        P,n,m,c=d[k+'.p'],d[k+'.n'],d[k+'.m'],d[k+'.c'];ok=m[:,1,3]>-40;m,c=m[ok],c[ok];pos=m[:,:3,3]
         if near:ok=(pos[:,1]>-.3)&(pos[:,1]<2.6)&(np.abs(pos[:,2]+1)<1.6)&(pos[:,0]>-4.6)&(pos[:,0]<2.6);m,c=m[ok],c[ok]
         elif BAD:ok=np.all([np.linalg.norm(pos-b,axis=1)>.32 for b in BAD],0);m,c=m[ok],c[ok]
         if k.startswith('knife') and pos[0,1]<-900:continue
         if not len(m):continue
         A=m[:,:3,:3];v=np.einsum('nij,pj->npi',A,P)+m[:,None,:3,3];nn=nz(np.einsum('nij,pj->npi',np.transpose(np.linalg.inv(A+np.eye(3)*1e-9),(0,2,1)),n));N_=len(P);t_=np.arange(len(m)*N_).reshape(len(m),-1,3);det=np.linalg.det(A);t_[det<0]=t_[det<0][:,:,::-1];col=np.ones((len(m),N_,4));col[...,:3]=c[:,None];put(Mesh(v.reshape(-1,3),nn.reshape(-1,3),np.zeros((len(m)*N_,2)),t_.reshape(-1,3),col.reshape(-1,4)),{'knife0':'刀','knife1':'漆木','fb':'眼','pin':'铁'}.get(k,'哑'))
-    print('小人',nw)
+    if not isinstance(t,str):print('小人',nw)

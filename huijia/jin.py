@@ -113,7 +113,7 @@ def kelvin(K):
 # ---------- 出图
 def shoot(eye,to,fov,W,H,spp,ap=0.,fd=None,roll=0.,seed=1,mb=7,crop=None,dn=.55,R_=6):
     eye,to=np.asarray(eye,float),np.asarray(to,float);fd=fd or np.linalg.norm(to-eye);cam=f32([*eye,*to,fov,ap,fd,roll]);x0,y0,x1,y1=crop or(0,0,W,H);w,h=x1-x0,y1-y0;a=[np.empty((h,w,k),np.float32) for k in(3,3,3)]+[np.empty((h,w),np.float32) for _ in(0,1)];t=time.time()
-    L.render(fp(cam),W,H,x0,y0,x1,y1,spp,seed,mb,*[fp(q) for q in a]);print('画了 %.0f 秒'%(time.time()-t),flush=True);return a
+    L.render(fp(cam),W,H,x0,y0,x1,y1,spp,seed,mb,*[fp(q) for q in a]);(crop is None and print('画了 %.0f 秒'%(time.time()-t),flush=True));return a
 def clean(a,dn=.75,R_=8):
     """先压掉孤零零的亮点，再两遍去噪"""
     rgb,alb,nor,dep,var=[q.copy() for q in a];h,w=dep.shape;al=alb.mean(2)+.03
