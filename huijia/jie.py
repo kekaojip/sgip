@@ -2,6 +2,7 @@
 from lou import *
 Y=-2*FH-.24
 SKIPB=set()
+NOPIPE=0
 def car(s,x,z,ry,c,flip=0,k=0,y=Y,broken=1):
     """老三厢车/面包车：雕出来的壳，玻璃发黑，落灰"""
     Lc,Wc=(4.4,1.72) if k==0 else (3.9,1.60);cl_=Clay();b=lambda *a,**q:cl_.bx(*a,**q);wc=(1,1,1,1)
@@ -60,7 +61,7 @@ def facade_(s,x,z,w,h,mt,d=9,seed=0,shop=0,lit=()):
                     if q.random()<.5:g.l('瓷',[(0,0),(.08,0),(.11,.16),(.10,.16),(0,.14)],X-.5+e*.45,yb-.04,zf+.33,c='#8a4a34',seg=16);[g.t('叶',[(X-.5+e*.45,yb+.10,zf+.33),(X-.5+e*.45+q.normal(0,.12),yb+.35+q.random()*.2,zf+.33+q.normal(0,.08))],.008,seg=4) for _ in range(7)]
             if q.random()<.55 and (seed,i,j) not in SKIPB: # 空调外机
                 ax,ay=X+W/2+.55,yb-.35
-                if ax<w/2-.4:g.b('塑',.80,.56,.30,ax,ay,zf+.24,c='#c9c7ba',bv=.02);g.c('黑胶',.21,.01,ax-.12,ay,zf+.392,rx=PI/2);[g.t('铁',[(ax-.12+.05*e*np.cos(a),ay+.05*e*np.sin(a),zf+.40) for a in np.linspace(0,2*PI,20)],.003,seg=4) for e in(1,2,3,4)];[g.b('旧铁',.03,.03,.5,ax+e,ay-.30,zf+.22) for e in(-.3,.3)];g.t('塑',[(ax+.38,ay,zf+.2),(ax+.5,ay+.1,zf+.06),(ax+.45,ay+.8,zf+.03),(ax+.1,ay+1.2,zf+.02)],.022,c='#d0ccba',n=12);g.pic('锈',.14,.5+q.random()*.8,ax,ay-.75,zf+.004,c=(.5,.42,.36,1)) if 0 else None
+                if ax<w/2-.4:g.b('塑',.80,.56,.30,ax,ay,zf+.24,c='#c9c7ba',bv=.02);g.c('黑胶',.21,.01,ax-.12,ay,zf+.392,rx=PI/2);[g.t('铁',[(ax-.12+.05*e*np.cos(a),ay+.05*e*np.sin(a),zf+.40) for a in np.linspace(0,2*PI,20)],.003,seg=4) for e in(1,2,3,4)];[g.b('旧铁',.03,.03,.5,ax+e,ay-.30,zf+.22) for e in(-.3,.3)];NOPIPE or g.t('塑',[(ax+.38,ay,zf+.2),(ax+.5,ay+.1,zf+.06),(ax+.45,ay+.8,zf+.03),(ax+.1,ay+1.2,zf+.02)],.022,c='#d0ccba',n=12);g.pic('锈',.14,.5+q.random()*.8,ax,ay-.75,zf+.004,c=(.5,.42,.36,1)) if 0 else None
         if i%2==0:X2=X+w/cols/2-.12;g.t('铁漆',[(X2,0,zf+.09),(X2,H_-.3,zf+.09)],.055,c='#8a8c82',seg=10)
     if shop:
         g.b('水泥',w,.25,1.5,0,3.0,zf+.75);g.pic('小卖部',5.6,1.12,-w/2+3.6,3.60,zf+.30,wav=.004,n=8);g.b('铁漆',5.7,1.2,.2,-w/2+3.6,3.60,zf+.18,c='#6a2a22')

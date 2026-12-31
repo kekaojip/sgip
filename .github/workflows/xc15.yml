@@ -1,0 +1,55 @@
+name: xc15
+on:
+  push:
+    branches: [render-xc15]
+permissions:
+  contents: write
+concurrency: {group: xc15, cancel-in-progress: true}
+env:
+  CHUANG: 1920 1080
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        c: [1, 2, 3, 4]
+        s: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash huijia/zhuang.sh
+      - run: cd huijia && SEED=${{ matrix.s }} python3 pian15.py base ${{ matrix.c }} $CHUANG 48
+      - uses: actions/upload-artifact@v4
+        with: {name: "raw-${{ matrix.c }}-${{ matrix.s }}", path: "huijia/raw_B*.npz", retention-days: 2, compression-level: 1}
+  zhen:
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash huijia/zhuang.sh
+      - uses: actions/download-artifact@v4
+        with: {pattern: "raw-*", path: huijia, merge-multiple: true}
+      - run: cd huijia && python3 pian15.py f $((${{ matrix.k }}*18)) $(((${{ matrix.k }}+1)*18)) 1 $CHUANG 16
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "zhen-${{ matrix.k }}", path: "huijia/zhen/*.jpg", retention-days: 3, compression-level: 0}
+  he:
+    needs: zhen
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "zhen-*", path: z, merge-multiple: true}
+      - run: |
+          ls z | wc -l
+          which ffmpeg || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg) >/dev/null
+          mkdir -p out15; ffmpeg -y -loglevel error -framerate 24 -pattern_type glob -i 'z/*.jpg' -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p out15/p15.mp4; ls z > out15/zhen.txt
+          git checkout -q --orphan render-xc15-out && git reset -q && git add out15
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "前15秒" && git push -qf origin render-xc15-out
