@@ -1,0 +1,11 @@
+{
+ "pick": [
+  "定版旁白-向之礼版"
+ ],
+ "err": [
+  "/v1/text-to-speech/voc_cytvd4e 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Key 并发已达上限\",\"meta\":{\"scope\":\"key\"}}}",
+  "/v1/text-to-speech/voc_cytvd4e 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Key 并发已达上限\",\"meta\":{\"scope\":\"key\"}}}",
+  "/v1/text-to-speech/voc_cytvd4e 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Key 并发已达上限\",\"meta\":{\"scope\":\"key\"}}}",
+  "/v1/text-to-speech/voc_cytvd4e 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Key 并发已达上限\",\"meta\":{\"scope\":\"key\"}}}"
+ ]
+}
