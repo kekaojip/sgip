@@ -1,0 +1,16 @@
+name: ce
+on: {push: {branches: [render-zhangchao-ce]}}
+permissions: {contents: write}
+jobs:
+  ce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: {fail-fast: false, matrix: {s: [A, B]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra >/dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra >/dev/null)
+          python3 -m pip install -q --break-system-packages numpy scipy opencv-python-headless Pillow pyoidn; mkdir -p ce
+          cd jinghua; (lscpu | grep -E "Model name|^CPU\(s\)"; python3 ce.py ${{ matrix.s }}) > ../ce/log${{ matrix.s }}.txt 2>&1 || true
+          cd ..; mkdir /tmp/o; cp -r ce /tmp/o/; cd /tmp/o; git init -q; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm ce
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/render-zhangchao-ce-${{ matrix.s }}
