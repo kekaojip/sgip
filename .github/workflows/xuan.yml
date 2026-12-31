@@ -3,7 +3,7 @@ name: xuan
 on: {push: {branches: [render-zhangchao-ji1]}}
 permissions: {contents: write}
 concurrency: {group: xuan-ji1, cancel-in-progress: true}
-env: {KUAN: 640, GAO: 360, CAI: 4, OUT: render-zhangchao-ji1-out}
+env: {KUAN: 1920, GAO: 1080, CAI: 4, OUT: render-zhangchao-ji1-out}
 jobs:
   zhen:
     runs-on: ubuntu-latest

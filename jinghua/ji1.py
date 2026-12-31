@@ -62,14 +62,14 @@ def d_cheng(f,u,n):
     T_=f/FPS;lv=lev(n,u);wv=lambda x,z:CG.wv(x,z,T_*1.15);a,b=ST['g'];s=Scn(near=0);s.add('海面',srf(a,wv(a,b)+lv,b));X0,X1,Z0,Z1=CG.X0,CG.X1,CG.Z0,CG.Z1
     for x0,z0,w_,d_ in((-3500,Z0,7000,3200),(-3500,Z1,3500+X0,Z1-Z0),(X1,Z1,3500-X1,Z1-Z0)):s.add('远海',quad((x0,-.5+lv,z0),(w_,0,0),(0,0,-d_)))
     for i,bk in enumerate(ST['fl']):emit(s,bk,T(.4*np.sin(T_*.5+i),lv+.45*np.sin(T_*1.5+i*1.1),.4*np.cos(T_*.4+i)))
-    px,pz,md,hh,rd,sz,an=ST['w'];yy=wv(px,pz);sn=lambda x,z,f_,sd:np.sin(x*f_+sd+1.7*np.sin(z*f_*.7+sd*2))*np.sin(z*f_*1.1-sd+1.5*np.sin(x*f_*.6+sd));qx,qz=px+1.6*T_,pz-1.1*T_;web=1-np.abs(sn(qx,qz,.30,1)+.6*sn(qx,qz,.7,2)+.35*sn(qx,qz,1.6,3));cr=np.clip((yy-2.1)/1.5,0,1);dd=np.minimum(md,np.where((px<CG.HX-20)&(hh<yy+lv),np.abs(hh-yy-lv)*1.3,99));pr=cr**1.3*(.05+.95*np.clip((web-.68)*12,0,1))*.9+np.exp(-dd/.7)*.8+np.exp(-dd/4.)*.5*(web>.82)+.55*np.clip((web-.965)*60,0,1);k=(rd<pr*.95)&(hh<yy+lv)
+    px,pz,md,hh,rd,sz,an=ST['w'];yy=wv(px,pz);sn=lambda x,z,f_,sd:np.sin(x*f_+sd+1.7*np.sin(z*f_*.7+sd*2))*np.sin(z*f_*1.1-sd+1.5*np.sin(x*f_*.6+sd));qx,qz=px+1.6*T_,pz-1.1*T_;web=1-np.abs(sn(qx,qz,.30,1)+.6*sn(qx,qz,.7,2)+.35*sn(qx,qz,1.6,3));cr=np.clip((yy-2.1)/1.5,0,1);dd=np.minimum(md,np.where((px<CG.HX-20)&(hh<yy+lv),np.abs(hh-yy-lv)*1.3,99));pr=cr**1.3*(.05+.95*np.clip((web-.68)*12,0,1))*.9+np.exp(-dd/.7)*.8+np.exp(-dd/4.)*.5*(web>.82)+.55*np.clip((web-.965)*60,0,1);k=(rd<pr*.68)&(hh<yy+lv)
     x,z,y=px[k],pz[k],yy[k]+lv+.08;e=.3;gx=(wv(x+e,z)-yy[k])/e;gz=(wv(x,z+e)-yy[k])/e;q_=sz[k]*1.32;ca,sa=np.cos(an[k])*q_,np.sin(an[k])*q_
     V=np.stack([np.stack([x+i*ca-j*sa,y+gx*(i*ca-j*sa)+gz*(i*sa+j*ca),z+i*sa+j*ca],-1) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))],1);m=len(x);s.add('白沫',Mesh(V.reshape(-1,3),np.tile([[0,1,0.]],(4*m,1)),np.zeros((4*m,2)),(np.arange(m)[:,None]*4+np.array([0,2,1,0,3,2])).reshape(-1,3)));s.flush()
 def c_cheng(u,n,D):
     k=ss(-.15,1.15,u/D)
     if n=='cheng':return (0,0,(6.,26.,-30.),445.-45*k,.235+.01*k,.10+.05*k,33.,1.5,1.5)
     if n=='lou':return (0,0,(-24.+4*k,3.+4*k,26.),162.-16*k,.32,-.34+.07*k,33.,.7,1.75)
-    return (0,0,(12.,22.+6*k,-16.),190.+170*k,.13+.05*k,.16-.08*k,33.,1.2,2.4)
+    return (0,0,(12.,42.+4*k,-16.),285.+135*k,.12+.05*k,.16-.08*k,33.,1.2,2.4)
 # =============== 西山
 import ku_xishan as XS
 def low_cars():pian.CC.clear();zc.CC.clear();pian.BN=(100,64)
@@ -293,7 +293,7 @@ def c_ji(u,n,D):
     if n=='xiang':j=.04*np.exp(-max(0,u-1.1)*7)*np.sin(u*70)*(u>1.1);return (0,0,(-.1,.95+j,-.1+.3*k),18.2-2.6*k,.36,.13-.05*k,27.5,.045,1.6)
     if n=='hao':return (0,0,(.6+.4*k,1.30,.2),13.0-2.6*k,.26,.20-.05*k,27.5,.035,1.6)
     if n=='yun':return (0,0,(-.2+.1*k,1.45+.15*k,-1.6+.3*k),17.2-3.2*k,.19,.07-.06*k,27.5,.05,1.9)
-    q=ss(2.4,6.5,u);return (0,0,(-.7-1.5*q,1.62+.75*q,-.4-1.6*q),13.8-4.0*q,.22-.06*q,-.06,27.5,.035,2.0)
+    q=ss(2.4,6.5,u);return (0,0,(-.7-.45*q,1.62+.32*q,-.4-.5*q),13.8-2.9*q,.22-.03*q,-.06,27.5,.035,2.0)
 # =============== 总表：镜头 → 场景钥匙、搭、动、机位、后期、雾
 CI=dict(beng1='beng',beng2='beng',beng3='beng',gao1='gao',gao2='gao',ta1='ta',ta2='ta',yin='yin',che='yin',xiang='jiR',hao='jiS',yun='jiH',shu='jiH')
 B_={'gao':s_gao,'beng':s_beng,'yin':s_yin,'yinB':lambda:s_yin(1),'cheng':lambda:s_cheng('02全城'),'lou':lambda:s_cheng('10楼淹没'),'dao':lambda:s_cheng('26孤岛'),'pan':lambda:s_shan('qing'),'si':lambda:s_shan('yun'),'yu':lambda:s_shan('yu'),'ta':lambda:s_shan('ta'),'shi':s_shi,'zhuang':s_zhuang,'hai':s_hai,'gang':s_gang,'ti':s_ti,'deng':s_deng,'han':s_han,'jiR':lambda:s_ji(0),'jiS':lambda:s_ji(0,1),'jiH':lambda:s_ji(2)}
@@ -324,12 +324,12 @@ def go(f,W,H,spp):
     d(f,u,n);t1=time.time();L.build_dyn();e,t,fv,ap,fd,ex=cam(S);a=shoot(e,t,fv,W,H,spp,ap,fd,seed=7+f%5,mb=6 if k in('beng','jiR','jiS','jiH','han') else 5);x=kuai.ai(a)
     if k in HZ:x=haze(x,a,*HZ[k])
     im=post(crisp(film(x,ex*1.02,bloom=.055,sat=1.06),.8),f,u,n);os.makedirs(HERE+'/zhen',exist_ok=True);cv2.imwrite(f'{HERE}/zhen/{f:04d}.jpg',im[...,::-1],[1,96]);print(f'帧 {f} {n} 摆{t1-t0:.0f} 共{time.time()-t0:.0f}秒',flush=True);return True
-W8=dict(gao=1.5,hai=1.6,shi=2.,gang=1.5,cheng=1.8,lou=1.8,dao=1.6,ta=1.5)   # 每帧大概多重，分活用；实测后改
+W8=dict(gao=36,hai=38,shi=36,gang=26,cheng=21,lou=21,dao=18,ta=24,pan=20,si=20,yu=20,beng=20,zhuang=15,ti=16,deng=14,han=12,jiR=11,jiS=11,jiH=11,yin=8,yinB=8)   # 每帧大概几秒，分活用
 if __name__=='__main__':
     m=sys.argv[1]
     if m=='part':
-        k,n=int(sys.argv[2]),int(sys.argv[3]);w=[W8.get(key(f),1.) for f in range(2004)]
-        for f in range(1,2004):w[f]+=(key(f)!=key(f-1))*3
+        k,n=int(sys.argv[2]),int(sys.argv[3]);w=[W8.get(key(f),20) for f in range(2004)]
+        for f in range(1,2004):w[f]+=(key(f)!=key(f-1))*45
         c=np.cumsum(w)/sum(w)*n;F_=[f for f in range(2004) if min(n-1,int(c[f]-1e-9))==k];W,H,spp=map(int,sys.argv[4:7])
     elif m=='at':F_=[int(x) for x in sys.argv[2].split(',') if x];W,H,spp=map(int,sys.argv[3:6])
     else:a,b,st=map(int,sys.argv[2:5]);F_=list(range(a,b,st));W,H,spp=map(int,sys.argv[5:8])
