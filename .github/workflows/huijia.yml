@@ -1,57 +1,34 @@
-name: huijia
+name: xctu
 on:
   push:
-    branches: [render-huijia]
+    branches: [render-xc-tu]
 permissions:
   contents: write
-concurrency:
-  group: huijia
-  cancel-in-progress: true
-env:
-  CHUANG: 1920 1080
+concurrency: {group: xctu, cancel-in-progress: true}
 jobs:
-  base:
+  hua:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        c: [a, b, c]
-        s: [1, 2, 3, 4]
+        k: [2, 3, 5, 7, 8, 9]
+        s: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - run: bash huijia/zhuang.sh
-      - run: cd huijia && SEED=${{ matrix.s }} python3 pian.py base ${{ matrix.c }} $CHUANG 48
+      - run: cd huijia && SEED=${{ matrix.s }} python3 tu.py ${{ matrix.k }} 1920 1080 64
       - uses: actions/upload-artifact@v4
-        with: {name: "raw-${{ matrix.c }}-${{ matrix.s }}", path: "huijia/raw_B*.npz", retention-days: 2, compression-level: 1}
-  zhen:
-    needs: base
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
-    steps:
-      - uses: actions/checkout@v4
-      - run: bash huijia/zhuang.sh
-      - uses: actions/download-artifact@v4
-        with: {pattern: "raw-*", path: huijia, merge-multiple: true}
-      - run: cd huijia && python3 pian.py f $((${{ matrix.k }}*223/20)) $(((${{ matrix.k }}+1)*223/20)) 1 $CHUANG 16
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: "zhen-${{ matrix.k }}", path: "huijia/zhen/*.jpg", retention-days: 3, compression-level: 0}
+        with: {name: "raw-${{ matrix.k }}-${{ matrix.s }}", path: "huijia/raw_*.npz", retention-days: 1, compression-level: 1}
   he:
-    needs: zhen
+    needs: hua
     if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: "zhen-*", path: z, merge-multiple: true}
+        with: {path: huijia, merge-multiple: true}
       - run: |
-          ls z | wc -l
-          which ffmpeg || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg) >/dev/null
-          mkdir /tmp/o; ffmpeg -y -loglevel error -framerate 24 -pattern_type glob -i 'z/*.jpg' -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p /tmp/o/jing6.mp4; ls z > /tmp/o/zhen.txt
-          git checkout -q --orphan render-huijia-out && git rm -rfq . && rm -rf z && cp /tmp/o/* . && git add jing6.mp4 zhen.txt
-          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "镜头6" && git push -qf origin render-huijia-out
+          bash huijia/zhuang.sh; cd huijia && python3 he.py && mkdir /tmp/o && for k in 2 3 5 7 8 9; do cp "T${k}_净.jpg" /tmp/o/T$k.jpg; done; cd ..
+          git checkout -q --orphan render-xc-tu-out && git rm -rfq . && cp /tmp/o/* . && git add *.jpg
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "图" && git push -qf origin render-xc-tu-out
