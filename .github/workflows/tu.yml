@@ -10,6 +10,6 @@ jobs:
       - {timeout-minutes: 5, run: bash zhuang.sh}
       - env: {TOK: "${{ github.token }}"}
         run: |
-          (cd jinghua && python3 cheng3.py 1920 1080 14) > zc2/log.txt 2>&1; tail -5 zc2/log.txt
+          mkdir -p zc2; (cd jinghua && python3 cheng3.py 1920 1080 14) > zc2/log.txt 2>&1; tail -5 zc2/log.txt
           mkdir /tmp/o; cp -r zc2 /tmp/o/; cd /tmp/o; git init -q; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "样图"
           git push -f "https://x-access-token:$TOK@github.com/${{ github.repository }}" HEAD:refs/heads/render-zhangchao-cheng-out
