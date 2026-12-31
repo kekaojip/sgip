@@ -54,7 +54,7 @@ with sync_playwright() as p:
     fps,dur=g.evaluate('[film.fps,film.duration]');shots=g.evaluate('film.shots.map(s=>[s.t0,s.t1])');to=A.to or dur
     # 弹射光烘一次存在片子目录 .hong/ 里，引擎或 film.js 改了才重烘
     import hashlib
-    key=hashlib.md5(b''.join(p.read_bytes() for p in [*sorted(E.glob('*.js')),*sorted(E.glob('*.jpg')),D/A.film])).hexdigest()[:10];HD=D/'.hong';HD.mkdir(exist_ok=True)
+    key=hashlib.md5(b''.join(p.read_bytes() for p in [*sorted(E.glob('*.js')),*sorted(E.glob('*.jpg')),*sorted(p for p in D.glob('*.js') if p.name!=A.film),D/A.film])).hexdigest()[:10];HD=D/'.hong';HD.mkdir(exist_ok=True)
     def hong(ts):
         for n in {g.evaluate(f'st.shot({t}).set') for t in ts}:
             f=HD/f'{n}_{key}.txt'
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     snap=lambda t:base64.b64decode(g.evaluate(f'snap({t})').split(',')[1])
     if A.check:
         import hashlib;bad=0
-        G=r'''(t=>{st.update(t);st.scene.updateMatrixWorld();st.cam.updateMatrixWorld();let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverse(x=>{if(x.isInstancedMesh&&x.count){const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh){let v=x;while(v&&v.visible)v=v.parent;if(!v){const e=x.matrixWorld.elements;o.push(e[12],e[13],e[14],e[5]);const p=x.geometry.attributes.position;if(p&&p.count<2000&&x.parent?.type=='Group')o.push(p.array[9],p.array[p.array.length>>1])}}});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
+        G=r'''(t=>{st.update(t);st.scene.updateMatrixWorld();st.cam.updateMatrixWorld();let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverseVisible(x=>{if(x.isInstancedMesh&&x.count){const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh){let v=x;while(v&&v.visible)v=v.parent;if(!v){const e=x.matrixWorld.elements;o.push(e[12],e[13],e[14],e[5]);const p=x.geometry.attributes.position;if(p&&p.count<2000&&x.parent?.type=='Group')o.push(p.array[9],p.array[p.array.length>>1])}}});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
         ts=[t for x,y in shots for t in (x+.01,(x+y)/2,y-.05)];one=[g.evaluate(f'{G}({t})') for t in ts];two=[g.evaluate(f'{G}({t})') for t in reversed(ts)][::-1]
         for t,x,y in zip(ts,one,two):
             if not x[0]:print('有坏数',t);bad+=1
