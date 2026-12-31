@@ -16,12 +16,18 @@ def scene_(c):
     for x,z,I in((-1.2,-10.3,700),(-11.5,-4.6,260),(-11.5,2.,260),(14.3,.3,420),(14.3,-6.6,260)):sph_light((x,Y+2.6,z),.05,(1.,.62,.28),I)
     if not k1:dog(T(BX-.12,BF+.463,BZ1-.44)@R('y',.5)@Sc(1.16))
     L.neeall(1);print(L.build(),flush=True);L.freeze()
+def towel(s,tw,t):
+    """手里那条毛巾：抖一抖，最后搭到栏杆外面"""
+    a,b,bt,wk=np.array(tw[0]),np.array(tw[1]),tw[2],tw[3];w=(b-a);n=36;m=30;u,v=np.meshgrid(np.linspace(0,1,n),np.linspace(0,1,m),indexing='ij');th=1.75*np.sin(PI*np.clip((t-4.02)/.72,0,1))**1.0*(1 if t<4.74 else 0)+.30*bt*v+.10*np.sin(t*3.1);L_=.62
+    dy=-np.cos(th);dz=np.sin(th)*np.ones_like(u);seg=L_/(m-1);yy=np.cumsum(dy*np.ones_like(u),1)*seg;zz=np.cumsum(dz,1)*seg;yy-=yy[:,:1];zz-=zz[:,:1];amp=.018+.03*abs(bt)
+    P=a+w*u[...,None];P[...,1]+=yy-.035*np.sin(PI*u)*(1-v)-.055;P[...,2]+=zz+.035+(.03*wk)+amp*np.sin(u*13+v*2.+t*4)*v+.012*np.sin(u*24)*np.minimum(1,v*4)
+    c=np.ones(u.shape+(4,));st=(np.abs(v-.80)<.03)|(np.abs(v-.90)<.018)|(np.abs(v-.08)<.02);c[...,:3]=np.where(st[...,None],hexc('#3f7f9a'),hexc('#e6e0cc'));s.add('布',sheet(P,c=c))
 def dyn(c,f):
     s=Scn(near=0);t=f/FPS;pr=json.loads(str(np.load(f'{HERE}/dong/f{f:03d}.npz')['props']));e,tg,fv,_,_,_=cam(c);F=nz(tg-e);Rr=nz(np.cross(F,[0,1,0]));U=np.cross(Rr,F);ty=np.tan(np.radians(fv/2));tx=ty*W/H
     def keep(o):
         v=np.asarray(o)-e;z=v@F;return z>0 and abs(v@Rr)<z*tx+2.0 and -z*ty-1.8<v@U<z*ty+2.6
     RN.KEEP=keep;RN.FINE={'1':.62,'2':1.3,'3':1.,'4':1.7}[c];ren(f'{f:03d}',near=0)
-    if c=='1':gou.dog_(T(BX-.12,BF+.463,BZ1-.44)@R('y',.98)@Sc(1.16),**gou.act(t))
+    if c=='1':gou.dog_(T(BX-.12,BF+.463,BZ1-.44)@R('y',.98)@Sc(1.16),**gou.act(t));towel(s,pr['tw'],t)
     else:
         if c=='4':trike_(s,*pr['trike'])
         chair_(s,*pr['wheel'])

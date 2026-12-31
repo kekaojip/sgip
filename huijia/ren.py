@@ -50,6 +50,20 @@ def LOAD(t):
         if k.endswith('.m'):m=q[k].astype(float);d[k]=np.concatenate([m,np.broadcast_to([[[0,0,0,1.]]],(len(m),1,4))],1)
         elif k.endswith('.c'):d[k]=q[k].astype(float)
     return d
+HANDS={}
+def hand_(j,kind,h):
+    """一只手：j=0 左 1 右。手腕在原点，手指朝 -y，拇指朝前 +z，掌心朝里。捏一次反复用"""
+    if (j,kind,h) in HANDS:return HANDS[j,kind,h]
+    e=-1 if j==0 else 1;K=dict(song0=(.16,.38,.28,.0),song1=(.28,.52,.36,.0),song2=(.06,.24,.20,.02),zhua0=(.05,.62,.55,.13),zhua1=(-.12,.80,.5,.17))[kind];k=Clay();q=1.10
+    k.cap((0,.045,0),(0,-.022,0),.026*q,.0235*q,k=.012);k.bx((0,-.052*q,-.001),(.0125*q,.034*q,.0335*q),.0115*q,k=.014)
+    k.el((e*.006*q,-.045*q,.020*q),(.013*q,.026*q,.017*q),k=.012) # 拇指根的肉
+    for n,(z,L,r) in enumerate(((.0262,.058,.0096),(.0088,.065,.0100),(-.0088,.060,.0096),(-.0252,.047,.0084))):
+        sp=(1.5-n)*(.045+K[3]);a=0.;p=np.array([0,-.080*q,z*q]);
+        for m,(l,b) in enumerate(((.44,K[0]),(.32,K[1]),(.27,K[2]))):
+            a+=b*(1+.07*n);d=np.array([e*np.sin(a),-np.cos(a)*np.cos(sp),np.cos(a)*np.sin(sp)]);u=p+d*L*l*q*1.12;k.cap(p,u,r*q*(1-.06*m),r*q*(.95-.07*m),k=.0055 if m==0 else .003);p=u
+    t=[np.array([e*.004,-.026,.026])*q,np.array([e*.013,-.052,.047+K[3]*.06])*q,np.array([e*.018,-.076,.052+K[3]*.10])*q,np.array([e*.021,-.094,.049+K[3]*.10])*q]
+    for m in range(3):k.cap(t[m],t[m+1],(.0135,.0112,.0104)[m]*q,(.0112,.0104,.0088)[m]*q,k=.007 if m==0 else .003)
+    HANDS[j,kind,h]=flat(k.mesh((-.085,-.175,-.075),(.085,.075,.095),h));return HANDS[j,kind,h]
 def ren(t,near=1,cars=()):
     h=.0062 if near else .0085*FINE;am=1. if near else 2.6;nw=0
     BAD.clear()
@@ -117,8 +131,8 @@ def ren(t,near=1,cars=()):
             if st_=='veil':lo_=lo_-np.array([0,.46*s,0]);hi_=hi_+.02
             if st_=='dao':lo_=lo_-np.array([.05,.30,.05])
             m=k.mesh(lo_,hi_,hk*(1.15 if st_!='veil' else 1.6));put(flat(m,cyl_=H_),'头发')
-        for M in p['ha']:
-            k=Clay();k.add(0,M@T(0,-.05,0),.0325,.054,.041,col=skn);k.add(1,M@T(0,-.045,.028)@R('x',2.5),.012,.010,.035,k=.012,col=skn);x=(M@[0,-.05,0,1])[:3];put(flat(k.mesh(x-.09,x+.09,hk*1.1)),'皮肤')
+        zb=c['skin'][1]>c['skin'][0]
+        for j,M in enumerate(p['ha']):put(hand_(j,('zhua%d'%(i%2)) if zb else 'song%d'%((i+j)%3),round(max(.0026,min(.0055,hk*.62)),4)),'皮肤',M,c['skin'])
         for M in p['sho']:
             sc=(*c['shoe'],1);k=Clay();k.add(0,M@T(0,-.038,.055),.054,.0465,.131,col=sc);k.add(2,M@T(0,-.075,.055),.050,.011,.125,.008,k=.02,col=sc);x=(M@[0,-.04,.05,1])[:3];put(flat(k.mesh(x-.17,x+.17,h)),'哑')
         nw+=1

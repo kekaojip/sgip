@@ -18,11 +18,14 @@ export default{W:1280,H:720,fps:24,duration:15.05,shots:[
  build(st){people=new People(st.scene,220);window.__people=[people];const M=new THREE.MeshStandardMaterial({color:'#b5aa98'});for(const y of[Y,Y+5.98]){const g=new THREE.Mesh(new THREE.PlaneGeometry(y>Y?4:80,y>Y?2:80),M);g.rotation.x=-PI/2;g.position.set(y>Y?-2.4:0,y,y>Y?-10.5:0);st.scene.add(g)}},
  update(T){people.begin();const BY=Y+5.98,s=T<CUT[1]?1:T<CUT[2]?2:T<CUT[3]?3:4,t=T-CUT[s-1];const pr={s,t};
   if(s===1){
-   const hang=pose({lean:-.03,head:-.12,turn:-.1,aL:[1.95+.05*S(T*5),.10,.45],aR:[1.95+.06*S(T*5+1),.10,.45]}),
-    stop=pose({lean:.02,head:.05,turn:.25,aL:[1.25,.12,.9],aR:[1.25,.12,.9]}),dog=pose({lean:.14,twist:.22,head:.26,turn:.62,aL:[.85,.14,1.0],aR:[.80,.14,1.0],lL:[.12,.05,.10],lR:[-.08,.05,.08]}),
-    out=pose({lean:.16,twist:.05,head:-.02,turn:.15,aL:[.75,.14,1.0],aR:[.72,.14,1.0],lL:[.12,.05,.10],lR:[-.08,.05,.08]}),out2=pose({...out,turn:-.45,head:.08,lean:.20});
-   const p=seq([[0,hang],[2.25,hang],[2.55,stop,.3],[3.15,dog,.45],[4.15,dog],[4.6,out,.4],[5.25,out2,.5]],T);const h=seq([[0,{lean:0}]],T);
-   p.face=T<2.35?F(1,.05,'line',.1):F(1.05+.28*ss(2.35,2.7,T),.5,T<4.3?'o':'line',.9);put(HERO,p,-3.55,-10.2,lerp(.12,.45,ss(2.6,3.2,T)),BY)}
+   const stand=pose({lean:.05,head:.10,turn:-.12,lL:[.05,.05,.05],lR:[-.04,.05,.05]}),lift=pose({lean:.02,head:-.02,turn:.10,lL:[.05,.05,.05],lR:[-.04,.05,.05]}),
+    dog=pose({lean:.16,twist:.12,head:.30,turn:.80,lL:[.12,.05,.10],lR:[-.08,.05,.08]}),out=pose({lean:.30,head:.18,turn:.35,lL:[.10,.05,.08],lR:[-.12,.05,.10]}),out2=pose({lean:.40,head:.22,turn:-.55,lL:[.14,.05,.10],lR:[-.16,.05,.12]});
+   const p=seq([[0,stand],[2.0,stand],[2.35,lift,.3],[2.55,lift],[3.05,dog,.45],[4.05,dog],[4.65,out,.55],[4.9,out],[5.4,out2,.45]],T);
+   const wk=ss(4.0,4.6,T),z=lerp(-10.22,-9.97,wk),sh=(1-ss(1.75,2.05,T)),bt=S(T*2*PI*1.45),x=-3.55;
+   if(wk>0&&wk<1){p.lL=[p.lL[0]+.35*S(wk*PI),.05,.1+.5*S(wk*PI)]}
+   const up=lerp(1.20,1.02,ss(2.0,2.6,T))+sh*(.05+.11*Math.max(-.6,bt)),hy=lerp(up,.965,ss(4.25,4.75,T))+.20*S(PI*ss(4.05,4.7,T)),hz=lerp(z+.40+sh*.05*bt,-9.55+.035,ss(4.1,4.7,T)),hw=lerp(.27+.02*sh*bt,.29,ss(4.1,4.7,T)),dz=.10*ss(2.6,3.05,T)*(1-wk);
+   const hL=[x+hw,BY+hy,hz-dz],hR=[x-hw,BY+hy-.03*sh*bt,hz+dz*.6];pr.tw=[hL,hR,sh*bt,wk];
+   p.face=T<2.15?F(1,.05,'line',.1):F(1.05+.28*ss(2.35,2.7,T),.5,T<4.3?'o':'line',.9);people.put(HERO,p,{x,y:BY,z,yaw:lerp(.02,.22,ss(2.6,3.2,T)*(1-wk))},{hL,hR},true)}
   if(s===2){
    put(HERO,pose({lean:.24,head:.3}),-3.0,-9.98,.15,BY);
    const k=ss(0,.5,t)*0+t*.42,wx=1.6-S(.9)*(1.9-k),wz=.6-C(.9)*(1.9-k);pr.wheel=[wx,wz,.9,k];const sp=sit(.05+.03*S(t*2),.5*S(t*.9));sp.face=face0();wchair(wx,wz,.9,sp);
