@@ -65,7 +65,7 @@ def hand_(j,kind,h):
     for m in range(3):k.cap(t[m],t[m+1],(.0135,.0112,.0104)[m]*q,(.0112,.0104,.0088)[m]*q,k=.007 if m==0 else .003)
     HANDS[j,kind,h]=flat(k.mesh((-.085,-.175,-.075),(.085,.075,.095),h));return HANDS[j,kind,h]
 def ren(t,near=1,cars=()):
-    h=.0062 if near else .0085*FINE;am=1. if near else 2.6;nw=0
+    h=.0062 if near else .0085*FINE;am=1. if near else 2.6 if FINE>.7 else .95;nw=0
     BAD.clear()
     for i,p in people(t,near,cars):
         c=p['c'];top=(*c['top'],1);pt=(*c['pants'],1);sk='skirt' in p;pel=p['pel'];sd=i+3
@@ -105,9 +105,21 @@ def ren(t,near=1,cars=()):
         put(flat(m),'人布')
         # 头、头发、手、鞋
         H_=p['hd'];s=np.linalg.norm(H_[:3,0]);hk=.0042 if near else .0065*FINE;ctr=(H_@[0,.16,-.02,1])[:3];rr=.21*s
-        k=Clay();skn=(*c['skin'],1);k.add(0,H_@T(0,.155,.004),.120,.1375,.1275,k=.01,col=skn);k.add(1,H_@T(0,-.05,0),.052,.050,.12,k=.03,col=skn);k.add(0,H_@T(0,.145,.132),.016,.0225,.020,k=.010,col=skn)
+        k=Clay();skn=(*c['skin'],1);k.add(0,H_@T(0,.155,.004),.120,.1375,.1275,k=.01,col=skn);yt=nz(p['tor'][:3,1]);k.cap(H_[:3,3]-yt*.055,(H_@[0,.075,-.006,1])[:3],.053*s,.051*s,k=.03,col=skn);k.add(0,H_@T(0,.145,.132),.016,.0225,.020,k=.010,col=skn)
         for x in(-.122,.122):k.add(0,H_@T(x,.15,-.005),.0135,.026,.020,k=.010,col=skn);k.add(0,H_@T(x*1.10,.15,.004),.006,.014,.010,k=.006,op=1,col=(1,1,1,-1))
         for x in(-.060,.060):k.add(0,H_@T(x,.120,.118),.030,.022,.03,k=.02,op=2,col=(c['skin'][0]*1.08,c['skin'][1]*.80,c['skin'][2]*.76,1));k.q[-1].d=.55
+        if c['skin'][1]>c['skin'][0]: # 丧尸：眼窝塌、下巴掉下来、满嘴黑红
+            BAD.append(H_[:3,3].copy());no=(1,1,1,-1)
+            k.add(0,H_@T(0,.040,.050),.064,.044,.066,k=.032,col=skn)
+            for x in(-1,1):k.add(0,H_@T(x*.082,.095,.108),.021,.034,.024,k=.022,op=1,col=no);k.add(0,H_@T(x*.047,.166,.134),.0285,.0225,.024,k=.012,op=1,col=no)
+            k.add(0,H_@T(0,.070,.128)@R('z',.08),.034,.050,.044,k=.007,op=1,col=no)
+            for x in(-1,1):k.add(0,H_@T(x*.047,.162,.118),.046,.040,.034,k=.02,op=2,col=(.075,.055,.050,1));k.q[-1].d=.92
+            k.add(0,H_@T(0,.066,.110),.043,.058,.046,k=.010,op=2,col=(.055,.010,.010,1));k.q[-1].d=.97
+            k.add(0,H_@T(.010,.020,.105),.044,.045,.05,k=.03,op=2,col=(.20,.030,.022,1));k.q[-1].d=.75
+            if FINE<1.:
+                for n_ in range(7):t_=(n_-3)*.0092;k.add(1,H_@T(t_,.112-abs(n_-3)*.0022,.110-abs(n_-3)*.0024)@R('x',np.pi),.0052,.0034,.012,k=.001,col=(.80,.74,.56,1))
+                for n_ in range(5):t_=(n_-2)*.0100;k.add(1,H_@T(t_,.026+abs(n_-2)*.003,.108-abs(n_-2)*.003),.0050,.0034,.010,k=.001,col=(.74,.68,.50,1))
+            for x in(-1,1):k.add(0,H_@T(x*.047,.166,.1075),.0165,.0165,.0165,k=.001,col=(1.25,1.25,1.12,1));k.add(0,H_@T(x*.0475,.169,.1235),.0050,.0050,.006,k=.002,op=2,col=(.02,.02,.02,1));k.q[-1].d=1.
         m=k.mesh(ctr-rr*.95,ctr+rr*.95,hk);put(flat(m),'皮肤')
         for st_ in('hair','bun','dao','perm','veil'):
             if st_ not in p:continue
