@@ -1,0 +1,28 @@
+name: tu
+on: {push: {branches: [render-zhangchao-tu]}}
+permissions: {contents: write}
+concurrency: {group: tu-zhangchao, cancel-in-progress: true}
+jobs:
+  tu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: {fail-fast: false, matrix: {k: [A, B, P, R]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra >/dev/null
+          python3 -m pip install -q --break-system-packages numpy scipy opencv-python-headless Pillow
+      - run: cd jinghua && python3 zc.py ${{ matrix.k }} 1920 1080 112
+      - uses: actions/upload-artifact@v4
+        with: {name: "tu-${{ matrix.k }}", path: "zc/*.jpg", retention-days: 3}
+  he:
+    needs: tu
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "tu-*", path: tu, merge-multiple: true}
+      - run: |
+          git checkout -q --orphan render-zhangchao-tu-out && git reset -q && git add tu
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "样图" && git push -qf origin render-zhangchao-tu-out
