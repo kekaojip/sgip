@@ -4,6 +4,7 @@ _B=sys.argv[:];MODE=(_B+['']*5)[4] or '02全城';sys.argv=['x']
 import cheng;from cheng import *
 from cheng import _B as _
 import tie
+DY=bool(os.environ.get('DY'));FL=[Scn(near=0) for _ in range(6)]
 sys.argv=_B
 X0,X1,Z0,Z1=-450.,450.,-560.,215.;GY=-26.;SB_=-44.
 def wv(x,z,t=0.):
@@ -128,26 +129,30 @@ def scene_ban():
         else:x,z=q.uniform(X0+5,X1-3),GZ[q.integers(8,19)]+PZ/2+q.uniform(-3,3);ry=PI/2
         up=q.random()<.42
         if hill(np.array(x),np.array(z))>GY+2 or any(abs(x-a)<w/2+3 and abs(z-b)<d/2+3 for a,b,w,d,_ in BLD):continue
-        if up:g=s.at(x,float(wv(x,z))-.7,z,q.normal(0,.2),q.random()*6,q.normal(0,.2))
+        if up:g=(FL[i%6] if DY else s).at(x,float(wv(x,z))-.7,z,q.normal(0,.2),q.random()*6,q.normal(0,.2))
         else:g=s.at(x,GY+.05,z,0,ry+q.normal(0,.25))
         cc=CJ_[q.integers(len(CJ_))];g.b('新漆',1.9,.85,4.4,0,.75,0,c=cc,bv=.22);g.b('黑玻璃',1.65,.62,2.4,0,1.42,-.1,bv=.2);g.b('新漆',1.5,.08,1.7,0,1.76,-.1,c=cc,bv=.03)
     for i in range(44):
         x,z=q.uniform(-190,200),q.uniform(-90,190)
         if any(abs(x-a)<w/2+8 and abs(z-b)<d/2+8 for a,b,w,d,_ in BLD):continue
         M=T(x,float(wv(x,z))-1.4,z)@R('y',q.random()*6)@R('z',q.normal(0,.2))@R('x',q.normal(0,.12))
-        if i%2:bus(s,M,['#d8a020','#2f7a5a','#c8402f','#2f6a9a'][i%4])
-        else:cont(s,M@T(0,1.2,0),['#b8432f','#2f6a9a','#d89a2a','#3f7a5a'][i//2%4])
+        if i%2:bus(FL[i%6] if DY else s,M,['#d8a020','#2f7a5a','#c8402f','#2f6a9a'][i%4])
+        else:cont(FL[i%6] if DY else s,M@T(0,1.2,0),['#b8432f','#2f6a9a','#d89a2a','#3f7a5a'][i//2%4])
     # 一条搁在楼边的大货轮
-    M=T(118,float(wv(118,96))-1.6,96)@R('y',1.95)@R('z',.13)@R('x',.03);g=s.at();g.M=M;k=Clay();cc=(*hexc('#a83226'),1);k.bx((0,1.5,0),(6.2,3.6,27),1.2,col=cc);k.bx((0,3.4,29),(4,2.4,5),2.2,k=3.,col=cc);k.bx((0,-1.2,0),(6.6,1.6,34),.5,k=.4,op=2,col=(*hexc('#3a1a16'),1));k.q[-1].d=1.;g.add('干漆',k.mesh((-8,-3,-29),(8,8,37),.22));g.b('干漆',10.5,9,6,0,9,-22,c='#eceae0',bv=.2);g.b('黑玻璃',10.6,1.4,6.1,0,11.6,-22);g.c('干漆',1.5,5,0,15,-24,c='#2f5a8a')
+    M=T(118,float(wv(118,96))-1.6,96)@R('y',1.95)@R('z',.13)@R('x',.03);g=(FL[0] if DY else s).at();g.M=M;k=Clay();cc=(*hexc('#a83226'),1);k.bx((0,1.5,0),(6.2,3.6,27),1.2,col=cc);k.bx((0,3.4,29),(4,2.4,5),2.2,k=3.,col=cc);k.bx((0,-1.2,0),(6.6,1.6,34),.5,k=.4,op=2,col=(*hexc('#3a1a16'),1));k.q[-1].d=1.;g.add('干漆',k.mesh((-8,-3,-29),(8,8,37),.22));g.b('干漆',10.5,9,6,0,9,-22,c='#eceae0',bv=.2);g.b('黑玻璃',10.6,1.4,6.1,0,11.6,-22);g.c('干漆',1.5,5,0,15,-24,c='#2f5a8a')
     for i in range(3):
         for j in range(5):
-            for h_ in range(1+q.integers(3)):cont(s,M@T(-3.2+i*3.2,6.4+h_*2.65,-13+j*6.5),['#b8432f','#2f6a9a','#d89a2a','#3f7a5a','#9a9fa2'][q.integers(5)])
+            for h_ in range(1+q.integers(3)):cont(FL[0] if DY else s,M@T(-3.2+i*3.2,6.4+h_*2.65,-13+j*6.5),['#b8432f','#2f6a9a','#d89a2a','#3f7a5a','#9a9fa2'][q.integers(5)])
     sea_(s,q)
 def sea_(s,q):
     s.flush()
+    if not DY:near_(q)
+    far_(q)
+def near_(q):
     # 海水：上面是浪，四边切得整整齐齐
     nu,nv=1500,1300;a,b=np.meshgrid(np.linspace(X0,X1,nu),np.linspace(Z0,Z1,nv),indexing='ij');y=wv(a,b);m=sheet(np.stack([a,y,b],-1));put(m,'海面')
     for x0,z0,w_,d_ in((-3500,Z0,7000,3200),(-3500,Z1,3500+X0,Z1-Z0),(X1,Z1,3500-X1,Z1-Z0)):put(quad((x0,-.5,z0),(w_,0,0),(0,0,-d_)),'远海')
+def far_(q):
     h_,w_=800,2600;yy_=np.linspace(0,1,h_)[:,None];f1=tie.fbm(h_,w_,760,31,7);f2=tie.fbm(h_,w_,240,32,6);cl=np.clip((f1*.75+f2*.45-.34+.55*yy_)*2.4,0,1);hor=np.exp(-(yy_/.16)**2);c0=np.array([.66,.70,.74])*(1-yy_[...,None])+np.array([.34,.44,.56])*yy_[...,None]+hor[...,None]*np.array([.30,.17,.02]);dk=np.array([.10,.12,.15])+.42*(f2[...,None]-.42)+hor[...,None]*np.array([.40,.25,.10]);im_=np.clip(c0*(1-cl[...,None])+dk*cl[...,None],0,1);tex('云天',im_.astype(np.float32),np.full((h_,w_),.9,np.float32),np.zeros((h_,w_),np.float32),0,6400,1100,0);mat('云天','云天',ro=1,e=(.62,.62,.64) if MODE[:2]!='26' else (.26,.28,.32),fl=20);put(quad((-3200,-8,-3300),(6400,0,0),(0,1100,0),1,(6400,1100)),'云天')
     # 天边的楼和远山
     s=Scn(near=0)
@@ -155,6 +160,7 @@ def sea_(s,q):
         x,z=q.uniform(-1100,1100),q.uniform(-1500,-575);hh=GY+22+q.random()**2*46+(q.random()<.10)*50
         if hh>0 and not(x<-150 and z>-760):w=q.uniform(14,30);lou_(s,x,z,0,w,q.uniform(14,22),hh,'窗%d'%q.integers(6),900+i,1)
     s.flush();nu,nv=500,60;a,b=np.meshgrid(np.linspace(-2600,2600,nu),np.linspace(-2900,-1700,nv),indexing='ij');rg=tie.fbm(nu,nv,46,77,6);rg=(rg-rg.min())/(rg.max()-rg.min());m=sheet(np.stack([a,-30+260*rg*np.sin(np.clip((b+2900)/1200,0,1)*PI)**.7,b],-1));m=m if m.n[:,1].mean()>0 else sheet(m.v.reshape(nu,nv,3),flip=True);m.c=np.ones((len(m.v),4));m.c[:,:3]=hexc('#46583e');put(m,'山')
+    if DY:return
     n=5200000;pz=Z1-(Z1-Z0)*q.random(n)**1.5;px=q.uniform(-1,1,n)*np.minimum(X1,150+.62*(Z1+90-pz));yy=wv(px,pz);md=np.full(n,99.)
     for x,z,w,d,ry in BLD:
         k=(np.abs(px-x)<w/2+14)&(np.abs(pz-z)<d/2+14);dx,dz=np.maximum(np.abs(px[k]-x)-w/2,0),np.maximum(np.abs(pz[k]-z)-d/2,0);v=np.hypot(dx,dz);v=np.where(v==0,99,v);md[k]=np.minimum(md[k],v)

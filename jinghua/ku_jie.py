@@ -1,9 +1,11 @@
 # 场景库：街口（超市抢购 / 五金店装车）、海滨夜市、港口下沉。python3 ku_jie.py 名字 宽 高 采样
 from ku_base import *
 def rp(k,near=0):  # 把第 k 组小人摆进去
+    if DY:return
     import shutil;shutil.copy(f'{HERE}/ren_f{k}.npz',f'{HERE}/ren_{k}.npz');RN.KEEP=None;ren(k,near=near)
 def sg(name,t,bg,fg='#fff6e0',w=3.,e=None):
     im=Image.new('RGB',(1500,325),bg);d=ImageDraw.Draw(im);d.rectangle((12,12,1487,312),outline=fg,width=8);d.text((750,158),t,fg,font=F(230),anchor='mm');sign_(name,im,w,**({'e':e} if e else {}))
+STATE={}
 def base(s):t=Scn(T(0,Yg,0),0);t.buf=s.buf;return t
 def swap(o,n):d=dict(o);d
 def pai_(s,name,w=5.8,h=1.26,x=.55):  # 屋檐上立着的大招牌
@@ -28,8 +30,8 @@ def chaoshi():
 def zhuangche():
     sg('五金招牌','五金建材','#1f4f7a',w=6.4,e=(.35,.35,.35));s=Scn(near=0);guang.CL=1;guang.scene(s);pai_(s,'五金招牌');truck(base(s),3.6,1.9);b=base(s)
     for i,(x,z,c) in enumerate(((-.9,-6.9,'#2458a0'),(-.3,-6.9,'#2458a0'),(.3,-6.9,'#c89a20'),(-.6,-6.4,'#2458a0'),(.05,-6.35,'#2458a0'),(-3.9,-6.2,'#c89a20'),(1.95,-4.6,'#2458a0'),(-3.3,-6.4,'#2458a0'))):drum(b,x,0,z,c)
-    drum(b,1.62,.72,-2.95,'#2458a0') if 0 else None;g=b.at(-1.0,.0,-3.4,0,.3)
-    for i in range(5):[g.c('木',.42,.04,0,.44,e*.2,rx=PI/2,c='#c79a62',seg=36) for e in(-1,1)] if i==0 else g.c('铁',.27,.05,0,.44,-.18+.08*i,rx=PI/2,c='#8f9498',seg=36)
+    g=b.at(-1.0,.0,-3.4,0,.3)
+    for i in range(0 if DY else 5):[g.c('木',.42,.04,0,.44,e*.2,rx=PI/2,c='#c79a62',seg=36) for e in(-1,1)] if i==0 else g.c('铁',.27,.05,0,.44,-.18+.08*i,rx=PI/2,c='#8f9498',seg=36)
     for i in range(12):carton(b,-4.9+.55*(i%3),.32*(i//6),-3.2+.5*((i//3)%2),.1*i)
     for i in range(9):b.t('铁',[(-5.4,.06+.07*(i//5),-1.6+.09*(i%5)),(-2.2,.06+.07*(i//5),-1.3+.09*(i%5))],.035,c='#8f9498')
     s.flush();light([-.50,.62,.52],(1.,.70,.40),13800.,(.42,.42,.44),(.62,.74,.92),110,1.9,.40);[sph_light(p,.05,(1.,.68,.34),320) for p in((-1.2,Yg+2.6,-10.2),(.8,Yg+2.6,-10.2))];rp(3);return (0,0,(.2,Yg+1.75,-2.0),23.,.50,-.14,30.5,.10,1.5)
@@ -56,11 +58,13 @@ def haibin():
             x0=-21+i*6;u=np.linspace(0,1,9);P=np.stack([x0+6*u,Yg+4.0-2.4*u*(1-u),z+0*u],-1);s.t('黑胶',P,.012,seg=5);[s.add('暖灯',lathe([(0,-.09),(.075,0),(0,.09)],10),None,T(*(p-[0,.1,0]))) for p in P[:-1]];s.c('铁漆',.05,4.0,x0,Yg+2,z,c='#3f4a52')
         for x in(-12,-4,4,12):sph_light((x,Yg+3.5,z),.10,(1.,.62,.28),950)
     # 漂起来的塑料凳、桌子
-    for i in range(34):
+    for i in range(0 if DY else 34):
         x,z=q.uniform(-15,15),q.uniform(-3,7.5)
         if min(np.hypot(x-a,z-b) for a,b in((-9,1.2),(-3,2.2),(4,1.4),(10,2.4)))<1.5:continue
         g=s.at(x,lv+.02,z,q.normal(0,.5) if i%3 else PI/2,q.random()*6,q.normal(0,.4));c=['#d8302a','#2f68b8','#e8b82a'][i%3];g.b('塑',.32,.03,.32,0,.40,0,c=c,bv=.012);[g.t('塑',[(a*.17,0,b*.17),(a*.13,.40,b*.13)],.018,c=c) for a in(-1,1) for b in(-1,1)]
-    s.flush();s=Scn(near=0);sea(s,0,-6.3,Yg-.12,60,amp=1.);a,b=np.meshgrid(np.linspace(-30,30,900),np.linspace(-6.4,16,420),indexing='ij');y=lv+.030*np.sin(b*2.1+a*.5+1.5*np.sin(a*.6))+.018*np.sin(a*3.1-b*2.7)+.009*np.sin(a*8+b*7);m=sheet(np.stack([a,y,b],-1));m=m if m.n[:,1].mean()>0 else sheet(np.stack([a,y,b],-1),flip=True);s.add('水面',m)
+    s.flush();s=Scn(near=0)
+    if DY:light([-.5,.42,-.6],(.62,.72,1.),800.,(.05,.06,.09),(.09,.12,.20),110,1.9,0.);L.murk(C.c_float(.35),fp(f32([.02,.055,.07])));return
+    sea(s,0,-6.3,Yg-.12,60,amp=1.);a,b=np.meshgrid(np.linspace(-30,30,900),np.linspace(-6.4,16,420),indexing='ij');y=lv+.030*np.sin(b*2.1+a*.5+1.5*np.sin(a*.6))+.018*np.sin(a*3.1-b*2.7)+.009*np.sin(a*8+b*7);m=sheet(np.stack([a,y,b],-1));m=m if m.n[:,1].mean()>0 else sheet(np.stack([a,y,b],-1),flip=True);s.add('水面',m)
     for i,z in enumerate((-6.1,-4.7,-2.5,.2)): # 一道道涌上来的浪花
         x=q.uniform(-28,28,26000);x=x[np.sin(x*1.9+2*np.sin(x*.7+i))+.6*np.sin(x*4.3+i)>-.2-.1*i];w=.7*np.sin(x*.45+i*2)+.35*np.sin(x*1.3+i);blobs(s,np.stack([x,lv+.03+.02*q.random(len(x)),z+w+np.abs(q.normal(0,.22+.05*i,len(x)))],-1),(.008+.022*q.random(len(x))**2)) if 1 else 0
     s.flush();light([-.5,.42,-.6],(.62,.72,1.),800.,(.05,.06,.09),(.09,.12,.20),110,1.9,0.);L.murk(C.c_float(.35),fp(f32([.02,.055,.07])));rp(1);return (0,0,(0,Yg+.9,-1.6),31.,.47,.06,30.5,.10,2.6)
@@ -72,23 +76,26 @@ def gangkou():
         g=Scn(M,0);g.buf=s.buf
         for z in np.arange(-30,14,4.):g.b('线',.16,.012,2.,sgn*6.5,.008,z);g.b('线',.16,.012,2.,sgn*10.5,.008,z)
         return g
-    A=part(30,-1,T(0,Yg,0));B=part(30,1,T(1.1,Yg-1.15,0)@R('z',-.075)@R('x',.02))
+    A=part(30,-1,T(0,Yg,0));s0=s;s=Scn(near=0) if DY else s;B=part(30,1,T() if DY else T(1.1,Yg-1.15,0)@R('z',-.075)@R('x',.02))
     for g,sg_ in((A,-1),(B,1)): # 裂缝边上掉的碎块
         for i in range(46):z=q.uniform(-20,10);x=np.interp(z,zz,cx)+sg_*abs(q.normal(0,.7));k=.12+.5*q.random()**2;g.b('断面' if i%2 else '沥青',k,k*.5,k*.8,x,k*.1,z,q.normal(0,.3),q.random()*6,q.normal(0,.3),c=(1.2,1.1,1.))
         for i in range(12): # 岔开的小裂缝
             z=q.uniform(-18,9);x=np.interp(z,zz,cx);P=[np.array([x,.006,z])];a=q.normal(0,.5)+(PI if sg_<0 else 0)
             for j in range(9):a+=q.normal(0,.4);P.append(P[-1]+np.array([np.cos(a),0,np.sin(a)])*q.uniform(.3,.7))
             g.t('黑胶',P,np.linspace(.055,.006,10),seg=5)
+    BS=s;s=s0
     for i,(x,z,r_) in enumerate(((-5.5,-14,PI/2),(-9,-9,PI/2+.1),(-12.5,2,PI/2),(-7.2,6.5,1.9),(-13,-15,PI/2))):t=Scn(T(x,Yg,z)@R('y',r_),0);t.buf=s.buf;che(t,0,0,0,zc.CJ[i*3%10],i%3,seed=i)
-    for i,(x,z,r_) in enumerate(((5.2,-3,PI/2+.3),(9.5,-9,PI/2),(6.6,-13,1.2),(11.5,3,PI/2+.2),(4.2,5,2.2))):t=Scn(B.M@T(x,.0,z)@R('y',r_),0);t.buf=s.buf;che(t,0,0,0,zc.CJ[(i*3+1)%10],i%3,seed=i+9)
+    for i,(x,z,r_) in enumerate(((5.2,-3,PI/2+.3),(9.5,-9,PI/2),(6.6,-13,1.2),(11.5,3,PI/2+.2),(4.2,5,2.2))):t=Scn(B.M@T(x,.0,z)@R('y',r_),0);t.buf=BS.buf;che(t,0,0,0,zc.CJ[(i*3+1)%10],i%3,seed=i+9)
     cc=['#b8432f','#2f6a9a','#d89a2a','#3f7a5a','#9a9fa2']
     for i in range(18):cont(s,T(-20+(i%6)*2.75,Yg+1.32+2.65*(i//6),-24),cc[(i*7)%5])
-    for i in range(12):cont(s,B.M@T(8+(i%4)*2.75,1.32+2.65*(i//4),-20+(i%3)*.4)@R('z',.05*(i%3))@R('y',.06*(i%4)),cc[(i*3+1)%5])
-    [cont(s,B.M@T(x,1.,z)@R('y',a)@R('z',b),cc[k]) for x,z,a,b,k in((13.5,-3,.7,.25,0),(9,-15.5,1.3,-.2,2))]
+    for i in range(12):cont(BS,B.M@T(8+(i%4)*2.75,1.32+2.65*(i//4),-20+(i%3)*.4)@R('z',.05*(i%3))@R('y',.06*(i%4)),cc[(i*3+1)%5])
+    [cont(BS,B.M@T(x,1.,z)@R('y',a)@R('z',b),cc[k]) for x,z,a,b,k in((13.5,-3,.7,.25,0),(9,-15.5,1.3,-.2,2))]
     # 门吊
     g=s.at(-16,Yg,-17,0,0,.0);[g.b('干漆',.7,17,.7,a,8.5,b,c='#d8602a',bv=.05) for a in(-6,6) for b in(-3,3)];[g.b('干漆',.6,.9,7,a,15.8,0,c='#d8602a') for a in(-6,6)];[g.b('干漆',30,1.2,.7,4,17.2,b,c='#d8602a',bv=.05) for b in(-1.4,1.4)]
     lamp(s,-3.6,-4,.0,6.5,0);lamp(s,-3.4,5,.0,6.5,0);h=B.at(3.2,0,-8,.05,0,-.22);h.l('铁漆',[(.09,0),(.05,6.5),(0,6.55)],c='#3f4a52',seg=14)
-    s.add('断面',quad((-700,Yg-7,40),(1400,0,0),(0,0,-900)),(.35,.32,.28));s.flush();s=Scn(near=0);a,b=np.meshgrid(np.linspace(-.6,60,700),np.linspace(-33,20,520),indexing='ij');y=Yg-1.25+.10*np.sin(a*.9+b*.6+1.3*np.sin(b*.5))+.06*np.sin(a*-1.7+b*2.1)+.03*np.sin(a*4+b*3.6);m=sheet(np.stack([a,y,b],-1));m=m if m.n[:,1].mean()>0 else sheet(np.stack([a,y,b],-1),flip=True);s.add('海面',m);sea(s,0,-32.5,Yg-1.2,200,amp=2.)
+    s.add('断面',quad((-700,Yg-7,40),(1400,0,0),(0,0,-900)),(.35,.32,.28));s.flush();s=Scn(near=0)
+    if DY:STATE['B']={k:join(v) for k,v in BS.buf.items()};STATE['cx']=(zz,cx);light([-.6,.5,.45],(1.,.70,.42),11000.,(.40,.42,.45),(.56,.66,.80),110,1.9,0.);L.murk(C.c_float(.55),fp(f32([.05,.17,.17])));return
+    a,b=np.meshgrid(np.linspace(-.6,60,700),np.linspace(-33,20,520),indexing='ij');y=Yg-1.25+.10*np.sin(a*.9+b*.6+1.3*np.sin(b*.5))+.06*np.sin(a*-1.7+b*2.1)+.03*np.sin(a*4+b*3.6);m=sheet(np.stack([a,y,b],-1));m=m if m.n[:,1].mean()>0 else sheet(np.stack([a,y,b],-1),flip=True);s.add('海面',m);sea(s,0,-32.5,Yg-1.2,200,amp=2.)
     n=60000;z=q.uniform(-32,14,n);x=np.interp(z,zz,cx)+.9+np.abs(q.normal(0,.35,n))+.0;blobs(s,np.stack([x,Yg-1.2+.09*q.random(n),z],-1),(.015+.05*q.random(n)**2))
     x=q.uniform(2,24,70000);z=q.uniform(-30,13,70000);k=np.abs(np.sin(x*.7+z*.5+1.6*np.sin(z*.6)+np.sin(x*.4)))<.05;blobs(s,np.stack([x[k],Yg-1.14+.05*q.random(k.sum()),z[k]],-1),(.02+.04*q.random(k.sum())))
     s.flush();light([-.6,.5,.45],(1.,.70,.42),11000.,(.40,.42,.45),(.56,.66,.80),110,1.9,0.);L.murk(C.c_float(.55),fp(f32([.05,.17,.17])));rp(11);return (0,0,(.6,Yg+.2,-4.2),40.,.60,.12,30.5,.10,1.35)

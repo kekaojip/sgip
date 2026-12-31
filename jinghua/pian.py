@@ -11,8 +11,9 @@ FPS=24;CUT=89;B0=5.0;B2=12.2;RN.BELT=0
 KIND={0:(4.7,.91,.86,[(-2.35,.66),(-2.28,.93),(-1.75,1.03),(-.95,1.37),(-.15,1.46),(.40,1.42),(1.25,1.00),(2.05,.84),(2.35,.60)],(-1.45,1.05),(-.22,)),
  2:(4.65,.95,.96,[(-2.32,.80),(-2.27,1.12),(-1.95,1.52),(-1.4,1.68),(0,1.72),(.55,1.66),(1.30,1.12),(2.05,.98),(2.33,.68)],(-2.0,1.05),(-1.15,-.12)),
  1:(4.9,.95,.98,[(-2.45,.80),(-2.40,1.20),(-2.22,1.72),(-1.7,1.85),(.6,1.84),(1.05,1.70),(1.85,1.12),(2.25,.96),(2.46,.66)],(-2.2,1.5),(-1.25,.10))}
+BN=(300,150)
 def body(k,c):
-    Lc,hw,belt,pts,(g0,g1),pil=KIND[k];f=PC([p[0] for p in pts],[p[1] for p in pts]);n,m=300,150;xs=np.linspace(-Lc/2,Lc/2,n);top=f(xs);sl=np.gradient(top,xs)
+    Lc,hw,belt,pts,(g0,g1),pil=KIND[k];f=PC([p[0] for p in pts],[p[1] for p in pts]);n,m=BN;xs=np.linspace(-Lc/2,Lc/2,n);top=f(xs);sl=np.gradient(top,xs)
     w=hw*(1-.16*np.abs(xs/(Lc/2))**7);s=np.linspace(-1,1,m);P=np.zeros((n,m,3));C_=np.ones((n,m,4));pc=hexc(c);yb=.26
     for i,x in enumerate(xs):
         t=top[i];b=min(belt,t-.05);gh=t-b;ww=w[i];tw=ww-.30*np.clip(gh/.6,0,1)*.62-.03;q=np.array([[yb,ww-.07],[yb+.07,ww-.01],[b*.62,ww],[b-.03,ww-.025],[b,ww-.045],[t-.07*np.clip(gh/.2,.2,1),tw],[t-.015,tw-.07],[t,tw-.22],[t+.012,0]]);d=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]);u=(1-np.abs(s))*d[-1];y=np.interp(u,d,q[:,0]);z=np.interp(u,d,q[:,1])*np.sign(s);P[i]=np.stack([np.full(m,x),y,z],-1)
@@ -127,8 +128,8 @@ def crackg(s,t):
             for j in range(5):a+=q.normal(0,.35);P.append(P[-1]+np.array([0,np.sin(a),np.cos(a)])*(.12+.16*q.random())*g2)
             s.t('黑胶',P,np.linspace(.018,.003,6),seg=5)
         if t>B2:s.add('黑玻璃',lathe([(0,-.01),(.30,0),(0,.02)],24),None,T(-X+.016,2.2,3.55)@R('z',PI/2))
-def dynB(f):
-    t=f/FPS;s=Scn(near=0);X,Z=XR,ZR;lv=lev(t);P_=json.loads(str(np.load(f'{HERE}/dong/f{f:03d}.npz')['props']));th=P_.get('th',0.)
+def dynB(f,t=None):
+    t=f/FPS if t is None else t;s=Scn(near=0);X,Z=XR,ZR;lv=lev(t);P_=json.loads(str(np.load(f'{HERE}/dong/f{f:03d}.npz')['props']));th=P_.get('th',0.)
     a=np.linspace(0,2*PI,48);s.t('干漆',np.stack([-3.8+.42*np.cos(a),0*a+1.14,1.55+.42*np.sin(a)],-1),.030,c='#e03a2c');[s.t('干漆',[(-3.8,1.14,1.55),(-3.8+.41*np.cos(e-th),1.14,1.55+.41*np.sin(e-th))],.022,c='#e03a2c') for e in np.arange(5)*2*PI/5+.3]
     # 压力表指针抖着冲过红线
     k=np.clip((t-CUT/FPS)/1.2,0,1);an=np.radians(150-128*k**.7+3*np.sin(t*41)+2*np.sin(t*67)-8*np.clip((t-B0)*3,0,1));g=s.at(-1.5,3.62,-Z+.14);g.t('黑胶',[(-.06*np.cos(an),-.06*np.sin(an),0),(.36*np.cos(an),.36*np.sin(an),0)],.016)

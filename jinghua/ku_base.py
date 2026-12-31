@@ -6,9 +6,9 @@ import pian,kuai,tie,cheng
 from pian import che,mats2,stream,ringf,blobs
 from cheng import wa,bus,cont,fl_
 sys.argv=_K
-Q=np.random.default_rng;Yg=jie.Y
+Q=np.random.default_rng;Yg=jie.Y;DY=bool(os.environ.get('DY'))  # DY=1：只搭不动的，会动的交给 ji1.py
 def start_():
-    start();basemats();mats2();plates();mat('海面',c='#ffffff',f0=.05,fl=33);mat('白沫',c='#f2f6f4',ro=.8,fl=16);mat('山',c='#ffffff',ro=.95,fl=16);mat('泥',c='#ffffff',ro=.42,coat=.25,fl=16);mat('暖灯',c='#ffd090',e=(5.,3.2,1.5));mat('绿光',c='#60ffb0',e=(.7,5.2,2.6));mat('焊光',c='#ffffff',e=(60.,70.,90.));mat('火星',c='#ffb050',e=(16.,7.,1.6));mat('土','断面',c='#7a5c42',ro=1.)
+    start();basemats();mats2();plates();mat('海面',c='#ffffff',f0=.05,fl=33);mat('白沫',c='#f2f6f4',ro=.8,fl=16);mat('山',c='#ffffff',ro=.95,fl=16);mat('泥',c='#ffffff',ro=.42,coat=.25,fl=16);mat('泥沫',c='#6e4c30',ro=1.,fl=16);mat('绿条',c='#1f8f6a',ro=.3,e=(.02,.34,.18));mat('暖灯',c='#ffd090',e=(5.,3.2,1.5));mat('绿光',c='#60ffb0',e=(.7,5.2,2.6));mat('焊光',c='#ffffff',e=(60.,70.,90.));mat('火星',c='#ffb050',e=(16.,7.,1.6));mat('土','断面',c='#7a5c42',ro=1.)
 def light(D,c,I,sk0,sk1,dist=110,r_=1.9,gob=0.):
     sky(sk0,sk1,0.);D=nz(D);cc=D*dist;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*r_,-v*r_ if np.cross(u,v)@D>0 else v*r_,c,I);L.gob(C.c_float(gob),fp(f32(D)))
 def rain(im,seed=1,n=5200,ang=.16,a=.30):
