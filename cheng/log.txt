@@ -1,0 +1,15 @@
++ ls z
++ wc -l
+366
++ which ffmpeg
++ python3 -m pip install -q --break-system-packages imageio-ffmpeg
+++ which ffmpeg
+++ python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'
++ FF=/home/runner/.local/lib/python3.14/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2
++ /home/runner/.local/lib/python3.14/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2 -y -loglevel error -framerate 24 -pattern_type glob -i 'z/*.jpg' -c:v libx264 -crf 18 -maxrate 32M -bufsize 32M -preset medium -pix_fmt yuv420p cheng/p.mp4
++ ls -la cheng
+total 55064
+drwxr-xr-x 2 runner runner     4096 Dec 31 10:29 .
+drwxr-xr-x 6 runner runner     4096 Dec 31 10:29 ..
+-rw-r--r-- 1 runner runner      572 Dec 31 10:30 log.txt
+-rw-r--r-- 1 runner runner 56370154 Dec 31 10:30 p.mp4
