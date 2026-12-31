@@ -69,7 +69,7 @@ def go(name,W,H,spp):
     if name=='15塌方':S=(0,0,(-4,26,-10),142.,.38,.0,31.,.40,1.8)
     def post(im):
         if kind=='yun': # 一道红圈
-            h,w=im.shape[:2];o=im.copy();a=np.linspace(-.35,2*PI+.25,140);r_=1+.018*np.sin(a*3)+.0009*np.arange(140);P=np.stack([w*(.5+.37*r_*np.cos(a)),h*(.50+.41*r_*np.sin(a))],-1).astype(np.int32)
+            h,w=im.shape[:2];yy=np.linspace(0,1,h)[:,None];f=tie.fbm(h,w,int(h*.6),5,5);k=np.clip((.60+.55*(f-.5)-yy)*4.5,0,1)[...,None];im=(im.astype(np.float32)*(1-k)+(im.astype(np.float32)*np.array([.30,.37,.50])+np.array([10,13,20]))*k).astype(np.uint8);o=im.copy();a=np.linspace(-.35,2*PI+.25,140);r_=1+.018*np.sin(a*3)+0.0003*np.arange(140);P=np.stack([w*(.5+.37*r_*np.cos(a)),h*(.50+.41*r_*np.sin(a))],-1).astype(np.int32)
             for i in range(139):cv2.line(o,tuple(map(int,P[i])),tuple(map(int,P[i+1])),(214,24,18),max(2,int(h*(.013+.005*np.sin(i*.06)))),cv2.LINE_AA)
             return cv2.addWeighted(im,.10,o,.90,0)
         if kind in('yu','ta'):return rain(grade(im,(.94,.98,1.04),1.03,.95),7,6500)

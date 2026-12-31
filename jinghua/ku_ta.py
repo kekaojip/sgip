@@ -11,7 +11,7 @@ def poumian(dark=0):
         if f==5:continue
         hot=f==2;wl='灰墙';s.add(wl,quad((X0,y,-D),(X1-X0,0,0),(0,P-.42,0),1,(X1-X0,P)),(1.2,1.16,1.08) if not hot else (.95,1.15,1.05));s.add(wl,quad((X0,y,0),(0,0,-D),(0,P-.42,0),1,(D,P)),(1.1,1.06,1.))
         s.b('灰墙',.18,P-.42,D,2.9,y+P/2-.2,-D/2,c=(1.2,1.16,1.1));s.b('水泥',.24,P,D,5.0,y+P/2-.2,-D/2,c=(1.1,1.08,1.));
-        s.pic(f'牌{f}' if not hot else '牌45',.9 if not hot else 1.5,.9 if not hot else 1.5,1.7,y+2.6,-D+.03,n=2)
+        s.pic(f'牌{f}' if not hot else '牌45',.9 if not hot else 1.5,.9 if not hot else 1.5,1.0,y+2.6,-D+.03,n=2)
         # 后窗
         for i in range(5):s.b('黑玻璃',2.0,1.9,.05,X0+1.7+i*2.35,y+1.9,-D+.03);s.b('铁漆',2.1,.08,.1,X0+1.7+i*2.35,y+.92,-D+.06,c='#c8ccca')
         # 楼梯：两跑
@@ -48,7 +48,7 @@ def poumian(dark=0):
     s.flush()
     if dark: # 水从下面淹上来
         lv=-6.3;w=Scn(near=0);a,b_=np.meshgrid(np.linspace(-90,90,1100),np.linspace(-90,34,800),indexing='ij');y=lv+.35*np.sin(a*.23+b_*.31+1.2*np.sin(b_*.2))+.2*np.sin(a*-.6+b_*.8)+.08*np.sin(a*1.7+b_*1.3)+.04*np.sin(a*3.1-b_*2.7);m=sheet(np.stack([a,y,b_],-1));m=m if m.n[:,1].mean()>0 else sheet(np.stack([a,y,b_],-1),flip=True);w.add('海面',m);w.add('断面',quad((-90,-30,34),(180,0,0),(0,0,-124)),(.3,.3,.3))
-        x=q.uniform(X0-1,X1+1,30000);blobs(w,np.stack([x,lv+.35*np.sin(x*.23+.05)+.25+.1*q.random(len(x)),np.abs(q.normal(0,.45,len(x)))+.2],-1),(.03+.07*q.random(len(x))**2));w.flush()
+        x=q.uniform(X0-1,X1+1,30000);blobs(w,np.stack([x,lv+.35*np.sin(x*.23+.05)+.25+.1*q.random(len(x)),np.abs(q.normal(0,.9,len(x)))+.15+.5*np.sin(x*1.3)**2],-1)[np.sin(x*2.1+np.sin(x*.8)*2)>-.35],(.02+.055*q.random(len(x))**2)[np.sin(x*2.1+np.sin(x*.8)*2)>-.35]);w.flush()
         L.murk(C.c_float(.10),fp(f32([.010,.026,.031])));light([-.6,.5,.6],(.55,.66,1.),900.,(.045,.055,.08),(.08,.10,.16),110,1.9,0.);sph_light((3.6,8.9,.5),.10,(.75,.88,1.),5200,1)
         w=Scn(near=0);[w.t('火星',[(3.6+a*r_*.3,8.9+b_*r_*.3,.5),(3.6+a*r_,8.9+b_*r_-r_*r_*.35,.5+c_*r_)],.018,seg=4) for a,b_,c_,r_ in zip(q.normal(0,1,90),q.normal(.1,.8,90),q.uniform(0,.8,90),q.uniform(.4,1.7,90))];w.flush()
         return (0,0,(-1.2,5.0,-2.),55.,.17,.22,30.5,.12,3.0)
