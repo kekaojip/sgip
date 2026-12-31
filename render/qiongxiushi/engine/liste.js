@@ -1,2 +1,0 @@
-// the order of everything: read by the picture and by the mix
-export const ONE = ['boot', 'bell', 'snail', 'teapot', 'umbrella', 'guitar', 'alarmclock', 'hand'], TWO = ['key', 'crown', 'fish', 'cactus', 'piano', 'telescope', 'rocket', 'bicycle', 'sewingmachine', 'typewriter', 'camera', 'harp', 'globe', 'trumpet', 'chair', 'hat'], RUN = ['horse', 'elephant', 'octopus', 'dragonfly', 'biplane', 'steamtrain'], PILE = ['cathedral', 'windmill', 'knight', 'ladder', 'treeold', 'sailboat'];

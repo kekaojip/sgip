@@ -1,5 +1,0 @@
-started: 2026-11-24 12:10:43 CST
-host: autodl-pro-79546b30ffaf
-GPU 0: NVIDIA RTX 6000D (UUID: GPU-6dcb32a1-1a8a-5fe5-af39-53e7bc971a0e)
-comfy: ComfyUI not found on ports [6006, 8188, 6008]
-overlay          30G   15G   16G  48% /

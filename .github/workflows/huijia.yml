@@ -1,0 +1,54 @@
+name: huijia
+on:
+  push:
+    branches: [render-huijia]
+permissions:
+  contents: write
+concurrency:
+  group: huijia
+  cancel-in-progress: true
+jobs:
+  hua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [A, B, C]
+        s: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装工具
+        run: |
+          for n in 1 2 3; do sudo timeout 150 apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra >/dev/null 2>&1 && break; sudo timeout 60 apt-get update -qq || true; done
+          python3 -m pip install -q --break-system-packages numpy scipy opencv-python-headless Pillow
+          cd huijia && g++ -O3 -march=x86-64-v3 -ffast-math -fno-finite-math-only -fopenmp -shared -fPIC -std=c++17 pt.cpp -o libpt.so
+          fc-match "Noto Sans CJK SC:style=Black"; fc-match "Noto Serif CJK SC:style=Black"; nproc
+      - name: 画
+        run: cd huijia && SEED=${{ matrix.s }} python3 pai.py ${{ matrix.k }} 1920 1080 ${{ matrix.k == 'C' && 110 || 100 }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.k }}-${{ matrix.s }}
+          path: huijia/raw_*.npz
+          retention-days: 1
+          compression-level: 1
+  he:
+    needs: hua
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: huijia
+          merge-multiple: true
+      - name: 合起来去噪
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk >/dev/null 2>&1 || true
+          python3 -m pip install -q --break-system-packages numpy scipy opencv-python-headless Pillow
+          cd huijia && g++ -O3 -march=x86-64-v3 -ffast-math -fno-finite-math-only -fopenmp -shared -fPIC -std=c++17 pt.cpp -o libpt.so && python3 he.py
+          mkdir /tmp/o && cp *_净.jpg /tmp/o/
+      - run: |
+          git checkout -q --orphan render-huijia-out && git rm -rfq . && cp /tmp/o/* . && git add *.jpg
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "图" && git push -qf origin render-huijia-out

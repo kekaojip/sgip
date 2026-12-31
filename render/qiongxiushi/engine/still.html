@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}</style><canvas id="c"></canvas><script type="module">
-import { fonts } from './yazi.js'; import { Renderer } from './render.js';
-const q = new URLSearchParams(location.search), w = +q.get('w'), h = +q.get('h'), cv = document.getElementById('c'); cv.width = w; cv.height = h; let R, S;
-window.READY = (async () => { await fonts(); R = new Renderer(cv, w, h, +(q.get('ss') || 1)); S = await (await import('./sahne/' + q.get('s') + '.js')).build(R); R.loadAtlas(); return { frames: q.get('film') ? S.frames : 1, fps: 24, width: w, height: h, renderer: 'x' }; })();
-window.captureFrame = async (i, type = 'image/png', quality = .95) => { await window.READY; R.frame(q.get('film') ? { seed: Math.floor(i / 2) + 1, ...S.film(i) } : { seed: 7, ...S.shot(+(q.get('v')||0)) }); return cv.toDataURL(type, quality); };
-</script>
