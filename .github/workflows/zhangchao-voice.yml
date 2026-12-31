@@ -1,4 +1,4 @@
-# 《涨潮纪元》配音：改 breeze/job-*.json 推到 zhangchao-voice 分支就录，结果放 zhangchao-voice-out
+# 《涨潮纪元》配音：改 breeze/job-*.json 推到 zhangchao-voice 分支就录，结果放 zhangchao-voice2-out
 name: zhangchao-voice
 on:
   push:
@@ -35,6 +35,6 @@ jobs:
         if: always()
         run: |
           echo "${GITHUB_SHA}" > /tmp/bz/sha.txt
-          git checkout -q --orphan zhangchao-voice-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A
+          git checkout -q --orphan zhangchao-voice2-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A
           git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "涨潮纪元配音"
-          git push -qf origin zhangchao-voice-out
+          git push -qf origin zhangchao-voice2-out
