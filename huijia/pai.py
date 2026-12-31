@@ -1,6 +1,6 @@
 import sys,time,tie2
 from lou import *
-import jie
+import jie,guang
 from ren import ren
 def start(outs=0):
     L.reset();mats_();print('贴图好了',flush=True)
@@ -16,7 +16,7 @@ def mats_():
             real(i,w_,hh,c,g,hs,wm,hm,wr);cc=np.ctypeslib.as_array(C.cast(c,C.POINTER(C.c_uint8)),(hh,w_,4)).copy();gg=np.ctypeslib.as_array(C.cast(g,C.POINTER(C.c_uint16)),(hh,w_)).copy();rec.append([[k for k,v in TEXN.items() if v==i][0],w_,hh,cc,gg,hs.value,wm.value,hm.value,wr])
         class X:
             def __getattr__(s,k):return rt if k=='tex' else getattr(L,k)
-        jin.L=X();tie2.all_();tie2.outside([(48,11),(38,13.5),(30,16.5),(27,18.4)]);jin.L=L;pickle.dump(rec,open(f,'wb'),4)
+        jin.L=X();tie2.all_();tie2.small();tie2.outside([(48,11),(38,13.5),(30,16.5),(27,18.4)]);jin.L=L;pickle.dump(rec,open(f,'wb'),4)
     mats();mat('头发','发丝',ro=.95,f0=.032,bump=1.6);mat('眼',ro=.12,f0=.045);mat('刀',c='#e8ecee',ro=.38,me=.55,f0=.3);
 SEED=int(os.environ.get('SEED','1'))
 W_,H_,SP=(int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (960,540,24)
@@ -42,4 +42,18 @@ def go(kind):
         rect_light((-60,70,60),(-9,0,-9),(0,9,0),(.40,.60,1.),78.);[sph_light((x,jie.Y+6.25,z),.10,(1.,.62,.26),I) for x,z,I in((-14.65,8.4,5200),(16.15,17,1800),(27.35,4.2,4500))]
         L.neeall(1 if kind in 'AB' else 0);print(L.build(),'三角形',time.time()-t,flush=True);e=np.array([-.4,-1.9,1.]);yw,pt,D=-.13,.21,40
         a=shoot(e+D*np.array([np.sin(yw)*np.cos(pt),np.sin(pt),np.cos(yw)*np.cos(pt)]),e,25,W_,H_,SP,.05,40,seed=SEED);out('C',a,1.6)
-if __name__=='__main__':go(sys.argv[1])
+def goD(ppl=True):
+    start();s=Scn(near=0);mat('石砖','石砖',bump=1.6);mat('瓦','灰墙',ro=.9,bump=2.);mat('污',c='#1d1a17',ro=.35);L.grime(C.c_float(1.))
+    for n in('包子铺','小炒','面包房','文具'):mat(n,n)
+    jie.outmats();guang.scene(s);s.flush();sky((.42,.40,.37),(.74,.82,.96),0.);Y=jie.Y
+    D=nz([-.50,.80,-.36]);c=np.array([0,Y,0])+D*90;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(c,u*1.6,-v*1.6 if np.cross(u,v)@D>0 else v*1.6,(1.,.66,.36),11500.);L.gob(C.c_float(.90),fp(f32(D)))
+    for x,z,I in((-1.2,-10.3,700),(-11.5,-4.6,260),(-11.5,2.,260),(14.3,.3,420),(14.3,-6.6,260)):sph_light((x,Y+2.6,z),.05,(1.,.62,.28),I)
+    L.neeall(1);print(L.build(),flush=True);L.freeze();pt,Di=.66,36.;t=np.array([.5,Y+.6,.2]);E_=t+Di*np.array([0,np.sin(pt),np.cos(pt)])
+    sh=lambda spp,crop=None,sd=SEED:shoot(E_,t,29.5,W_,H_,spp,.17,36.0,seed=sd,crop=crop)
+    if os.environ.get('FULL'): # 整张一起画，不分层，出样图用
+        ren(.5,near=0);L.build_dyn();a=sh(SP);out('D',a,1.12);return
+    t0=time.time();base=sh(SP);B_=clean(base);print('底图',time.time()-t0)
+    from dong import frame_
+    for f in range(int(os.environ.get('FR','1'))):
+        t1=time.time();L.thaw();ren(.5,near=0);L.build_dyn();print('建小人',time.time()-t1);x=frame_(sh,B_,base,int(os.environ.get('DSP','16')));print('一帧',time.time()-t1);cv2.imwrite(f'{HERE}/D.jpg',film(x,1.12)[...,::-1],[1,95])
+if __name__=='__main__':goD() if sys.argv[1]=='D' else go(sys.argv[1])

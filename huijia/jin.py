@@ -120,6 +120,9 @@ def clean(a,dn=.75,R_=8):
     for k in(3,5,5):
         l=(rgb.mean(2)/al).astype(np.float32);md=cv2.medianBlur(l,k);sd=np.sqrt(np.maximum(cv2.blur(var,(3,3)),0))/al;bad=(l>md*1.35+.004)&(sd>.10*l);f=np.where(bad,md/np.maximum(l,1e-6),1).astype(np.float32);rgb*=f[...,None];var*=f*f
     o=np.empty((h,w,3),np.float32);L.denoise(w,h,*[fp(np.ascontiguousarray(q)) for q in(rgb,alb,nor,dep,var)],C.c_float(dn),R_,fp(o));v2=(var*.10).astype(np.float32);p=np.empty((h,w,3),np.float32);L.denoise(w,h,fp(o),*[fp(np.ascontiguousarray(q)) for q in(alb,nor,dep)],fp(v2),C.c_float(dn),3,fp(p));return p
+def crisp(v,k=1.):
+    """提清晰：小半径锐化加一点局部反差"""
+    f=v.astype(np.float32);l=f.mean(2);h=len(f)/1080;a=l-cv2.GaussianBlur(l,(0,0),1.0*h);b=l-cv2.GaussianBlur(l,(0,0),14*h);return np.clip(f+(a*.75*k+b*.22*k)[...,None],0,255).astype(np.uint8)
 def film(x,ex=1.,grain=.0,vig=.25,bloom=.05,sat=1.,seed=0):
     x=np.maximum(x,0)*ex;h,w=x.shape[:2];k=h/1080
     if bloom:

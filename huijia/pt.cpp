@@ -47,7 +47,7 @@ struct BB{V lo{1e30f,1e30f,1e30f},hi{-1e30f,-1e30f,-1e30f};I void add(V p){lo={m
 struct B2{BB b;int l=-1,r=-1,s=0,n=0;};
 struct alignas(16) N4{__m128 lx,ly,lz,hx,hy,hz;int c[4];int n[4];};
 struct Tr{V a,e1,e2;int id;};
-static vector<B2> b2;static vector<int> ID;static vector<N4> N4s;static vector<Tr> TR;static vector<BB> TB;static vector<V> CE;static int b2n;
+static vector<B2> b2;static vector<int> ID;struct Set{vector<N4> n;vector<Tr> t;};static Set SS[2];static vector<N4> N4s;static vector<Tr> TR;static int NF=0,VF=0,LF=0;static vector<BB> TB;static vector<V> CE;static int b2n;
 static void bld(int me,int s,int e){B2&nd=b2[me];BB bb,cb;for(int i=s;i<e;i++){bb.add(TB[ID[i]]);cb.add(CE[ID[i]]);}nd.b=bb;nd.s=s;nd.n=e-s;if(e-s<=2)return;
  V d=cb.hi-cb.lo;const int K=24;float best=1e38f;int bax=-1,bk=0;
  for(int ax=0;ax<3;ax++){float ex=(&d.x)[ax],lo=(&cb.lo.x)[ax];if(ex<1e-9f)continue;BB q[K];int cn[K]={0};float sc=K/ex*.99999f;for(int i=s;i<e;i++){int k=min(K-1,(int)(((&CE[ID[i]].x)[ax]-lo)*sc));q[k].add(TB[ID[i]]);cn[k]++;}
@@ -67,7 +67,7 @@ static int col4(int q){int me=N4s.size();N4s.push_back(N4());int k[4];int n=0;k[
  float f[6][4];int c[4],nn[4];for(int i=0;i<4;i++){if(i<n){const B2&x=b2[k[i]];f[0][i]=x.b.lo.x;f[1][i]=x.b.lo.y;f[2][i]=x.b.lo.z;f[3][i]=x.b.hi.x;f[4][i]=x.b.hi.y;f[5][i]=x.b.hi.z;if(x.l<0){c[i]=x.s;nn[i]=x.n;}else{c[i]=col4(k[i]);nn[i]=0;}}else{for(int j=0;j<3;j++){f[j][i]=1e30f;f[j+3][i]=-1e30f;}c[i]=0;nn[i]=-1;}}
  N4&o=N4s[me];o.lx=_mm_loadu_ps(f[0]);o.ly=_mm_loadu_ps(f[1]);o.lz=_mm_loadu_ps(f[2]);o.hx=_mm_loadu_ps(f[3]);o.hy=_mm_loadu_ps(f[4]);o.hz=_mm_loadu_ps(f[5]);memcpy(o.c,c,16);memcpy(o.n,nn,16);return me;}
 struct Hit{float t,u,v;int id;};
-template<bool ANY> static bool isect(V o,V d,float tmin,Hit&H,int only=-1){
+template<bool ANY> static bool isect1(const vector<N4>&N4s,const vector<Tr>&TR,V o,V d,float tmin,Hit&H,int only){
  auto iv=[](float q){return 1.f/(fabsf(q)<1e-12f?1e-12f:q);};float ix=iv(d.x),iy=iv(d.y),iz=iv(d.z);__m128 ox=_mm_set1_ps(o.x),oy=_mm_set1_ps(o.y),oz=_mm_set1_ps(o.z),dx=_mm_set1_ps(ix),dy=_mm_set1_ps(iy),dz=_mm_set1_ps(iz),tm=_mm_set1_ps(tmin);
  int st[128];float sd[128];int sp=0;st[0]=0;sd[0]=0;sp=1;bool hit=false;
  while(sp){--sp;if(sd[sp]>H.t)continue;const N4&n=N4s[st[sp]];
@@ -78,6 +78,7 @@ template<bool ANY> static bool isect(V o,V d,float tmin,Hit&H,int only=-1){
   int in[4],kn=0;for(int q=k-1;q>=0;q--){int i=od[q];if(n.n[i]>0){if(tn[i]>H.t)continue;for(int z=n.c[i];z<n.c[i]+n.n[i];z++){const Tr&X=TR[z];V p=cross(d,X.e2);float det=dot(X.e1,p);if(fabsf(det)<1e-14f)continue;float v_=1/det;V s=o-X.a;float u=dot(s,p)*v_;if(u<-1e-6f||u>1.000001f)continue;V r=cross(s,X.e1);float v=dot(d,r)*v_;if(v<-1e-6f||u+v>1.000001f)continue;float t=dot(X.e2,r)*v_;if(t>tmin&&t<H.t){int m=TM[X.id];if(only>=0&&m!=only)continue;if(ANY){if(MT[m].fl&5)continue;return true;}H.t=t;H.u=u;H.v=v;H.id=X.id;hit=true;}}}else in[kn++]=i;}
   for(int q=kn-1;q>=0;q--){st[sp]=n.c[in[q]];sd[sp++]=tn[in[q]];}}
  return hit;}
+template<bool ANY> static I bool isect(V o,V d,float tmin,Hit&H,int only=-1){bool h=isect1<ANY>(SS[0].n,SS[0].t,o,d,tmin,H,only);if(ANY&&h)return true;if(!SS[1].n.empty()&&isect1<ANY>(SS[1].n,SS[1].t,o,d,tmin,H,only))h=true;return h;}
 // ---------------- 灯
 struct Li{int ty;V p,a,b,n;float r;V L;float ar,pw;bool vis,two;};static vector<Li> LS;static float PWs;
 static V ENV0{0,0,0},ENV1{0,0,0};static float FOG=0;static V FOGC{1,1,1};
@@ -91,13 +92,17 @@ static float lpdf(const Li&l,V p,V d,float dist){if(l.ty==0){V w=l.p-p;float d2=
 static I float lw(const Li&l,V p){V q=l.p-p;float d2=dot(q,q)+.02f;return l.pw/d2;}
 static int lpick(V p,Rng&r,float&pr){float w[64],s=0;int n=min((int)LS.size(),64);for(int i=0;i<n;i++)s+=w[i]=lw(LS[i],p);if(s<=0)return -1;float u=r.u()*s;int i=0;for(;i<n-1;i++){if(u<w[i])break;u-=w[i];}pr=w[i]/s;return i;}
 static float lprob(int id,V p){float s=0,q=0;for(size_t i=0;i<LS.size();i++){float w=lw(LS[i],p);s+=w;if((int)i==id)q=w;}return q/s;}
+static float GRM=0;
+static float hs2(int x,int y){unsigned h=x*374761393u+y*668265263u;h=(h^(h>>13))*1274126177u;h^=h>>16;return (h&0xffffff)/16777216.f;}
+static float ns2(float x,float y){float a=floorf(x),b=floorf(y);int i=a,j=b;x-=a;y-=b;x=x*x*(3-2*x);y=y*y*(3-2*y);return (hs2(i,j)*(1-x)+hs2(i+1,j)*x)*(1-y)+(hs2(i,j+1)*(1-x)+hs2(i+1,j+1)*x)*y;}
 // ---------------- 面
 struct S{V p,n,ng,c;float ro,me,f0,sh,sss,coat;V e;int m,fl;};
 static void surf(V o,V d,const Hit&h,float foot,S&s){const int*t=&T[3*h.id];int m=TM[h.id];const Mat&M=MT[m];float w=1-h.u-h.v;V a=P[t[0]],e1=P[t[1]]-a,e2=P[t[2]]-a;s.p=a+e1*h.u+e2*h.v;V ng=nrm(cross(e1,e2));V n=nrm(N[t[0]]*w+N[t[1]]*h.u+N[t[2]]*h.v);if(dot(ng,d)>0)ng=-ng;if(dot(n,ng)<0)n=-n;
  float u=U[2*t[0]]*w+U[2*t[1]]*h.u+U[2*t[2]]*h.v,v=U[2*t[0]+1]*w+U[2*t[1]+1]*h.u+U[2*t[2]+1]*h.v;V c=M.c;const uint8_t*A=&CO[4*t[0]],*B=&CO[4*t[1]],*C=&CO[4*t[2]];float vc[4];for(int k=0;k<4;k++)vc[k]=(A[k]*w+B[k]*h.u+C[k]*h.v)*(1.f/128);c=c*V{vc[0]*vc[0],vc[1]*vc[1],vc[2]*vc[2]};float ro=M.ro*vc[3];
- if(M.tex>=0){const Tex&X=TX[M.tex];float lod=log2f(max(1.f,foot*X.tpm));int lv=min((int)(lod+.8f),(int)X.l.size()-1);float q[4];float us=u*X.su,vs=v*X.sv;texc(X,lv,us,vs,q);c=c*V{q[0],q[1],q[2]};ro*=q[3];
+ if(M.tex>=0){const Tex&X=TX[M.tex];float lod=log2f(max(1.f,foot*X.tpm));int lv=min((int)(lod-.55f),(int)X.l.size()-1);float q[4];float us=u*X.su,vs=v*X.sv;texc(X,lv,us,vs,q);c=c*V{q[0],q[1],q[2]};ro*=q[3];
   if(X.hs>0&&M.bump>0){float du1=U[2*t[1]]-U[2*t[0]],dv1=U[2*t[1]+1]-U[2*t[0]+1],du2=U[2*t[2]]-U[2*t[0]],dv2=U[2*t[2]+1]-U[2*t[0]+1],D=du1*dv2-du2*dv1;if(fabsf(D)>1e-14f){float iD=1/D;V Tu=(e1*dv2-e2*dv1)*iD,Tv=(e2*du1-e1*du2)*iD;float st=(1<<lv)/X.tpm;float h0=texh(X,lv,us,vs),hu=(texh(X,lv,us+st*X.su,vs)-h0)/st,hv=(texh(X,lv,us,vs+st*X.sv)-h0)/st;float lu=dot(Tu,Tu),lv2=dot(Tv,Tv);V g=Tu*(hu*M.bump/max(lu,1e-8f))+Tv*(hv*M.bump/max(lv2,1e-8f));g=g-n*dot(g,n);float gl=len(g);if(gl>1.6f)g=g*(1.6f/gl);V nn=nrm(n-g);if(dot(nn,d)>-.03f){float k=dot(nn,d)+.03f;nn=nrm(nn-d*k*1.0f);}n=nn;}}}
  if(dot(n,d)>-.02f){n=nrm(n-d*(dot(n,d)+.02f));}
+ if(GRM>0&&!(M.fl&1)&&M.e.x<=0){/* 全场的脏旧和细颗粒 */bool dyn=NF>0&&h.id>=NF;V q=s.p;float a=fabsf(ng.y)>.6f?q.x:(fabsf(ng.x)>fabsf(ng.z)?q.z:q.x),b=fabsf(ng.y)>.6f?q.z:q.y;float g1=ns2(a*.9f+31,b*.9f+17),g2=ns2(a*3.7f+5,b*3.7f),g3=ns2(a*15.f,b*15.f+9),g4=ns2(a*58.f+3,b*58.f);float k=dyn?.90f+.20f*(g3*.5f+g4*.5f):.62f+.30f*g1+.20f*g2+.16f*g3+.20f*g4;c=c*(1+(k-1)*GRM);if(!dyn&&fabsf(ng.y)<.5f){float y=q.y+6.44f;float d=cl(1-(y-.0f)/(.35f+.9f*g2));c=c*(1-.55f*d*GRM);float st=ns2(a*7.f,b*.35f);c=c*(1-.35f*GRM*cl((st-.62f)*5));}ro=min(1.f,ro*(.85f+.35f*g3));}
  s.n=n;s.ng=ng;s.c={min(c.x,.97f),min(c.y,.97f),min(c.z,.97f)};s.ro=cl(ro,.03f,1);s.me=M.me;s.f0=M.f0;s.sh=M.sheen;s.sss=M.sss;s.coat=M.coat;s.e=M.e*s.c;if(M.tex<0)s.e=M.e;s.m=m;s.fl=M.fl;}
 static I float D_(float nh,float a){float a2=a*a,q=nh*nh*(a2-1)+1;return a2/(PI*q*q);}
 static I float G1(float c,float a){float a2=a*a;return 2*c/(c+sqrtf(a2+(1-a2)*c*c));}
@@ -108,8 +113,10 @@ static V bsdf(const S&s,V wo,V wi,float&pdf){float nl=dot(s.n,wi),nv=max(dot(s.n
  pdf=pc*ps+(1-pc)*nl/PI;return r*nl;}
 static bool samp(const S&s,V wo,Rng&r,V&wi){float pc=.25f+.6f*s.me;V a,b;onb(s.n,a,b);float u1=r.u(),u2=r.u();if(r.u()<pc){float al=max(s.ro*s.ro,.0016f);if(s.coat>0&&r.u()<.4f)al=.006f;V v{dot(wo,a),dot(wo,b),max(dot(wo,s.n),1e-4f)};V vh=nrm(V{al*v.x,al*v.y,v.z});V t1=vh.z<.9999f?nrm(cross({0,0,1},vh)):V{1,0,0},t2=cross(vh,t1);float R=sqrtf(u1),f=2*PI*u2,p1=R*cosf(f),p2=R*sinf(f),q=.5f*(1+vh.z);p2=(1-q)*sqrtf(max(0.f,1-p1*p1))+q*p2;V nh=t1*p1+t2*p2+vh*sqrtf(max(0.f,1-p1*p1-p2*p2));V h=nrm(V{al*nh.x,al*nh.y,max(0.f,nh.z)});V H=a*h.x+b*h.y+s.n*h.z;wi=nrm(H*(2*dot(wo,H))-wo);}
  else{float R=sqrtf(u1),f=2*PI*u2;wi=nrm(a*(R*cosf(f))+b*(R*sinf(f))+s.n*sqrtf(max(0.f,1-u1)));}return dot(wi,s.n)>0&&dot(wi,s.ng)>0;}
+static float GOB=0;static V GD{0,1,0};
+static float gobo(V p){/* 树叶漏下来的光斑 */float t=(p.y+6.44f)/GD.y,x=p.x-GD.x*t,z=p.z-GD.z*t;float l=1/sqrtf(GD.x*GD.x+GD.z*GD.z+1e-9f),u=(x*GD.x+z*GD.z)*l*.55f,v=(-x*GD.z+z*GD.x)*l;float n=.5f*ns2(u*.62f+3,v*.55f+7)+.28f*ns2(u*1.9f+11,v*1.9f)+.22f*ns2(u*4.6f,v*4.6f+5);float k=cl((n-.465f)/.06f);k=k*k*(3-2*k);return 1-GOB*(1-k);}
 static int NALL=0;static float CLP=2.5f;
-static V nee1(const S&s,V wo,Rng&r,bool ss,int i,float pr){const Li&l=LS[i];V d;float t,pl;if(!lsamp(l,s.p,r,d,t,pl))return{0,0,0};float pb;V f;if(ss){float nl=dot(s.n,d);if(nl<=0)return{0,0,0};f=s.c*(nl/PI);pb=nl/PI;}else f=bsdf(s,wo,d,pb);if(mx3(f)<=0)return{0,0,0};Hit h;h.t=t-1e-3f;if(isect<true>(s.p+s.ng*3e-4f,d,1e-4f,h))return{0,0,0};pl*=pr;float w=l.vis?pl*pl/(pl*pl+pb*pb):1;return f*l.L*(w/pl);}
+static V nee1(const S&s,V wo,Rng&r,bool ss,int i,float pr){const Li&l=LS[i];V d;float t,pl;if(!lsamp(l,s.p,r,d,t,pl))return{0,0,0};float pb;V f;if(ss){float nl=dot(s.n,d);if(nl<=0)return{0,0,0};f=s.c*(nl/PI);pb=nl/PI;}else f=bsdf(s,wo,d,pb);if(mx3(f)<=0)return{0,0,0};Hit h;h.t=t-1e-3f;if(isect<true>(s.p+s.ng*3e-4f,d,1e-4f,h))return{0,0,0};pl*=pr;float w=l.vis?pl*pl/(pl*pl+pb*pb):1;return f*l.L*(w/pl*(i==0&&GOB>0?gobo(s.p):1.f));}
 static V nee(const S&s,V wo,Rng&r,bool ss,bool all=false){if(LS.empty())return{0,0,0};if(all&&NALL){V a{0,0,0};for(size_t i=0;i<LS.size();i++)a+=nee1(s,wo,r,ss,i,1.f);return a;}float pr;int i=lpick(s.p,r,pr);if(i<0)return{0,0,0};return nee1(s,wo,r,ss,i,pr);}
 // 皮肤：光钻进去再出来
 static bool walk(S&s,Rng&r,V&thr){V mfp=V{.0035f,.0014f,.0008f}*s.sss;V al{.985f,.93f,.86f};float q=r.u();int ch=q<.3333f?0:q<.6667f?1:2;V sg{1/mfp.x,1/mfp.y,1/mfp.z};V a,b;onb(s.ng,a,b);float u=r.u(),f=2*PI*r.u(),R=sqrtf(u);V d=nrm(a*(R*cosf(f))+b*(R*sinf(f))-s.ng*sqrtf(1-u));V p=s.p-s.ng*2e-4f;V w{1,1,1};
@@ -140,11 +147,11 @@ void tex(int id,int w,int h,const uint8_t*c,const uint16_t*g,float hs,float wm,f
 void mat(int id,int tx,const float*f,int fl){Mat&m=MT[id];m.tex=tx;m.c={f[0],f[1],f[2]};m.ro=f[3];m.me=f[4];m.f0=f[5];m.bump=f[6];m.sheen=f[7];m.sss=f[8];m.coat=f[9];m.e={f[10],f[11],f[12]};m.fl=fl;}
 void mesh(int nv,const float*p,const float*n,const float*uv,const uint8_t*c,int nt,const int*t,int m){int b=P.size();P.insert(P.end(),(V*)p,(V*)p+nv);N.insert(N.end(),(V*)n,(V*)n+nv);U.insert(U.end(),uv,uv+2*nv);if(c)CO.insert(CO.end(),c,c+4*nv);else CO.insert(CO.end(),4*(size_t)nv,128);size_t k=T.size();T.resize(k+3*(size_t)nt);for(size_t i=0;i<3*(size_t)nt;i++)T[k+i]=t[i]+b;TM.insert(TM.end(),nt,m);}
 void light(int ty,const float*p,const float*a,const float*b,float r,const float*L,int vis,int two){Li l;l.ty=ty;l.p=*(V*)p;l.a=*(V*)a;l.b=*(V*)b;l.r=r;l.L=*(V*)L;l.vis=vis;l.two=two;if(ty==0){l.ar=4*PI*r*r;l.n={0,1,0};l.pw=(l.L.x+l.L.y+l.L.z)*PI*r*r;}else{V c=cross(l.a,l.b);l.ar=4*len(c);l.n=nrm(c);l.pw=(l.L.x+l.L.y+l.L.z)*l.ar;}LS.push_back(l);}
-void neeall(int n){NALL=n;}void clampi(float x){CLP=x;}
+void gob(float k,const float*d){GOB=k;GD=nrm(*(V*)d);}void grime(float k){GRM=k;}void neeall(int n){NALL=n;}void clampi(float x){CLP=x;}
 void sky(const float*a,const float*b,float fog,const float*fc){ENV0=*(V*)a;ENV1=*(V*)b;FOG=fog;FOGC=*(V*)fc;}
-int build(){int n=TM.size();TB.assign(n,BB());CE.resize(n);ID.resize(n);
+static int buildr(int k,int s0,int e0){int n=e0-s0;SS[k].n.clear();SS[k].t.clear();if(n<=0)return 0;TB.assign(e0,BB());CE.resize(e0);ID.resize(n);
  #pragma omp parallel for
- for(int i=0;i<n;i++){BB b;for(int k=0;k<3;k++)b.add(P[T[3*(size_t)i+k]]);TB[i]=b;CE[i]=(b.lo+b.hi)*.5f;ID[i]=i;}
+ for(int i=s0;i<e0;i++){BB b;for(int q=0;q<3;q++)b.add(P[T[3*(size_t)i+q]]);TB[i]=b;CE[i]=(b.lo+b.hi)*.5f;ID[i-s0]=i;}
  b2.assign(2*(size_t)n+8,B2());b2n=1;
  #pragma omp parallel
  #pragma omp single
@@ -152,12 +159,16 @@ int build(){int n=TM.size();TB.assign(n,BB());CE.resize(n);ID.resize(n);
  N4s.clear();N4s.reserve(n/2);if(b2[0].l<0)return -1;col4(0);TR.resize(n);
  #pragma omp parallel for
  for(int i=0;i<n;i++){int q=ID[i];V a=P[T[3*(size_t)q]];TR[i]={a,P[T[3*(size_t)q+1]]-a,P[T[3*(size_t)q+2]]-a,q};}
- vector<B2>().swap(b2);vector<BB>().swap(TB);vector<V>().swap(CE);vector<int>().swap(ID);return n;}
+ SS[k].n.swap(N4s);SS[k].t.swap(TR);vector<B2>().swap(b2);vector<BB>().swap(TB);vector<V>().swap(CE);vector<int>().swap(ID);return n;}
+int build(){SS[1].n.clear();SS[1].t.clear();return buildr(0,0,TM.size());}
+void freeze(){NF=TM.size();VF=P.size();LF=LS.size();}
+void thaw(){/* 扔掉上一帧的小人，只留场景 */TM.resize(NF);T.resize(3*(size_t)NF);P.resize(VF);N.resize(VF);U.resize(2*(size_t)VF);CO.resize(4*(size_t)VF);LS.resize(LF);SS[1].n.clear();SS[1].t.clear();}
+int build_dyn(){return buildr(1,NF,TM.size());}
 // cam: 眼(3) 看(3) 竖视角 光圈半径 对焦距离 滚转
 void render(const float*c,int W,int H,int x0,int y0,int x1,int y1,int spp,int seed,int maxb,float*rgb,float*alb,float*nor,float*dep,float*var){V e=*(V*)c,f=nrm(*(V*)(c+3)-e);V rt=nrm(cross(f,{0,1,0})),up=cross(rt,f);float ro=c[9];V r2=rt*cosf(ro)+up*sinf(ro),u2=up*cosf(ro)-rt*sinf(ro);rt=r2;up=u2;float th=tanf(c[6]*.5f*PI/180),ap=c[7],fd=c[8],as=(float)W/H,ang=2*th/H;int bw=x1-x0;
  #pragma omp parallel for schedule(dynamic,2)
  for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){Rng r((uint64_t)y*W+x+((uint64_t)seed<<40),seed*7919+17);V S_{0,0,0};AOV A;V aa{0,0,0},nn{0,0,0};float zz=0,m1=0,m2=0;
-  for(int s=0;s<spp;s++){float jx=r.u(),jy=r.u();/* 高斯一点的滤波 */float fx=r.u()+r.u()-1,fy=r.u()+r.u()-1;(void)jx;(void)jy;float px=((x+.5f+fx*.75f)/W*2-1)*th*as,py=(1-(y+.5f+fy*.75f)/H*2)*th;V d=f+rt*px+up*py;V o=e;if(ap>0){V fp=e+d*fd;float q=sqrtf(r.u())*ap,a=2*PI*r.u();/* 七片光圈 */float k=PI/7,am=fmodf(a,2*k)-k;q*=cosf(k)/cosf(am)*.5f+.5f;o=e+rt*(q*cosf(a))+up*(q*sinf(a));d=fp-o;}AOV z;V l=trace(o,nrm(d),ang,r,z,maxb);if(!(l.x>=0&&l.y>=0&&l.z>=0&&l.x<1e9f&&l.y<1e9f&&l.z<1e9f))l={0,0,0};float m=mx3(l);if(m>60)l=l*(60/m);S_+=l;aa+=z.a;nn+=z.n;zz+=z.z;float q=(l.x+l.y+l.z)/3;m1+=q;m2+=q*q;}
+  for(int s=0;s<spp;s++){float jx=r.u(),jy=r.u();/* 高斯一点的滤波 */float fx=r.u()+r.u()-1,fy=r.u()+r.u()-1;(void)jx;(void)jy;float px=((x+.5f+fx*.55f)/W*2-1)*th*as,py=(1-(y+.5f+fy*.55f)/H*2)*th;V d=f+rt*px+up*py;V o=e;if(ap>0){V fp=e+d*fd;float q=sqrtf(r.u())*ap,a=2*PI*r.u();/* 七片光圈 */float k=PI/7,am=fmodf(a,2*k)-k;q*=cosf(k)/cosf(am)*.5f+.5f;o=e+rt*(q*cosf(a))+up*(q*sinf(a));d=fp-o;}AOV z;V l=trace(o,nrm(d),ang,r,z,maxb);if(!(l.x>=0&&l.y>=0&&l.z>=0&&l.x<1e9f&&l.y<1e9f&&l.z<1e9f))l={0,0,0};float m=mx3(l);if(m>60)l=l*(60/m);S_+=l;aa+=z.a;nn+=z.n;zz+=z.z;float q=(l.x+l.y+l.z)/3;m1+=q;m2+=q*q;}
   float k=1.f/spp;size_t i=(size_t)(y-y0)*bw+(x-x0);*(V*)(rgb+3*i)=S_*k;*(V*)(alb+3*i)=aa*k;*(V*)(nor+3*i)=nn*k;dep[i]=zz*k;m1*=k;m2*=k;var[i]=max(0.f,m2-m1*m1)*k;}}
 }
 // ---------------- 去噪：带特征的非局部均值
