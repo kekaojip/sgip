@@ -1,5 +1,6 @@
 name: he
 on: {push: {branches: [render-zhangchao-he]}}
+concurrency: {group: he-zhangchao, cancel-in-progress: true}
 permissions: {contents: write, actions: read}
 jobs:
   he:
@@ -12,6 +13,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "bu-*", path: z, merge-multiple: true, run-id: 52945496615, github-token: "${{ github.token }}"}
       - run: |
-          set +e; mkdir -p cheng; ( set -x; ls z | wc -l; which ffmpeg || python3 -m pip install -q --break-system-packages imageio-ffmpeg; FF=$(which ffmpeg || python3 -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"); $FF -y -loglevel error -framerate 24 -pattern_type glob -i 'z/*.jpg' -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p cheng/p.mp4; ls -la cheng ) > cheng/log.txt 2>&1
+          set +e; mkdir -p cheng; ( set -x; ls z | wc -l; which ffmpeg || python3 -m pip install -q --break-system-packages imageio-ffmpeg; FF=$(which ffmpeg || python3 -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"); $FF -y -loglevel error -framerate 24 -pattern_type glob -i 'z/*.jpg' -c:v libx264 -crf 18 -maxrate 32M -bufsize 32M -preset medium -pix_fmt yuv420p cheng/p.mp4; ls -la cheng ) > cheng/log.txt 2>&1
           ls z > cheng/zhen.txt; mkdir /tmp/o; cp -r cheng /tmp/o/; cd /tmp/o; git init -q; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "前15秒"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/render-zhangchao-15-out
