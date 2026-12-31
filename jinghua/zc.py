@@ -305,4 +305,4 @@ if __name__=='__main__':
     L.neeall(1);print(L.build(),'三角形 %.0f秒'%(time.time()-t0),flush=True);e,t,fv,ap,fd,ex=cam(S)
     a=shoot(e,t,fv,W_,H_,SPP,ap,fd,seed=int(os.environ.get('SEED',1)))
     if 'SEED' in os.environ:np.savez(f'{HERE}/raw_{k}_{os.environ["SEED"]}.npz',*[q.astype(np.float32 if i==0 else np.float16) for i,q in enumerate(a)],ex=ex)
-    else:cv2.imwrite(f'{HERE}/../zc/{k}.jpg',crisp(film(clean(a,.5,6),ex*1.02,bloom=.05,sat=1.06),.8)[...,::-1],[1,95])
+    else:cv2.imwrite(f'{HERE}/../zc/{k}.jpg',crisp(film(clean(a,.6,6),ex*1.02,bloom=.05,sat=1.06),.8)[...,::-1],[1,95])
