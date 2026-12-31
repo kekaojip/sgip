@@ -1,0 +1,33 @@
+# 分镜图：每个镜头一台机器，出 1080P，最后收到 render-zhangchao-fenjing-out
+name: fenjing
+on: {push: {branches: [render-zhangchao-fenjing]}}
+permissions: {contents: write}
+jobs:
+  tu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        j: ["cheng3 02全城","cheng3 10楼淹没","cheng3 26孤岛","ku_xishan 04塌方近","ku_xishan 12盘山路","ku_xishan 13死局","ku_xishan 14暴雨","ku_xishan 15塌方","ku_jie 09港口","ku_jie 11海滨","ku_jie 12超市","ku_jie 17装车","ku_ta 19货梯","ku_ta 20只剩45层","ku_ta 21焊楼梯","ku_ta 22机房箱子","ku_ta 23空号","ku_ta 24雨云","ku_ta 25七十二小时"]
+    steps:
+      - uses: actions/checkout@v4
+      - {timeout-minutes: 5, run: bash zhuang.sh}
+      - run: |
+          set -- ${{ matrix.j }}; mkdir -p tu zc2; cd jinghua
+          if [ $1 = cheng3 ]; then python3 cheng3.py 1920 1080 14 $2; else python3 $1.py $2 1920 1080 16; fi 2>&1 | tail -12
+          ls ../tu; test -n "$(ls ../tu)"; echo "K=$1-$RANDOM$RANDOM" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ env.K }}", path: tu}
+  shou:
+    needs: tu
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/o/tu, merge-multiple: true}
+      - env: {TOK: "${{ github.token }}"}
+        run: |
+          cd /tmp/o; ls tu; git init -q; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "分镜图"
+          git push -f "https://x-access-token:$TOK@github.com/${{ github.repository }}" HEAD:refs/heads/render-zhangchao-fenjing-out
