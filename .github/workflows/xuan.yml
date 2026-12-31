@@ -1,0 +1,38 @@
+# 涨潮纪元第1集：20 台分着渲（每台连着的一段，少搭几次场景），最后合片
+name: xuan
+on: {push: {branches: [render-zhangchao-ji1]}}
+permissions: {contents: write}
+concurrency: {group: xuan-ji1, cancel-in-progress: true}
+env: {KUAN: 640, GAO: 360, CAI: 4, OUT: render-zhangchao-ji1-out}
+jobs:
+  zhen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - {timeout-minutes: 9, run: bash zhuang.sh || bash zhuang.sh}
+      - run: cd jinghua && python3 ji1.py part ${{ matrix.k }} 20 $KUAN $GAO $CAI 2>&1 | grep -v 贴图
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "zhen-${{ matrix.k }}", path: "jinghua/zhen/*.jpg", retention-days: 3, compression-level: 0}
+  he:
+    needs: zhen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "zhen-*", path: jinghua/zhen, merge-multiple: true}
+      - run: bash zhuang.sh || bash zhuang.sh
+      - env: {TOK: "${{ github.token }}"}
+        run: |
+          set +e; mkdir -p cheng
+          ( cd jinghua; ls zhen | wc -l; python3 ji1.py f 0 2004 1 $KUAN $GAO $CAI | grep 帧
+            FF=$(which ffmpeg || python3 -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
+            $FF -y -loglevel error -framerate 24 -pattern_type glob -i 'zhen/*.jpg' -c:v libx264 -crf 17 -maxrate 30M -bufsize 30M -preset medium -pix_fmt yuv420p ../cheng/p.mp4
+            [ $(stat -c %s ../cheng/p.mp4) -gt 95000000 ] && { split -b 90M -d ../cheng/p.mp4 ../cheng/p.mp4.; rm ../cheng/p.mp4; }; ls -la ../cheng ) > /tmp/log.txt 2>&1
+          mv /tmp/log.txt cheng/log.txt; echo "$GITHUB_SHA $KUAN" > cheng/sha.txt; tail -20 cheng/log.txt
+          mkdir /tmp/o; cp -r cheng /tmp/o/; cd /tmp/o; git init -q; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片"
+          git push -f "https://x-access-token:$TOK@github.com/${{ github.repository }}" HEAD:refs/heads/$OUT
