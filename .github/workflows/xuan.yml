@@ -1,9 +1,9 @@
 # 涨潮纪元第1集：20 台分着渲（每台连着的一段，少搭几次场景），最后合片
 name: xuan
-on: {push: {branches: [render-zhangchao-ji1-bu]}}
+on: {push: {branches: [render-zhangchao-ji1-he]}}
 permissions: {contents: write, actions: read}
-concurrency: {group: xuan-ji1-bu, cancel-in-progress: true}
-env: {KUAN: 1920, GAO: 1080, CAI: 4, OUT: render-zhangchao-ji1-bu-out, RUN: 52970319769}
+concurrency: {group: xuan-ji1-he, cancel-in-progress: true}
+env: {KUAN: 1920, GAO: 1080, CAI: 4, OUT: render-zhangchao-ji1-he-out, RUN: 52970319769}
 jobs:
   he:
     runs-on: ubuntu-latest
