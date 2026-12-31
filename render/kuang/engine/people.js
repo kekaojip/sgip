@@ -87,6 +87,7 @@ export class People{
   // at={x,y,z,yaw}；ik={hL,hR,fL,fR:[x,y,z]} 用世界坐标，手脚直接够到那个点；ground=false 时 y 就是胯的高度(骑车、坐)
   put(l,p,at,ik={},ground=true){
     const s=l.size||1,w=l.wide||1;
+    if(l.skirt&&!p.pitch&&Math.max(Math.abs(p.lL[0]),Math.abs(p.lR[0]))<1.3){const q=g=>[.34*Math.tanh(g[0]/.34),g[1],.45*Math.tanh(g[2]/.45)];p={...p,lL:q(p.lL),lR:q(p.lR)}}
     const reach=q=>D.thigh*C(q[0])*C(q[1])+D.shin*C(q[0]-q[2])+D.foot;
     let hy=ground?(p.pitch?lerp(Math.max(reach(p.lL),reach(p.lR)),.15,clamp(Math.abs(p.pitch)/1.5)):Math.max(reach(p.lL),reach(p.lR)))+p.up:0;
     const R=new M().makeTranslation(at.x,(at.y||0),at.z).multiply(new M().makeRotationY(at.yaw||0)).multiply(new M().makeScale(s,s,s)).multiply(new M().makeTranslation(0,hy,0)).multiply(new M().makeRotationZ(p.roll)).multiply(new M().makeRotationX(p.pitch));
