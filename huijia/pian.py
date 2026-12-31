@@ -9,7 +9,7 @@ SH={'a':(0,84,(.9,Y+1.5,-1.9),37.,.61,0.,29.5,.17,1.58),'b':(84,137,(2.3,Y+.7,1.
 MODE=sys.argv[1];W,H,SPP=map(int,sys.argv[-3:])
 def scene_(cam):
     import guang
-    guang.CL=2 if cam=='c' else 1;RN.BELT=0;SKIPB.add((1,1,2));start();s=Scn(near=0);mat('石砖','石砖',bump=1.6);mat('瓦','灰墙',ro=.9,bump=2.);mat('污',c='#1d1a17',ro=.35);mat('车漆',ro=.35,coat=.6);mat('板','铁漆',ro=.7);L.grime(C.c_float(1.))
+    guang.CL=2 if cam=='c' else 1;RN.BELT=0;jie.NOPIPE=1;SKIPB.add((1,1,2));start();s=Scn(near=0);mat('石砖','石砖',bump=1.6);mat('瓦','灰墙',ro=.9,bump=2.);mat('污',c='#1d1a17',ro=.35);mat('车漆',ro=.35,coat=.6);mat('板','铁漆',ro=.7);L.grime(C.c_float(1.))
     for n in('包子铺','小炒','面包房','文具'):mat(n,n)
     jie.outmats();guang.scene(s);balcony(s)
     stall(s,-4.9,3.3,PI/2+.08,('#5a9a30','#d8c23a','#b8402a'),'#2f6a5a',('#2f6f9a','#f0ead8'),0,2)

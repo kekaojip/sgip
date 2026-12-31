@@ -68,7 +68,15 @@ export default{W:1280,H:720,fps:24,duration:TT,shots:[{id:'a',t0:0,t1:3.5,cam:()
   ZP.forEach((_,i)=>{const a=zom.at(i,t),c=CATCH.find(c=>c.z===i&&t>=c.t);
     if(c){const k=ss(0,.4,t-c.t),s=Math.min(1,c.v*.16),bx=c.x+S(c.yaw)*(s-.35)+C(c.yaw)*.36,bz=c.z0+C(c.yaw)*(s-.35)-S(c.yaw)*.36,w=S(t*8+i)*.12;const g=pose({lean:.95+w,head:-.1+w,aL:[1.5+w,.15,.35],aR:[1.6-w,.2,.3],lL:[1.35,.3,2.35],lR:[.2,.3,1.7]});const p=mix(P.lunge(),g,k);p.face=ZF;const A=zom.at(i,c.t);put(ZO[i],p,lerp(A.x,bx,k),lerp(A.z,bz,k),A.yaw);return}
     if(t>=HZ[i]-1e-4){people.put(ZO[i],P.stand(0),HIDE);return}
-    const p=P.stiff(phase(a.dist),i);p.face=ZF;put(ZO[i],p,a.x,a.z,a.yaw)});
+        // 丧尸步态：每只一种坏法，步子一长一短，拖一条腿，身子跟着栽，头耷拉着时不时猛抽一下
+    const q=rng(i*31+7),k=[q(),q(),q(),q(),q(),q()],ty=i%5,sd=k[0]<.5?1:-1,run=clamp((a.v-1.4)/2.2,0,1),ph=phase(a.dist,'run')*(1.12+.25*k[1])+k[2]*6.28,lp=S(ph)+.45*S(2*ph+.9)*k[3],hit=Math.max(0,S(ph+.5))**3;
+    const jt=Math.max(0,S(t*(1.3+k[4])*2.1+i*2.3))**14,jk=Math.sin(t*34+i)*jt;
+    const good=[lp*.62+.06,.04,Math.max(0,C(ph))*1.15+.12],drag=[-lp*.42-.12,.16+.06*k[5],.10+.22*Math.max(0,-C(ph))];
+    const p=pose({lean:[.42,.72,.30,.95,.55][ty]+.20*hit*run+.10*S(ph*2+k[2]),side:sd*(.16+.20*hit),twist:sd*(.22*lp)+(ty===2?sd*.35:0),head:[.25,-.55,.15,-.75,.05][ty]+.10*S(ph*2)-.5*jt,tilt:sd*(.30+.45*k[3])+.5*jk,turn:.45*S(t*1.1+i)*(ty===0?1:.4)+.5*jk});
+    const sw=S(ph*1+k[4]*2),lim=[.18+.55*sw,.10+.10*k[5],.18+.25*Math.max(0,sw)],reach=[1.55+.35*sw+.4*k[1],.05+.25*k[3],.25+.45*k[4]],claw=[1.15+.55*S(ph+1.6),.35+.2*k[2],1.25-.5*S(ph+1.6)],back=[-.55+.3*sw,.25,.35];
+    const A=[[reach,lim],[claw,claw.map((x,j)=>j===0?1.15-.55*S(ph+1.6):x)],[lim,[-.1-.35*sw,.08,.10]],[back,reach],[reach,claw]][ty];
+    if(sd>0){p.aL=A[0];p.aR=A[1];p.lL=good;p.lR=drag}else{p.aR=A[0];p.aL=A[1];p.lR=good;p.lL=drag}
+    const wob=.10*S(ph)*run;p.face=ZF;put(ZO[i],p,a.x+C(a.yaw)*wob,a.z-S(a.yaw)*wob,a.yaw+sd*.10+.14*S(ph+k[1]))});
   // 轮椅大爷
   const W=[];{const k=ss(T0,T0+.34,t),u=Math.max(0,t-T0-.22),v=5.4,ac=11,tc=v/ac,d=u<tc?ac*u*u/2:ac*tc*tc/2+v*(u-tc);
    const p0=[WC[0]+S(WC[2])*.12,WC[1]+C(WC[2])*.12],pa=[p0,[2.7,2.3],[4.2,5.0],[7,7.3],[12,8],[22,8.2]];let s=d,i=0;while(i<pa.length-2&&s>D(...pa[i],...pa[i+1])){s-=D(...pa[i],...pa[i+1]);i++}const L=D(...pa[i],...pa[i+1]),pt=q=>{let s=q,i=0;while(i<pa.length-2&&s>D(...pa[i],...pa[i+1])){s-=D(...pa[i],...pa[i+1]);i++}const f=s/D(...pa[i],...pa[i+1]);return[lerp(pa[i][0],pa[i+1][0],f),lerp(pa[i][1],pa[i+1][1],f)]},n=6;let x=0,z=0,x2=0,z2=0;for(let j=0;j<n;j++){const a=pt(d+j*.18),b=pt(d+.4+j*.18);x+=a[0]/n;z+=a[1]/n;x2+=b[0]/n;z2+=b[1]/n}const o=pt(.45);if(d<.01){x=p0[0];z=p0[1]}const w0=ss(0,.6,d);x=lerp(p0[0]+S(WC[2])*d,x,w0);z=lerp(p0[1]+C(WC[2])*d,z,w0);
