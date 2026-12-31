@@ -11,7 +11,7 @@ V=json.loads(req('/v1/voices?voice_type=personal'))['voices'];log['mine']=[v['na
 hit=[v for v in V if '定版旁白' in v['name'] and '向之礼' in v['name']];log['pick']=[(v['name'],v['voice_id']) for v in hit]
 if len(hit)==1:
     I='普通话标准，一个字一个字咬清楚，不吞字。'
-    for n,t,ins in(('n1','你家大黄叫得好好的，突然不吭声了，浑身的毛全炸了起来。',I+'像跟朋友讲一件怪事，前半句平常，后半句压低，收着，有点不对劲。'),('n2','你往楼下看，该买菜的买菜，该遛弯的遛弯，啥事没有。',I+'平平淡淡，说得轻松，最后四个字稍微慢一点。')):
+    for n,t,ins in(('m1','丧尸冲进菜市场那天，坐轮椅的大爷跑得比谁都快。',I+'像跟朋友讲一件离谱的真事，语速稍快，后半句一本正经，不要笑。'),('m2','你在三楼，本来啥事没有。',I+'松一口气的语气，平平淡淡。'),('m3','偏偏大黄，叫了一声。',I+'压低声音，慢一点，每个字都很轻，发毛的感觉。')):
         for i in range(4):
             a=req(f"/v1/text-to-speech/{hit[0]['voice_id']}?output_format=wav_24000",dict(text=t,model_id='breeze-tts-2',language_code='zh',instructions=ins,voice_settings=dict(guidance_scale=2.5)))
             if a:open(f'{O}/{n}_{i+1}.wav','wb').write(a)
