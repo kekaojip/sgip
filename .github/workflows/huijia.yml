@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        k: [D]
-        s: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        k: [1, 2, 3]
+        s: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - name: 装工具
@@ -25,7 +25,7 @@ jobs:
           cd huijia && g++ -O3 -march=x86-64-v3 -ffast-math -fno-finite-math-only -fopenmp -shared -fPIC -std=c++17 pt.cpp -o libpt.so
           fc-match "Noto Sans CJK SC:style=Black"; fc-match "Noto Serif CJK SC:style=Black"; nproc
       - name: 画
-        run: cd huijia && FULL=1 SEED=${{ matrix.s }} python3 pai.py ${{ matrix.k }} 2560 1440 64
+        run: cd huijia && SEED=${{ matrix.s }} python3 xian.py ${{ matrix.k }} 1920 1080 56
       - uses: actions/upload-artifact@v4
         with:
           name: raw-${{ matrix.k }}-${{ matrix.s }}

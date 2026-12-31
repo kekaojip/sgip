@@ -35,10 +35,10 @@ def people(t,near=1,cars=()):
         pel,tor,hd=M_['pelvis'][i],M_['torso'][i],M_['head'][i];o=pel[:3,3]
         if near and not(-.3<o[1]<2.6 and abs(o[2]+1)<1.6 and -4.6<o[0]<2.6):continue
         if o[1]<-5 and any(np.hypot((o[0]-x)/2.4,(o[2]-z)/1.5)<1 for x,z in cars):BAD.append(hd[:3,3].copy());continue
-        yield i,dict(pel=pel,tor=tor,col=M_['collar'][i],hd=hd,ua=M_['uarm'][2*i:2*i+2],fa=M_['farm'][2*i:2*i+2],ha=M_['hand'][2*i:2*i+2],th=M_['thigh'][2*i:2*i+2],sh=M_['shin'][2*i:2*i+2],sho=M_['shoe'][2*i:2*i+2],**{k:(M_[k][j],C_[k][j]) for k in('hem','skirt','sash','bib','burn') for j in[mate(k,o)] if j is not None},**{k:(M_[k][j],C_[k][j]) for k in('hair','dao','perm','veil','glass','pin','cap') for j in[mate(k,hd[:3,3])] if j is not None},c=dict(top=C_['torso'][i],pants=C_['pelvis'][i],skin=C_['head'][i],fa=C_['farm'][2*i],shoe=C_['shoe'][2*i]),cuff=[M_['cuff'][j] for j in range(len(M_.get('cuff',[]))) if np.linalg.norm(M_['cuff'][j][:3,3]-M_['farm'][2*i][:3,3])<2e-3 or np.linalg.norm(M_['cuff'][j][:3,3]-M_['farm'][2*i+1][:3,3])<2e-3])
+        yield i,dict(pel=pel,tor=tor,col=M_['collar'][i],hd=hd,ua=M_['uarm'][2*i:2*i+2],fa=M_['farm'][2*i:2*i+2],ha=M_['hand'][2*i:2*i+2],th=M_['thigh'][2*i:2*i+2],sh=M_['shin'][2*i:2*i+2],sho=M_['shoe'][2*i:2*i+2],**{k:(M_[k][j],C_[k][j]) for k in('hem','skirt','sash','bib','burn') for j in[mate(k,o)] if j is not None},**{k:(M_[k][j],C_[k][j]) for k in('hair','bun','dao','perm','veil','glass','pin','cap') for j in[mate(k,hd[:3,3])] if j is not None},c=dict(top=C_['torso'][i],pants=C_['pelvis'][i],skin=C_['head'][i],fa=C_['farm'][2*i],shoe=C_['shoe'][2*i]),cuff=[M_['cuff'][j] for j in range(len(M_.get('cuff',[]))) if np.linalg.norm(M_['cuff'][j][:3,3]-M_['farm'][2*i][:3,3])<2e-3 or np.linalg.norm(M_['cuff'][j][:3,3]-M_['farm'][2*i+1][:3,3])<2e-3])
 def tail(M):return M[:3,3]
 def cp(cl_,M,l,a,b,**q):cl_.cap(M[:3,3],(M@[0,-l,0,1])[:3],a*np.linalg.norm(M[:3,1]),b*np.linalg.norm(M[:3,1]),**q)
-BAD=[]
+BAD=[];BELT=1
 def ren(t,near=1,cars=()):
     h=.0062 if near else .0085;am=1. if near else 2.6;nw=0
     for i,p in people(t,near,cars):
@@ -66,7 +66,7 @@ def ren(t,near=1,cars=()):
             for m in p['cuff']:
                 if np.linalg.norm(m[:3,3]-p['fa'][j][:3,3])<2e-3:k.lat(m,pr('cuff'),1,1.15,k=.035,col=top);k.lat(m,pr('cuffi'),1,1.15,k=.006,op=1,col=(1,1,1,-1))
             q_=T();q_[:3,3]=p['ua'][j][:3,3];k.add(0,q_,.20,1,1,k=.075,op=11);k.q[-1].M[3],k.q[-1].M[7],k.q[-1].M[11]=[float(e) for e in q_[:3,3]]
-        if 'cap' in p:k.add(2,pel@T(0,.10,0),.5,.028,.5,.004,op=3,col=(.05,.03,.015,1));k.q[-1].d=.012;k.add(2,p['tor']@T(0,.30,0)@R('z',.75),.5,.020,.5,.004,op=3,col=(.05,.035,.02,1));k.q[-1].d=.009
+        if 'cap' in p and BELT:k.add(2,pel@T(0,.10,0),.5,.028,.5,.004,op=3,col=(.05,.03,.015,1));k.q[-1].d=.012;k.add(2,p['tor']@T(0,.30,0)@R('z',.75),.5,.020,.5,.004,op=3,col=(.05,.035,.02,1));k.q[-1].d=.009
         lo2=lo.copy();
         if not sk:lo2[1]=(pel@[0,-.26,0,1])[1]
         m=k.mesh(lo2,hi,h);crease(m,sd+50,.0026*am)
@@ -82,12 +82,13 @@ def ren(t,near=1,cars=()):
         for x in(-.122,.122):k.add(0,H_@T(x,.15,-.005),.0135,.026,.020,k=.010,col=skn);k.add(0,H_@T(x*1.10,.15,.004),.006,.014,.010,k=.006,op=1,col=(1,1,1,-1))
         for x in(-.060,.060):k.add(0,H_@T(x,.120,.118),.030,.022,.03,k=.02,op=2,col=(c['skin'][0]*1.08,c['skin'][1]*.80,c['skin'][2]*.76,1));k.q[-1].d=.55
         m=k.mesh(ctr-rr*.95,ctr+rr*.95,hk);put(flat(m),'皮肤')
-        for st_ in('hair','dao','perm','veil'):
+        for st_ in('hair','bun','dao','perm','veil'):
             if st_ not in p:continue
             G,hc=p[st_];hc=(*hc,1);k=Clay();cap=H_@T(0,.162,-.012)@Sc(.99,1.08,1.07)@R('x',-.62)
             k.add(0,cap,.1315,.1315,.1315,col=hc);k.add(2,cap@T(0,-.158,0),.3,.15,.3,.001,k=.012,op=1,col=(1,1,1,-1))
             # 发际线碎一点，鬓角往下带
             for x in(-1,1):k.add(1,H_@T(x*.118,.085,.020)@R('z',-x*.10),.010,.020,.10,k=.022,col=hc)
+            if st_=='bun':k.add(0,H_@T(0,.125,-.045),.122,.122,.090,k=.02,col=hc);k.add(0,H_@T(0,.19,-.155),.056,.056,.056,k=.010,col=hc)
             if st_=='dao':
                 k.add(0,H_@T(0,.14,-.035),.121,.136,.1085,k=.02,col=hc);k.add(0,H_@T(0,.335,-.02),.050,.0525,.050,k=.008,col=hc);k.lat(H_@T(0,0,-.10),pr('pony'),1,.42,k=.03,col=hc,f=(.10,.10,1.,9))
                 for a in np.linspace(-1.1,1.1,7):k.add(1,H_@T(np.sin(a)*.050,.30,.062*np.cos(a)-.01)@R('x',.9),.004,.007,.05,k=.010,op=1,col=(1,1,1,-1)) if 0 else None
