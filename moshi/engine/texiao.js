@@ -1,7 +1,8 @@
 // 小特效：尘土、雪雨。都登记成会动的（st.add），show 了才出现。
 import * as T from 'three';
 import {rng,clamp,ss} from './core.js';
-const pm=(c,a)=>{const m=new T.MeshStandardMaterial({color:c,roughness:1,transparent:true,opacity:a,depthWrite:false});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),1.8);\n#include <opaque_fragment>')};return m};
+import {jie} from './guang.js';
+const pm=(c,a)=>{const m=new T.MeshStandardMaterial({color:c,roughness:1,transparent:true,opacity:a,depthWrite:false});m.onBeforeCompile=s=>{jie(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),1.8);\n#include <opaque_fragment>')};return m};
 // 扬尘：set(过了几秒)
 export class Chen{constructor({n=9,c=0xb9a98a,r=.12,seed=1}={}){this.obj=new T.Group();const R=rng(seed);this.b=[...Array(n)].map((_,i)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),pm(c,.5));this.obj.add(m);return{m,a:i/n*6.28+R(),v:.5+R()*.7,s:.6+R()*.8,u:.1+R()*.35}})}
   at(x,y,z){this.obj.position.set(x,y,z);return this}

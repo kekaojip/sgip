@@ -7,6 +7,7 @@ import {Stage} from '/engine/stage.js';
 import film from '/film.js';
 const q=new URLSearchParams(location.search),render=q.has('render'),c=document.getElementById('c');
 await document.fonts.ready;
+{const i=new Image();i.src='/engine/jiankong.jpg';await i.decode().then(()=>window.__jk=i,()=>0)}
 const st=new Stage(film,c,{sub:+(q.get('sub')||1),scale:+(q.get('scale')||(render?1:.75))});
 window.st=st;window.film=film;window.snap=(t,ql=.93)=>{st.frame(t);return st.shotCanvas().toDataURL('image/jpeg',ql)};window.ready=1;
 if(!render){const s=document.getElementById('s');s.append(st.ov);const fit=()=>{const k=Math.min(innerWidth/film.W,(innerHeight-80)/film.H);s.style.width=film.W*k+'px';s.style.height=film.H*k+'px'};onresize=fit;fit();

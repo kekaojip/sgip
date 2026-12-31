@@ -1,7 +1,8 @@
 // 圆头小人：大圆头、细胳膊细腿、黑粗边。脸贴在球面上，转头五官会跟着滑过去。
 import * as T from 'three';
 import {V,v3,clamp,lerp,rng,wob,ss} from './core.js';
-import {Sweep,bend,ik,flat,outline,ink} from './mian.js';
+import {Sweep,bend,ik,flat,outline,ink,quan} from './mian.js';
+import {zhou} from './liao.js';
 // ───────── 脸 ─────────
 const S=512,cache={};
 /* face: {eye:'dian|bi|xiao|deng|kong|mi', brow:'ping|chou|nu|tiao|jing|wu', mouth:'ping|bie|lang|o|da|xiao|yao|ya|wai|huai', han:汗, lei:泪, hong:脸红, look:[x,y], zombie} */
@@ -28,58 +29,77 @@ export function faceTex(f,skin){const key=JSON.stringify([f,skin]);if(cache[key]
   else if(mo=='ya'){g.fillStyle='#e9e4c4';g.lineWidth=.036*R;g.beginPath();g.roundRect(-.2*R,(my-.075)*R,.4*R,.16*R,.05*R);g.fill();g.stroke();for(const x of[-.1,0,.1])ln(.026,x,my-.07,x,my+.08);ln(.026,-.2,my,.2,my)}
   g.restore();
   const drop=(x,y,r)=>{g.fillStyle='#8fd0f2';g.strokeStyle='#2b6f97';g.lineWidth=.016*R;g.beginPath();g.moveTo(x*R,(y-r*1.7)*R);g.bezierCurveTo((x+r*1.2)*R,(y-r*.1)*R,(x+r)*R,(y+r)*R,x*R,(y+r)*R);g.bezierCurveTo((x-r)*R,(y+r)*R,(x-r*1.2)*R,(y-r*.1)*R,x*R,(y-r*1.7)*R);g.fill();g.stroke()};
-  if(f.han)drop(.62,-.02+(f.han>1?.14:0),.062);if(f.lei){drop(-X-.02,.36,.05);drop(X+.02,.42,.05)}
+  if(f.han)drop(.66,.2+(f.han>1?.14:0),.064);if(f.lei){drop(-X-.02,.36,.05);drop(X+.02,.42,.05)}
   if(f.xie){g.fillStyle='#8c1f1a';for(const[x,y,a,b]of[[.16,.66,.05,.1],[-.12,.68,.035,.07],[.06,.7,.09,.03],[-.55,.2,.05,.03]])el(x,y,a,b)}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return cache[key]=t}
 // 球的一块，正投影贴脸
 function facePatch(r){const g=new T.SphereGeometry(r,40,30,Math.PI*0,Math.PI,.12*Math.PI,.82*Math.PI),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/r/2,.5+p.getY(i)/r/2);return g}
 // ───────── 头发 ─────────
 // edge(a)：a=0 正前、±π 正后，返回发际线高度（-1 下巴~1 头顶）
-const tri=x=>Math.abs((x%1+1)%1*2-1);
+// jian：一撮一撮大小不一的发尖，n 越大越密
+const jian=(a,n,amp,sd=1)=>{const x=a*n+40,i=Math.floor(x),f=x-i,r=rng(i*17+sd*131),p=.25+r()*.5,g=.45+r()*.75,h=f<p?f/p:(1-f)/(1-p);return -amp*g*h**1.2};
 export const FA={
-  suifa:{edge:a=>{const b=Math.abs(a);return b<1.35?.5-.3*tri(a*1.75+.5):b<1.75?.02-.1*tri(a*3):-.36-.1*tri(a*3)},tuft:1},       // 碎刘海短发，头顶炸毛
-  cuntou:{edge:a=>{const b=Math.abs(a);return b<1.3?.5-.075*tri(a*3.2):b<1.7?.2:-.12},tuft:0},                                  // 寸头
-  guotou:{edge:a=>{const b=Math.abs(a);return b<1.3?.3-.06*tri(a*3.2):b<1.6?-.1:-.42},tuft:0},                                  // 锅盖头
-  piantou:{edge:a=>{const b=Math.abs(a);return b<1.35?.4+.2*Math.sin(a*1.1+.5)-.13*tri(a*2.6):b<1.7?.05:-.36},tuft:.5},        // 偏分
-  mawei:{edge:a=>{const b=Math.abs(a);return b<1.3?.5-.24*tri(a*.95+.5):b<1.65?-.18:-.2},tuft:.3,tail:1},                        // 马尾
-  duanfa:{edge:a=>{const b=Math.abs(a);return b<1.05?.34-.07*tri(a*2.6):b<1.35?-.5:-.82-.05*tri(a*3)},tuft:.2,fat:1.05},         // 齐耳短发
-  juan:{edge:a=>{const b=Math.abs(a);return b<1.35?.4-.07*Math.abs(Math.sin(a*5)):b<1.7?0:-.3},tuft:0,curl:1},                    // 卷毛
-  baifa:{edge:a=>{const b=Math.abs(a);return b<1.2?.86:b<1.6?.1:-.35},tuft:0},                                                   // 秃顶一圈，老人
+  suifa:{edge:a=>{const b=Math.abs(a);return b<1.3?.54+jian(a,2.3,.5,2)+jian(a,7,.05,4):b<1.7?.06+jian(a,4,.24,3):-.3+jian(a,4.6,.26,5)},zuan:[[.5,.2,.085],[-1.0,.42,.07],[2.5,.5,.08],[1.5,.55,.06]]},       // 碎刘海短发，头顶炸毛
+  cuntou:{edge:a=>{const b=Math.abs(a);return b<1.25?.52+jian(a,6.5,.1,2):b<1.65?.2+jian(a,8,.08,3):-.1+jian(a,9,.07,5)}},                                  // 寸头
+  guotou:{edge:a=>{const b=Math.abs(a);return b<1.3?.32+jian(a,6,.11,2):b<1.6?-.08+jian(a,6,.1,3):-.4+jian(a,7,.1,5)}},                                  // 锅盖头
+  piantou:{edge:a=>{const b=Math.abs(a);return b<1.3?.46+.2*Math.sin(a*1.1+.5)+jian(a,2.7,.36,7):b<1.7?.06+jian(a,5,.2,3):-.32+jian(a,5,.18,5)},zuan:[[-.8,.3,.07],[2.4,.5,.06]]},        // 偏分
+  mawei:{edge:a=>{const b=Math.abs(a);return b<.95?.5+jian(a,2.4,.4,9):b<1.45?-.12+jian(a,4.4,.3,3):-.16+jian(a,8,.05,5)},tail:1},                        // 马尾，两边留鬓角
+  duanfa:{edge:a=>{const b=Math.abs(a);return b<1.0?.36+jian(a,5,.16,2):b<1.3?-.46+jian(a,6,.14,3):-.78+jian(a,6,.12,5)},fat:1.05},         // 齐耳短发
+  juan:{edge:a=>{const b=Math.abs(a);return b<1.35?.42+jian(a,4,.1,2):b<1.7?0:-.3},tuan:26},                    // 卷毛
+  baifa:{edge:a=>{const b=Math.abs(a);return b<1.2?.9:b<1.6?.1+jian(a,6,.12,3):-.33+jian(a,7,.1,5)}},                                                   // 秃顶一圈，老人
 };
-function hairGeo(R,h){const nA=220,nB=14,P=[],I=[],U=[];for(let i=0;i<=nA;i++){const a=-Math.PI+i/nA*2*Math.PI,ye=clamp(h.edge(a),-.95,.96),th1=Math.acos(ye);
-    for(let j=0;j<=nB;j++){const k=j/nB,th=th1*k;let r=R*(h.fat||1)*(1.035+.035*Math.sin(k*2.6));const top=Math.exp(-((th-.42)**2)/.09);if(h.tuft)r+=R*h.tuft*top*(.13*Math.max(0,Math.sin(a*3+1.2))+.09*Math.max(0,Math.sin(a*5.0-.7)))*(k<.98?1:0);if(h.curl)r+=R*.07*Math.abs(Math.sin(a*6)*Math.sin(th*7+.4));
+function hairGeo(R,h){const nA=220,nB=14,P=[],I=[],U=[];for(let i=0;i<=nA;i++){const a=(-Math.PI-.06)+i/nA*(2*Math.PI+.12),ye=clamp(h.edge(a),-.95,.96),th1=Math.acos(ye);
+    for(let j=0;j<=nB;j++){const k=j/nB,th=th1*k;let r=R*(h.fat||1)*(1.035+.035*Math.sin(k*2.6));const top=Math.exp(-((th-.42)**2)/.09);if(h.zuan)r+=R*.035*Math.abs(Math.sin(a*4.5+.6))*top;
       P.push(Math.sin(th)*Math.sin(a)*r,Math.cos(th)*r,Math.sin(th)*Math.cos(a)*r);U.push(i/nA,k);if(i<nA&&j<nB){const q=i*(nB+1)+j;I.push(q,q+1,q+nB+1,q+1,q+nB+2,q+nB+1)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
 // ───────── 衣服上的线 ─────────
-function cloth(kind,color,o){const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d'),hex='#'+new T.Color(color).getHexString();g.fillStyle=hex;g.fillRect(0,0,512,512);
-  const r=rng(7);for(let i=0;i<26;i++){g.fillStyle=`rgba(${r()<.5?'0,0,0':'255,255,255'},.018)`;g.fillRect(0,r()*512,512,8+r()*50)}
-  g.strokeStyle='rgba(10,8,8,.92)';g.lineCap=g.lineJoin='round';const L=(w,a,...p)=>{g.globalAlpha=a;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke();g.globalAlpha=1};
-  const M=256; // 正前
-  if(kind=='dayi'){L(5,1,M-34,76,M-14,140,M+2,84);L(5,1,M+36,76,M+18,140,M+2,84);L(3,.5,M,140,M,508);g.fillStyle='rgba(10,8,8,.8)';for(const y of[190,250,310,370]){g.beginPath();g.arc(M+14,y,4.5,0,7);g.fill()}L(3.5,.7,M-88,318,M-46,322);L(3.5,.7,M+46,322,M+88,318)}
-  if(kind=='maoyi'||kind=='weiyi'){L(5,1,M-52,84,M-20,128,M,136,M+20,128,M+52,84);L(4,.45,M,136,M,508);L(4,.8,M-7,136,M-9,186);L(4,.8,M+7,136,M+10,180);L(3.5,.6,M-70,360,M-52,310,M+52,310,M+70,360)}
-  if(kind=='jiake'){L(5,1,M-40,78,M-22,128,M-2,96);L(5,1,M+40,78,M+22,128,M+2,96);L(4,.7,M,110,M,512);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,462,512,50);L(4,.8,0,462,512,462);L(3.5,.7,M-84,190,M-40,190,M-40,236,M-84,236,M-84,190);L(3.5,.7,M+40,190,M+84,190,M+84,236,M+40,236,M+40,190)}
-  if(kind=='chenshan'){L(4,.9,M-28,78,M-12,116,M,90,M+12,116,M+28,78);g.fillStyle='rgba(10,8,8,.75)';for(let y=140;y<460;y+=62){g.beginPath();g.arc(M,y,4,0,7);g.fill()}}
-  if(kind=='weiyi'){g.fillStyle='rgba(255,255,255,.13)';g.fillRect(0,210,512,44)}
-  if(kind=='yurong'){for(let y=130;y<500;y+=62){L(4.5,.65,0,y,512,y);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,y-46,512,18)}L(5,.8,M,80,M,512)}
-  if(o?.zang){const r=rng(o.zang);for(let i=0;i<46;i++){g.fillStyle=`rgba(45,28,16,${.06+r()*.1})`;g.beginPath();g.ellipse(r()*512,200+r()*312,8+r()*44,5+r()*20,r()*3,0,7);g.fill()}}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
-function padTex(seed){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d'),r=rng(seed);g.fillStyle='#d8cdb4';g.fillRect(0,0,256,128);for(let i=0;i<9;i++){g.fillStyle=['#a83a2c','#2d4b6b','#c98b36','#4b4a46'][i%4];g.fillRect(r()*230,r()*128,20+r()*34,5+r()*12)}g.fillStyle='rgba(60,50,40,.5)';for(let y=6;y<128;y+=6)g.fillRect(0,y,256,1);for(const x of[0,50,102])0;g.fillStyle='#5d6266';for(const y of[0,54,108]){g.fillRect(0,y,256,22);g.fillStyle='#666c70'}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function cloth(kind,color,o){const c=document.createElement('canvas');c.width=1024;c.height=768;const g=c.getContext('2d'),W=1024,H=768,hex='#'+new T.Color(color).getHexString();g.fillStyle=hex;g.fillRect(0,0,W,H);const r=rng(7+(o.seed||0));
+  // 布面：竖着的软褶、织纹、下摆和腋下发暗
+  for(let i=0;i<34;i++){const x=r()*W,y=160+r()*300,h=140+r()*380,w=10+r()*34,a=r()<.6;const q=g.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.5,a?`rgba(0,0,0,${.05+r()*.07})`:`rgba(255,250,235,${.03+r()*.05})`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.save();g.translate(x,y);g.rotate((r()-.5)*.35);g.translate(-x,-y);g.fillRect(x-w,y,w*2,h);g.restore()}
+  g.globalAlpha=.05;for(let i=0;i<5200;i++){g.fillStyle=r()<.5?'#000':'#fff';g.fillRect(r()*W,r()*H,3+r()*7,1.4)}g.globalAlpha=1;
+  let q=g.createLinearGradient(0,H*.72,0,H);q.addColorStop(0,'rgba(20,14,16,0)');q.addColorStop(1,'rgba(20,14,16,.26)');g.fillStyle=q;g.fillRect(0,0,W,H);for(const x of[W*.25,W*.75]){q=g.createRadialGradient(x,190,10,x,250,150);q.addColorStop(0,'rgba(14,10,14,.36)');q.addColorStop(1,'rgba(14,10,14,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}
+  g.lineCap=g.lineJoin='round';const M=W/2,L=(w,a,...p)=>{g.strokeStyle=`rgba(12,9,10,${a})`;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()},
+   feng=(...p)=>{g.setLineDash([9,8]);L(2.4,.38,...p);g.setLineDash([])},hou=(x,y,w,h)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'rgba(255,248,230,.13)');q.addColorStop(1,'rgba(0,0,0,.15)');g.fillStyle=q;g.fillRect(x,y,w,h)},kou=(x,y)=>{g.fillStyle='rgba(8,6,8,.5)';g.beginPath();g.arc(x+1.5,y+2.5,9,0,7);g.fill();g.fillStyle='#d5c7a2';if(kind=='dayi'||kind=='jiake')g.fillStyle='#2a2320';g.beginPath();g.arc(x,y,7.5,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(x-2,y-2.5,2.4,0,7);g.fill()},
+   dai=(x,y,w,h,gai)=>{hou(x,y,w,h);L(5,.85,x,y,x,y+h-8,x+8,y+h,x+w-8,y+h,x+w,y+h-8,x+w,y);feng(x+8,y+8,x+8,y+h-10,x+w-8,y+h-10,x+w-8,y+8);if(gai){hou(x-4,y-6,w+8,gai);L(5,.95,x-4,y-6,x+w+4,y-6,x+w+4,y+gai-10,x+w/2,y+gai,x-4,y+gai-10,x-4,y-6)}else L(5,.95,x,y,x+w,y)},
+   lian=(y0,y1)=>{g.fillStyle='rgba(20,18,20,.55)';g.fillRect(M-6,y0,12,y1-y0);g.fillStyle='rgba(222,214,196,.75)';for(let y=y0;y<y1;y+=9)g.fillRect(M-4+(y/9%2|0)*3,y,5,5);L(3,.7,M-9,y0,M-9,y1);L(3,.7,M+9,y0,M+9,y1);feng(M-22,y0+10,M-22,y1);feng(M+22,y0+10,M+22,y1)};
+  if(kind=='dayi'){L(5,.9,M+6,110,M+6,H);feng(M+20,120,M+20,H-14);for(const y of[215,315,415,515])kou(M-14,y);dai(M-190,450,110,130,40);dai(M+80,450,110,130,40);L(4,.5,0,H-22,W,H-22);L(4.5,.55,0,350,W,350);feng(0,362,W,362)}
+  if(kind=='maoyi'||kind=='weiyi'){lian(120,H);L(5,.85,M-150,640,M-108,470,M-22,470);L(5,.85,M+150,640,M+108,470,M+22,470);feng(M-138,640,M-98,482,M-26,482);feng(M+138,640,M+98,482,M+26,482);hou(0,H-64,W,64);L(5,.9,0,H-64,W,H-64);for(let x=0;x<W;x+=13)L(2.5,.22,x,H-60,x,H)}
+  if(kind=='jiake'){L(5,.9,M+6,104,M+6,H);feng(M+20,110,M+20,H-60);dai(M-170,215,100,110,36);dai(M+70,215,100,110,36);for(const y of[190,300,410,520,630])kou(M-12,y);hou(0,H-78,W,78);L(5,.95,0,H-78,W,H-78);feng(0,H-66,W,H-66);L(4,.5,M-130,350,M-150,H-80);L(4,.5,M+130,350,M+150,H-80)}
+  if(kind=='chenshan'){L(4,.8,M+8,96,M+8,H);feng(M+20,110,M+20,H);for(let y=170;y<700;y+=98)kou(M-6,y);dai(M+62,240,92,100);g.globalAlpha=.09;g.fillStyle='#fff';for(let x=0;x<W;x+=46)g.fillRect(x,0,9,H);g.globalAlpha=1}
+  if(kind=='weiyi'){g.fillStyle='rgba(240,232,212,.75)';g.fillRect(0,300,W,34);g.fillRect(0,352,W,14);lian(290,380)}
+  if(kind=='yurong'){for(let y=196,k=0;y<H-30;y+=92,k++){const q=g.createLinearGradient(0,y-92,0,y);q.addColorStop(0,'rgba(0,0,0,.24)');q.addColorStop(.3,'rgba(255,240,215,.13)');q.addColorStop(.6,'rgba(255,240,215,.04)');q.addColorStop(1,'rgba(0,0,0,.2)');g.fillStyle=q;g.fillRect(0,y-92,W,92);g.strokeStyle='rgba(12,8,8,.8)';g.lineWidth=5;g.beginPath();for(let x=0;x<=W;x+=16)g.lineTo(x,y+Math.sin(x*.05+k)*2.6);g.stroke();for(let x=8;x<W;x+=24+r()*30){L(2.4,.28,x,y-4,x+(r()-.5)*12,y-18-r()*16);L(2.4,.28,x+6,y+4,x+(r()-.5)*12,y+16+r()*14)}}lian(100,H);L(5,.8,M-170,520,M-120,600);L(5,.8,M+170,520,M+120,600);hou(0,H-34,W,34)}
+  if(o?.zang){const r=rng(o.zang);for(let i=0;i<60;i++){g.fillStyle=`rgba(45,28,16,${.05+r()*.1})`;g.beginPath();g.ellipse(r()*W,240+r()*528,10+r()*70,6+r()*36,r()*3,0,7);g.fill()}for(let i=0;i<9;i++){const x=r()*W,y=300+r()*400;L(4,.8,x,y,x+20+r()*30,y+8,x+40+r()*30,y-6);g.fillStyle='rgba(16,11,11,.75)';g.beginPath();g.ellipse(x+30,y+3,18,5,.1,0,7);g.fill()}}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const wen=c=>new T.Color(c).multiplyScalar(.8);
+// 护臂：旧书本裹一圈，两头和中间缠胶带
+function padTex(seed,mid=1){const c=document.createElement('canvas');c.width=768;c.height=256;const g=c.getContext('2d'),r=rng(seed*7+1);g.fillStyle='#d9cba8';g.fillRect(0,0,768,256);for(let i=0;i<5;i++){const x=i*154;g.fillStyle=['#cdbf9c','#e0d4b6','#d2c5a4'][i%3];g.fillRect(x,0,150,256);g.fillStyle='rgba(60,46,34,.5)';g.fillRect(x+150,0,4,256);if(i%2==seed%2){g.fillStyle=['#9e3527','#2f5577','#b5762c'][(seed+i)%3];g.fillRect(x+10,40,130,26);g.fillRect(x+10,186,44,34)}g.fillStyle='rgba(52,44,40,.62)';for(let y=78;y<180;y+=11)g.fillRect(x+12,y,60+r()*66,4)}
+  const T1=(y,h)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'#7d858a');q.addColorStop(.35,'#6a7277');q.addColorStop(1,'#4c5358');g.fillStyle=q;g.fillRect(0,y,768,h);g.fillStyle='rgba(20,22,26,.75)';g.fillRect(0,y-3,768,4);g.fillRect(0,y+h-1,768,4);for(let i=0;i<26;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.1)':'rgba(0,0,0,.14)';g.fillRect(r()*768,y+r()*h*.8,20+r()*80,2.5)}g.fillStyle='rgba(16,18,22,.5)';g.fillRect(r()*700,y,4,h)};T1(0,48);T1(208,48);if(mid)T1(106,42);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const dai=(u,...c)=>c.reduce((s,[a,b])=>s+ss(a-.035,a+.02,u)*(1-ss(b-.02,b+.035,u)),0);
 // ───────── 人 ─────────
 export const D={R:.2,hip:.78,neck:1.285,up:.255,fore:.25,thigh:.355,shin:.355};
 /* o: {skin, hair:'suifa', hairColor, top:'dayi|maoyi|jiake|chenshan|yurong|weiyi', color, len 衣服下摆离地, pants, shoes, scale, hujian 护臂, toudeng 头灯, maozi 帽子颜色, weijin 围巾颜色, bao 背包颜色, zang 脏的种子, jiangshi 丧尸} */
 export class Ren{
-  constructor(o={}){this.o=o={skin:o.jiangshi?0xa9bd9c:0xf9c89c,hair:'suifa',hairColor:0x080606,top:'maoyi',color:0x8d95a0,pants:0x2f3040,shoes:0xe9e8e4,scale:1,...o};const G=this.obj=new T.Group();G.rotation.order='YXZ';G.scale.setScalar(o.scale);
-    const len=this.len=o.len??({dayi:.42,yurong:.66,jiake:.7}[o.top]??.64);const sk=flat(o.skin,{e:.13}),cl=flat(0,{map:cloth(o.top,o.color,o)}),sl=flat(o.sleeve??o.color),pt=flat(o.pants),sh=flat(o.shoes);this.fat=o.fat??1;
+  constructor(o={}){this.o=o={skin:o.jiangshi?0xa9bd9c:0xfbc79a,hair:'suifa',hairColor:0x080606,top:'maoyi',color:0x8d95a0,pants:0x2f3040,shoes:0xe9e8e4,scale:1,...o};const G=this.obj=new T.Group();G.rotation.order='YXZ';G.scale.setScalar(o.scale);
+    const len=this.len=o.len??({dayi:.42,yurong:.66,jiake:.7}[o.top]??.64);const sk=flat(o.skin,{e:.13}),zt=(a,b)=>{const q=zhou().clone();q.repeat.set(a,b);q.offset.set((o.seed||0)*.37,.2);q.needsUpdate=true;return q},cl=flat(0,{map:cloth(o.top,o.color,o),zhou:zt(2,1),zs:.42}),sl=flat(o.sleeve??o.color,{zhou:zt(1,1),zs:.6}),pt=flat(o.pants,{zhou:zt(1,1.4),zs:.6}),sh=flat(o.shoes);this.fat=o.fat??1;
     const mk=(r,s,m,w)=>{const q=new Sweep(r,s,m,{ink:w??1});G.add(q.mesh);return q};
     this.torso=mk(30,40,cl);this.arm=[mk(26,18,sl),mk(26,18,sl)];this.leg=[mk(28,18,pt),mk(28,18,pt)];this.hand=[mk(14,16,sk),mk(14,16,sk)];this.shoe=[mk(14,18,sh),mk(14,18,sh)];
-    this.neck=o.top=='maoyi'||o.top=='yurong'||o.top=='weiyi'?mk(14,28,flat(new T.Color(o.color).multiplyScalar(.9))):null;
+    // 领子、帽兜是真做出来的，跟着脖子走
+    const N=this.neck=new T.Group();G.add(N);const nc=flat(new T.Color(o.color).multiplyScalar(.93),{zhou:zt(2,1),zs:.7}),nd=flat(new T.Color(o.color).multiplyScalar(.5)),t=o.top;
+    if(t=='maoyi'||t=='weiyi'){const f=a=>(1+Math.cos(a))/2;N.add(quan(a=>{const k=f(a);return V(Math.sin(a)*lerp(.098,.085,k),lerp(.012,-.052,k**2)+.006*Math.sin(a*5),Math.cos(a)*lerp(.098,.082,k))},a=>{const k=f(a);return[lerp(.052,.025,k)+.004*Math.sin(a*7+1),lerp(.042,.03,k)+.004*Math.sin(a*9),.35]},nc),quan(a=>V(Math.sin(a)*.074,lerp(.018,-.022,f(a)**2),Math.cos(a)*.072),a=>[.014,.026,.2],nd,{ink:0}));const bag=new Sweep(16,26,nc,{ink:.8});bag.set(u=>V(0,lerp(.02,-.17,u),-.098-.034*Math.sin(u*2.6)),u=>[lerp(.1,.05,u*u),.036+.02*Math.sin(u*3)],{front:V(0,0,-1),capA:.5,capB:.9});N.add(bag.mesh);
+      for(const s of[-1,1]){const w=flat(0xd8d0bd),q=new Sweep(12,8,w,{ink:.5});q.set(bend(V(s*.026,-.075,.106),V(s*.031,-.11,.124),V(s*.029,-.175,.113)),u=>[.0042,.0042]);N.add(q.mesh);const e=new T.Mesh(new T.CylinderGeometry(.0052,.0052,.018,10),flat(0x4a4d52));e.position.set(s*.029,-.183,.113);outline(e,.4);N.add(e)}}
+    else if(t=='yurong'){if(o.weijin==null)N.add(quan(a=>V(Math.sin(a)*.088,-.008+.004*Math.sin(a*6),Math.cos(a)*.086),a=>[.022,.036+.003*Math.sin(a*11),.1],nc),quan(a=>V(Math.sin(a)*.07,.014,Math.cos(a)*.068),a=>[.012,.018,.1],nd,{ink:0}))}
+    else if(o.weijin==null){const sm=t=='chenshan'?.75:1,hi=t=='dayi'?1.2:1;N.add(quan(a=>{const d=Math.min(a,2*Math.PI-a),k=1-ss(.25,1.0,d);return V(Math.sin(a)*(.089+.012*k),lerp(-.012,-.034*hi,k),Math.cos(a)*(.082+.016*k))},a=>{const d=Math.min(a,2*Math.PI-a),k=1-ss(.2,.95,d);return[.0085,lerp(.026,.05*hi,k)*sm,-.42]},nc,{gap:.36}),quan(a=>V(Math.sin(a)*.07,.004,Math.cos(a)*.066),a=>[.01,.026,.05],nd,{ink:0}))}
+    this.cuff=[mk(10,18,nc,.8),mk(10,18,nc,.8)];
     this.scarf=o.weijin!=null?mk(14,30,flat(o.weijin)):null;this.scarfTail=o.weijin!=null?mk(16,14,flat(o.weijin)):null;
-    if(o.hujian){this.pad=[0,1].map(i=>[mk(12,20,flat(0,{map:padTex(i+3)})),mk(12,20,flat(0,{map:padTex(i+8)}))])}
+    if(o.hujian){this.pad=[0,1].map(i=>[mk(30,26,flat(0,{map:padTex(i+3)})),mk(24,26,flat(0,{map:padTex(i+8,0)}))])}
     if(o.bao!=null){this.pack=mk(18,26,flat(o.bao));this.strap=[mk(18,10,flat(new T.Color(o.bao).multiplyScalar(.7))),mk(18,10,flat(new T.Color(o.bao).multiplyScalar(.7)))]}
     const H=this.head=new T.Group();H.rotation.order='YXZ';G.add(H);const R=D.R;const ball=new T.Mesh(new T.SphereGeometry(R,48,36),sk);ball.castShadow=ball.receiveShadow=true;outline(ball);H.add(ball);
     this.face=new T.Mesh(facePatch(R*1.006),new T.MeshStandardMaterial({transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));H.add(this.face);
-    const h=FA[o.hair];if(h){const m=o.hairColor===0x080606?new T.MeshBasicMaterial({color:0x080606,side:T.DoubleSide}):flat(o.hairColor,{e:.05,p:{side:T.DoubleSide}}),q=new T.Mesh(hairGeo(R,h),m);q.castShadow=true;outline(q,.8);H.add(q);if(h.tail){this.tail=new Sweep(18,14,m);H.add(this.tail.mesh)}}
-    if(o.toudeng){const b=new T.Mesh(new T.TorusGeometry(R*1.12,.013,10,60),flat(o.toudeng===true?0xd08a3c:o.toudeng));b.rotation.x=Math.PI/2-.16;b.position.y=R*.42;b.scale.set(.93,.93,2.0);outline(b,.7);H.add(b);const l=new T.Mesh(new T.CylinderGeometry(.04,.046,.045,24),flat(0x23272d));l.rotation.x=Math.PI/2-.25;l.position.set(0,R*.62,R*.99);outline(l,.7);H.add(l);this.lens=new T.Mesh(new T.CircleGeometry(.029,24),new T.MeshBasicMaterial({color:0x7d93a3}));this.lens.position.set(0,R*.62+.006,R*.99+.026);this.lens.rotation.x=-.25;H.add(this.lens)}
+    const h=FA[o.hair];if(h){const m=o.hairColor===0x080606?new T.MeshBasicMaterial({color:0x080606,side:T.DoubleSide}):flat(o.hairColor,{e:.05,p:{side:T.DoubleSide}}),q=new T.Mesh(hairGeo(R,h),m);q.castShadow=true;outline(q,.8);H.add(q);const bu=(g,p,e)=>{const x=new T.Mesh(g,m);x.position.copy(p);if(e)x.quaternion.setFromUnitVectors(V(0,1,0),e);x.castShadow=true;outline(x,.8);H.add(x);return x};
+      for(const[az,el,len]of h.zuan||[]){const d=V(Math.sin(az)*Math.sin(el),Math.cos(el),Math.cos(az)*Math.sin(el)),e=d.clone().add(V(Math.sin(az)*.55,.1,Math.cos(az)*.55)).normalize();bu(new T.ConeGeometry(R*.34,R*(.35+len*3.6),12),d.multiplyScalar(R*1.02).addScaledVector(e,R*len*.6),e)}
+      if(h.tuan){const r=rng(5);for(let i=0;i<h.tuan;i++){const y=lerp(.98,.2,(i/h.tuan)),a=i*2.4,q=Math.sqrt(1-y*y);if(Math.cos(a)>.55&&y<.55)continue;bu(new T.SphereGeometry(R*(.2+r()*.07),14,10),V(Math.sin(a)*q,y,Math.cos(a)*q).multiplyScalar(R*1.02))}}
+      if(h.tail){this.tail=new Sweep(18,14,m);H.add(this.tail.mesh)}}
+    if(o.toudeng){const c=o.toudeng===true||o.toudeng===1?0xd98f3e:o.toudeng,b=new T.Mesh(new T.TorusGeometry(R*1.115,.012,12,64),flat(c));b.rotation.x=Math.PI/2-.16;b.position.y=R*.42;b.scale.set(.95,.95,1.9);outline(b,.6);H.add(b);const g=new T.Group();g.position.set(0,R*.6,R*1.0);g.rotation.x=-.25;H.add(g);const cy=(r,h,z,m)=>{const q=new T.Mesh(new T.CylinderGeometry(r,r,h,28),m);q.rotation.x=Math.PI/2;q.position.z=z;g.add(q);return q};outline(cy(.047,.03,.0,flat(0x2a2f36)),.7);outline(cy(.041,.03,.022,flat(0x1b1f25)),.5);cy(.033,.004,.039,flat(0x9aa2a8));this.lens=cy(.029,.004,.041,new T.MeshBasicMaterial({color:o.deng?0xfff4d0:0xb9ccd6}))}
     if(o.maozi!=null){const m=flat(o.maozi),q=new T.Mesh(new T.SphereGeometry(R*1.1,40,20,0,7,0,1.18),m);q.castShadow=true;outline(q);H.add(q);const b=new T.Mesh(new T.TorusGeometry(R*1.03,.024,12,50),flat(new T.Color(o.maozi).multiplyScalar(.82)));b.rotation.x=Math.PI/2;b.position.y=R*.42;outline(b);H.add(b);q.rotation.x=b.rotation.x-Math.PI/2}
     this.seed=o.seed??1;this.hp=[V(),V()];this.held=[];this.base=[]}
   chong(){if(this.dirty){this.na(...this.base);this.dirty=0}}                 // 每帧先回到默认拿的东西，不会把上一镜的带过来
@@ -97,12 +117,12 @@ export class Ren{
     const ch=neck.clone().addScaledVector(up,-.02),mid=V().lerpVectors(ch,hip,.55).addScaledVector(fr,-.02*p.lean-(p.bow||0));const path=bend(ch,mid.lerp(hip,.35),hem,.42),f=this.fat,co=o.top=='dayi',pu=o.top=='yurong';
     const dz=Math.abs(tm[0].z-tm[1].z),dx=Math.abs(tm[0].x-tm[1].x);
     this.torso.set(path,u=>{const s=1-(1-clamp(u/.2))**2.2,w=lerp(.056,.108,s)+(co?.036:.012)*ss(.2,1,u)+(pu?.018+.007*Math.sin(u*46):0),e=ss(.62,1,u);return[(w+e*Math.max(0,dx/2-.03))*f,(w*.82+e*Math.max(0,dz/2-.0))*f]},{front:fr,capA:.5,capB:.12});
-    if(this.neck)this.neck.set(u=>neck.clone().addScaledVector(up,lerp(-.045,.018,u)).addScaledVector(fr,-.012+.02*u),u=>[.078+.008*Math.sin(u*3.1),.075],{front:fr,capA:.4,capB:.3});
+    this.neck.position.copy(neck);this.neck.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(sd,up,V().crossVectors(sd,up)));this.neck.scale.set(f,1,f);
     if(this.scarf){this.scarf.set(u=>neck.clone().addScaledVector(up,lerp(-.035,.032,u)),u=>[.105+.018*Math.sin(u*3.1),.1+.018*Math.sin(u*3.1)],{front:fr,capA:.4,capB:.3});const w=(p.wind||0)+wob(t,.5,this.seed)*.02;const a=neck.clone().addScaledVector(sd,.045).addScaledVector(fr,.095),c=a.clone().add(V(.02+w,-.24,.045+Math.abs(w)*.3)),m=a.clone().lerp(c,.5).addScaledVector(fr,.03);this.scarfTail.set(bend(a,m,c),u=>[.036+.008*u,.014],{front:fr,capB:.2})}
     // 胳膊
     for(let i=0;i<2;i++){const s=i?-1:1,S0=neck.clone().addScaledVector(up,-.098).addScaledVector(sd,s*.084*f),target=v3(p.hand[i]),po=p.pole?.[i]?v3(p.pole[i]):V(s*.55,-.7,-.55).applyAxisAngle(V(0,1,0),tw),k=ik(S0,target,D.up,D.fore,po),W=k.C,B=k.B,d=V().subVectors(W,B).normalize();
-      this.arm[i].set(bend(S0,B,W,.3),u=>{const r=lerp(.0445,.038,u)*(pu?1.2+.08*Math.sin(u*40):1);return[r,r]},{capB:.12});this.hand[i].set(u=>W.clone().addScaledVector(d,lerp(-.004,.042,u)),u=>[.0335,.0335],{capA:.1,capB:1});this.hp[i].copy(W).addScaledVector(d,.045);
-      if(this.pad){const A=[[B,W,.3,.92,.066],[S0,B,.42,.86,.062]];A.forEach(([x,y,a,b,r],j)=>this.pad[i][j].set(u=>V().lerpVectors(x,y,lerp(a,b,u)),u=>[r+.003*Math.sin(u*9.4),r+.003*Math.sin(u*9.4)],{capA:.12,capB:.12}))}
+      this.arm[i].set(bend(S0,B,W,.3),u=>{const r=lerp(.0445,.038,u)*(pu?1.2+.08*Math.sin(u*40):1);return[r,r]},{capB:.12});this.hand[i].set(u=>W.clone().addScaledVector(d,lerp(-.004,.042,u)),u=>[.0335,.0335],{capA:.1,capB:1});this.hp[i].copy(W).addScaledVector(d,.045);const ru=pu?.0445:.0405;this.cuff[i].set(u=>W.clone().addScaledVector(d,lerp(-.034,.004,u)),u=>[ru+.002*Math.sin(u*3.1),ru+.002*Math.sin(u*3.1)],{capA:.2,capB:.25});
+      if(this.pad){[[B,W,.24,.86,1],[S0,B,.36,.8,0]].forEach(([x,y,a,b,md],j)=>this.pad[i][j].set(u=>V().lerpVectors(x,y,lerp(a,b,u)),u=>{const r=(md?.0585:.0555)+.0055*dai(u,[0,.19],[.81,1],...(md?[[.41,.58]]:[]))+.0025*Math.sin(u*3.14);return[r,r]},{front:fr,capA:.4,capB:.4,caps:3}))}
       const T0=p.toe[i],K=kn[i];this.leg[i].set(bend(hj[i],K.B,K.C,.26),u=>{const r=lerp(.057,.046,u)*lerp(1,f,.4);return[r,r]},{capB:.1});
       const lift=p.foot[i][3]||0,sf=V(Math.sin(T0),-lift,Math.cos(T0)).normalize(),A=K.C;this.shoe[i].set(u=>A.clone().add(V(0,-.024,0)).addScaledVector(sf,lerp(-.022,.062,u)),u=>[.041+.007*u,.0265+.004*Math.sin(u*3)],{front:V(0,1,0),capB:.8,capA:.8})}
     if(this.pack){const c=V().lerpVectors(neck,hip,.42).addScaledVector(fr,-.17);this.pack.set(u=>c.clone().addScaledVector(up,lerp(.14,-.17,u)),u=>[.125+.012*u,.085+.02*u],{front:fr,capA:.45,capB:.3});[1,-1].forEach((s,i)=>{const a=neck.clone().addScaledVector(up,-.06).addScaledVector(sd,s*.075).addScaledVector(fr,-.08),m=neck.clone().addScaledVector(up,-.02).addScaledVector(sd,s*.088).addScaledVector(fr,.09),e=hip.clone().addScaledVector(up,.17).addScaledVector(sd,s*.115).addScaledVector(fr,.055);this.strap[i].set(bend(a,m,e,.45),u=>[.017,.012],{front:fr})})}

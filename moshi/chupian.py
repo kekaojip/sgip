@@ -24,7 +24,9 @@ def single():
     m['three']=m['w_engine_three.module.min.js']
     import json
     h=(E/'index.html').read_text();h=re.sub(r'<script type="importmap">.*?</script>',lambda _:'<script type="importmap">'+json.dumps({'imports':m})+'</script>',h)
-    h=h.replace("'/engine/stage.js'","'w_engine_stage.js'").replace("'/film.js'","'w_film.js'");pathlib.Path(A.single).write_text(h);print('写好',A.single)
+    h=h.replace('/engine/jiankong.jpg','data:image/jpeg;base64,'+base64.b64encode((E/'jiankong.jpg').read_bytes()).decode()) if (E/'jiankong.jpg').exists() else h;h=h.replace("'/engine/stage.js'","'w_engine_stage.js'").replace("'/film.js'","'w_film.js'");hs={p.name.split('_')[0]:p.read_text() for p in (D/'.hong').glob('*.txt')} if (D/'.hong').exists() else {}
+    if not hs:print('提醒：先出一遍图把光烘好，网页版才带得上弹射光')
+    h=h.replace('<script type="module">','<script>window.__hong='+json.dumps(hs)+'</script><script type="module">',1);pathlib.Path(A.single).write_text(h);print('写好',A.single)
 if A.single: single();sys.exit()
 if A.join:
     import glob
@@ -44,12 +46,23 @@ with sync_playwright() as p:
     try:b=p.chromium.launch(args=args)
     except Exception:b=p.chromium.launch(args=args,channel='chrome')
     g=b.new_page();err=[];g.on('pageerror',lambda e:err.append(str(e)));g.on('console',lambda m:err.append(m.text) if m.type=='error' and 'favicon' not in m.text else None)
-    g.goto(f'http://127.0.0.1:{srv.server_port}/?render=1&sub={sub}&scale={A.scale}')
+    g.goto(f'http://127.0.0.1:{srv.server_port}/?render=1&sub={sub}&scale={A.scale}',wait_until='commit',timeout=120000)
     t0=time.time()
     while not g.evaluate('window.ready||0'):
         if err or time.time()-t0>240: sys.exit('打不开：'+'\n'.join(err or ['超时']))
         time.sleep(.2)
     fps,dur=g.evaluate('[film.fps,film.duration]');shots=g.evaluate('film.shots.map(s=>[s.t0,s.t1])');to=A.to or dur
+    # 弹射光烘一次存在片子目录 .hong/ 里，引擎或 film.js 改了才重烘
+    import hashlib
+    key=hashlib.md5(b''.join(p.read_bytes() for p in [*sorted(E.glob('*.js')),*sorted(E.glob('*.jpg')),D/A.film])).hexdigest()[:10];HD=D/'.hong';HD.mkdir(exist_ok=True)
+    def hong(ts):
+        for n in {g.evaluate(f'st.shot({t}).set') for t in ts}:
+            f=HD/f'{n}_{key}.txt'
+            if f.exists(): g.evaluate('([n,b])=>st.qu(n,b)',[n,f.read_text()]);continue
+            s=time.time();g.evaluate(f'st.hong("{n}")');b=g.evaluate(f'st.cun("{n}")')
+            if b:
+                for o in HD.glob(f'{n}_*'):o.unlink()
+                f.write_text(b);print(f'烘光 {n} {time.time()-s:.0f}秒',flush=True)
     snap=lambda t:base64.b64decode(g.evaluate(f'snap({t})').split(',')[1])
     if A.check:
         import hashlib;bad=0
@@ -68,14 +81,14 @@ with sync_playwright() as p:
         cmd=['ffmpeg','-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-framerate',str(fps),'-i','-']
         if wav.exists():cmd+=['-ss',str(i0/fps),'-i',str(wav),'-c:a','aac','-b:a','192k','-t',str((i1-i0)/fps)]
         cmd+=['-c:v','libx264','-crf','20','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',A.out]
-        ff=subprocess.Popen(cmd,stdin=subprocess.PIPE);t0=time.time()
+        hong([i/fps for i in range(i0,i1)]);ff=subprocess.Popen(cmd,stdin=subprocess.PIPE);t0=time.time()
         for i in range(i0,i1):
             ff.stdin.write(snap(i/fps))
             if (i-i0)%24==23:print(f'{i-i0+1}/{i1-i0} 每帧{(time.time()-t0)/(i-i0+1):.2f}秒',flush=True)
         ff.stdin.close();ff.wait();print('写好',A.out)
     else:
         ts=[float(x) for x in A.at.split(',')] if A.at else [A.f+i*A.every for i in range(int((to-A.f)/A.every+.999))]
-        ims=[]
+        ims=[];hong(ts)
         for t in ts:
             s=time.time();im=Image.open(io.BytesIO(snap(t))).convert('RGB');im.save(D/f'tu_{t:06.2f}.jpg',quality=94);ims.append((t,im));print(f'{t:.2f} {time.time()-s:.1f}秒',flush=True)
         if len(ims)>1:
