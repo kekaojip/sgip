@@ -1,0 +1,11 @@
+name: ting
+on: {push: {branches: [huoche-ting]}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q --break-system-packages faster-whisper && python3 breeze/ting.py breeze && cp breeze/ting.json /tmp/
+      - run: git checkout -q --orphan huoche-ting-out && git rm -rfq . && cp /tmp/ting.json . && git add ting.json && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm ting && git push -qf origin huoche-ting-out
