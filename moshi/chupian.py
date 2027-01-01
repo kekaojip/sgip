@@ -5,7 +5,8 @@
   chupian.py DIR --film 别名.js ...          片子文件不叫 film.js 时用
   chupian.py DIR --check                    查跳帧一致、数值正常、手脚够不够得着
   chupian.py DIR --chuan [--from a --to b]  查穿模：人身上哪块陷进哪件东西、几秒、多深
-  chupian.py DIR --ren                                查人：叠在一起、悬空、抓空、打滑、动得太少
+  chupian.py DIR --ren                                查人：叠在一起、悬空、抓空、打滑、手停不下来
+  （--check、--ren 都干净，才许渲 10 秒以上的片子和云上分份；记录在 guo.json）
   chupian.py DIR --out 片子.mp4 [--sub 4] [--from a --to b]   出视频；同目录有 sound.wav 就合进去
   chupian.py DIR --out p0.mp4 --part 0/8    只渲第 0 份（共 8 份），不带声音，云上并行用
   chupian.py DIR --join 'p*.mp4' --out 片子.mp4   把各份接起来并合声音
@@ -57,6 +58,22 @@ with sync_playwright() as p:
     # 弹射光烘一次存在片子目录 .hong/ 里，引擎或 film.js 改了才重烘
     import hashlib
     key=os.environ.get('HKEY') or hashlib.md5(b''.join(p.read_bytes() for p in [*sorted(E.glob('*.js')),*sorted(E.glob('*.jpg')),D/A.film])).hexdigest()[:10];HD=D/'.hong';HD.mkdir(exist_ok=True)
+    # 关卡：--check 和 --ren 都干净才给整片放行，记在片子目录 guo.json；引擎或片子一改，记录就作废
+    import json
+    ma=hashlib.md5(b''.join(p.read_bytes() for p in [*sorted(E.glob('*.js')),*sorted(D.glob('*.js'))])).hexdigest();GUO=D/'guo.json'
+    def du():
+        try:z=json.loads(GUO.read_text())
+        except Exception:z={}
+        return z if z.get('ma')==ma else dict(ma=ma,check=0,ren=[])
+    def ji(k,v):
+        z=du();z[k]=v if k=='check' else z['ren']+[v];GUO.write_text(json.dumps(z))
+    def lou():
+        z=du();at=0
+        for x,y in sorted(z['ren']):
+            if x<=at+1e-6:at=max(at,y)
+        return ([] if z['check'] else ['--check 还没过'])+([] if at>=dur-1e-6 else [f'--ren 还没过（查到 {at:.0f} 秒，全片 {dur:.0f} 秒）'])
+    if A.out and (A.part or to-A.f>10.5) and lou():
+        sys.exit('不许渲整片：'+'；'.join(lou())+'。先把它们跑到干净；改过 film.js 或引擎就要重跑。云上渲要把 guo.json 一起推上去。10 秒以内的小样不拦。')
     def hong(ts):
         for n in {g.evaluate(f'st.shot({t}).set') for t in ts}:
             f=HD/f'{n}_{key}.txt'
@@ -78,11 +95,11 @@ with sync_playwright() as p:
         yj=g.evaluate(r"""(()=>{const R=[];for(const n in st.sets){let t=0,y=0;st.sets[n].group.traverse(x=>{if(x.userData.tian)t=1;if(x.userData.yuan)y=1});if(t&&!y)R.push(n)}return R})()""")
         for n in yj:print('提醒：室外场景没放远景 yuanjing()，地平线会空：',n)
         for n in li:print('地面立起来了，会变成一堵墙：场景',n);bad+=1
-        print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}')
+        print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}');ji('check',int(not bad and not gaps))
     elif A.ren:
         # 查人：每镜看 n 个时刻，同一类只报最重的那一下；再看整镜动了多少、脚滑不滑
         g.evaluate("import('/engine/renjian.js').then(m=>{window.renjian=m.renjian;window.dongliang=m.dongliang})");tot=0;lei={};quan=set();ren_n=yong_n=0
-        names=g.evaluate("film.shots.map(s=>[s.ming||'',s.jing||0])")
+        names=g.evaluate("film.shots.map(s=>[s.ming||'',s.jing||0,s.dong||0,s.bai||0])")
         for i,(x,y) in enumerate(shots):
             if y<=A.f or x>=to:continue
             best={};n=max(4,min(12,int((y-x)*4)))
@@ -95,14 +112,21 @@ with sync_playwright() as p:
             for d in D:
                 if d['hua']>(1.8 if d['zs'] else .5) and d['da']>.2:best[('打滑',d['ming'])]=(x,dict(lei='打滑',zhong=d['hua'],hua=f"{d['ming']} 脚贴着地滑 {d['hua']} 米/秒"))
             if zu:
-                yong=set(n for d in zu for n in d['yong']);quan|=yong;ren_n+=1;z=max(zu,key=lambda d:d['da']);ok=z['bi']>=.5;yong_n+=ok
-                if not ok and not names[i][1]:best[('没用真人动作',)]=(x,dict(lei='没用真人动作',zhong=1,hua=f"{z['ming']} 只有 {z['bi']*100:.0f}% 的时间在演录像（两只手都自己摆的不算），去 references/dongzuo.md 挑一段"))
-            if zu and not names[i][1]:
-                m=max(zu,key=lambda d:max(d['shou'],d['shen']*1.5,d['tou']*2));v=max(m['shou'],m['shen']*1.5,m['tou']*2)
-                if v<.3:best[('动得少',)]=(x,dict(lei='动得少',zhong=v,hua=f"最会动的 {m['ming']} 手走 {m['shou']*100:.0f}、身子 {m['shen']*100:.0f}、头 {m['tou']*100:.0f} 厘米"))
+                yong=set(n for d in zu for n in d['yong']);quan|=yong;ren_n+=1;yong_n+=bool(yong);jing,dong,bai=names[i][1:]
+                for d in zu:
+                    if d['zs']:continue
+                    zou=d['shen']>.5   # 走着跑着的，手本来就摆
+                    # 说到才动，动完停住。打、爬、追、干活这种一直动的镜头写 dong:1
+                    if d['mang']>.65 and y-x>=1.2 and not dong and not zou and not d['zh']:best[('一直在动',d['ming'])]=(x,dict(lei='一直在动',zhong=d['mang'],hua=f"{d['ming']} 整镜有 {d['mang']*100:.0f}% 的时间手没停，改用 P.yixia：说到那句动一下就停"))
+                    if d['xing']>.35 and not d['bi'] and not d['zh'] and not bai and not zou:best[('没用真人动作',d['ming'])]=(x,dict(lei='没用真人动作',zhong=d['xing'],hua=f"{d['ming']} 的手走了 {d['xing']*100:.0f} 厘米，全是自己摆的，去 references/dongzuo.md 挑一段；库里真没有就写 bai:1"))
+                if not jing and max(d['lou'] for d in zu)<.006:best[('像照片',)]=(x,dict(lei='像照片',zhong=1,hua='这一镜所有人一点没动，连呼吸都没有，套上 P.xi'))
             for t,r in sorted(best.values(),key=lambda v:(v[1]['lei'],-v[1]['zhong'])):tot+=1;lei[r['lei']]=lei.get(r['lei'],0)+1;print(f"镜{i:02d} {t:6.2f}秒 {names[i][0]} 【{r['lei']}】{r['hua']}",flush=True)
         print(f'真人动作：有人的 {ren_n} 镜里 {yong_n} 镜用了，一共 {len(quan)} 种：'+'、'.join(sorted(quan)))
         print('查人',tot,'处：',' '.join(f'{k}{v}' for k,v in lei.items()) or '干净')
+        if not tot:
+            # 压着边的镜头也是整镜查的，一起算
+            q=[(x,y) for x,y in shots if y>A.f and x<to]
+            if q:ji('ren',[0 if q[0][0]==shots[0][0] else q[0][0],dur if q[-1][1]==shots[-1][1] else q[-1][1]])
     elif A.chuan:
         g.evaluate("import('/engine/chuan.js').then(m=>{window.chuan=m.chuan})");tot=0
         for i,(x,y) in enumerate(shots):

@@ -219,6 +219,10 @@ zou:(dist,{v=1.1,arms=1,to=0,n,you}={})=>{const m=n||(v<1.25?'走':v<1.7?'快走
   zhi:(x=0,y=1.1)=>({...P.zhan(),hand:[[.2,.74,.04],[-.1+x,y,.5]],pole:[null,[-.4,-1,0]]}),
   // 丧尸：身子歪着，胳膊往前够，一条腿拖着
   shi:(dist,t,s=1)=>{const n=['丧尸走','丧尸走2','拖腿走','瘸走'][s%4],q=zoulu(n,dist+s*.37,{you:1.15}),j=wob(t,1.1,s)*.07,u=wob(t,.7,s+2)*.07;return{...q,lean:Math.max(.12,q.lean+.08),hand:[mixA(q.hand[0],[.13+u*.5,1.08+j,.42],.72),mixA(q.hand[1],[-.16+u*.5,1.0-j,.38+u],.72)],pole:[[.6,-.7,0],[-.6,-.7,0]],head:[clamp(q.head[0]+.2*wob(t,.5,s),-.5,.5),-.08,.24*Math.sin(s*5)+.13*wob(t,.9,s)]}},
+  // 呼吸：安静待着的时候只有这点起伏。p 是底下的姿势
+  xi:(p,t,z=1)=>({...p,hip:[p.hip?.[0]||0,(p.hip?.[1]??D.hip)+.006*z*Math.sin(t*2.1),p.hip?.[2]||0],lean:(p.lean||0)+.014*z*Math.sin(t*2.1+.5)}),
+  // 说到那句才动一下：第 at 秒起手，演 jiu 秒录像，再用 hui 秒收回去安静待着。ding:1 停在最后那个姿势不收
+  yixia:(base,n,t,{at=.2,jiu=.7,hui=.5,ding=0,...o}={})=>{const B=P.xi(base,t),u=clamp(t-at,0,jiu),w=ss(at,at+.22,t)*(ding?1:1-ss(at+jiu,at+jiu+hui,t));return w<=0?B:mix(B,P.shang(B,n,u,{you:1.15,...o}),w)},
   dou:(p,t,a=.012)=>({...p,hip:[(p.hip?.[0]||0)+Math.sin(t*75)*a*.4,p.hip?.[1]??D.hip,p.hip?.[2]||0],head:[(p.head?.[0]||0)+Math.sin(t*68)*a*1.5,p.head?.[1]||0,p.head?.[2]||0]}),
   // 上半身演一段真人动作，下半身用 base（坐着、跪着、蹲着、站着不挪窝都行）。96 段动作坐着也能用。
   // P.shang(P.zuo(.48),'打电话',t,{you:1.3})；you 幅度，qi 从第几秒取，su 快慢，jing 左右反过来，tou:0 不要它的头，ping 开头几秒从 base 过渡进去
