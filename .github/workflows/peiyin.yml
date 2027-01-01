@@ -4,11 +4,8 @@ permissions: {contents: write}
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - env: {BREEZE_API_KEY: "${{ secrets.BREEZE_API_KEY }}"}
-        run: python3 breeze/make.py breeze/list.json /tmp/ls && python3 breeze/make.py breeze/job.json /tmp/bz && cp /tmp/ls/log.json /tmp/bz/list.json
-      - run: cp you/*.wav /tmp/bz/ && pip install -q --break-system-packages faster-whisper && python3 breeze/ting.py /tmp/bz
-      - if: always()
-        run: git checkout -q --orphan lingxia-peiyin-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm peiyin && git push -qf origin lingxia-peiyin-out
+      - run: pip install -q --break-system-packages faster-whisper && python3 breeze/ting.py ting_in
+      - run: cp ting_in/ting.json /tmp/t.json && git checkout -q --orphan lingxia-ting-out && git rm -rfq . && cp /tmp/t.json ting.json && git add -f ting.json && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm ting && git push -qf origin lingxia-ting-out
