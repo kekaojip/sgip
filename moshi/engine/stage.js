@@ -52,9 +52,9 @@ export class Stage{
     const th=Math.tan(this.cam.fov*Math.PI/360);this.pAO.material.uniforms.tf.value.set(th*this.cam.aspect,th);q(this.pAO,this.ao);q(this.pBA,this.ao2);q(this.pBr,this.b1);const u=this.pBl.material.uniforms;for(let i=0;i<2;i++){u.c.value=this.b1.texture;u.dir.value.set((1.2+i)/this.b1.width,0);q(this.pBl,this.b2);u.c.value=this.b2.texture;u.dir.value.set(0,(1.2+i)/this.b1.height);q(this.pBl,this.b1)}
     const F=this.pF.material.uniforms;F.exp0.value=m.exp;F.sat.value=m.sat;F.con.value=m.con;F.vig.value=m.vig;F.blo.value=m.bloom;F.dof.value=m.dof;F.aoK.value=m.ao;F.focus.value=this.focus;F.tint.value.set(...m.tint);let fa=1;if(s.fadeIn)fa*=ss(0,s.fadeIn,t-s.t0);if(s.fadeOut)fa*=1-ss(s.t1-s.fadeOut,s.t1-.02,t);F.fade.value=fa;q(this.pF,null);r.shadowMap.autoUpdate=a;this.text(t)}
   // 字幕：宋体加粗、白字黑边、不带标点；角上可以放账号
-  text(t){const g=this.ov.getContext('2d'),w=this.w,h=this.h;g.clearRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const z=(this.film.zimu||[]).find(z=>t>=z[0]&&t<z[1]);
+  text(t){const g=this.ov.getContext('2d'),w=this.w,h=this.h;g.clearRect(0,0,w,h);g.save();this.cur.over?.(g,t-this.cur.t0,w,h);g.restore();g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const z=(this.film.zimu||[]).find(z=>t>=z[0]&&t<z[1]);
     if(z){const s=h*.056;g.font=`900 ${s}px "Noto Serif CJK SC","Songti SC","SimSun",serif`;g.letterSpacing=s*.03+'px';g.lineWidth=s*.17;g.strokeStyle='rgba(12,10,9,.92)';g.fillStyle='#fdfcf7';const y=h*.932;g.strokeText(z[2],w/2,y);g.fillText(z[2],w/2,y);g.letterSpacing='0px'}
     if(this.film.shuiyin){g.font=`700 ${h*.036}px "Noto Sans CJK SC",sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.38)';g.fillText(this.film.shuiyin,w*.965,h*.065)}
-    this.cur.over?.(g,t-this.cur.t0,w,h)}
+    }
   shotCanvas(){const g=this.mix.getContext('2d');g.drawImage(this.r.domElement,0,0);g.drawImage(this.ov,0,0);return this.mix}
 }

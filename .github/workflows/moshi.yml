@@ -1,7 +1,7 @@
 name: moshi
-on: {push: {branches: [moshi-lingxia3]}}
+on: {push: {branches: [moshi-liutian]}}
 permissions: {contents: write}
-concurrency: {group: moshi-lingxia3, cancel-in-progress: true}
+concurrency: {group: moshi-liutian, cancel-in-progress: true}
 jobs:
   duan:
     runs-on: ubuntu-latest
@@ -15,7 +15,7 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra ffmpeg >/dev/null
           python3 -m pip install -q --break-system-packages playwright Pillow numpy scipy; python3 -m playwright install --with-deps chromium >/dev/null
           X
-          for i in 1 2 3; do timeout -k 5 200 bash /tmp/z.sh && exit 0; sudo pkill apt || true; sudo dpkg --configure -a || true; done; exit 1
+          for i in 1 2 3; do timeout -k 5 420 bash /tmp/z.sh && exit 0; sudo pkill apt || true; sudo dpkg --configure -a || true; done; exit 1
       - run: cd moshi && python3 chupian.py pian --out p${{ matrix.k }}.mp4 --part ${{ matrix.k }}/16
       - uses: actions/upload-artifact@v4
         with: {name: "p-${{ matrix.k }}", path: "moshi/p*.mp4", retention-days: 2, compression-level: 0}
@@ -29,5 +29,6 @@ jobs:
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; python3 -m pip install -q --break-system-packages playwright Pillow numpy scipy
           cd moshi && { [ -f pian/sound.wav ] || [ ! -f pian/sound.json ] || python3 yin.py pian; } && python3 chupian.py pian --join 'p*.mp4' --out ../cheng.mp4 && cd ..
-          git checkout -q --orphan moshi-lingxia3-out && git reset -q && git add -f cheng.mp4
-          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片" && git push -qf origin moshi-lingxia3-out
+          sha256sum cheng.mp4 > he.txt; split -b 45m cheng.mp4 kuai_      # GitHub 单个文件不许超过 100 MB，三分钟的片子就会超
+          git checkout -q --orphan moshi-liutian-out && git reset -q && git add -f kuai_* he.txt
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片" && git push -qf origin moshi-liutian-out
