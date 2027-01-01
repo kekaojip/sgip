@@ -1,0 +1,15 @@
+name: diqiu
+on: {push: {branches: [render-diqiu]}}
+permissions: {contents: write}
+jobs:
+  tu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - {timeout-minutes: 12, run: bash zhuang.sh || bash zhuang.sh}
+      - run: cd jinghua && python3 ku_diqiu.py 3840 2160 24 2>&1 | tail -8 && test -s ../tu/地球.jpg
+      - env: {TOK: "${{ github.token }}"}
+        run: |
+          mkdir /tmp/o; cp tu/地球.jpg /tmp/o/d.jpg; cd /tmp/o; git init -q; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "地球"
+          git push -f "https://x-access-token:$TOK@github.com/${{ github.repository }}" HEAD:refs/heads/render-diqiu-out
