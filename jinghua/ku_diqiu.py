@@ -38,7 +38,7 @@ def maps():
     dry=np.zeros((H,W),np.float32)
     for a,b,ra,rb,h in DRY:dry=np.maximum(dry,h*np.exp(-(((lon-a)/ra)**2+((lat-b)/rb)**2)**1.5))
     hill=np.clip((f-.48)*2.2,0,1);h=.16*np.clip(di/.35,0,1)+.10*np.clip(di/2,0,1)+hill*.30*np.clip(di/2,0,1)*f2+up*np.clip(di/1.2,0,1)*(.75+2.3*np.clip(rg,0,1)**1.6)
-    sea=-(.10+.42*np.clip(do/1.3,0,1)+1.5*np.clip((do-.8)/5,0,1))*(.8+.5*f);ht=np.where(land,h,sea)
+    sea=-(.07+.16*np.clip(do/1.3,0,1)+.22*np.clip((do-.8)/5,0,1))*(.8+.5*f);ht=np.where(land,h,sea)
     return land,ht.astype(np.float32),di,do,dry,up,f,f2,lat,lon
 def P3(lon,lat,r):a=np.radians(np.asarray(lon)-LON0);b=np.radians(lat);return np.stack([np.cos(b)*np.sin(a)*r,np.sin(b)*r,np.cos(b)*np.cos(a)*r],-1)
 def fr(lon,lat,r,ry=0.,s=1.):
@@ -61,7 +61,7 @@ def qiu():
     sl=np.clip((m.n*nz(m.v)).sum(1),0,1);g=lambda A:A[np.ix_(I,J)].ravel()[:,None];cx=lambda c:hexc(c)[None];la=np.abs(g(lat));L_=g(lat);F_=g(f);F2=g(f2);h=g(ht);mix=lambda a,b,k:a*(1-k)+b*k;S_=lambda a,b,x:np.clip((x-a)/(b-a),0,1)
     c=mix(cx('#3f6a2c'),cx('#74823c'),S_(.36,.64,.5*F_+.5*F2));c=mix(c,cx('#23602b'),S_(22,9,la+6*(F_-.5)));c=mix(c,cx('#34582f'),S_(47,58,la+8*(F_-.5)));c=mix(c,cx('#87876a'),S_(64,70,la+5*(F_-.5)));c=mix(c,mix(cx('#cf9f58'),cx('#b57a3c'),S_(.4,.62,F2)),S_(.22,.55,g(dry)+.35*(F_-.5)));au=S_(.2,.5,g(dry))*((g(lon)>110)&(L_<-10));c=mix(c,cx('#c0693a'),au*.65)
     rock=mix(cx('#8a7a66'),cx('#6d6459'),S_(.35,.65,F2));c=mix(c,rock,np.maximum(S_(.55,1.05,h),S_(.80,.55,sl[:,None])*(h>.3)));sn=S_(0,.28,h-(1.75-.022*la)+.5*(F2-.5));c=mix(c,cx('#f4f7fa'),sn);c=mix(c,cx('#eef4f8'),np.where(L_<0,S_(60,64,la),S_(71,75,la+5*(F_-.5)))*(h>0));gr=((g(lon)>-75)&(g(lon)<-12)&(L_>59.5)&(h>0))*(g(lon)<-25+30*(L_>70));c=mix(c,cx('#f0f5f9'),gr*.95)
-    c=mix(c,cx('#ecd9a4'),S_(.32,.10,g(di))*(h>0)*(la<55)*(1-sn));c=np.where(h<=0,mix(cx('#e6d6a2'),cx('#4c7674'),S_(-.06,-.55,h)),c);m.c=np.ones((len(m.v),4));m.c[:,:3]=c*(.86+.28*F2);s.add('山',m)
+    c=mix(c,cx('#ecd9a4'),S_(.32,.10,g(di))*(h>0)*(la<55)*(1-sn));c=np.where(h<=0,mix(cx('#e6d6a2'),cx('#4c7674'),S_(-.06,-.26,h)),c);m.c=np.ones((len(m.v),4));m.c[:,:3]=c*(.86+.28*F2);s.add('山',m)
     # 海面
     a,b=np.meshgrid(np.linspace(-180,180,2200),np.linspace(89.8,-89.8,1100));w=.022*(np.sin(a*3.1+b*2.3+2*np.sin(b*.9))+.7*np.sin(a*-2.2+b*4.1+2*np.sin(a*.7))+.5*np.sin(a*6.3+b*5.2+1.5*np.sin(b*2.3)))*np.cos(np.radians(b))**.5;a_=a.copy();V=P3(a_,b,RR+w);o=sheet(V);o=o if (o.n*o.v).sum(1).mean()>0 else sheet(V,flip=True);s.add('海面',o)
     s.flush();s=Scn(near=0)
@@ -152,5 +152,5 @@ if __name__=='__main__':
     s=Scn(near=0);a,b=np.meshgrid(np.linspace(-180,180,500),np.linspace(89.9,-89.9,250));fm=tie.fbm(250,500,90,5,6,wrap=True);q=Q(3);h=.10*(fm-.5);co=.75+.5*(fm-.4)
     for i in range(70):x,y,r=q.uniform(-180,180),q.uniform(-70,70),q.uniform(3,15)*q.random()**.7;d=np.hypot(((a-x+180)%360-180)*np.cos(np.radians(y)),b-y)/r;h-=.15*(r/12)*np.exp(-d**4)-.08*(r/12)*np.exp(-((d-1.1)/.2)**2);co=co*(1-.18*np.exp(-d**4))
     V=np.stack([np.cos(np.radians(b))*np.sin(np.radians(a)),np.sin(np.radians(b)),np.cos(np.radians(b))*np.cos(np.radians(a))],-1)*(4.3+h[...,None]*1.6);m=sheet(V);m=m if (m.n*m.v).sum(1).mean()>0 else sheet(V,flip=True);m.c=np.ones((len(m.v),4));m.c[:,:3]=co.ravel()[:,None]*hexc('#cfcabf');s.add('山',m,None,T(47,24,-38));s.flush()
-    sky((.030,.034,.050),(.05,.065,.10),0.);D=SUN;cc=D*600;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*12,-v*12 if np.cross(u,v)@D>0 else v*12,(1.,.86,.68),9000.);D=nz(np.array([.75,.25,-.55]));cc=D*300;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*30,-v*30 if np.cross(u,v)@D>0 else v*30,(.45,.65,1.),55.);L.gob(C.c_float(0.),fp(f32([0,1,0])));L.grime(C.c_float(0.));L.murk(C.c_float(.95),fp(f32([.018,.135,.235])));L.neeall(1)
+    sky((.030,.034,.050),(.05,.065,.10),0.);D=SUN;cc=D*600;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*12,-v*12 if np.cross(u,v)@D>0 else v*12,(1.,.86,.68),9000.);D=nz(np.array([.75,.25,-.55]));cc=D*300;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*30,-v*30 if np.cross(u,v)@D>0 else v*30,(.45,.65,1.),55.);L.gob(C.c_float(0.),fp(f32([0,1,0])));L.grime(C.c_float(0.));L.murk(C.c_float(3.2),fp(f32([.018,.135,.235])));L.neeall(1)
     print(L.build(),'三角形 %.0f秒'%(time.time()-t0),flush=True);S=(0,0,(3.,.4,0),138.,.40,.0,29.5,.75,1.45);e,t,fv,ap,fd,ex=cam(S);fd=138-27.;a=shoot(e,t,fv,W,H,spp,ap,e+nz(t-e)*fd if 0 else fd,seed=3,mb=5);np.save('/tmp/dq.npy',a[3][::8,::8]);x=kuai.ai(a);im=crisp(film(x,ex,bloom=.05,sat=1.12),.8);im=xingkong(im,a,S,W,H);os.makedirs(HERE+'/../tu',exist_ok=True);cv2.imwrite(f'{HERE}/../tu/地球.jpg',im[...,::-1],[1,95]);print('好了 %.0f秒'%(time.time()-t0))
