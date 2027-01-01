@@ -1,0 +1,204 @@
+// 圆头小人：大圆头、细胳膊细腿、黑粗边。脸贴在球面上，转头五官会跟着滑过去。
+import * as T from 'three';
+import {V,v3,clamp,lerp,rng,wob,ss,mix,mixA} from './core.js';
+import {Sweep,bend,ik,flat,outline,ink,quan} from './mian.js';
+import {zhou} from './liao.js';
+import {DZ} from './dongzuo.js';
+// ───────── 脸 ─────────
+const S=512,cache={};
+/* face: {eye:'dian|bi|xiao|deng|kong|mi', brow:'ping|chou|nu|tiao|jing|wu', mouth:'ping|bie|lang|o|da|xiao|yao|ya|wai|huai', han:汗, lei:泪, hong:脸红, look:[x,y], zombie} */
+export function faceTex(f,skin){const key=JSON.stringify([f,skin]);if(cache[key])return cache[key];const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.translate(S/2,S/2);const R=S/2;g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#0d0a09';
+  const el=(x,y,a,b,r=0)=>{g.beginPath();g.ellipse(x*R,y*R,a*R,b*R,r,0,7);g.fill()},ln=(w,...p)=>{g.lineWidth=w*R;g.beginPath();g.moveTo(p[0]*R,p[1]*R);for(let i=2;i<p.length;i+=2)g.lineTo(p[i]*R,p[i+1]*R);g.stroke()},cv=(w,x0,y0,x1,y1,x2,y2)=>{g.lineWidth=w*R;g.beginPath();g.moveTo(x0*R,y0*R);g.quadraticCurveTo(x1*R,y1*R,x2*R,y2*R);g.stroke()};
+  const [lx,ly]=f.look||[0,0],X=.315,Y=.12,eye=f.eye||'dian';
+  if(f.hong){g.fillStyle='rgba(235,96,80,.32)';el(-.5,.4,.14,.08);el(.5,.4,.14,.08);g.fillStyle='#0d0a09'}
+  if(f.heiyan){g.fillStyle='rgba(60,40,60,.28)';el(-X,Y+.09,.17,.13);el(X,Y+.09,.17,.13);g.fillStyle='#0d0a09'}
+  for(const s of[-1,1]){const x=s*X+lx*.09,y=Y+ly*.08;
+    if(eye=='dian')el(x,y,.098,.126);
+    else if(eye=='mi'){el(x,y+.02,.1,.055);ln(.045,x-.13,y-.03,x+.13,y-.03)}
+    else if(eye=='bi')cv(.05,s*X-.13,Y-.01,s*X,Y+.13,s*X+.13,Y-.01);
+    else if(eye=='xiao')cv(.055,s*X-.13,Y+.07,s*X,Y-.13,s*X+.13,Y+.07);
+    else if(eye=='jin'){ln(.05,s*X+s*.11,Y-.09,s*X-s*.08,Y);ln(.05,s*X-s*.08,Y,s*X+s*.11,Y+.09)}
+    else if(eye=='deng'||eye=='kong'){const z=eye=='kong';g.fillStyle=z?'#f3efcf':'#fffdf6';el(s*X,Y,.165,.175);g.lineWidth=.038*R;g.beginPath();g.ellipse(s*X*R,Y*R,.165*R,.175*R,0,0,7);g.stroke();g.fillStyle='#0d0a09';el(s*X+lx*.07,Y+ly*.07,z?.042:.06,z?.046:.07)}}
+  const br=f.brow||'wu',bw=.062,by=-.19;
+  for(const s of[-1,1]){const a=s*X,B={ping:[0,0],chou:[-.09,.045],nu:[.11,-.05],tiao:[s>0?-.09:0,s>0?-.05:0],jing:[-.13,-.1]}[br];if(B)ln(bw,a-s*.14,by+B[0],a+s*.14,by+B[1])}
+  const mo=f.mouth||'ping',my=.52;const mx=lx*.05;g.save();g.translate(mx*R,0);
+  if(mo=='ping')ln(.042,-.12,my,.12,my);else if(mo=='bie')cv(.045,-.12,my+.05,0,my-.08,.12,my+.05);else if(mo=='xiao')cv(.045,-.17,my-.04,0,my+.13,.17,my-.04);
+  else if(mo=='lang'){g.lineWidth=.042*R;g.beginPath();for(let i=0;i<=24;i++)g.lineTo((-.16+i/24*.32)*R,(my+Math.sin(i/24*Math.PI*6)*.028)*R);g.stroke()}
+  else if(mo=='wai')cv(.045,-.1,my+.02,.05,my+.03,.13,my-.06);
+  else if(['o','da','yao','a'].includes(mo)){const [a,b]={o:[.068,.088],a:[.1,.075],da:[.135,.165],yao:[.2,.13]}[mo];el(0,my+.02,a,b);g.fillStyle='#7c2a24';el(0,my+.02+b*.35,a*.62,b*.42)}
+  else if(mo=='huai'){g.beginPath();g.moveTo(-.2*R,(my-.04)*R);g.quadraticCurveTo(0,(my+.02)*R,.2*R,(my-.04)*R);g.quadraticCurveTo(0,(my+.26)*R,-.2*R,(my-.04)*R);g.fill();g.fillStyle='#7c2a24';el(0,my+.1,.07,.03)}
+  else if(mo=='ya'){g.fillStyle='#e9e4c4';g.lineWidth=.036*R;g.beginPath();g.roundRect(-.2*R,(my-.075)*R,.4*R,.16*R,.05*R);g.fill();g.stroke();for(const x of[-.1,0,.1])ln(.026,x,my-.07,x,my+.08);ln(.026,-.2,my,.2,my)}
+  g.restore();
+  const drop=(x,y,r)=>{g.fillStyle='#8fd0f2';g.strokeStyle='#2b6f97';g.lineWidth=.016*R;g.beginPath();g.moveTo(x*R,(y-r*1.7)*R);g.bezierCurveTo((x+r*1.2)*R,(y-r*.1)*R,(x+r)*R,(y+r)*R,x*R,(y+r)*R);g.bezierCurveTo((x-r)*R,(y+r)*R,(x-r*1.2)*R,(y-r*.1)*R,x*R,(y-r*1.7)*R);g.fill();g.stroke()};
+  if(f.han)drop(.66,.2+(f.han>1?.14:0),.064);if(f.lei){drop(-X-.02,.36,.05);drop(X+.02,.42,.05)}
+  if(f.xie){g.fillStyle='#8c1f1a';for(const[x,y,a,b]of[[.16,.66,.05,.1],[-.12,.68,.035,.07],[.06,.7,.09,.03],[-.55,.2,.05,.03]])el(x,y,a,b)}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return cache[key]=t}
+// 球的一块，正投影贴脸
+function facePatch(r){const g=new T.SphereGeometry(r,40,30,Math.PI*0,Math.PI,.12*Math.PI,.82*Math.PI),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/r/2,.5+p.getY(i)/r/2);return g}
+// ───────── 头发 ─────────
+// edge(a)：a=0 正前、±π 正后，返回发际线高度（-1 下巴~1 头顶）
+// jian：一撮一撮大小不一的发尖，n 越大越密
+const jian=(a,n,amp,sd=1)=>{const x=a*n+40,i=Math.floor(x),f=x-i,r=rng(i*17+sd*131),p=.25+r()*.5,g=.45+r()*.75,h=f<p?f/p:(1-f)/(1-p);return -amp*g*h**1.2};
+export const FA={
+  suifa:{edge:a=>{const b=Math.abs(a);return b<1.3?.54+jian(a,2.3,.5,2)+jian(a,7,.05,4):b<1.7?.06+jian(a,4,.24,3):-.3+jian(a,4.6,.26,5)},zuan:[[.5,.2,.085],[-1.0,.42,.07],[2.5,.5,.08],[1.5,.55,.06]]},       // 碎刘海短发，头顶炸毛
+  cuntou:{edge:a=>{const b=Math.abs(a);return b<1.25?.52+jian(a,6.5,.1,2):b<1.65?.2+jian(a,8,.08,3):-.1+jian(a,9,.07,5)}},                                  // 寸头
+  guotou:{edge:a=>{const b=Math.abs(a);return b<1.3?.32+jian(a,6,.11,2):b<1.6?-.08+jian(a,6,.1,3):-.4+jian(a,7,.1,5)}},                                  // 锅盖头
+  piantou:{edge:a=>{const b=Math.abs(a);return b<1.3?.46+.2*Math.sin(a*1.1+.5)+jian(a,2.7,.36,7):b<1.7?.06+jian(a,5,.2,3):-.32+jian(a,5,.18,5)},zuan:[[-.8,.3,.07],[2.4,.5,.06]]},        // 偏分
+  maozitou:{edge:a=>{const b=Math.abs(a);return b<1.3?.46+.2*Math.sin(a*1.1+.5)+jian(a,2.7,.36,7):b<1.7?.06+jian(a,5,.2,3):-.32+jian(a,5,.18,5)}},
+  mawei:{edge:a=>{const b=Math.abs(a);return b<.95?.5+jian(a,2.4,.4,9):b<1.45?-.12+jian(a,4.4,.3,3):-.16+jian(a,8,.05,5)},tail:1},                        // 马尾，两边留鬓角
+  duanfa:{edge:a=>{const b=Math.abs(a);return b<1.0?.36+jian(a,5,.16,2):b<1.3?-.46+jian(a,6,.14,3):-.78+jian(a,6,.12,5)},fat:1.05},         // 齐耳短发
+  juan:{edge:a=>{const b=Math.abs(a);return b<1.35?.42+jian(a,4,.1,2):b<1.7?0:-.3},tuan:26},                    // 卷毛
+  faji:{edge:a=>{const b=Math.abs(a);return b<1.25?.56+jian(a,2.5,.42,2)+jian(a,7,.05,4):b<1.7?-.02+jian(a,4,.24,3):-.34+jian(a,8,.08,5)},ji:1},
+  luanfa:{edge:a=>{const b=Math.abs(a);return b<1.05?.36+jian(a,2.6,.52,11)+jian(a,8,.06,4):b<1.5?-.42+jian(a,4.4,.4,3):-.5+jian(a,5,.3,5)},zuan:[[.7,.35,.06],[-1.3,.5,.07],[2.2,.6,.06]],tail:1},
+  baifa:{edge:a=>{const b=Math.abs(a);return b<1.2?.9:b<1.6?.1+jian(a,6,.12,3):-.33+jian(a,7,.1,5)}},                                                   // 秃顶一圈，老人
+};
+function hairGeo(R,h){const nA=220,nB=14,P=[],I=[],U=[];for(let i=0;i<=nA;i++){const a=(-Math.PI-.06)+i/nA*(2*Math.PI+.12),ye=clamp(h.edge(a),-.95,.96),th1=Math.acos(ye);
+    for(let j=0;j<=nB;j++){const k=j/nB,th=th1*k;let r=R*(h.fat||1)*(1.035+.035*Math.sin(k*2.6));const top=Math.exp(-((th-.42)**2)/.09);if(h.zuan)r+=R*.035*Math.abs(Math.sin(a*4.5+.6))*top;
+      P.push(Math.sin(th)*Math.sin(a)*r,Math.cos(th)*r,Math.sin(th)*Math.cos(a)*r);U.push(i/nA,k);if(i<nA&&j<nB){const q=i*(nB+1)+j;I.push(q,q+1,q+nB+1,q+1,q+nB+2,q+nB+1)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
+// ───────── 衣服上的线 ─────────
+function cloth(kind,color,o){const c=document.createElement('canvas');c.width=1024;c.height=768;const g=c.getContext('2d'),W=1024,H=768,hex='#'+new T.Color(color).getHexString();g.fillStyle=hex;g.fillRect(0,0,W,H);const r=rng(7+(o.seed||0));
+  // 布面：竖着的软褶、织纹、下摆和腋下发暗
+  for(let i=0;i<34;i++){const x=r()*W,y=160+r()*300,h=140+r()*380,w=10+r()*34,a=r()<.6;const q=g.createLinearGradient(x-w,0,x+w,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.5,a?`rgba(0,0,0,${.05+r()*.07})`:`rgba(255,250,235,${.03+r()*.05})`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.save();g.translate(x,y);g.rotate((r()-.5)*.35);g.translate(-x,-y);g.fillRect(x-w,y,w*2,h);g.restore()}
+  g.globalAlpha=.05;for(let i=0;i<5200;i++){g.fillStyle=r()<.5?'#000':'#fff';g.fillRect(r()*W,r()*H,3+r()*7,1.4)}g.globalAlpha=1;
+  let q=g.createLinearGradient(0,H*.72,0,H);q.addColorStop(0,'rgba(20,14,16,0)');q.addColorStop(1,'rgba(20,14,16,.26)');g.fillStyle=q;g.fillRect(0,0,W,H);for(const x of[W*.25,W*.75]){q=g.createRadialGradient(x,190,10,x,250,150);q.addColorStop(0,'rgba(14,10,14,.36)');q.addColorStop(1,'rgba(14,10,14,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}
+  g.lineCap=g.lineJoin='round';const M=W/2,L=(w,a,...p)=>{g.strokeStyle=`rgba(12,9,10,${a})`;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()},
+   feng=(...p)=>{g.setLineDash([9,8]);L(2.4,.38,...p);g.setLineDash([])},hou=(x,y,w,h)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'rgba(255,248,230,.13)');q.addColorStop(1,'rgba(0,0,0,.15)');g.fillStyle=q;g.fillRect(x,y,w,h)},kou=(x,y)=>{g.fillStyle='rgba(8,6,8,.5)';g.beginPath();g.arc(x+1.5,y+2.5,9,0,7);g.fill();g.fillStyle='#d5c7a2';if(kind=='dayi'||kind=='jiake')g.fillStyle='#2a2320';g.beginPath();g.arc(x,y,7.5,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(x-2,y-2.5,2.4,0,7);g.fill()},
+   dai=(x,y,w,h,gai)=>{hou(x,y,w,h);L(5,.85,x,y,x,y+h-8,x+8,y+h,x+w-8,y+h,x+w,y+h-8,x+w,y);feng(x+8,y+8,x+8,y+h-10,x+w-8,y+h-10,x+w-8,y+8);if(gai){hou(x-4,y-6,w+8,gai);L(5,.95,x-4,y-6,x+w+4,y-6,x+w+4,y+gai-10,x+w/2,y+gai,x-4,y+gai-10,x-4,y-6)}else L(5,.95,x,y,x+w,y)},
+   lian=(y0,y1)=>{g.fillStyle='rgba(20,18,20,.55)';g.fillRect(M-6,y0,12,y1-y0);g.fillStyle='rgba(222,214,196,.75)';for(let y=y0;y<y1;y+=9)g.fillRect(M-4+(y/9%2|0)*3,y,5,5);L(3,.7,M-9,y0,M-9,y1);L(3,.7,M+9,y0,M+9,y1);feng(M-22,y0+10,M-22,y1);feng(M+22,y0+10,M+22,y1)};
+  if(kind=='dayi'){L(5,.9,M+6,110,M+6,H);feng(M+20,120,M+20,H-14);for(const y of[215,315,415,515])kou(M-14,y);dai(M-190,450,110,130,40);dai(M+80,450,110,130,40);L(4,.5,0,H-22,W,H-22);L(4.5,.55,0,350,W,350);feng(0,362,W,362)}
+  if(kind=='maoyi'||kind=='weiyi'){lian(120,H);L(5,.85,M-150,640,M-108,470,M-22,470);L(5,.85,M+150,640,M+108,470,M+22,470);feng(M-138,640,M-98,482,M-26,482);feng(M+138,640,M+98,482,M+26,482);hou(0,H-64,W,64);L(5,.9,0,H-64,W,H-64);for(let x=0;x<W;x+=13)L(2.5,.22,x,H-60,x,H)}
+  if(kind=='jiake'){L(5,.9,M+6,104,M+6,H);feng(M+20,110,M+20,H-60);dai(M-170,215,100,110,36);dai(M+70,215,100,110,36);for(const y of[190,300,410,520,630])kou(M-12,y);hou(0,H-78,W,78);L(5,.95,0,H-78,W,H-78);feng(0,H-66,W,H-66);L(4,.5,M-130,350,M-150,H-80);L(4,.5,M+130,350,M+150,H-80)}
+  if(kind=='chenshan'){L(4,.8,M+8,96,M+8,H);feng(M+20,110,M+20,H);for(let y=170;y<700;y+=98)kou(M-6,y);dai(M+62,240,92,100);g.globalAlpha=.09;g.fillStyle='#fff';for(let x=0;x<W;x+=46)g.fillRect(x,0,9,H);g.globalAlpha=1}
+  if(kind=='weiyi'){g.fillStyle='rgba(240,232,212,.75)';g.fillRect(0,300,W,34);g.fillRect(0,352,W,14);lian(290,380)}
+  if(kind=='yurong'){for(let y=196,k=0;y<H-30;y+=92,k++){const q=g.createLinearGradient(0,y-92,0,y);q.addColorStop(0,'rgba(0,0,0,.24)');q.addColorStop(.3,'rgba(255,240,215,.13)');q.addColorStop(.6,'rgba(255,240,215,.04)');q.addColorStop(1,'rgba(0,0,0,.2)');g.fillStyle=q;g.fillRect(0,y-92,W,92);g.strokeStyle='rgba(12,8,8,.8)';g.lineWidth=5;g.beginPath();for(let x=0;x<=W;x+=16)g.lineTo(x,y+Math.sin(x*.05+k)*2.6);g.stroke();for(let x=8;x<W;x+=24+r()*30){L(2.4,.28,x,y-4,x+(r()-.5)*12,y-18-r()*16);L(2.4,.28,x+6,y+4,x+(r()-.5)*12,y+16+r()*14)}}lian(100,H);L(5,.8,M-170,520,M-120,600);L(5,.8,M+170,520,M+120,600);hou(0,H-34,W,34)}
+  if(kind=='gu'){const B=(pts,c,w)=>{for(const[lw,cc]of[[w+13,'rgba(10,8,8,.95)'],[w,c]]){g.strokeStyle=cc;g.lineWidth=lw;g.lineCap='butt';g.beginPath();g.moveTo(pts[0],pts[1]);g.quadraticCurveTo(pts[2],pts[3],pts[4],pts[5]);g.stroke()}g.lineCap='round'};const lc=o.ling||'#cfc6b0';
+    B([M-128,40,M-70,150,M+40,300],lc,38);g.save();g.beginPath();g.moveTo(M+150,40);g.quadraticCurveTo(M+70,190,M-150,392);g.lineTo(M-150,420);g.lineTo(M+40,420);g.lineTo(M+220,40);g.fillStyle=hex;g.fill();g.restore();B([M+128,40,M+62,190,M-168,392],lc,40);
+    L(5,.9,M-120,430,M-104,600,M-122,H);feng(M-106,440,M-90,600,M-108,H);feng(0,H-26,W,H-26);if(o.bu)for(const[x,y,w,h,c,a]of o.bu){g.save();g.translate(x,y);g.rotate(a||0);g.fillStyle=c;g.fillRect(0,0,w,h);hou(0,0,w,h);L(4.5,.85,0,0,w,0,w,h,0,h,0,0);g.strokeStyle='rgba(230,220,190,.7)';g.lineWidth=3;for(let i=8;i<w;i+=20){g.beginPath();g.moveTo(i,-8);g.lineTo(i+4,10);g.moveTo(i,h-10);g.lineTo(i+4,h+8);g.stroke()}g.restore()}}
+  if(o?.zang){const r=rng(o.zang);for(let i=0;i<60;i++){g.fillStyle=`rgba(45,28,16,${.05+r()*.1})`;g.beginPath();g.ellipse(r()*W,240+r()*528,10+r()*70,6+r()*36,r()*3,0,7);g.fill()}for(let i=0;i<9;i++){const x=r()*W,y=300+r()*400;L(4,.8,x,y,x+20+r()*30,y+8,x+40+r()*30,y-6);g.fillStyle='rgba(16,11,11,.75)';g.beginPath();g.ellipse(x+30,y+3,18,5,.1,0,7);g.fill()}}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const wen=c=>new T.Color(c).multiplyScalar(.8);
+// 护臂：旧书本裹一圈，两头和中间缠胶带
+function padTex(seed,mid=1){const c=document.createElement('canvas');c.width=768;c.height=256;const g=c.getContext('2d'),r=rng(seed*7+1);g.fillStyle='#d9cba8';g.fillRect(0,0,768,256);for(let i=0;i<5;i++){const x=i*154;g.fillStyle=['#cdbf9c','#e0d4b6','#d2c5a4'][i%3];g.fillRect(x,0,150,256);g.fillStyle='rgba(60,46,34,.5)';g.fillRect(x+150,0,4,256);if(i%2==seed%2){g.fillStyle=['#9e3527','#2f5577','#b5762c'][(seed+i)%3];g.fillRect(x+10,40,130,26);g.fillRect(x+10,186,44,34)}g.fillStyle='rgba(52,44,40,.62)';for(let y=78;y<180;y+=11)g.fillRect(x+12,y,60+r()*66,4)}
+  const T1=(y,h)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'#7d858a');q.addColorStop(.35,'#6a7277');q.addColorStop(1,'#4c5358');g.fillStyle=q;g.fillRect(0,y,768,h);g.fillStyle='rgba(20,22,26,.75)';g.fillRect(0,y-3,768,4);g.fillRect(0,y+h-1,768,4);for(let i=0;i<26;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.1)':'rgba(0,0,0,.14)';g.fillRect(r()*768,y+r()*h*.8,20+r()*80,2.5)}g.fillStyle='rgba(16,18,22,.5)';g.fillRect(r()*700,y,4,h)};T1(0,48);T1(208,48);if(mid)T1(106,42);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const dai=(u,...c)=>c.reduce((s,[a,b])=>s+ss(a-.035,a+.02,u)*(1-ss(b-.02,b+.035,u)),0);
+// ───────── 人 ─────────
+export const D={R:.2,hip:.78,neck:1.285,up:.255,fore:.25,thigh:.355,shin:.355};
+/* o: {skin, hair:'suifa', hairColor, top:'dayi|maoyi|jiake|chenshan|yurong|weiyi', color, len 衣服下摆离地, pants, shoes, scale, hujian 护臂, toudeng 头灯, maozi 帽子颜色, weijin 围巾颜色, bao 背包颜色, zang 脏的种子, jiangshi 丧尸} */
+export class Ren{
+  constructor(o={}){this.o=o={skin:o.jiangshi?0xa9bd9c:0xfbc79a,hair:'suifa',hairColor:0x080606,top:'maoyi',color:0x8d95a0,pants:0x2f3040,shoes:0xe9e8e4,scale:1,...o};const G=this.obj=new T.Group();G.rotation.order='YXZ';G.scale.setScalar(o.scale);
+    const len=this.len=o.len??({gu:.47,dayi:.42,yurong:.66,jiake:.7}[o.top]??.64);const sk=flat(o.skin,{e:.13}),zt=(a,b)=>{const q=zhou().clone();q.repeat.set(a,b);q.offset.set((o.seed||0)*.37,.2);q.needsUpdate=true;return q},cl=flat(0,{map:cloth(o.top,o.color,o),zhou:zt(2,1),zs:.42}),sl=flat(o.sleeve??o.color,{zhou:zt(1,1),zs:.6}),pt=flat(o.pants,{zhou:zt(1,1.4),zs:.6}),sh=flat(o.shoes);this.fat=o.fat??1;
+    const mk=(r,s,m,w)=>{const q=new Sweep(r,s,m,{ink:w??1});G.add(q.mesh);return q};
+    this.torso=mk(30,40,cl);this.arm=[mk(26,18,sl),mk(26,18,sl)];this.leg=[mk(28,18,pt),mk(28,18,pt)];this.hand=[mk(14,16,sk),mk(14,16,sk)];this.shoe=[mk(14,18,sh),mk(14,18,sh)];
+    // 领子、帽兜是真做出来的，跟着脖子走
+    const N=this.neck=new T.Group();G.add(N);const nc=flat(new T.Color(o.color).multiplyScalar(.93),{zhou:zt(2,1),zs:.7}),nd=flat(new T.Color(o.color).multiplyScalar(.5)),t=o.top;
+    if(t=='maoyi'||t=='weiyi'){const f=a=>(1+Math.cos(a))/2;N.add(quan(a=>{const k=f(a);return V(Math.sin(a)*lerp(.098,.085,k),lerp(.012,-.052,k**2)+.006*Math.sin(a*5),Math.cos(a)*lerp(.098,.082,k))},a=>{const k=f(a);return[lerp(.052,.025,k)+.004*Math.sin(a*7+1),lerp(.042,.03,k)+.004*Math.sin(a*9),.35]},nc),quan(a=>V(Math.sin(a)*.074,lerp(.018,-.022,f(a)**2),Math.cos(a)*.072),a=>[.014,.026,.2],nd,{ink:0}));const bag=new Sweep(16,26,nc,{ink:.8});bag.set(u=>V(0,lerp(.02,-.17,u),-.098-.034*Math.sin(u*2.6)),u=>[lerp(.1,.05,u*u),.036+.02*Math.sin(u*3)],{front:V(0,0,-1),capA:.5,capB:.9});N.add(bag.mesh);
+      for(const s of[-1,1]){const w=flat(0xd8d0bd),q=new Sweep(12,8,w,{ink:.5});q.set(bend(V(s*.026,-.075,.106),V(s*.031,-.11,.124),V(s*.029,-.175,.113)),u=>[.0042,.0042]);N.add(q.mesh);const e=new T.Mesh(new T.CylinderGeometry(.0052,.0052,.018,10),flat(0x4a4d52));e.position.set(s*.029,-.183,.113);outline(e,.4);N.add(e)}}
+    else if(t=='yurong'){if(o.weijin==null)N.add(quan(a=>V(Math.sin(a)*.088,-.008+.004*Math.sin(a*6),Math.cos(a)*.086),a=>[.022,.036+.003*Math.sin(a*11),.1],nc),quan(a=>V(Math.sin(a)*.07,.014,Math.cos(a)*.068),a=>[.012,.018,.1],nd,{ink:0}))}
+    else if(t=='gu'){N.add(quan(a=>{const d=Math.min(a,2*Math.PI-a),k=1-ss(.2,1.5,d);return V(Math.sin(a)*.082,lerp(.004,-.022,k),Math.cos(a)*.08)},a=>[.013,.034,-.12],flat(new T.Color(o.ling||'#cfc6b0'))),quan(a=>V(Math.sin(a)*.068,.0,Math.cos(a)*.066),a=>[.01,.028,.05],nd,{ink:0}));this.belt=mk(12,34,flat(o.yaodai??0x3a2f2b));if(o.pai){const g=this.pai=new T.Group();G.add(g);const c=document.createElement('canvas');c.width=128;c.height=192;const x=c.getContext('2d'),q=rng(3);x.fillStyle='#4a3526';x.fillRect(0,0,128,192);for(let i=0;i<60;i++){x.fillStyle=`rgba(${q()<.5?'12,8,6':'130,90,60'},.25)`;x.fillRect(q()*128,0,1+q()*4,192)}x.strokeStyle='#1a110c';x.lineWidth=7;x.strokeRect(12,12,104,168);x.fillStyle='#e6cf9a';x.font='900 84px "Noto Serif CJK SC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('杂',64,104);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;this.paiM=new T.MeshStandardMaterial({map:tx,roughness:.8,emissive:0xff5a1c,emissiveMap:tx,emissiveIntensity:0});const sh=new T.Mesh(new T.BoxGeometry(.078,.118,.016),flat(0x3c2a1e));this.paiB=sh.material;outline(sh,.8);sh.position.y=-.1;const fa=new T.Mesh(new T.PlaneGeometry(.076,.114),this.paiM);fa.position.set(0,-.1,.0092);const s=new T.Mesh(new T.CylinderGeometry(.005,.005,.06,8),flat(0x9c2f22));s.position.y=-.018;outline(s,.5);g.add(sh,fa,s);this.paiL=new T.PointLight(0xff4a14,0,1.6,2);this.paiL.position.set(0,-.1,.12);g.add(this.paiL)}}
+    else if(o.weijin==null){const sm=t=='chenshan'?.75:1,hi=t=='dayi'?1.2:1;N.add(quan(a=>{const d=Math.min(a,2*Math.PI-a),k=1-ss(.25,1.0,d);return V(Math.sin(a)*(.089+.012*k),lerp(-.012,-.034*hi,k),Math.cos(a)*(.082+.016*k))},a=>{const d=Math.min(a,2*Math.PI-a),k=1-ss(.2,.95,d);return[.0085,lerp(.026,.05*hi,k)*sm,-.42]},nc,{gap:.36}),quan(a=>V(Math.sin(a)*.07,.004,Math.cos(a)*.066),a=>[.01,.026,.05],nd,{ink:0}))}
+    this.cuff=[mk(10,18,nc,.8),mk(10,18,nc,.8)];
+    this.scarf=o.weijin!=null?mk(14,30,flat(o.weijin)):null;this.scarfTail=o.weijin!=null?mk(16,14,flat(o.weijin)):null;
+    if(o.hujian){this.pad=[0,1].map(i=>[mk(30,26,flat(0,{map:padTex(i+3)})),mk(24,26,flat(0,{map:padTex(i+8,0)}))])}
+    if(o.bao!=null){this.pack=mk(18,26,flat(o.bao));this.strap=[mk(18,10,flat(new T.Color(o.bao).multiplyScalar(.7))),mk(18,10,flat(new T.Color(o.bao).multiplyScalar(.7)))]}
+    const H=this.head=new T.Group();H.rotation.order='YXZ';G.add(H);const R=D.R;const ball=new T.Mesh(new T.SphereGeometry(R,48,36),sk);ball.castShadow=ball.receiveShadow=true;outline(ball);H.add(ball);
+    this.face=new T.Mesh(facePatch(R*1.006),new T.MeshStandardMaterial({transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));H.add(this.face);
+    const h=FA[o.hair];if(h){const m=o.hairColor===0x080606?new T.MeshBasicMaterial({color:0x080606,side:T.DoubleSide}):flat(o.hairColor,{e:.05,p:{side:T.DoubleSide}}),q=new T.Mesh(hairGeo(R,h),m);q.castShadow=true;outline(q,.8);H.add(q);const bu=(g,p,e)=>{const x=new T.Mesh(g,m);x.position.copy(p);if(e)x.quaternion.setFromUnitVectors(V(0,1,0),e);x.castShadow=true;outline(x,.8);H.add(x);return x};
+      for(const[az,el,len]of h.zuan||[]){const d=V(Math.sin(az)*Math.sin(el),Math.cos(el),Math.cos(az)*Math.sin(el)),e=d.clone().add(V(Math.sin(az)*.55,.1,Math.cos(az)*.55)).normalize();bu(new T.ConeGeometry(R*.34,R*(.35+len*3.6),12),d.multiplyScalar(R*1.02).addScaledVector(e,R*len*.6),e)}
+      if(h.tuan){const r=rng(5);for(let i=0;i<h.tuan;i++){const y=lerp(.98,.2,(i/h.tuan)),a=i*2.4,q=Math.sqrt(1-y*y);if(Math.cos(a)>.55&&y<.55)continue;bu(new T.SphereGeometry(R*(.2+r()*.07),14,10),V(Math.sin(a)*q,y,Math.cos(a)*q).multiplyScalar(R*1.02))}}
+      if(h.ji){const k=new T.Mesh(new T.SphereGeometry(R*.36,24,18),m);k.position.set(0,R*1.27,-R*.12);k.scale.set(1.08,.92,1);outline(k,.8);H.add(k);const b=new T.Mesh(new T.TorusGeometry(R*.21,R*.07,10,30),flat(o.sheng??0x8a3a2c));b.rotation.x=Math.PI/2-.1;b.position.set(0,R*1.0,-R*.09);outline(b,.5);H.add(b);const z=new T.Mesh(new T.CylinderGeometry(R*.045,R*.03,R*1.25,10),flat(0xb98a4e));z.rotation.z=Math.PI/2-.12;z.position.set(0,R*1.24,-R*.1);outline(z,.55);H.add(z)}
+      if(h.tail){this.tail=new Sweep(18,14,m);H.add(this.tail.mesh)}}
+    if(o.toudeng){const c=o.toudeng===true||o.toudeng===1?0xd98f3e:o.toudeng,b=new T.Mesh(new T.TorusGeometry(R*1.115,.012,12,64),flat(c));b.rotation.x=Math.PI/2-.16;b.position.y=R*.42;b.scale.set(.95,.95,1.9);outline(b,.6);H.add(b);const g=new T.Group();g.position.set(0,R*.6,R*1.0);g.rotation.x=-.25;H.add(g);const cy=(r,h,z,m)=>{const q=new T.Mesh(new T.CylinderGeometry(r,r,h,28),m);q.rotation.x=Math.PI/2;q.position.z=z;g.add(q);return q};outline(cy(.047,.03,.0,flat(0x2a2f36)),.7);outline(cy(.041,.03,.022,flat(0x1b1f25)),.5);cy(.033,.004,.039,flat(0x9aa2a8));this.lens=cy(.029,.004,.041,new T.MeshBasicMaterial({color:o.deng?0xfff4d0:0xb9ccd6}))}
+    if(o.maozi!=null){const m=flat(o.maozi),q=new T.Mesh(new T.SphereGeometry(R*1.1,40,20,0,7,0,1.18),m);q.castShadow=true;outline(q);H.add(q);const b=new T.Mesh(new T.TorusGeometry(R*1.03,.024,12,50),flat(new T.Color(o.maozi).multiplyScalar(.82)));b.rotation.x=Math.PI/2;b.position.y=R*.42;outline(b);H.add(b);q.rotation.x=b.rotation.x-Math.PI/2}
+    this.seed=o.seed??1;this.hp=[V(),V()];this.held=[];this.base=[]}
+  chong(){if(this.dirty){this.na(...this.base);this.dirty=0}}                 // 每帧先回到默认拿的东西，不会把上一镜的带过来
+  at(x,z,yaw=0,y=0){this.obj.position.set(x,y,z);this.obj.rotation.set(0,yaw,0);return this}
+  look(f,t=0){const o=this.o,r=rng(Math.floor(t/3.1)+this.seed*97),b=r()*2.4+.3,ph=t%3.1;let F={...f};if(o.jiangshi)F={eye:'kong',brow:'nu',mouth:'ya',...F};if((F.eye||'dian')=='dian'&&ph>b&&ph<b+.12)F.eye='bi';
+    if(F.talk){const k=Math.floor(t*8.5),q=rng(k*13+this.seed)();F.mouth=q<.28?'ping':q<.6?'o':q<.85?'a':'da';if(F.brow===undefined)F.brow='ping'}delete F.talk;
+    const m=this.face.material,x=faceTex(F,0);if(m.map!==x){m.map=x;m.needsUpdate=true}}
+  /* 姿势 p（单位米，站着时脚底 y=0；+z 是他面朝的方向，+x 是他的左手边；数组顺序都是 [左,右]）：
+     hip:[x,y,z] 胯，lean 前倾，side 侧歪，twist 上身拧，hand:[[x,y,z],[..]]，pole 胳膊肘方向，foot:[[x,y,z],..]，toe 脚尖朝向，knee 膝盖方向，head:[左右转,低头,歪头]，face:{}，lie 整个人放倒，puff 吸气 */
+  // 惯性：舞台会先把前一秒的姿势按帧录进 lu，这里跑一遍弹簧。手、头、腰慢半拍跟上、到位后轻轻回一下。只看时间不存状态，跳到哪一帧都一样
+  guan(p){const L=this.lu;if(!L||L.length<2||p.ying===0)return p;const CH={hand:[p.ying||24,.62],head:[13,.5],hip:[22,.7],lean:[15,.55],side:[15,.55],twist:[16,.55]},dt=1/24,sub=4,out={...p};const fl=q=>q===undefined?[0]:typeof q=='number'?[q]:q.flat();
+    for(const c in CH){if(p[c]===undefined)continue;const[w,z]=CH[c];let x=fl(L[0][c]),v=x.map(()=>0);for(let i=1;i<=L.length;i++){const a=fl(L[i-1][c]),b=fl((L[i]||p)[c]);if(b.length!=x.length)return p;for(let j=1;j<=sub;j++)for(let k=0;k<x.length;k++){const g=a[k]+(b[k]-a[k])*j/sub;v[k]+=((g-x[k])*w*w-2*z*w*v[k])*dt/sub;x[k]+=v[k]*dt/sub}}
+      out[c]=c=='hand'?[x.slice(0,3),x.slice(3,6)]:typeof p[c]=='number'?x[0]:x}return out}
+  set(p,t=0){const o=this.o,G=this.obj;G.visible=true;p={hip:[0,D.hip,0],lean:0,side:0,twist:0,hand:[[.2,.72,.05],[-.2,.72,.05]],foot:[[.085,0,0],[-.085,0,0]],toe:[.2,-.2],head:[0,0,0],...p};if(this.luzhi){this.luzhi.push(p);return this}p=this.guan(p);
+    G.rotation.x=p.lie||0;G.rotation.z=p.roll||0;const hip=v3(p.hip),b=wob(t,.27,this.seed)*.004*(p.puff??1),up=V(-Math.sin(p.side),Math.cos(p.lean)*Math.cos(p.side),Math.sin(p.lean)).normalize(),neck=hip.clone().addScaledVector(up,D.neck-D.hip+b),tw=p.twist,fr=V(Math.sin(tw),0,Math.cos(tw)).addScaledVector(up,-(Math.sin(tw)*up.x+Math.cos(tw)*up.z)).normalize(),sd=V().crossVectors(up,fr).normalize();
+    // 下摆跟着大腿走，跪下、迈步时衣服会搭在腿上
+    const F=p.foot.map(v3),hj=[1,-1].map(s=>hip.clone().add(V(s*.062*this.fat,-.03,0))),ank=F.map(f=>f.clone().add(V(0,.05,0))),kn=[0,1].map(i=>{const po=p.knee?.[i]?v3(p.knee[i]):V((i?-1:1)*.12,0,1);return ik(hj[i],ank[i],D.thigh,D.shin,po)});
+    const drop=D.hip-this.len,kk=clamp(drop/D.thigh*1.0,0,1.02),tm=[0,1].map(i=>hj[i].clone().lerp(kn[i].B,kk)),hem=tm[0].clone().add(tm[1]).multiplyScalar(.5);hem.y=Math.min(hem.y,hip.y-.05);const spread=tm[0].distanceTo(tm[1]);
+    const ch=neck.clone().addScaledVector(up,-.02),mid=V().lerpVectors(ch,hip,.55).addScaledVector(fr,-.02*p.lean-(p.bow||0));const wan=clamp(1-up.dot(V().subVectors(hip,hem).normalize())),gu=Math.min(1,wan*2.2);const path=bend(ch,mid.lerp(hip,.35+.6*gu).addScaledVector(fr,-.012*gu),hem,.42-.16*gu),f=this.fat,co=o.top=='dayi'||o.top=='gu',pu=o.top=='yurong';
+    const dz=Math.abs(tm[0].z-tm[1].z),dx=Math.abs(tm[0].x-tm[1].x);
+    this.torso.set(path,u=>{const s=1-(1-clamp(u/.2))**2.2,w=lerp(.056,.108,s)+.016*gu*ss(.3,.6,u)+(co?.036:.012)*ss(.2,1,u)+(pu?.018+.007*Math.sin(u*46):0),e=ss(.62,1,u);return[(w+e*Math.max(0,dx/2-.03))*f,(w*.82+e*Math.max(0,dz/2-.0))*f]},{front:fr,capA:.5,capB:.12});
+    if(this.belt){const wr=u=>{const s=1-(1-clamp(u/.2))**2.2,w=lerp(.056,.108,s)+.036*ss(.2,1,u),e=ss(.62,1,u);return[(w+e*Math.max(0,dx/2-.03))*f+.007,(w*.82+e*Math.max(0,dz/2))*f+.007]},b0=.5,b1=.585;this.belt.set(u=>path(lerp(b0,b1,u)),u=>wr(lerp(b0,b1,u)),{front:fr,capA:.15,capB:.15});
+      if(this.pai){const u=.56,c=path(u),ww=wr(u),a=p.paiA??.42,sw=p.paiS||0;this.pai.position.copy(c).addScaledVector(sd,Math.sin(a)*ww[0]*1.03).addScaledVector(fr,Math.cos(a)*ww[1]*1.06+.012);this.pai.rotation.set(-.06-(p.lie?0:0)+(p.paiF||0),tw+a*.8,sw+wob(t,.5,this.seed)*.03);const h=p.shao||0;this.paiM.emissiveIntensity=h*2.2;this.paiB.emissive.setRGB(h*.85,h*.14,.02*h);this.paiB.emissiveIntensity=h>0?1.2:.1;this.paiL.intensity=h*.5;this.paiL.visible=true}}
+    this.neck.position.copy(neck);this.neck.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(sd,up,V().crossVectors(sd,up)));this.neck.scale.set(f,1,f);
+    if(this.scarf){this.scarf.set(u=>neck.clone().addScaledVector(up,lerp(-.035,.032,u)),u=>[.105+.018*Math.sin(u*3.1),.1+.018*Math.sin(u*3.1)],{front:fr,capA:.4,capB:.3});const w=(p.wind||0)+wob(t,.5,this.seed)*.02;const a=neck.clone().addScaledVector(sd,.045).addScaledVector(fr,.095),c=a.clone().add(V(.02+w,-.24,.045+Math.abs(w)*.3)),m=a.clone().lerp(c,.5).addScaledVector(fr,.03);this.scarfTail.set(bend(a,m,c),u=>[.036+.008*u,.014],{front:fr,capB:.2})}
+    // 胳膊。手先让开自己的脑袋（戴围巾更胖）和身子，不会插进去
+    {const hc=neck.clone().addScaledVector(up,.015).add(V(0,.17,0)).addScaledVector(fr,.012),R1=(this.scarf||o.maozi?.285:.255);p.hand=p.hand.map((h,i)=>{const q=v3(h),e=q.clone().sub(hc);if(e.length()<R1)q.copy(hc).addScaledVector(e.lengthSq()<1e-6?fr:e.normalize(),R1);const ax=neck.clone().sub(hip),u=clamp(q.clone().sub(hip).dot(ax)/ax.lengthSq(),0,1),c=hip.clone().addScaledVector(ax,u),d=q.clone().sub(c),m=(pu?.165:co?.16:.14)*f;if(u<1&&d.length()<m){if(d.dot(fr)<-.02&&d.length()<.05)d.copy(sd).multiplyScalar(i?-1:1);q.copy(c).addScaledVector(d.lengthSq()<1e-6?fr:d.normalize(),m)}return q})}
+    for(let i=0;i<2;i++){const s=i?-1:1,S0=neck.clone().addScaledVector(up,-.098).addScaledVector(sd,s*.084*f),target=v3(p.hand[i]),po=p.pole?.[i]?v3(p.pole[i]):V(s*.55,-.7,-.55).applyAxisAngle(V(0,1,0),tw),k=ik(S0,target,D.up,D.fore,po),W=k.C,B=k.B,d=V().subVectors(W,B).normalize();
+      this.arm[i].set(bend(S0,B,W,.3),u=>{const r=(o.top=='gu'?lerp(.047,.064,u*u):lerp(.0445,.038,u))*(pu?1.2+.08*Math.sin(u*40):1);return[r,r]},{capB:.12});this.hand[i].set(u=>W.clone().addScaledVector(d,lerp(-.004,.042,u)),u=>[.0335,.0335],{capA:.1,capB:1});this.hp[i].copy(W).addScaledVector(d,.045);const ru=pu?.0445:o.top=='gu'?.066:.0405;this.cuff[i].set(u=>W.clone().addScaledVector(d,lerp(-.034,.004,u)),u=>[ru+.002*Math.sin(u*3.1),ru+.002*Math.sin(u*3.1)],{capA:.2,capB:.25});
+      if(this.pad){[[B,W,.24,.86,1],[S0,B,.36,.8,0]].forEach(([x,y,a,b,md],j)=>this.pad[i][j].set(u=>V().lerpVectors(x,y,lerp(a,b,u)),u=>{const r=(md?.0585:.0555)+.0055*dai(u,[0,.19],[.81,1],...(md?[[.41,.58]]:[]))+.0025*Math.sin(u*3.14);return[r,r]},{front:fr,capA:.4,capB:.4,caps:3}))}
+      const T0=p.toe[i],K=kn[i];this.leg[i].set(bend(hj[i],K.B,K.C,.26),u=>{const r=lerp(.057,.046,u)*lerp(1,f,.4);return[r,r]},{capB:.1});
+      const lift=p.foot[i][3]||0,sf=V(Math.sin(T0),-lift,Math.cos(T0)).normalize(),A=K.C;this.shoe[i].set(u=>A.clone().add(V(0,-.024,0)).addScaledVector(sf,lerp(-.022,.062,u)),u=>[.041+.007*u,.0265+.004*Math.sin(u*3)],{front:V(0,1,0),capB:.8,capA:.8})}
+    if(this.pack){const c=V().lerpVectors(neck,hip,.42).addScaledVector(fr,-.17);this.pack.set(u=>c.clone().addScaledVector(up,lerp(.14,-.17,u)),u=>[.125+.012*u,.085+.02*u],{front:fr,capA:.45,capB:.3});[1,-1].forEach((s,i)=>{const a=neck.clone().addScaledVector(up,-.06).addScaledVector(sd,s*.075).addScaledVector(fr,-.08),m=neck.clone().addScaledVector(up,-.02).addScaledVector(sd,s*.088).addScaledVector(fr,.09),e=hip.clone().addScaledVector(up,.17).addScaledVector(sd,s*.115).addScaledVector(fr,.055);this.strap[i].set(bend(a,m,e,.45),u=>[.017,.012],{front:fr})})}
+    // 头
+    const H=this.head,[hy,hx,hr]=p.head;H.position.copy(neck).addScaledVector(up,.015).add(V(0,.17,0)).addScaledVector(fr,.012+.07*Math.max(0,p.lean)*.5+hx*.06);H.rotation.set(hx+(p.lie?0:p.lean*.25),tw*.7+hy,hr||0);
+    if(this.tail){const R=D.R,w=wob(t,.6,this.seed)*.03+(p.wind||0);const a=V(0,R*.35,-R*.95),m=V(w*.3,R*.25,-R*1.7),c=V(w,-R*.95,-R*1.55);this.tail.set(bend(a,m,c,.45),u=>{const r=.022+.036*Math.sin(Math.min(1,u*1.15)*2.75);return[r,r]},{capB:.6})}
+    this.look(p.face||{},t);
+    // 手里的东西：东西自己的 +y 是柄的方向，原点是右手握的地方
+    for(const h of this.held){const i=h.hand,A=this.hp[i],q=h.obj;if(q.parent!==G)G.add(q);q.position.copy(A);let d=h.two?V().subVectors(this.hp[1-i],A).normalize():v3(p.dir?.[i]||h.dir||[0,1,.2]).normalize();if(h.flip)d.negate();const y=d,z0=fr.clone().addScaledVector(y,-fr.dot(y));if(z0.lengthSq()<1e-4)z0.copy(up);z0.normalize();const x=V().crossVectors(y,z0);q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z0));if(h.spin)q.rotateY(h.spin)}
+    return this}
+  // 演一段真人动作：yan('劈柴',t,{x,z,yaw,y,su,qi,jing,you,yuan},{face:{...},再盖掉哪几项},T)。位置、转身、脚步都跟着录像走，不打滑
+  yan(n,t,o={},more={},T=t){const q=dz(n,t,o),a=o.yaw||0,c=Math.cos(a),s=Math.sin(a);this.at((o.x||0)+c*q.x+s*q.z,(o.z||0)-s*q.x+c*q.z,a+q.yaw,o.y||0);return this.set({...q.p,...more},T)}
+  // ti(st,东西,左0右1,提手离底多高)：挂在手底下跟着人走。要在 set() 之后调
+  ti(st,q,i,h,o={}){const p=this.hp[i].clone().multiplyScalar(this.o.scale).applyEuler(this.obj.rotation).add(this.obj.position);q.scale.setScalar(o.s||1);q.rotation.set(o.bai||0,this.obj.rotation.y+(o.yaw||0),0,'YXZ');q.position.set(p.x,Math.max(o.di??0,p.y-h*(o.s||1)),p.z);st.show(q);return this}
+  // hold(东西,{hand:0左/1右, two:另一只手也握着, dir:柄朝哪, spin:绕柄转, flip:掉头})
+  hold(obj,o={}){this.held.push({obj,hand:1,...o});(this.base=this.base||[]).push([obj,o]);return this}
+  // na([东西,{...}],...) 这一镜手里换成这些，其余收起来；na() 空手
+  na(...a){this.dirty=1;for(const h of this.held)h.obj.visible=false;this.held=a.map(([obj,o])=>({obj,hand:1,...o}));for(const h of this.held)h.obj.visible=true;return this}
+}
+// ───────── 真人动作 ─────────
+const JX={};function jie2(n){if(JX[n])return JX[n];const d=DZ[n];if(!d)throw Error('没有这个动作：'+n+'。有：'+Object.keys(DZ).join('、'));const u=Uint8Array.from(atob(d[2]),c=>c.charCodeAt(0));return JX[n]={n:d[0],xun:d[1],a:new Int16Array(u.buffer),w:u.length/2/d[0]}}
+export const DT=n=>(jie2(n).n-1)/24;          // 这段多少秒
+/* 取一段真人动作在第 t 秒的样子 → {p 姿势, x, z, yaw}（从原点面朝 +z 出发走到哪了）。
+   o: su 快慢倍数，qi 从第几秒开始，jing 左右镜像，you 幅度（1 原样，.6 收一点，1.2 夸张一点），yuan 1=原地不走 */
+export function dz(n,t,o={}){const c=jie2(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.max(0,t)*(o.su||1),lap=0;if(c.xun){lap=Math.floor(u/D);u-=lap*D}else u=Math.min(u,D);const f=u*24,i=Math.min(c.n-2,Math.floor(f)),k=f-i,g=(r,j)=>c.a[r*c.w+j]/1000,v=j=>lerp(g(i,j),g(i+1,j),k);
+  let x=v(0),z=v(1),y=v(2);const st=(o.qi||0)*24%(c.n-1),i0=Math.min(c.n-2,Math.floor(st)),k0=st-i0,g0=j=>lerp(g(i0,j),g(i0+1,j),k0);
+  if(c.xun&&lap){const E=[g(c.n-1,0)-g(0,0),g(c.n-1,1)-g(0,1)];x+=E[0]*lap;z+=E[1]*lap}
+  {const a=-g0(2),X=x-g0(0),Z=z-g0(1);x=Math.cos(a)*X+Math.sin(a)*Z;z=-Math.sin(a)*X+Math.cos(a)*Z;y-=g0(2)}
+  const A=o.you??1,h=j=>[v(j),v(j+1),v(j+2)];let p={ying:0,hip:[0,v(3),0],lean:v(4),side:v(5)*A,twist:v(6)*A,hand:[h(7),h(13)],pole:[h(10),h(16)],foot:[0,1].map(q=>[v(19+q*5),v(20+q*5),v(21+q*5),v(22+q*5)]),toe:[v(23),v(28)],head:[v(29),v(30),v(31)],knee:[h(32),h(35)]};
+  if(A!=1){const R=[[.2,.74,.05],[-.2,.74,.05]];p.hand=p.hand.map((q,i)=>q.map((w,j)=>lerp(R[i][j],w,A)))}
+  if(o.jing){const m=q=>[-q[0],...q.slice(1)],w=q=>[m(q[1]),m(q[0])];p={...p,side:-p.side,twist:-p.twist,hand:w(p.hand),pole:w(p.pole),foot:w(p.foot),knee:w(p.knee),toe:[-p.toe[1],-p.toe[0]],head:[-p.head[0],p.head[1],-p.head[2]]};x=-x;y=-y}
+  if(o.yuan){x=z=0}
+  return{p,x,z,yaw:y}}
+// ───────── 动作库：都返回姿势，能用 mix/keys 混 ─────────
+export const P={
+zhan:(t=0,s=0)=>{const w=s%2?-1:1,q=wob(t,.11,s),h=wob(t,.27,s);return{hip:[w*(.02+.006*q),D.hip-.008,0],side:-w*(.03+.008*q),twist:w*.05+.02*wob(t,.09,s+1),hand:[[.205,.735+h*.006,.05+(w>0?.03:0)],[-.205,.745+h*.006,.05+(w<0?.03:0)]],foot:[[.085+(w<0?.025:0),0,w<0?.045:0],[-.085-(w>0?.025:0),0,w>0?.045:0]],toe:[w<0?.38:.18,w>0?-.38:-.18],head:[w*.03,wob(t,.2,s)*.015,w*.03+wob(t,.17,s)*.02],lean:.02+.006*h}},
+  // 走路：dist 是走过的路程（米），脚不打滑；v 大于 1.8 就是跑
+zou:(dist,{v=1.1,arms=1,to=0}={})=>{const run=clamp((v-1.6)/1.0),L0=lerp(.62,1.2,run),st=lerp(.6,.38,run),n=to?Math.max(1,Math.round(to/L0-st/2))+st/2:0,L=to?to/n:L0,ph=dist/L*Math.PI;
+    const leg=q=>{const c=((q/(2*Math.PI))%1+1)%1,A=L*st*(run?1:1);if(c<st){const k=c/st;return[A*(.5-k),0,k>.72?(k-.72)/.28*.75:k<.14?-.35*(1-k/.14):0]}const k=(c-st)/(1-st),e=k-Math.sin(2*Math.PI*k)/(2*Math.PI)*.75;return[lerp(-A/2,A/2,e),Math.sin(k*Math.PI)**.9*lerp(.085,.2,run)+run*.2*Math.sin(Math.min(1,k*1.5)*Math.PI)**2,lerp(.75+run*.5,-.35,ss(.1,.85,k))]};
+    const a=leg(ph),b=leg(ph+Math.PI),sw=Math.cos(ph-.25)*arms,bo=(1-Math.cos(2*(ph-.5)))/2,si=Math.sin(ph-.3),A=i=>{const q=(i?1:-1)*sw,f=Math.max(0,q),s=i?-1:1;return[s*lerp(.2,lerp(.2,.13,f),run),lerp(.755,1.0,run)+f*lerp(.07,.17,run)+Math.max(0,-q)*lerp(.015,-.1,run),lerp(.04,.1,run)+q*lerp(.19,.27,run)]};
+    return{hip:[si*lerp(.02,.012,run),D.hip-.028-run*.045+bo*lerp(.026,.065,run),0],lean:lerp(.05,.24,run)+.02*Math.cos(2*ph),side:-si*.035,twist:sw*lerp(.13,.26,run),hand:[A(0),A(1)],pole:[[.35,-.6,-.9],[-.35,-.6,-.9]],foot:[[.07,a[1],a[0]-run*.08,a[2]],[-.07,b[1],b[0]-run*.08,b[2]]],toe:[.08,-.08],head:[-sw*.08,-.05+bo*.06-run*.06,si*.03],wind:run*.1}},
+  // 走到 S 米停住：t 秒时走了多远 + 收步到站稳。返回 {s, p}，p 直接给 set，脚落在并拢的地方，不会一帧切成站姿
+  ting:(t,S,v=1.1,o={})=>{const d=Math.min(.5,S/v*.8),t1=(S-v*d/2)/v,x=Math.max(0,t-t1),s=Math.min(S,t<t1?v*Math.max(0,t):v*t1+v*x-v*x*x/2/d),e=x>d?S:s;const k=ss(S-.16,S,e)*ss(t1+d*.45,t1+d*1.25,t);return{s:e,dao:t1+d,p:mix(P.zou(e,{v,to:S,...o}),P.zhan(t,o.seed||0),k)}},
+  // 两手各拎一件重东西走：身子往下坠、左右晃，手不甩。东西用 tixie 摆
+  ling:(dist,{v=1.1,to=0,z=1}={})=>{const q=P.zou(dist,{v,to,arms:.15}),L=.62,sw=Math.sin(dist/L*Math.PI);return{...q,lean:.1,side:q.side*2.2,hip:[q.hip[0]*1.6,q.hip[1]-.03*z,0],hand:[[.3,.64+.012*sw,.03],[-.3,.64-.012*sw,.03]],pole:null,head:[0,.08,q.head[2]*1.5]}},
+  // 上下台阶、踩坑洼：gao(x,z) 给地面高低（都是这个人自己的坐标，z 朝前），脚不会插进台阶
+  cai:(p,gao)=>({...p,foot:p.foot.map(f=>{const g=Math.max(gao(f[0],f[2]-.03),gao(f[0],f[2]+.07));return[f[0],Math.max(f[1],g+Math.min(f[1],.1)),f[2],f[3]||0]})}),
+  // 弯腰拿地上的东西 k 0→1：先沉胯屈膝再伸手，起来时先抬胯
+  wan:(k=1,o={})=>{const a=ss(0,.75,k),b=ss(.15,1,k);return{hip:[0,lerp(D.hip,o.hip??.56,a),-.11*a],lean:lerp(.02,o.lean??.72,b),foot:[[.13,0,.06],[-.13,0,-.06]],toe:[.25,-.25],knee:[[.3,.3,1],[-.3,.3,1]],hand:[mixA([.2,.74,.05],o.hand?.[0]||[.2,.42,.28],b),mixA([-.2,.74,.05],o.hand?.[1]||[-.2,.42,.28],b)],head:[0,lerp(0,-.15,b),0]}},
+  // 单膝跪：右膝着地
+  gui:(t=0)=>({hip:[0,.42,-.05],lean:.18,foot:[[.1,0,.27],[-.1,.03,-.36,.9]],toe:[.1,-.1],knee:[[.1,.5,1],[-.05,-1,.35]],hand:[[.12,.52,.3],[-.2,.45,.22]],head:[0,.18,0]}),
+  dun:(t=0)=>({hip:[0,.3,-.12],lean:.42,foot:[[.13,0,.04],[-.13,0,.04]],knee:[[.35,.3,1],[-.35,.3,1]],hand:[[.14,.45,.34],[-.14,.45,.34]],head:[0,-.05,0]}),
+  zuo:(h=.45)=>({hip:[0,h+.07,0],lean:.08,foot:[[.1,0,.4],[-.1,0,.42]],knee:[[.1,.6,1],[-.1,.6,1]],hand:[[.11,h+.16,.3],[-.11,h+.16,.3]],head:[0,.05,0]}),
+  tang:()=>({lie:-Math.PI/2,foot:[[.13,0,0],[-.13,0,0]],toe:[.7,-.7],hand:[[.36,.85,-.02],[-.4,1.0,-.02]],head:[.5,0,0]}),
+  // 双手把家伙横在胸前（右手低、左手高）
+  duan:(t=0)=>({...P.zhan(t),hand:[[.13,1.02+wob(t,.27)*.004,.2],[-.13,.8+wob(t,.27)*.004,.18]],pole:[[.5,-.9,-.2],[-.6,-.6,-.5]]}),
+  ju:()=>({hand:[[-.16,1.6,-.13],[-.3,1.42,-.09]],pole:[[.4,.2,1],[-1,-.2,.3]],twist:-.35,lean:-.12,foot:[[.1,0,.14],[-.1,0,-.12]],head:[0,-.05,0]}),
+  pi:()=>({twist:.15,pole:[[.6,-.7,-.2],[-.6,-.7,-.4]],hand:[[.05,.62,.42],[-.05,.78,.32]],lean:.55,hip:[0,.68,.05],foot:[[.1,0,.3],[-.1,0,-.2]],head:[0,.1,0]}),
+  zhi:(x=0,y=1.1)=>({...P.zhan(),hand:[[.2,.74,.04],[-.1+x,y,.5]],pole:[null,[-.4,-1,0]]}),
+  // 丧尸：身子歪着，胳膊往前够，一条腿拖着
+  shi:(dist,t,s=1)=>{const q=P.zou(dist,{v:.9,arms:.2}),j=wob(t,1.7,s)*.03;return{...q,lean:.22+.05*wob(t,.6,s),side:.12*wob(dist,.4,s)+.06,hand:[[.12,1.06+j,.42],[-.16,.98-j,.36+.06*wob(t,.8,s)]],pole:[[.6,-.7,0],[-.6,-.7,0]],head:[.15*wob(t,.5,s),-.1,.24*Math.sin(s*5)+.1*wob(t,.9,s)],foot:[q.foot[0],[q.foot[1][0]-.03,q.foot[1][1]*.25,q.foot[1][2]*.8,q.foot[1][3]*.4]],toe:[.1,-.7]}},
+  dou:(p,t,a=.012)=>({...p,hip:[(p.hip?.[0]||0)+Math.sin(t*75)*a*.4,p.hip?.[1]??D.hip,p.hip?.[2]||0],head:[(p.head?.[0]||0)+Math.sin(t*68)*a*1.5,p.head?.[1]||0,p.head?.[2]||0]}),
+};
