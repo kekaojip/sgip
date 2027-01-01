@@ -16,6 +16,7 @@ class Ren(dong.Yan):
             ts,nm_=max(0.,d[0]-T0),d[1]; o=dict(d[2]) if len(d)>2 else {}; f0=o.pop('fl',fl); yu=o.pop('yuan',0); a=min(n-1,int(round(ts*50))); tt,R,Q=_zh(nm_,T-ts+.2,**o); m=n-a; R={k:v[:m] for k,v in R.items()}; Q=Q[:m]
             f=1; ff=np.ones(m); cy=np.cos(Q[:,2])
             for j in range(m): f=1 if cy[j]>.25 else -1 if cy[j]<-.25 else f; ff[j]=f
+            if yu or np.ptp(Q[:,0])+np.ptp(Q[:,1])<1.: ff[:]=1 # 原地的动作不许自己转身，朝哪边由 fl 定
             k=0. if yu else RS*s.size; qx=fl*0+f0*k*np.gradient(Q[:,1]); qz=k*.6*np.gradient(Q[:,0])
             if cur is None: cur={q:v.copy() for q,v in R.items()}; vx[a:]=qx; vz[a:]=qz
             else:

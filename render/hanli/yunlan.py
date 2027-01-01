@@ -269,6 +269,14 @@ def cy_prop(w,S,cam):
     o=[]; q=np.random.RandomState(6); ytian(w,o,cam); dao(w,o,cam,0,-9,3.2,30,9); dao(w,o,cam,2,-2,5,34,8); shu3(w,o,cam,((8.5,13,1.1),(-9.5,14,1.),(14,19,1.2)))
     for _ in range(620): x,z=q.uniform(-11,11),q.uniform(.5,15); put(w,S,['tuft','tuft2','tuft','flower'][q.randint(4)],x,z,cam,o,q.uniform(.9,1.7),fl=0)
     yun(w,o,cam,((0,-9,5,34,1.6),(1,8,7,38,1.8))); return o
+import world as _wd
+def ding_(f):
+    def g(*a_):
+        _wd.PIN[0]=1
+        try: return f(*a_)
+        finally: _wd.PIN[0]=0
+    return g
+yl_prop,sj_prop,cy_prop=map(ding_,(yl_prop,sj_prop,cy_prop))
 for k,a,b in (('YL',yl_build,yl_prop),('SJ',sj_build,sj_prop),('CY',cy_build,cy_prop)): lib6.SETS6[k]=(a,wind3.grab(b))
 
 # ================= 气场：一档比一档高、一档多一样东西 =================
@@ -301,7 +309,7 @@ def qiyan(c,n,x,z,y=TE,k=1.,fa=True):
     if n>=4: # 碎石浮起来
         for i in range({4:6,5:11,6:14,7:0}[n] if n<7 else 0): r_=W_*.5*q.uniform(.5,1.15); t=q.uniform(0,6.28); c.P('rock',x+r_*math.cos(t),z+.25*abs(math.sin(t))+.1,q.uniform(.10,.26)*(1+.12*n-.4),y=y+q.uniform(.3,.24*H_)+.06*math.sin(c.t*2+i),fl=0)
     if n==4: B(xiang('hz4','#ffd970',.62,.95,sit=True,eyes='closed',mouth='flat'),x,z+.1,1.05*k,1.05*k*340/420,y+1.86*k)
-    if n in (5,6): yun(c.w,c.out,c.cam,[(i%2,x+W_*.62*math.cos(t),y+.15+.5*(n-5)+.3*(i%3),z+1.1*math.sin(t)+.5,.20*n/5*k) for i,t in enumerate(np.linspace(.3,6.0,7)) if math.sin(t)>-.35])
+    if n in (5,6) and fa: yun(c.w,c.out,c.cam,[(i%2,x+W_*.62*math.cos(t),y+.15+.5*(n-5)+.3*(i%3),z+1.1*math.sin(t)+.5,.20*n/5*k) for i,t in enumerate(np.linspace(.3,6.0,7)) if math.sin(t)>-.35])
     def f(F,J):
         m={1:4,2:8,3:11,4:14,5:18,6:24,7:8}[n]; col=tuple(hx(mix(a,b,.35))[::-1]); deep=tuple(hx(b)[::-1])
         for i in range(m): # 两边往上卷的气，不挡脸

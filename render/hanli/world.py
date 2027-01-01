@@ -25,10 +25,12 @@ def tex(fn,fun=None):
     return _tx[fn]
 def reg(name,q): q=np.ascontiguousarray(q); _tx[name]=LIB.r3_tex(ptr(q),q.shape[1],q.shape[0]); return _tx[name]
 # 会变的贴图（人物姿势）：固定一批槽位轮流用
-_lru=collections.OrderedDict()
-def live(key,make,cap=150):
-    if key in _lru: _lru.move_to_end(key); return _lru[key]
+_lru=collections.OrderedDict(); _ding={}; PIN=[0]
+def live(key,make,cap=300):
+    if key in _ding: return _ding[key]
+    if key in _lru and not PIN[0]: _lru.move_to_end(key); return _lru[key]
     q=make()
+    if PIN[0]: i=_ding[key]=LIB.r3_tex(ptr(q),q.shape[1],q.shape[0]); return i # 场景里坐着的人：整片都在用，不许被挤掉
     if len(_lru)>=cap: _,i=_lru.popitem(last=False); LIB.r3_set(i,ptr(q),q.shape[1],q.shape[0])
     else: i=LIB.r3_tex(ptr(q),q.shape[1],q.shape[0])
     _lru[key]=i; return i
