@@ -122,7 +122,19 @@ export class Ren{
   guan(p){const L=this.lu;if(!L||L.length<2||p.ying===0)return p;const CH={hand:[p.ying||24,.62],head:[13,.5],hip:[22,.7],lean:[15,.55],side:[15,.55],twist:[16,.55]},dt=1/24,sub=4,out={...p};const fl=q=>q===undefined?[0]:typeof q=='number'?[q]:q.flat();
     for(const c in CH){if(p[c]===undefined)continue;const[w,z]=CH[c];let x=fl(L[0][c]),v=x.map(()=>0);for(let i=1;i<=L.length;i++){const a=fl(L[i-1][c]),b=fl((L[i]||p)[c]);if(b.length!=x.length)return p;for(let j=1;j<=sub;j++)for(let k=0;k<x.length;k++){const g=a[k]+(b[k]-a[k])*j/sub;v[k]+=((g-x[k])*w*w-2*z*w*v[k])*dt/sub;x[k]+=v[k]*dt/sub}}
       out[c]=c=='hand'?[x.slice(0,3),x.slice(3,6)]:typeof p[c]=='number'?x[0]:x}return out}
-  set(p,t=0){const o=this.o,G=this.obj;G.visible=true;p={hip:[0,D.hip,0],lean:0,side:0,twist:0,hand:[[.2,.72,.05],[-.2,.72,.05]],foot:[[.085,0,0],[-.085,0,0]],toe:[.2,-.2],head:[0,0,0],...p};if(this.luzhi){this.luzhi.push(p);return this}p=this.guan(p);
+  // ── 贴住：手脚直接写世界坐标，身子自己凑过去 ──
+  // zhua:[[X,Y,Z]|null,[..]] 手抓在哪（左、右）；cai:[[X,Y,Z]|null,[..]] 脚踩在哪；di:(X,Z)=>地面高度，两脚自动贴地、胯跟着沉；fei:1 这一刻本来就腾空（跳、被打飞），检查不报悬空
+  // 手够不着的时候先挪胯、再挪人，绝不让手停在半空；检查时会核对抓的那一点是不是真有东西
+  shi2(v){const w=v3(v).sub(this.obj.position);return w.applyQuaternion(this.obj.quaternion.clone().invert()).divideScalar(this.o.scale)}      // 世界 → 他自己
+  jie2(v){return v3(v).multiplyScalar(this.o.scale).applyQuaternion(this.obj.quaternion).add(this.obj.position)}                              // 他自己 → 世界
+  tie(p){this.jc={zr:p.zr&&(p.zr.w||p.hand.some((h,i)=>p.zr.h?.[i]&&!p.zhua?.[i]&&v3(h).distanceTo(v3(p.zr.h[i]))<.12)||(p.zhua&&p.zr))?p.zr.n:null,zhua:p.zhua,kong:p.kong,cai:p.cai,fei:p.fei,pao:p.pao,lie:p.lie||p.roll};const zd=p.di===undefined&&this.st&&!p.fei&&!p.lie&&!p.roll;if(!p.zhua&&!p.cai&&!p.di&&!zd)return p;const G=this.obj;G.rotation.x=p.lie||0;G.rotation.z=p.roll||0;G.updateMatrix();p={...p,hip:[...(p.hip.toArray?p.hip.toArray():p.hip)],hand:p.hand.map(h=>v3(h).toArray()),foot:p.foot.map(f=>f.toArray?f.toArray():[...f])};
+    // 自动贴地：两只脚各自找脚下的地，胯跟着低的那只走
+    if(p.di||zd){const gs=[];p.foot=p.foot.map((f,i)=>{if(p.cai?.[i])return f;const w=this.jie2([f[0],0,f[2]]),y=p.di?p.di(w.x,w.z):this.st.di(w.x,w.z,G.position.y);if(y==null)return f;const g=(y-G.position.y)/this.o.scale;gs.push(g);return[f[0],g+Math.max(0,f[1]),f[2],f[3]||0]});if(gs.length==2)p.hip[1]+=Math.min(...gs)}
+    (p.cai||[]).forEach((c,i)=>{if(!c)return;const q=this.shi2(c);p.foot[i]=[q.x,q.y,q.z,p.foot[i][3]||0]});const hs=(p.zhua||[]).map(z=>z&&this.shi2(z));
+    const f=this.fat,tw=p.twist,S0=i=>{const s=i?-1:1,up=V(-Math.sin(p.side),Math.cos(p.lean)*Math.cos(p.side),Math.sin(p.lean)).normalize(),fr=V(Math.sin(tw),0,Math.cos(tw)).addScaledVector(up,-(Math.sin(tw)*up.x+Math.cos(tw)*up.z)).normalize(),sd=V().crossVectors(up,fr).normalize();return v3(p.hip).addScaledVector(up,D.neck-D.hip-.098).addScaledVector(sd,s*.084*f)},H=v3(p.hip),RA=(D.up+D.fore)*.975+.045,RL=(D.thigh+D.shin)*.985;
+    for(let k=0;k<14;k++){hs.forEach((h,i)=>{if(!h)return;const d=h.clone().sub(S0(i)),L=d.length();if(L>RA){H.addScaledVector(d,(L-RA)/L*.9)}p.hip=H.toArray()});p.foot.forEach((q,i)=>{if(!p.cai?.[i]&&!p.di&&!zd)return;const j=H.clone().add(V((i?-1:1)*.062*f,-.03,0)),d=V(q[0],q[1]+.05,q[2]).sub(j),L=d.length();if(L>RL)H.addScaledVector(d,(L-RL)/L*.9);p.hip=H.toArray()})}
+    hs.forEach((h,i)=>{if(!h)return;const d=h.clone().sub(S0(i)).normalize();p.hand[i]=h.clone().addScaledVector(d,-.045).toArray()});p.ding=hs.map(h=>!!h);return p}
+  set(p,t=0){const o=this.o,G=this.obj;G.visible=true;p={hip:[0,D.hip,0],lean:0,side:0,twist:0,hand:[[.2,.72,.05],[-.2,.72,.05]],foot:[[.085,0,0],[-.085,0,0]],toe:[.2,-.2],head:[0,0,0],...p};if(this.luzhi){this.luzhi.push(p);return this}p=this.tie(this.guan(p));
     G.rotation.x=p.lie||0;G.rotation.z=p.roll||0;const hip=v3(p.hip),b=wob(t,.27,this.seed)*.004*(p.puff??1),up=V(-Math.sin(p.side),Math.cos(p.lean)*Math.cos(p.side),Math.sin(p.lean)).normalize(),neck=hip.clone().addScaledVector(up,D.neck-D.hip+b),tw=p.twist,fr=V(Math.sin(tw),0,Math.cos(tw)).addScaledVector(up,-(Math.sin(tw)*up.x+Math.cos(tw)*up.z)).normalize(),sd=V().crossVectors(up,fr).normalize();
     // 下摆跟着大腿走，跪下、迈步时衣服会搭在腿上
     const F=p.foot.map(v3),hj=[1,-1].map(s=>hip.clone().add(V(s*.062*this.fat,-.03,0))),ank=F.map(f=>f.clone().add(V(0,.05,0))),kn=[0,1].map(i=>{const po=p.knee?.[i]?v3(p.knee[i]):V((i?-1:1)*.12,0,1);return ik(hj[i],ank[i],D.thigh,D.shin,po)});
@@ -135,13 +147,14 @@ export class Ren{
     this.neck.position.copy(neck);this.neck.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(sd,up,V().crossVectors(sd,up)));this.neck.scale.set(f,1,f);
     if(this.scarf){this.scarf.set(u=>neck.clone().addScaledVector(up,lerp(-.035,.032,u)),u=>[.105+.018*Math.sin(u*3.1),.1+.018*Math.sin(u*3.1)],{front:fr,capA:.4,capB:.3});const w=(p.wind||0)+wob(t,.5,this.seed)*.02;const a=neck.clone().addScaledVector(sd,.045).addScaledVector(fr,.095),c=a.clone().add(V(.02+w,-.24,.045+Math.abs(w)*.3)),m=a.clone().lerp(c,.5).addScaledVector(fr,.03);this.scarfTail.set(bend(a,m,c),u=>[.036+.008*u,.014],{front:fr,capB:.2})}
     // 胳膊。手先让开自己的脑袋（戴围巾更胖）和身子，不会插进去
-    {const hc=neck.clone().addScaledVector(up,.015).add(V(0,.17,0)).addScaledVector(fr,.012),R1=(this.scarf||o.maozi?.285:.255);p.hand=p.hand.map((h,i)=>{const q=v3(h),e=q.clone().sub(hc);if(e.length()<R1)q.copy(hc).addScaledVector(e.lengthSq()<1e-6?fr:e.normalize(),R1);const ax=neck.clone().sub(hip),u=clamp(q.clone().sub(hip).dot(ax)/ax.lengthSq(),0,1),c=hip.clone().addScaledVector(ax,u),d=q.clone().sub(c),m=(pu?.165:co?.16:.14)*f;if(u<1&&d.length()<m){if(d.dot(fr)<-.02&&d.length()<.05)d.copy(sd).multiplyScalar(i?-1:1);q.copy(c).addScaledVector(d.lengthSq()<1e-6?fr:d.normalize(),m)}return q})}
+    {const hc=neck.clone().addScaledVector(up,.015).add(V(0,.17,0)).addScaledVector(fr,.012),R1=(this.scarf||o.maozi?.285:.255);p.hand=p.hand.map((h,i)=>{if(p.ding?.[i])return v3(h);const q=v3(h),e=q.clone().sub(hc);if(e.length()<R1)q.copy(hc).addScaledVector(e.lengthSq()<1e-6?fr:e.normalize(),R1);const ax=neck.clone().sub(hip),u=clamp(q.clone().sub(hip).dot(ax)/ax.lengthSq(),0,1),c=hip.clone().addScaledVector(ax,u),d=q.clone().sub(c),m=(pu?.165:co?.16:.14)*f;if(u<1&&d.length()<m){if(d.dot(fr)<-.02&&d.length()<.05)d.copy(sd).multiplyScalar(i?-1:1);q.copy(c).addScaledVector(d.lengthSq()<1e-6?fr:d.normalize(),m)}return q})}
     for(let i=0;i<2;i++){const s=i?-1:1,S0=neck.clone().addScaledVector(up,-.098).addScaledVector(sd,s*.084*f),target=v3(p.hand[i]),po=p.pole?.[i]?v3(p.pole[i]):V(s*.55,-.7,-.55).applyAxisAngle(V(0,1,0),tw),k=ik(S0,target,D.up,D.fore,po),W=k.C,B=k.B,d=V().subVectors(W,B).normalize();
       this.arm[i].set(bend(S0,B,W,.3),u=>{const r=(o.top=='gu'?lerp(.047,.064,u*u):lerp(.0445,.038,u))*(pu?1.2+.08*Math.sin(u*40):1);return[r,r]},{capB:.12});this.hand[i].set(u=>W.clone().addScaledVector(d,lerp(-.004,.042,u)),u=>[.0335,.0335],{capA:.1,capB:1});this.hp[i].copy(W).addScaledVector(d,.045);const ru=pu?.0445:o.top=='gu'?.066:.0405;this.cuff[i].set(u=>W.clone().addScaledVector(d,lerp(-.034,.004,u)),u=>[ru+.002*Math.sin(u*3.1),ru+.002*Math.sin(u*3.1)],{capA:.2,capB:.25});
       if(this.pad){[[B,W,.24,.86,1],[S0,B,.36,.8,0]].forEach(([x,y,a,b,md],j)=>this.pad[i][j].set(u=>V().lerpVectors(x,y,lerp(a,b,u)),u=>{const r=(md?.0585:.0555)+.0055*dai(u,[0,.19],[.81,1],...(md?[[.41,.58]]:[]))+.0025*Math.sin(u*3.14);return[r,r]},{front:fr,capA:.4,capB:.4,caps:3}))}
       const T0=p.toe[i],K=kn[i];this.leg[i].set(bend(hj[i],K.B,K.C,.26),u=>{const r=lerp(.057,.046,u)*lerp(1,f,.4);return[r,r]},{capB:.1});
       const lift=p.foot[i][3]||0,sf=V(Math.sin(T0),-lift,Math.cos(T0)).normalize(),A=K.C;this.shoe[i].set(u=>A.clone().add(V(0,-.024,0)).addScaledVector(sf,lerp(-.022,.062,u)),u=>[.041+.007*u,.0265+.004*Math.sin(u*3)],{front:V(0,1,0),capB:.8,capA:.8})}
     if(this.pack){const c=V().lerpVectors(neck,hip,.42).addScaledVector(fr,-.17);this.pack.set(u=>c.clone().addScaledVector(up,lerp(.14,-.17,u)),u=>[.125+.012*u,.085+.02*u],{front:fr,capA:.45,capB:.3});[1,-1].forEach((s,i)=>{const a=neck.clone().addScaledVector(up,-.06).addScaledVector(sd,s*.075).addScaledVector(fr,-.08),m=neck.clone().addScaledVector(up,-.02).addScaledVector(sd,s*.088).addScaledVector(fr,.09),e=hip.clone().addScaledVector(up,.17).addScaledVector(sd,s*.115).addScaledVector(fr,.055);this.strap[i].set(bend(a,m,e,.45),u=>[.017,.012],{front:fr})})}
+    this.jc.hp=this.hp;this.jc.sole=this.p0=p.foot.map(q=>V(q[0],q[1],q[2]));this.jc.hip=hip.clone();
     // 头
     const H=this.head,[hy,hx,hr]=p.head;H.position.copy(neck).addScaledVector(up,.015).add(V(0,.17,0)).addScaledVector(fr,.012+.07*Math.max(0,p.lean)*.5+hx*.06);H.rotation.set(hx+(p.lie?0:p.lean*.25),tw*.7+hy,hr||0);
     if(this.tail){const R=D.R,w=wob(t,.6,this.seed)*.03+(p.wind||0);const a=V(0,R*.35,-R*.95),m=V(w*.3,R*.25,-R*1.7),c=V(w,-R*.95,-R*1.55);this.tail.set(bend(a,m,c,.45),u=>{const r=.022+.036*Math.sin(Math.min(1,u*1.15)*2.75);return[r,r]},{capB:.6})}
@@ -159,11 +172,13 @@ export class Ren{
   na(...a){this.dirty=1;for(const h of this.held)h.obj.visible=false;this.held=a.map(([obj,o])=>({obj,hand:1,...o}));for(const h of this.held)h.obj.visible=true;return this}
 }
 // ───────── 真人动作 ─────────
-const JX={};function jie2(n){if(JX[n])return JX[n];const d=DZ[n];if(!d)throw Error('没有这个动作：'+n+'。有：'+Object.keys(DZ).join('、'));const u=Uint8Array.from(atob(d[2]),c=>c.charCodeAt(0));return JX[n]={n:d[0],xun:d[1],a:new Int16Array(u.buffer),w:u.length/2/d[0]}}
-export const DT=n=>(jie2(n).n-1)/24;          // 这段多少秒
+const JX={};function qudz(n){if(JX[n])return JX[n];const d=DZ[n];if(!d)throw Error('没有这个动作：'+n+'。有：'+Object.keys(DZ).join('、'));const u=Uint8Array.from(atob(d[2]),c=>c.charCodeAt(0));return JX[n]={n:d[0],xun:d[1],a:new Int16Array(u.buffer),w:u.length/2/d[0]}}
+export const DT=n=>(qudz(n).n-1)/24;          // 这段多少秒
 /* 取一段真人动作在第 t 秒的样子 → {p 姿势, x, z, yaw}（从原点面朝 +z 出发走到哪了）。
    o: su 快慢倍数，qi 从第几秒开始，jing 左右镜像，you 幅度（1 原样，.6 收一点，1.2 夸张一点），yuan 1=原地不走 */
-export function dz(n,t,o={}){const c=jie2(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.max(0,t)*(o.su||1),lap=0;if(c.xun){lap=Math.floor(u/D);u-=lap*D}else u=Math.min(u,D);const f=u*24,i=Math.min(c.n-2,Math.floor(f)),k=f-i,g=(r,j)=>c.a[r*c.w+j]/1000,v=j=>lerp(g(i,j),g(i+1,j),k);
+// 每段录像哪一截动得最厉害：很多段开头一两秒是站着等，直接从头取等于没动。不写 qi 就自动从最带劲的地方前 .25 秒起
+const RD={};export function redian(n,len=1.5){const k=n+len;if(RD[k]!==undefined)return RD[k];const c=qudz(n),g=(i,j)=>c.a[i*c.w+j]/1000,N=c.n,E=[0];for(let i=1;i<N;i++){let e=0;for(const j of[7,13])e+=Math.hypot(g(i,j)-g(i-1,j),g(i,j+1)-g(i-1,j+1),g(i,j+2)-g(i-1,j+2));e+=Math.abs(g(i,4)-g(i-1,4))*.8+Math.abs(g(i,3)-g(i-1,3))*2+Math.hypot(g(i,29)-g(i-1,29),g(i,30)-g(i-1,30))*.15;E.push(E[i-1]+e)}const L=Math.min(N-1,Math.round(len*24));let b=-1,q=0;for(let i=0;i+L<N;i++){const v=E[i+L]-E[i];if(v>b){b=v;q=i}}return RD[k]=Math.max(0,q/24-.25)}
+export function dz(n,t,o={}){const c=qudz(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.max(0,t)*(o.su||1),lap=0;if(c.xun){lap=Math.floor(u/D);u-=lap*D}else u=Math.min(u,D);const f=u*24,i=Math.min(c.n-2,Math.floor(f)),k=f-i,g=(r,j)=>c.a[r*c.w+j]/1000,v=j=>lerp(g(i,j),g(i+1,j),k);
   let x=v(0),z=v(1),y=v(2);const st=(o.qi||0)*24%(c.n-1),i0=Math.min(c.n-2,Math.floor(st)),k0=st-i0,g0=j=>lerp(g(i0,j),g(i0+1,j),k0);
   if(c.xun&&lap){const E=[g(c.n-1,0)-g(0,0),g(c.n-1,1)-g(0,1)];x+=E[0]*lap;z+=E[1]*lap}
   {const a=-g0(2),X=x-g0(0),Z=z-g0(1);x=Math.cos(a)*X+Math.sin(a)*Z;z=-Math.sin(a)*X+Math.cos(a)*Z;y-=g0(2)}
@@ -171,19 +186,23 @@ export function dz(n,t,o={}){const c=jie2(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.m
   if(A!=1){const R=[[.2,.74,.05],[-.2,.74,.05]];p.hand=p.hand.map((q,i)=>q.map((w,j)=>lerp(R[i][j],w,A)))}
   if(o.jing){const m=q=>[-q[0],...q.slice(1)],w=q=>[m(q[1]),m(q[0])];p={...p,side:-p.side,twist:-p.twist,hand:w(p.hand),pole:w(p.pole),foot:w(p.foot),knee:w(p.knee),toe:[-p.toe[1],-p.toe[0]],head:[-p.head[0],p.head[1],-p.head[2]]};x=-x;y=-y}
   if(o.yuan){x=z=0}
+  if(!o.xian)p.zr={n,h:p.hand};                       // 记着这姿势是哪段录像来的，检查会核对手是不是真跟着它
   return{p,x,z,yaw:y}}
+// 按走过的路程取真人走路、跑步：人沿直线走 dist 米，脚步跟着路程，踩下去就不动
+const LZ={};function luzi(n){if(LZ[n])return LZ[n];const c=qudz(n),N=c.n-1,g=(i,j)=>c.a[i*c.w+j]/1000,ex=g(N,0)-g(0,0),ez=g(N,1)-g(0,1),E=Math.hypot(ex,ez),f=Math.atan2(ex,ez),dy=g(N,2)-g(0,2),S=[],X=[],Y=[];let m=-1;for(let i=0;i<=N;i++){const x=g(i,0)-g(0,0),z=g(i,1)-g(0,1);m=Math.max(m+1e-5,x*Math.sin(f)+z*Math.cos(f));S.push(m);X.push(x*Math.cos(f)-z*Math.sin(f));Y.push(g(i,2)-f-dy*i/N)}let b=9,bi=0;for(let i=0;i<N;i++){const q=Math.abs(g(i,21)-g(i,26))+g(i,20)+g(i,25);if(q<b){b=q;bi=i}}return LZ[n]={E,S,X,Y,N,k:S[N]/1,bing:S[bi]}}
+export function zoulu(n,dist,o={}){const L=luzi(n),s=((dist+(o.cuo||0))%L.E+L.E)%L.E*(L.S[L.N]/L.E);let i=0,j=L.N;while(j-i>1){const m=(i+j)>>1;L.S[m]<=s?i=m:j=m}const k=clamp((s-L.S[i])/(L.S[i+1]-L.S[i]||1)),p=dz(n,(i+k)/24-1e-7,{you:o.you,yuan:1}).p,a=lerp(L.Y[i],L.Y[i+1],k),x=lerp(L.X[i],L.X[i+1],k),C=Math.cos(a),Z=Math.sin(a),R=v=>[v[0]*C+v[2]*Z+x,v[1],-v[0]*Z+v[2]*C,...v.slice(3)],Q=v=>[v[0]*C+v[2]*Z,v[1],-v[0]*Z+v[2]*C];
+  return{...p,zr:{n,w:1},hip:R(p.hip),hand:p.hand.map(R),foot:p.foot.map(R),pole:p.pole.map(Q),knee:p.knee.map(Q),toe:p.toe.map(v=>v+a),twist:p.twist+a,head:[p.head[0]+a*.3,p.head[1],p.head[2]]}}
+const lai=(t,D)=>{const u=((t%(2*D))+2*D)%(2*D);return u<D?u:2*D-u};          // 来回放，站多久都不断
 // ───────── 动作库：都返回姿势，能用 mix/keys 混 ─────────
 export const P={
-zhan:(t=0,s=0)=>{const w=s%2?-1:1,q=wob(t,.11,s),h=wob(t,.27,s);return{hip:[w*(.02+.006*q),D.hip-.008,0],side:-w*(.03+.008*q),twist:w*.05+.02*wob(t,.09,s+1),hand:[[.205,.735+h*.006,.05+(w>0?.03:0)],[-.205,.745+h*.006,.05+(w<0?.03:0)]],foot:[[.085+(w<0?.025:0),0,w<0?.045:0],[-.085-(w>0?.025:0),0,w>0?.045:0]],toe:[w<0?.38:.18,w>0?-.38:-.18],head:[w*.03,wob(t,.2,s)*.015,w*.03+wob(t,.17,s)*.02],lean:.02+.006*h}},
+zhan:(t=0,s=0)=>{const w=s%2?-1:1,n=['听人说','等人'][s%2],q=dz(n,lai(t+s*2.3+1,DT(n)),{yuan:1,xian:1}).p,h=q.hip,k=.9;return{hip:[w*.02+h[0]*.0,D.hip-.012,0],lean:clamp(q.lean*k,-.1,.16),side:clamp(q.side*k,-.12,.12)-w*.02,twist:clamp(q.twist*k,-.35,.35),hand:q.hand.map((v,i)=>mixA([i?-.205:.205,.735,.05],[v[0]-h[0],v[1]-h[1]+D.hip-.012,v[2]-h[2]],.8)),foot:[[.085+(w<0?.025:0),0,w<0?.045:0],[-.085-(w>0?.025:0),0,w>0?.045:0]],toe:[w<0?.38:.18,w>0?-.38:-.18],head:q.head.map((v,i)=>clamp(v*.9,i==1?-.2:-.45,i==1?.18:.45))}},
   // 走路：dist 是走过的路程（米），脚不打滑；v 大于 1.8 就是跑
-zou:(dist,{v=1.1,arms=1,to=0}={})=>{const run=clamp((v-1.6)/1.0),L0=lerp(.62,1.2,run),st=lerp(.6,.38,run),n=to?Math.max(1,Math.round(to/L0-st/2))+st/2:0,L=to?to/n:L0,ph=dist/L*Math.PI;
-    const leg=q=>{const c=((q/(2*Math.PI))%1+1)%1,A=L*st*(run?1:1);if(c<st){const k=c/st;return[A*(.5-k),0,k>.72?(k-.72)/.28*.75:k<.14?-.35*(1-k/.14):0]}const k=(c-st)/(1-st),e=k-Math.sin(2*Math.PI*k)/(2*Math.PI)*.75;return[lerp(-A/2,A/2,e),Math.sin(k*Math.PI)**.9*lerp(.085,.2,run)+run*.2*Math.sin(Math.min(1,k*1.5)*Math.PI)**2,lerp(.75+run*.5,-.35,ss(.1,.85,k))]};
-    const a=leg(ph),b=leg(ph+Math.PI),sw=Math.cos(ph-.25)*arms,bo=(1-Math.cos(2*(ph-.5)))/2,si=Math.sin(ph-.3),A=i=>{const q=(i?1:-1)*sw,f=Math.max(0,q),s=i?-1:1;return[s*lerp(.2,lerp(.2,.13,f),run),lerp(.755,1.0,run)+f*lerp(.07,.17,run)+Math.max(0,-q)*lerp(.015,-.1,run),lerp(.04,.1,run)+q*lerp(.19,.27,run)]};
-    return{hip:[si*lerp(.02,.012,run),D.hip-.028-run*.045+bo*lerp(.026,.065,run),0],lean:lerp(.05,.24,run)+.02*Math.cos(2*ph),side:-si*.035,twist:sw*lerp(.13,.26,run),hand:[A(0),A(1)],pole:[[.35,-.6,-.9],[-.35,-.6,-.9]],foot:[[.07,a[1],a[0]-run*.08,a[2]],[-.07,b[1],b[0]-run*.08,b[2]]],toe:[.08,-.08],head:[-sw*.08,-.05+bo*.06-run*.06,si*.03],wind:run*.1}},
+zou:(dist,{v=1.1,arms=1,to=0,n,you}={})=>{const m=n||(v<1.25?'走':v<1.7?'快走':v<2.7?'慢跑':'跑'),L=luzi(m);let d=dist,cuo=0;if(to){const h=L.E/2,c=Math.max(1,Math.round(to/h));d=dist/to*c*h;cuo=L.bing}const p=zoulu(m,d,{cuo,you});if(to&&d!==dist)p.foot=p.foot.map(f=>[f[0],f[1],f[2]*(to/(Math.max(1,Math.round(to/(L.E/2)))*L.E/2)),f[3]]);
+    if(arms!=1)p.hand=p.hand.map((h,i)=>mixA([i?-.2:.2,.75,.05],h,arms));if(v>1.7)p.pao=1;return p},
   // 走到 S 米停住：t 秒时走了多远 + 收步到站稳。返回 {s, p}，p 直接给 set，脚落在并拢的地方，不会一帧切成站姿
   ting:(t,S,v=1.1,o={})=>{const d=Math.min(.5,S/v*.8),t1=(S-v*d/2)/v,x=Math.max(0,t-t1),s=Math.min(S,t<t1?v*Math.max(0,t):v*t1+v*x-v*x*x/2/d),e=x>d?S:s;const k=ss(S-.16,S,e)*ss(t1+d*.45,t1+d*1.25,t);return{s:e,dao:t1+d,p:mix(P.zou(e,{v,to:S,...o}),P.zhan(t,o.seed||0),k)}},
   // 两手各拎一件重东西走：身子往下坠、左右晃，手不甩。东西用 tixie 摆
-  ling:(dist,{v=1.1,to=0,z=1}={})=>{const q=P.zou(dist,{v,to,arms:.15}),L=.62,sw=Math.sin(dist/L*Math.PI);return{...q,lean:.1,side:q.side*2.2,hip:[q.hip[0]*1.6,q.hip[1]-.03*z,0],hand:[[.3,.64+.012*sw,.03],[-.3,.64-.012*sw,.03]],pole:null,head:[0,.08,q.head[2]*1.5]}},
+  ling:(dist,{v=1.1,to=0,z=1}={})=>{const q=zoulu('拎箱走',dist),sw=q.side*6;return{...q,lean:.1,side:q.side*2.2,hip:[q.hip[0]*1.6,q.hip[1]-.03*z,0],hand:[[.3,.64+.012*sw,.03],[-.3,.64-.012*sw,.03]],pole:null,head:[0,.08,q.head[2]*1.5]}},
   // 上下台阶、踩坑洼：gao(x,z) 给地面高低（都是这个人自己的坐标，z 朝前），脚不会插进台阶
   cai:(p,gao)=>({...p,foot:p.foot.map(f=>{const g=Math.max(gao(f[0],f[2]-.03),gao(f[0],f[2]+.07));return[f[0],Math.max(f[1],g+Math.min(f[1],.1)),f[2],f[3]||0]})}),
   // 弯腰拿地上的东西 k 0→1：先沉胯屈膝再伸手，起来时先抬胯
@@ -199,6 +218,15 @@ zou:(dist,{v=1.1,arms=1,to=0}={})=>{const run=clamp((v-1.6)/1.0),L0=lerp(.62,1.2
   pi:()=>({twist:.15,pole:[[.6,-.7,-.2],[-.6,-.7,-.4]],hand:[[.05,.62,.42],[-.05,.78,.32]],lean:.55,hip:[0,.68,.05],foot:[[.1,0,.3],[-.1,0,-.2]],head:[0,.1,0]}),
   zhi:(x=0,y=1.1)=>({...P.zhan(),hand:[[.2,.74,.04],[-.1+x,y,.5]],pole:[null,[-.4,-1,0]]}),
   // 丧尸：身子歪着，胳膊往前够，一条腿拖着
-  shi:(dist,t,s=1)=>{const q=P.zou(dist,{v:.9,arms:.2}),j=wob(t,1.7,s)*.03;return{...q,lean:.22+.05*wob(t,.6,s),side:.12*wob(dist,.4,s)+.06,hand:[[.12,1.06+j,.42],[-.16,.98-j,.36+.06*wob(t,.8,s)]],pole:[[.6,-.7,0],[-.6,-.7,0]],head:[.15*wob(t,.5,s),-.1,.24*Math.sin(s*5)+.1*wob(t,.9,s)],foot:[q.foot[0],[q.foot[1][0]-.03,q.foot[1][1]*.25,q.foot[1][2]*.8,q.foot[1][3]*.4]],toe:[.1,-.7]}},
+  shi:(dist,t,s=1)=>{const n=['丧尸走','丧尸走2','拖腿走','瘸走'][s%4],q=zoulu(n,dist+s*.37,{you:1.15}),j=wob(t,1.1,s)*.07,u=wob(t,.7,s+2)*.07;return{...q,lean:Math.max(.12,q.lean+.08),hand:[mixA(q.hand[0],[.13+u*.5,1.08+j,.42],.72),mixA(q.hand[1],[-.16+u*.5,1.0-j,.38+u],.72)],pole:[[.6,-.7,0],[-.6,-.7,0]],head:[clamp(q.head[0]+.2*wob(t,.5,s),-.5,.5),-.08,.24*Math.sin(s*5)+.13*wob(t,.9,s)]}},
   dou:(p,t,a=.012)=>({...p,hip:[(p.hip?.[0]||0)+Math.sin(t*75)*a*.4,p.hip?.[1]??D.hip,p.hip?.[2]||0],head:[(p.head?.[0]||0)+Math.sin(t*68)*a*1.5,p.head?.[1]||0,p.head?.[2]||0]}),
+  // 上半身演一段真人动作，下半身用 base（坐着、跪着、蹲着、站着不挪窝都行）。96 段动作坐着也能用。
+  // P.shang(P.zuo(.48),'打电话',t,{you:1.3})；you 幅度，qi 从第几秒取，su 快慢，jing 左右反过来，tou:0 不要它的头，ping 开头几秒从 base 过渡进去
+  shang:(base,n,t,o={})=>{const q=dz(n,t,{you:1.25,qi:qudz(n).xun?0:redian(n),...o,yuan:1}).p,B={hip:[0,D.hip,0],lean:0,side:0,twist:0,head:[0,0,0],hand:[[.2,.72,.05],[-.2,.72,.05]],...base},h=q.hip,y=o.you??1.25,c=x=>clamp(x,-.75,.75),tw=c(q.twist),C=Math.cos(0),dy=B.hip[1]-h[1];
+    const r={...B,ying:0,lean:c(lerp(B.lean,q.lean*y+B.lean*.4,1)),side:c(q.side+B.side),twist:c(tw+B.twist),hand:q.hand.map(v=>[v[0]-h[0]+B.hip[0],v[1]+dy,v[2]-h[2]+B.hip[2]]),pole:q.pole,head:o.tou===0?B.head:q.head.map((v,i)=>c(v*Math.max(1,y*.9))+(B.head[i]||0)*.35)};
+    // 坐着时手别插进大腿
+    if(B.hip[1]<.7)r.hand=r.hand.map(v=>[v[0],Math.max(v[1],B.hip[1]+(v[2]>.08?.1:-.05)),v[2]]);
+    r.lean=clamp(r.lean,-.35,.5);r.head[1]=clamp(r.head[1],-.55,Math.max(.05,.42-Math.max(0,r.lean)*.6)); /* 脸要看得见 */
+    r.zr={n,h:r.hand};
+    return o.ping?mix(B,r,ss(0,o.ping,t)):r},
 };

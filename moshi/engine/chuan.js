@@ -2,7 +2,7 @@
 import * as T from 'three';
 const DS=new T.MeshBasicMaterial({side:T.DoubleSide}),RC=new T.Raycaster(),DIR=[[1,.013,.021],[-1,.017,.011],[.019,1,.013],[.011,-1,.023],[.017,.021,1],[.013,.011,-1]].map(d=>new T.Vector3(...d).normalize());
 const see=o=>{while(o){if(!o.visible)return 0;o=o.parent}return 1};
-function solids(st,skip){const out=[];const go=(root)=>root.traverse(x=>{if(!x.isMesh||x.userData.ink||skip.has(x)||!see(x))return;const m=x.material;if(!m||m.transparent||m.isShaderMaterial||m.side===T.BackSide)return;const g=x.geometry;if(!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();const s=g.boundingBox.getSize(new T.Vector3());if(Math.min(s.x,s.y,s.z)<1e-3)return;
+function solids(st,skip){const out=[];const go=(root)=>root.traverse(x=>{if(!x.isMesh||x.userData.ink||skip.has(x)||!see(x))return;const m=x.material;if(!m||m.transparent||m.isShaderMaterial||m.side===T.BackSide)return;const g=x.geometry;if(!g.attributes.position)return;if(!g.boundingBox||g.userData.huo){g.computeBoundingBox();g.computeBoundingSphere()}const s=g.boundingBox.getSize(new T.Vector3());if(Math.min(s.x,s.y,s.z)<1e-3)return;
     const add=M=>{const p=new T.Mesh(g,DS);p.matrixAutoUpdate=false;p.matrixWorld.copy(M);out.push({p,inv:M.clone().invert(),bb:g.boundingBox,src:x,c:new T.Vector3().applyMatrix4(M)})};
     if(x.isInstancedMesh){if(x.count>600)return;const a=new T.Matrix4();for(let i=0;i<x.count;i++){x.getMatrixAt(i,a);if(Math.abs(a.determinant())<1e-12)continue;add(x.matrixWorld.clone().multiply(a))}}else add(x.matrixWorld)});
   go(st.sets[st.cur.set].group);st.movers.forEach(o=>{if(o.visible&&!(st.ren||[]).some(r=>r.obj===o))go(o)});return out}

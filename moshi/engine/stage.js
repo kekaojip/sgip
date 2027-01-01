@@ -31,19 +31,23 @@ export class Stage{
     this.sets={};this.movers=[];film.build(this)}
   // 登记场景 / 会动的东西（人、动物、手边的道具）。会动的每帧先藏起来，这一镜里 set() 过或 show 过的才出现
   set(name,s){s.group.visible=false;this.sets[name]=s;this.scene.add(s.group);return s}
-  add(o){const q=o.obj||o;if(o.chong)(this.ren=this.ren||[]).push(o);this.movers.push(q);this.scene.add(q);q.visible=false;return o}
+  add(o){const q=o.obj||o;if(o.chong){(this.ren=this.ren||[]).push(o);o.st=this}this.movers.push(q);this.scene.add(q);q.visible=false;return o}
+  // 脚下那块地有多高：从 y 往下打一条线。人的两只脚默认自动贴上去（差 25 厘米以内），枕木、路基坡、台阶都不用自己算
+  di(x,z,y){const C=this.cur,S=this.sets[C.set];if(!this._ray){this._ray=new T.Raycaster();this._hh=new T.Vector3(0,-1,0)}const mv=this.movers.filter(o=>o.visible&&!(this.ren||[]).some(r=>r.obj===o)),key=this._n+'|'+mv.length;if(this._dk!==key){this._dk=key;S.group.updateMatrixWorld(true);mv.forEach(o=>o.updateMatrixWorld(true));const L=[];const go=q=>{if(!q.visible)return;if(q.isMesh&&!q.userData.ink&&!q.userData.tian&&!q.userData.yuan){const m=q.material,g=q.geometry;if(m&&!Array.isArray(m)&&!m.transparent&&!m.isShaderMaterial&&m.side!==T.BackSide&&!g.userData.huo&&!(q.isInstancedMesh&&q.count>700)){if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;if(Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)>.35)L.push(q)}}q.children.forEach(go)};go(S.group);mv.forEach(go);this._dl=L}
+    const one=(X,Z)=>{this._ray.ray.origin.set(X,y+.25,Z);this._ray.ray.direction.copy(this._hh);this._ray.far=.5;const h=this._ray.intersectObjects(this._dl,false);return h.length?h[0].point.y:null};const c=one(x,z);let g=c;for(const d of[-.26,-.13,.13,.26]){const q=one(x,z+d);if(q!==null&&(g===null||q>g)&&(c===null||q-c<.13))g=q}return g}
   show(...a){a.forEach(o=>(o.obj||o).visible=true)}
   // 烘弹射光：一个场景烘一次。hong(名) 现烘；cun(名) 拿出来存盘；qu(名,数据) 读回来
   hong(n){const S=this.sets[n];if(S.gi===undefined||S.hong)return;if(window.__hong?.[n])return this.qu(n,window.__hong[n]);for(const k in this.sets)this.sets[k].group.visible=k==n;this.movers.forEach(o=>o.visible=false);S.tick?.(0,this);for(const k in S.lights)if(S.lights[k].userData.i!==undefined)S.lights[k].intensity=S.lights[k].userData.i;this.scene.background=null;this.scene.fog=null;this.scene.updateMatrixWorld();try{S.hong=bake(this.r,this.scene,S.gi)}catch(e){S.gi=undefined;console.warn('这台设备烘不了弹射光',e)}}
   cun(n){const h=this.sets[n].hong;if(!h)return'';const u=new Uint8Array(new Uint16Array(Array.from(h.data,x=>T.DataUtils.toHalfFloat(x))).buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}
   qu(n,b){const S=this.sets[n],u=Uint8Array.from(atob(b),c=>c.charCodeAt(0)),h=new Uint16Array(u.buffer);S.hong=pack(Float32Array.from(h,x=>T.DataUtils.fromHalfFloat(x)),S.gi)}
   shot(t){return this.film.shots.find(s=>t>=s.t0&&t<s.t1)||this.film.shots.at(-1)}
-  update(t){const s=this.cur=this.shot(t),k=clamp((t-s.t0)/(s.t1-s.t0)),S=this.sets[s.set];for(const n in this.sets)this.sets[n].group.visible=n==s.set;this.movers.forEach(o=>o.visible=false);this.ren?.forEach(o=>o.chong());this.shake=0;this.mood={...MOOD,...S.mood,...s.mood};use(S.hong);
-    S.tick?.(t,this);const L=S.lights;for(const n in L)if(L[n].userData.i!==undefined)L[n].intensity=L[n].userData.i*(L[n].userData.f?L[n].userData.f(t):1)*(s.light?.[n]??1);
+  update(t){this._n=(this._n||0)+1;const s=this.cur=this.shot(t),k=clamp((t-s.t0)/(s.t1-s.t0)),S=this.sets[s.set];for(const n in this.sets)this.sets[n].group.visible=n==s.set;this.movers.forEach(o=>o.visible=false);this.ren?.forEach(o=>o.chong());this.shake=0;this.mood={...MOOD,...S.mood,...s.mood};use(S.hong);
+    S.tick?.(t,this);const L=S.lights,deng=()=>{for(const n in L)if(L[n].userData.i!==undefined)L[n].intensity=L[n].userData.i*(L[n].userData.f?L[n].userData.f(t):1)*(s.light?.[n]??1)},l0=s.light;deng();
     // 先把前一秒按帧走一遍，只录姿势，给惯性用；再正式摆这一帧
     const go=(u)=>s.go?.(u-s.t0,clamp((u-s.t0)/(s.t1-s.t0)),this,u),n=s.guan===0?0:Math.min(20,Math.floor((t-s.t0)*24+1e-4));this.ren?.forEach(o=>{o.lu=null;o.luzhi=n?[]:null});
     if(n&&this.ren){const sh=this.cur.light;for(let i=n;i>0;i--){go(t-i/24);this.shake=0}this.ren.forEach(o=>{o.lu=o.luzhi;o.luzhi=null});this.movers.forEach(o=>o.visible=false);this.ren.forEach(o=>o.chong());this.mood={...MOOD,...S.mood,...s.mood}}
-    go(t);const c=s.cam,a=c.p,b=c.p2||c.p,la=c.l,lb=c.l2||c.l,e=c.ease?ss(...c.ease,t-s.t0):lerp(k,ss(0,1,k),.35),p=v3(a).lerp(v3(b),e),l=v3(la).lerp(v3(lb),e);
+    go(t);if(s.light!==l0)deng(); // go 里改了灯，这一帧就要算数，不然每镜头一帧会闪
+    const c=s.cam,a=c.p,b=c.p2||c.p,la=c.l,lb=c.l2||c.l,e=c.ease?ss(...c.ease,t-s.t0):lerp(k,ss(0,1,k),.35),p=v3(a).lerp(v3(b),e),l=v3(la).lerp(v3(lb),e);
     // 手持感：很轻，原片几乎不晃；震动给 st.shake
     const h=(c.hand??1)*.004;p.x+=wob(t,.21)*h+wob(t,13)*this.shake;p.y+=wob(t,.17,2)*h+wob(t,17,1)*this.shake;l.x+=wob(t,.13,4)*h+wob(t,11,2)*this.shake;l.y+=wob(t,19,1)*this.shake*.7;
     this.cam.position.copy(p);this.cam.up.set(Math.sin(c.roll||0),Math.cos(c.roll||0),0);this.cam.lookAt(l);this.cam.fov=lerp(c.fov||38,c.fov2||c.fov||38,e);this.cam.updateProjectionMatrix();this.focus=c.focus||p.distanceTo(l);

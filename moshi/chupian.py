@@ -5,6 +5,7 @@
   chupian.py DIR --film 别名.js ...          片子文件不叫 film.js 时用
   chupian.py DIR --check                    查跳帧一致、数值正常、手脚够不够得着
   chupian.py DIR --chuan [--from a --to b]  查穿模：人身上哪块陷进哪件东西、几秒、多深
+  chupian.py DIR --ren                                查人：叠在一起、悬空、抓空、打滑、动得太少
   chupian.py DIR --out 片子.mp4 [--sub 4] [--from a --to b]   出视频；同目录有 sound.wav 就合进去
   chupian.py DIR --out p0.mp4 --part 0/8    只渲第 0 份（共 8 份），不带声音，云上并行用
   chupian.py DIR --join 'p*.mp4' --out 片子.mp4   把各份接起来并合声音
@@ -14,7 +15,7 @@ import argparse,base64,functools,http.server,io,os,pathlib,re,subprocess,sys,thr
 from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright
 E=pathlib.Path(__file__).resolve().parent/'engine'
-a=argparse.ArgumentParser();a.add_argument('dir');a.add_argument('--at');a.add_argument('--every',type=float);a.add_argument('--from',dest='f',type=float,default=0);a.add_argument('--to',type=float);a.add_argument('--out');a.add_argument('--sub',type=int);a.add_argument('--scale',type=float,default=1);a.add_argument('--check',action='store_true');a.add_argument('--chuan',action='store_true');a.add_argument('--min',type=float,default=.03);a.add_argument('--part');a.add_argument('--join');a.add_argument('--single');a.add_argument('--cols',type=int,default=2);a.add_argument('--film',default='film.js')
+a=argparse.ArgumentParser();a.add_argument('dir');a.add_argument('--at');a.add_argument('--every',type=float);a.add_argument('--from',dest='f',type=float,default=0);a.add_argument('--to',type=float);a.add_argument('--out');a.add_argument('--sub',type=int);a.add_argument('--scale',type=float,default=1);a.add_argument('--check',action='store_true');a.add_argument('--chuan',action='store_true');a.add_argument('--ren',action='store_true');a.add_argument('--min',type=float,default=.03);a.add_argument('--part');a.add_argument('--join');a.add_argument('--single');a.add_argument('--cols',type=int,default=2);a.add_argument('--film',default='film.js')
 A=a.parse_args();D=pathlib.Path(A.dir).resolve()
 def single():
     enc=lambda s:'data:text/javascript;base64,'+base64.b64encode(s.encode()).decode()
@@ -55,7 +56,7 @@ with sync_playwright() as p:
     fps,dur=g.evaluate('[film.fps,film.duration]');shots=g.evaluate('film.shots.map(s=>[s.t0,s.t1])');to=A.to or dur
     # 弹射光烘一次存在片子目录 .hong/ 里，引擎或 film.js 改了才重烘
     import hashlib
-    key=os.environ.get('HKEY','v1');HD=D/'.hong';HD.mkdir(exist_ok=True)
+    key=os.environ.get('HKEY') or hashlib.md5(b''.join(p.read_bytes() for p in [*sorted(E.glob('*.js')),*sorted(E.glob('*.jpg')),D/A.film])).hexdigest()[:10];HD=D/'.hong';HD.mkdir(exist_ok=True)
     def hong(ts):
         for n in {g.evaluate(f'st.shot({t}).set') for t in ts}:
             f=HD/f'{n}_{key}.txt'
@@ -74,8 +75,34 @@ with sync_playwright() as p:
             if x[1]!=y[1]:print('跳回来画面不一样',t);bad+=1
         gaps=[(shots[i][1],shots[i+1][0]) for i in range(len(shots)-1) if abs(shots[i][1]-shots[i+1][0])>1e-6]
         li=g.evaluate(r"""(()=>{const R=[],q=new (st.cam.quaternion.constructor)(),v=new (st.cam.position.constructor)();st.scene.updateMatrixWorld(true);for(const n in st.sets)st.sets[n].group.traverse(x=>{if(!x.userData.di)return;v.set(0,0,1).applyQuaternion(x.getWorldQuaternion(q));if(v.y<.9)R.push(n)});return R})()""")
+        yj=g.evaluate(r"""(()=>{const R=[];for(const n in st.sets){let t=0,y=0;st.sets[n].group.traverse(x=>{if(x.userData.tian)t=1;if(x.userData.yuan)y=1});if(t&&!y)R.push(n)}return R})()""")
+        for n in yj:print('提醒：室外场景没放远景 yuanjing()，地平线会空：',n)
         for n in li:print('地面立起来了，会变成一堵墙：场景',n);bad+=1
         print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}')
+    elif A.ren:
+        # 查人：每镜看 n 个时刻，同一类只报最重的那一下；再看整镜动了多少、脚滑不滑
+        g.evaluate("import('/engine/renjian.js').then(m=>{window.renjian=m.renjian;window.dongliang=m.dongliang})");tot=0;lei={};quan=set();ren_n=yong_n=0
+        names=g.evaluate("film.shots.map(s=>[s.ming||'',s.jing||0])")
+        for i,(x,y) in enumerate(shots):
+            if y<=A.f or x>=to:continue
+            best={};n=max(4,min(12,int((y-x)*4)))
+            for j in range(n):
+                t=x+.02+(y-x-.06)*j/(n-1)
+                for r in g.evaluate('t=>renjian(st,t)',t):
+                    k=(r['lei'],re.sub(r'[-\d.]+ 厘米.*|\[.*','',r['hua']))
+                    if k not in best or r['zhong']>best[k][1]['zhong']:best[k]=(t,r)
+            D=g.evaluate('([a,b])=>dongliang(st,a,b)',[x,y]);zu=[d for d in D if d['da']>.3]
+            for d in D:
+                if d['hua']>(1.8 if d['zs'] else .5) and d['da']>.2:best[('打滑',d['ming'])]=(x,dict(lei='打滑',zhong=d['hua'],hua=f"{d['ming']} 脚贴着地滑 {d['hua']} 米/秒"))
+            if zu:
+                yong=set(n for d in zu for n in d['yong']);quan|=yong;ren_n+=1;z=max(zu,key=lambda d:d['da']);ok=z['bi']>=.5;yong_n+=ok
+                if not ok and not names[i][1]:best[('没用真人动作',)]=(x,dict(lei='没用真人动作',zhong=1,hua=f"{z['ming']} 只有 {z['bi']*100:.0f}% 的时间在演录像（两只手都自己摆的不算），去 references/dongzuo.md 挑一段"))
+            if zu and not names[i][1]:
+                m=max(zu,key=lambda d:max(d['shou'],d['shen']*1.5,d['tou']*2));v=max(m['shou'],m['shen']*1.5,m['tou']*2)
+                if v<.3:best[('动得少',)]=(x,dict(lei='动得少',zhong=v,hua=f"最会动的 {m['ming']} 手走 {m['shou']*100:.0f}、身子 {m['shen']*100:.0f}、头 {m['tou']*100:.0f} 厘米"))
+            for t,r in sorted(best.values(),key=lambda v:(v[1]['lei'],-v[1]['zhong'])):tot+=1;lei[r['lei']]=lei.get(r['lei'],0)+1;print(f"镜{i:02d} {t:6.2f}秒 {names[i][0]} 【{r['lei']}】{r['hua']}",flush=True)
+        print(f'真人动作：有人的 {ren_n} 镜里 {yong_n} 镜用了，一共 {len(quan)} 种：'+'、'.join(sorted(quan)))
+        print('查人',tot,'处：',' '.join(f'{k}{v}' for k,v in lei.items()) or '干净')
     elif A.chuan:
         g.evaluate("import('/engine/chuan.js').then(m=>{window.chuan=m.chuan})");tot=0
         for i,(x,y) in enumerate(shots):
