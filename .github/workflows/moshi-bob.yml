@@ -1,0 +1,40 @@
+name: moshi-bob
+on: {push: {branches: [moshi-bob]}}
+permissions: {contents: write}
+concurrency: {group: moshi-bob, cancel-in-progress: true}
+jobs:
+  duan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3]}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装 Bob 2.0（定死版本和校验码）并算碰撞
+        run: |
+          curl -fsSL --retry 3 -o /tmp/bob https://github.com/Bndrwe/bob/releases/download/v2.0/bob-linux-x86_64
+          echo "71af3b9499a7317d2fe7a54bc8fb4265aeacd762840e30ea9346f1578d1b3aae  /tmp/bob" | sha256sum -c - && chmod +x /tmp/bob && /tmp/bob version
+          python3 -m pip install -q --break-system-packages numpy scipy
+          cd bob && time python3 wuli.py /tmp/bob ../moshi/pian/zhuang.js && sha256sum ../moshi/pian/zhuang.js
+      - run: |
+          cat > /tmp/z.sh <<'X'
+          set -e
+          sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra ffmpeg >/dev/null
+          python3 -m pip install -q --break-system-packages playwright Pillow numpy scipy; python3 -m playwright install --with-deps chromium >/dev/null
+          X
+          for i in 1 2 3; do timeout -k 5 420 bash /tmp/z.sh && exit 0; sudo pkill apt || true; sudo dpkg --configure -a || true; done; exit 1
+      - run: cd moshi && HKEY=v1 python3 chupian.py pian --out p${{ matrix.k }}.mp4 --part ${{ matrix.k }}/4
+      - uses: actions/upload-artifact@v4
+        with: {name: "p-${{ matrix.k }}", path: "moshi/p*.mp4", retention-days: 2, compression-level: 0}
+  he:
+    needs: duan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "p-*", path: moshi, merge-multiple: true}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; python3 -m pip install -q --break-system-packages playwright Pillow numpy scipy
+          cd moshi && python3 chupian.py pian --join 'p*.mp4' --out ../cheng.mp4 && cd ..
+          git checkout -q --orphan moshi-bob-out && git reset -q && git add -f cheng.mp4
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片" && git push -qf origin moshi-bob-out
