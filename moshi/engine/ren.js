@@ -3,6 +3,7 @@ import * as T from 'three';
 import {V,v3,clamp,lerp,rng,wob,ss,mix,mixA} from './core.js';
 import {Sweep,bend,ik,flat,outline,ink,quan} from './mian.js';
 import {zhou} from './liao.js';
+import {DZ} from './dongzuo.js';
 // ───────── 脸 ─────────
 const S=512,cache={};
 /* face: {eye:'dian|bi|xiao|deng|kong|mi', brow:'ping|chou|nu|tiao|jing|wu', mouth:'ping|bie|lang|o|da|xiao|yao|ya|wai|huai', han:汗, lei:泪, hong:脸红, look:[x,y], zombie} */
@@ -148,6 +149,8 @@ export class Ren{
     // 手里的东西：东西自己的 +y 是柄的方向，原点是右手握的地方
     for(const h of this.held){const i=h.hand,A=this.hp[i],q=h.obj;if(q.parent!==G)G.add(q);q.position.copy(A);let d=h.two?V().subVectors(this.hp[1-i],A).normalize():v3(p.dir?.[i]||h.dir||[0,1,.2]).normalize();if(h.flip)d.negate();const y=d,z0=fr.clone().addScaledVector(y,-fr.dot(y));if(z0.lengthSq()<1e-4)z0.copy(up);z0.normalize();const x=V().crossVectors(y,z0);q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z0));if(h.spin)q.rotateY(h.spin)}
     return this}
+  // 演一段真人动作：yan('劈柴',t,{x,z,yaw,y,su,qi,jing,you,yuan},{face:{...},再盖掉哪几项},T)。位置、转身、脚步都跟着录像走，不打滑
+  yan(n,t,o={},more={},T=t){const q=dz(n,t,o),a=o.yaw||0,c=Math.cos(a),s=Math.sin(a);this.at((o.x||0)+c*q.x+s*q.z,(o.z||0)-s*q.x+c*q.z,a+q.yaw,o.y||0);return this.set({...q.p,...more},T)}
   // ti(st,东西,左0右1,提手离底多高)：挂在手底下跟着人走。要在 set() 之后调
   ti(st,q,i,h,o={}){const p=this.hp[i].clone().multiplyScalar(this.o.scale).applyEuler(this.obj.rotation).add(this.obj.position);q.scale.setScalar(o.s||1);q.rotation.set(o.bai||0,this.obj.rotation.y+(o.yaw||0),0,'YXZ');q.position.set(p.x,Math.max(o.di??0,p.y-h*(o.s||1)),p.z);st.show(q);return this}
   // hold(东西,{hand:0左/1右, two:另一只手也握着, dir:柄朝哪, spin:绕柄转, flip:掉头})
@@ -155,6 +158,20 @@ export class Ren{
   // na([东西,{...}],...) 这一镜手里换成这些，其余收起来；na() 空手
   na(...a){this.dirty=1;for(const h of this.held)h.obj.visible=false;this.held=a.map(([obj,o])=>({obj,hand:1,...o}));for(const h of this.held)h.obj.visible=true;return this}
 }
+// ───────── 真人动作 ─────────
+const JX={};function jie2(n){if(JX[n])return JX[n];const d=DZ[n];if(!d)throw Error('没有这个动作：'+n+'。有：'+Object.keys(DZ).join('、'));const u=Uint8Array.from(atob(d[2]),c=>c.charCodeAt(0));return JX[n]={n:d[0],xun:d[1],a:new Int16Array(u.buffer),w:u.length/2/d[0]}}
+export const DT=n=>(jie2(n).n-1)/24;          // 这段多少秒
+/* 取一段真人动作在第 t 秒的样子 → {p 姿势, x, z, yaw}（从原点面朝 +z 出发走到哪了）。
+   o: su 快慢倍数，qi 从第几秒开始，jing 左右镜像，you 幅度（1 原样，.6 收一点，1.2 夸张一点），yuan 1=原地不走 */
+export function dz(n,t,o={}){const c=jie2(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.max(0,t)*(o.su||1),lap=0;if(c.xun){lap=Math.floor(u/D);u-=lap*D}else u=Math.min(u,D);const f=u*24,i=Math.min(c.n-2,Math.floor(f)),k=f-i,g=(r,j)=>c.a[r*c.w+j]/1000,v=j=>lerp(g(i,j),g(i+1,j),k);
+  let x=v(0),z=v(1),y=v(2);const st=(o.qi||0)*24%(c.n-1),i0=Math.min(c.n-2,Math.floor(st)),k0=st-i0,g0=j=>lerp(g(i0,j),g(i0+1,j),k0);
+  if(c.xun&&lap){const E=[g(c.n-1,0)-g(0,0),g(c.n-1,1)-g(0,1)];x+=E[0]*lap;z+=E[1]*lap}
+  {const a=-g0(2),X=x-g0(0),Z=z-g0(1);x=Math.cos(a)*X+Math.sin(a)*Z;z=-Math.sin(a)*X+Math.cos(a)*Z;y-=g0(2)}
+  const A=o.you??1,h=j=>[v(j),v(j+1),v(j+2)];let p={ying:0,hip:[0,v(3),0],lean:v(4),side:v(5)*A,twist:v(6)*A,hand:[h(7),h(13)],pole:[h(10),h(16)],foot:[0,1].map(q=>[v(19+q*5),v(20+q*5),v(21+q*5),v(22+q*5)]),toe:[v(23),v(28)],head:[v(29),v(30),v(31)],knee:[h(32),h(35)]};
+  if(A!=1){const R=[[.2,.74,.05],[-.2,.74,.05]];p.hand=p.hand.map((q,i)=>q.map((w,j)=>lerp(R[i][j],w,A)))}
+  if(o.jing){const m=q=>[-q[0],...q.slice(1)],w=q=>[m(q[1]),m(q[0])];p={...p,side:-p.side,twist:-p.twist,hand:w(p.hand),pole:w(p.pole),foot:w(p.foot),knee:w(p.knee),toe:[-p.toe[1],-p.toe[0]],head:[-p.head[0],p.head[1],-p.head[2]]};x=-x;y=-y}
+  if(o.yuan){x=z=0}
+  return{p,x,z,yaw:y}}
 // ───────── 动作库：都返回姿势，能用 mix/keys 混 ─────────
 export const P={
 zhan:(t=0,s=0)=>{const w=s%2?-1:1,q=wob(t,.11,s),h=wob(t,.27,s);return{hip:[w*(.02+.006*q),D.hip-.008,0],side:-w*(.03+.008*q),twist:w*.05+.02*wob(t,.09,s+1),hand:[[.205,.735+h*.006,.05+(w>0?.03:0)],[-.205,.745+h*.006,.05+(w<0?.03:0)]],foot:[[.085+(w<0?.025:0),0,w<0?.045:0],[-.085-(w>0?.025:0),0,w>0?.045:0]],toe:[w<0?.38:.18,w>0?-.38:-.18],head:[w*.03,wob(t,.2,s)*.015,w*.03+wob(t,.17,s)*.02],lean:.02+.006*h}},
