@@ -1,0 +1,17 @@
+name: jie
+on: {push: {branches: [moshi-jie]}}
+permissions: {contents: write, actions: read}
+jobs:
+  he:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "p-*", path: fen, merge-multiple: true, run-id: 53088634756, github-token: "${{ github.token }}"}
+      - run: |
+          ls -la fen; which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          for k in $(seq 0 15); do echo "file 'fen/p$k.mp4'"; done > l.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i l.txt -c copy cheng.mp4; ls -la cheng.mp4; sha256sum cheng.mp4 > he.txt
+          split -b 45m cheng.mp4 kuai_
+          git checkout -q --orphan moshi-jie-out && git reset -q && git add -f kuai_* he.txt
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片分块" && git push -qf origin moshi-jie-out
