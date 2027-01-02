@@ -85,7 +85,7 @@ with sync_playwright() as p:
     snap=lambda t:base64.b64decode(g.evaluate(f'snap({t})').split(',')[1])
     if A.check:
         import hashlib;bad=0
-        G=r'''(t=>{st.update(t);st.scene.updateMatrixWorld();st.cam.updateMatrixWorld();let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverse(x=>{if(x.isInstancedMesh&&x.count){let v=x;while(v&&v.visible)v=v.parent;if(v)return;const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh){let v=x;while(v&&v.visible)v=v.parent;if(!v){const e=x.matrixWorld.elements;o.push(e[12],e[13],e[14],e[5]);const p=x.geometry.attributes.position;if(p&&p.count<2000&&x.parent?.type=='Group')o.push(p.array[9],p.array[p.array.length>>1])}}});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
+        G=r'''(t=>{st.update(t);st.scene.updateMatrixWorld();st.cam.updateMatrixWorld();let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverse(x=>{if(x.isInstancedMesh&&x.count){let v=x;while(v&&v.visible)v=v.parent;if(v)return;const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh){let v=x;while(v&&v.visible)v=v.parent;if(!v){const e=x.matrixWorld.elements;o.push(e[12],e[13],e[14],e[5]);const p=x.geometry.attributes.position;if(p&&p.count<2000&&x.parent?.type=='Group')o.push(p.array[9]??0,p.array[p.array.length>>1])}}});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
         ts=[t for x,y in shots for t in (x+.01,(x+y)/2,y-.05)];one=[g.evaluate(f'{G}({t})') for t in ts];two=[g.evaluate(f'{G}({t})') for t in reversed(ts)][::-1]
         for t,x,y in zip(ts,one,two):
             if not x[0]:print('有坏数',t);bad+=1
@@ -93,6 +93,12 @@ with sync_playwright() as p:
         gaps=[(shots[i][1],shots[i+1][0]) for i in range(len(shots)-1) if abs(shots[i][1]-shots[i+1][0])>1e-6]
         li=g.evaluate(r"""(()=>{const R=[],q=new (st.cam.quaternion.constructor)(),v=new (st.cam.position.constructor)();st.scene.updateMatrixWorld(true);for(const n in st.sets)st.sets[n].group.traverse(x=>{if(!x.userData.di)return;v.set(0,0,1).applyQuaternion(x.getWorldQuaternion(q));if(v.y<.9)R.push(n)});return R})()""")
         yj=g.evaluate(r"""(()=>{const R=[];for(const n in st.sets){let t=0,y=0;st.sets[n].group.traverse(x=>{if(x.userData.tian)t=1;if(x.userData.yuan)y=1});if(t&&!y)R.push(n)}return R})()""")
+        # 场景不许只画一小块：室外中景、远景都要有东西，室内要够大，还得有一个拉开看全貌的镜头
+        cj=g.evaluate(r'''(()=>{const R=[];for(const n of new Set(film.shots.map(s=>s.set))){const S=st.sets[n];if(S.xiao)continue;let t=0,zh=0,yu=0,x0=9,x1=-9,z0=9,z1=-9;const V=st.cam.position.constructor,c=new V(),M=st.cam.matrixWorld.constructor,a=new M(),cnt=(x,z)=>{const r=Math.hypot(x,z);if(r>6&&r<20)zh++;else if(r>=20&&r<75)yu++};
+          S.group.updateMatrixWorld(true);S.group.traverse(x=>{if(x.userData.tian)t=1;if(!x.isMesh||x.userData.ink||x.userData.tian||x.userData.di)return;const g=x.geometry;if(!g.boundingBox)g.computeBoundingBox();if(x.isInstancedMesh){const k=Math.max(1,Math.ceil(x.count/300));for(let i=0;i<x.count;i+=k){x.getMatrixAt(i,a);c.setFromMatrixPosition(a).applyMatrix4(x.matrixWorld);for(let j=0;j<k;j++)cnt(c.x,c.z)}return}g.boundingBox.getCenter(c).applyMatrix4(x.matrixWorld);cnt(c.x,c.z);const b=g.boundingBox.clone().applyMatrix4(x.matrixWorld);x0=Math.min(x0,b.min.x);x1=Math.max(x1,b.max.x);z0=Math.min(z0,b.min.z);z1=Math.max(z1,b.max.z)});
+          const L=film.shots.filter(s=>s.set==n),d=(p,l)=>Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]),kai=Math.max(...L.map(s=>Math.max(d(s.cam.p,s.cam.l),d(s.cam.p2||s.cam.p,s.cam.l2||s.cam.l))));
+          if(t&&!S.nei&&(zh<25||yu<40))R.push(`${n}：6~20 米只有 ${zh} 样东西，20 米外只有 ${yu} 样，镜头一拉开就空。用 /engine/da.js 铺：坡、房、树、路、人`);if((!t||S.nei)&&(x1-x0)*(z1-z0)<45)R.push(`${n}：屋里只有 ${(x1-x0).toFixed(1)}×${(z1-z0).toFixed(1)} 米，太挤。加宽、加深、开窗看得见外头；驾驶室这种本来就小的写 st.sets.${n}.xiao=1，破了墙看得见天的屋子写 nei=1`);if(t&&L.length>=3&&kai<5)R.push(`${n}：${L.length} 个镜头全是近的，加一个拉开看全貌的（机位离看的点 5 米以上）`)}return R})()''')
+        for n in cj:print('场景太小',n);bad+=1
         for n in yj:print('提醒：室外场景没放远景 yuanjing()，地平线会空：',n)
         for n in li:print('地面立起来了，会变成一堵墙：场景',n);bad+=1
         print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}');ji('check',int(not bad and not gaps))

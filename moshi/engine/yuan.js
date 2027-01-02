@@ -1,6 +1,6 @@
 // 远处和树。室外场景必放 yuanjing()，不然地平线上空一块，一眼就假。
 // 用法：import {yuanjing,shulin,songshu} from './yuan.js'
-//   yuanjing({ye:1})            一整圈远景：雪山、两层山、林带、田地、村子、电塔。ye 夜里，xue 下过雪，seed 换一张
+//   yuanjing({ye:1,gu:1})       一整圈远景（古代写 gu:1，没有电塔）：：雪山、两层山、林带、田地、村子、电塔。ye 夜里，xue 下过雪，seed 换一张
 //   shulin([[x,z,大小],...])     一片松树，合成几个实例，几百棵也不慢；o.ye 夜里颜色，o.xue 挂雪
 import * as T from 'three';
 import {V,rng,lerp,ss,clamp,danxian} from './core.js';
@@ -24,7 +24,7 @@ const YM={};const yecai=(ye,xue)=>{const k=(ye?1:0)+(xue?2:0);if(YM[k])return YM
 export function shulin(pts,o={}){const g=new T.Group(),R=rng(o.seed||3),B=[[],[],[]];pts.forEach((p,i)=>B[i%3].push(p));const q=new T.Object3D(),C=new T.Color();B.forEach((b,v)=>{if(!b.length)return;const A=new T.InstancedMesh(xing(v+1),yecai(o.ye,o.xue),b.length),G=new T.InstancedMesh(new T.CylinderGeometry(.025,.1,4.2,9),L.mu(0x4a3a2b),b.length);b.forEach(([x,z,s=1,y=0],i)=>{q.position.set(x,y,z);q.rotation.set((R()-.5)*.05,R()*6.28,(R()-.5)*.05);q.scale.set(s*(.88+R()*.24),s*(.95+R()*.3),s*(.88+R()*.24));q.updateMatrix();A.setMatrixAt(i,q.matrix);const k=.72+R()*.5;A.setColorAt(i,C.setRGB(k*(.92+R()*.2),k,k*(.86+R()*.16)));q.position.y+=2.05*q.scale.y;q.updateMatrix();G.setMatrixAt(i,q.matrix)});for(const m of[A,G]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m)}});return g}
 export const songshu=(s=1,seed=1,o={})=>shulin([[0,0,s]],{...o,seed});
 // ── 一整圈远景 ──
-const YJ={};export function yuanjing({ye=0,xue=0,seed=1,r=72,h=27,lo=-.5}={}){const key=[ye,xue,seed].join();let t=YJ[key];if(!t){const W=8192,H=1152,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=rng(seed*91+5),M=H/h,Y=m=>H-(m-lo)*M,hz=ye?0x22364c:xue?0xc3ccd4:0xb4b5a8;
+const YJ={};export function yuanjing({ye=0,xue=0,seed=1,r=72,h=27,lo=-.5,gu=0}={}){const key=[ye,xue,seed,gu].join();let t=YJ[key];if(!t){const W=8192,H=1152,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=rng(seed*91+5),M=H/h,Y=m=>H-(m-lo)*M,hz=ye?0x22364c:xue?0xc3ccd4:0xb4b5a8;
   const wrap=(x,w,f)=>{for(const o of[-W,0,W])if(x+o>-w&&x+o<W+w){g.save();g.translate(x+o,0);f();g.restore()}};
   const ridge=(s,p,a,b)=>x=>{const u=x/W;return a+b*(fbm(u,.37,p,s,5)*1.6-.45)};
   // 雪山：先算一圈高低（尖脊），再按坡向分亮暗，雪顺着沟往下淌
@@ -41,9 +41,9 @@ const YJ={};export function yuanjing({ye=0,xue=0,seed=1,r=72,h=27,lo=-.5}={}){co
   // 村子、谷仓、水塔
   const fang=(x,s)=>wrap(x,80,()=>{const w=(1.5+R()*1.6)*s*M,hh=(.75+R()*.5)*s*M,y=Y(1.25-.35*s),wc=mx([0xb7aa90,0x9a5f4a,0xa79f92,0x8a7c68][R()*4|0],hz,.42),rc=mx([0x5a4a46,0x74483a,0x50585e][R()*3|0],hz,.38);g.fillStyle=hx(wc,ye?.2:1);g.fillRect(-w/2,y-hh,w,hh);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(w*.12,y-hh,w*.38,hh);g.fillStyle=hx(rc,ye?.25:1);g.beginPath();g.moveTo(-w*.57,y-hh);g.lineTo(-w*.36,y-hh*1.62);g.lineTo(w*.36,y-hh*1.62);g.lineTo(w*.57,y-hh);g.fill();for(let i=0;i<3;i++){const li=ye&&R()<.28;g.fillStyle=li?'rgba(255,196,110,.95)':ye?'rgba(8,12,18,.9)':'rgba(50,52,54,.75)';g.fillRect(-w*.38+i*w*.28,y-hh*.7,w*.13,hh*.34)}});
   for(const c0 of[.07,.31,.52,.78,.93].map(x=>x*W+R()*200))for(let i=0;i<8;i++)fang(c0+(R()-.5)*620,.75+R()*.55);
-  // 电塔和线
-  const gt=ye?'rgba(20,32,44,.95)':'rgba(92,98,98,.8)';g.strokeStyle=gt;const TP=[...Array(13)].map((_,i)=>[(i+.3+R()*.3)*W/13,4.6+R()*.8]);TP.forEach(([x,hh])=>wrap(x,60,()=>{g.lineWidth=2.6;const b=Y(.9),t=Y(.9+hh),w=17;g.beginPath();g.moveTo(-w,b);g.lineTo(-3,t);g.lineTo(3,t);g.lineTo(w,b);for(let j=0;j<7;j++){const a=j/7,q=(j+1)/7;g.moveTo(-w+(w-3)*a,lerp(b,t,a));g.lineTo(w-(w-3)*q,lerp(b,t,q));g.moveTo(w-(w-3)*a,lerp(b,t,a));g.lineTo(-w+(w-3)*q,lerp(b,t,q))}for(const k of[.68,.84])for(const s of[-1,1]){g.moveTo(0,lerp(b,t,k));g.lineTo(s*25,lerp(b,t,k)+4);g.lineTo(0,lerp(b,t,k)+10)}g.stroke()}));
-  g.lineWidth=1.3;TP.forEach(([x,hh],i)=>{const[x2,h2]=TP[(i+1)%13],X=x2<x?x2+W:x2;for(const k of[.68,.84])for(const s of[-25,25])for(const o of[0,-W]){g.beginPath();g.moveTo(x+o+s,Y(.9+hh*k));g.quadraticCurveTo((x+X)/2+o,Y(.9+Math.min(hh,h2)*k-1.1),X+o+s,Y(.9+h2*k));g.stroke()}});
+  // 电塔和线（古代题材写 gu:1，就不画）
+  if(!gu){const gt=ye?'rgba(20,32,44,.95)':'rgba(92,98,98,.8)';g.strokeStyle=gt;const TP=[...Array(13)].map((_,i)=>[(i+.3+R()*.3)*W/13,4.6+R()*.8]);TP.forEach(([x,hh])=>wrap(x,60,()=>{g.lineWidth=2.6;const b=Y(.9),t=Y(.9+hh),w=17;g.beginPath();g.moveTo(-w,b);g.lineTo(-3,t);g.lineTo(3,t);g.lineTo(w,b);for(let j=0;j<7;j++){const a=j/7,q=(j+1)/7;g.moveTo(-w+(w-3)*a,lerp(b,t,a));g.lineTo(w-(w-3)*q,lerp(b,t,q));g.moveTo(w-(w-3)*a,lerp(b,t,a));g.lineTo(-w+(w-3)*q,lerp(b,t,q))}for(const k of[.68,.84])for(const s of[-1,1]){g.moveTo(0,lerp(b,t,k));g.lineTo(s*25,lerp(b,t,k)+4);g.lineTo(0,lerp(b,t,k)+10)}g.stroke()}));
+  g.lineWidth=1.3;TP.forEach(([x,hh],i)=>{const[x2,h2]=TP[(i+1)%13],X=x2<x?x2+W:x2;for(const k of[.68,.84])for(const s of[-25,25])for(const o of[0,-W]){g.beginPath();g.moveTo(x+o+s,Y(.9+hh*k));g.quadraticCurveTo((x+X)/2+o,Y(.9+Math.min(hh,h2)*k-1.1),X+o+s,Y(.9+h2*k));g.stroke()}})}
   // 近处林带：一丛一丛
   const f4=x=>1.15;const cl=[...Array(30)].map(()=>[R()*W,120+R()*420]);for(const[x0,w0]of cl)for(let i=0;i<w0/9;i++){const x=(x0+(R()-.5)*w0+W)%W,s=(1.7+R()*1.9)*(1-.3*Math.abs(x-x0)/w0),y=Y(.55+R()*.35),cc=mx(ye?(R()<.5?0x0e1c29:0x14263a):(R()<.5?0x3f5040:0x59684a),hz,.16);wrap(x,60,()=>{const w=s*.3*M,hh=s*M;for(let j=0;j<8;j++){const u=j/8,ww=w*(1-u*.86)*(.85+R()*.3),yy=y-hh*u*.92;g.fillStyle=hx(mx(cc,ye?0x35506b:0xb9b98c,.03+.14*R()));g.beginPath();g.moveTo(-ww,yy+3);for(let q=-3;q<=3;q++){g.lineTo(q/3.5*ww,yy+(q%2?4:-1));}g.lineTo(ww,yy+3);g.lineTo(ww*.25,yy-hh*.15);g.lineTo(0,yy-hh*.2);g.lineTo(-ww*.25,yy-hh*.15);g.fill()}})}
   // 底边化进地里
