@@ -99,6 +99,8 @@ with sync_playwright() as p:
           const L=film.shots.filter(s=>s.set==n),d=(p,l)=>Math.hypot(p[0]-l[0],p[1]-l[1],p[2]-l[2]),kai=Math.max(...L.map(s=>Math.max(d(s.cam.p,s.cam.l),d(s.cam.p2||s.cam.p,s.cam.l2||s.cam.l))));
           if(t&&!S.nei&&(zh<25||yu<40))R.push(`${n}：6~20 米只有 ${zh} 样东西，20 米外只有 ${yu} 样，镜头一拉开就空。用 /engine/da.js 铺：坡、房、树、路、人`);if((!t||S.nei)&&(x1-x0)*(z1-z0)<45)R.push(`${n}：屋里只有 ${(x1-x0).toFixed(1)}×${(z1-z0).toFixed(1)} 米，太挤。加宽、加深、开窗看得见外头；驾驶室这种本来就小的写 st.sets.${n}.xiao=1，破了墙看得见天的屋子写 nei=1`);if(t&&L.length>=3&&kai<5)R.push(`${n}：${L.length} 个镜头全是近的，加一个拉开看全貌的（机位离看的点 5 米以上）`)}return R})()''')
         for n in cj:print('场景太小',n);bad+=1
+        cu=g.evaluate(r"""(()=>{const R=[];for(const n of new Set(film.shots.map(s=>s.set))){if(st.sets[n].xiao||st.sets[n].jian===0)continue;let k=0;st.sets[n].group.traverse(x=>{const m=x.material;if(x.isMesh&&m&&[].concat(m).some(q=>q.userData&&q.userData.mi))k++});if(k<4)R.push(n)}return R})()""")
+        for n in cu:print('提醒：房子和地面没用 engine/jian.js 的料子，近看是一块平板：',n,'（看 references/jianzao.md；本来就没有房子的写 st.sets.'+n+'.jian=0）')
         for n in yj:print('提醒：室外场景没放远景 yuanjing()，地平线会空：',n)
         for n in li:print('地面立起来了，会变成一堵墙：场景',n);bad+=1
         print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}');ji('check',int(not bad and not gaps))

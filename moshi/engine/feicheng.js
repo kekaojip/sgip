@@ -1,15 +1,16 @@
 // 末世大场景，拿来就能用，也当样板照着改。站人的地方都在 x -2.5~2.5、z -3~2。
 //   jiedao(o)  废城街道：两边楼、废车、垮了的高架、远处楼群冒烟。o.xue 下过雪，o.ye 夜里，o.shi 1 远处站着丧尸
 //   gonglu(o)  城外公路：一条路通到天边，废车、加油站、麦田、远处的城
+import * as J from './jian.js';const LZ=J.LZ;
 import * as T from 'three';
 import D,{G,put,box,cyl} from './daoju.js';import {L,se} from './liao.js';import {rng} from './core.js';import {danxian} from './core.js';
 import {sun,hemi,point,done,tian,dimian} from './changjing.js';import {yuanjing,shulin} from './yuan.js';
 import {shanpo,gaodu,cheng,kuoye,huacao,yunduo,niao,renqun,cheliang,loufang,ludeng,gaojia,yanzhu,liba,wu2} from './da.js';import {glow} from './huo.js';import {huoyan} from './gu.js';import {xuedui} from './lvpi.js';
 const PI=Math.PI,bt=(c=0xd8d2c0)=>se(c,1);
 export function jiedao(o={}){const R=rng(o.seed||6),xu=o.xue,ye=o.ye,I=[tian(ye?0x0d1830:xu?0x8a96a4:0x7f92a0,ye?0x3a4c70:xu?0xd0d6da:0xd9cfb6,.5),dimian(150,150,xu?L.xue():L.tu(0x8a8272)),yuanjing({ye,xue:xu,seed:4}),yunduo(7,{ye,seed:4})];
-  I.push(put(dimian(8,110,L.shuini(xu?0xaab2ba:0x77757a,0),0,-34),0,.01,-34),yanzhu(-15,-52,{s:26}),yanzhu(20,-60,{s:22}),yanzhu(6,-48,{s:15}));
+  I.push(put(J.mian(8,110,LZ.baiyou(xu?0xaab2ba:0x7c7a80,{po:1}),0,-34),0,.01,-34),yanzhu(-15,-52,{s:26}),yanzhu(20,-60,{s:22}),yanzhu(6,-48,{s:15}));
   for(const s of[-1,1]){I.push(put(box(3,.16,110,L.shuini(xu?0xd0d6dc:0xa39e92,0),.01),s*5.5,.08,-34));for(let i=0;i<8;i++)I.push(put(ludeng(6),s*4.3,.1,4-i*9,s>0?PI:0,0,i==3?s*.14:0))}for(let i=0;i<20;i++)I.push(put(box(.16,.006,1.6,bt()),0,.022,6-i*3.4));for(let i=0;i<8;i++)I.push(put(box(.5,.006,2.4,bt()),-3.4+i*.97,.022,-9.5));
-  const N=['便民超市','老王面馆','大药房','五金机电','理发','彩票','招待所','网吧','文具店','牙科'],B=[0xa83a2c,0x2f6a4a,0x2c5a8a,0xb07a2a,0x6a3f6a];for(const s of[-1,1])for(let i=0;i<9;i++){const w=6.6+R()*1.6;I.push(put(loufang(w,3+(R()*4|0),{dian:N[(i*2+(s>0))%10],bg:B[(i+(s>0?2:0))%5],po:1,seed:i*2+(s>0?1:0)}),s*7.1,.1,6-i*8.2,-s*PI/2))}
+  const N=['便民超市','老王面馆','大药房','五金机电','理发','彩票','招待所','网吧','文具店','牙科'],B=[0xa83a2c,0x2f6a4a,0x2c5a8a,0xb07a2a,0x6a3f6a];for(const s of[-1,1])for(let i=0;i<9;i++){const w=6.6+R()*1.6;const n0=(i*3+(s>0?5:0))%10,ks=[['dian','men','juan'],['juan','dian','men'],['dian','juan','dian'],['men','dian','juan']][(i+(s>0?1:0))%4];I.push(put(i<5?J.lou({kai:ks,jian:2.5,ceng:3+(R()*3|0),jin:6,po:o.hao?0:1,ye:ye&&o.hao,seed:i*2+(s>0?1:0),dian:ks.map((k,q)=>k=='men'?'':N[(n0+q)%10])}):loufang(w,3+(R()*4|0),{dian:N[(i*2+(s>0))%10],bg:B[(i+(s>0?2:0))%5],po:1,seed:i*2+(s>0?1:0)}),s*7.0,.1,6-i*8.2,-s*PI/2))}
   I.push(cheng(15,46,4,-70,{lx:'xian',po:1,ye,seed:5,bu:10,s:1.25}),cheng(-46,-15,4,-70,{lx:'xian',po:1,ye,seed:8,bu:10,s:1.25}),cheng(-14,14,-72,-84,{lx:'xian',po:1,ye,seed:3,bu:10,s:1.7}),put(gaojia(70,7.5),0,0,-38,.12));
   I.push(cheliang([[-2.9,-4.6,1.5],[3.0,-6.8,1.75,1,0,.0],[1.7,-12.4,.5],[-2.4,-15,2.1],[.6,-19.5,1.2],[3.1,-22,1.57],[-1.2,-26,.2],[2.2,-31,2.6],[-3.0,-9.8,1.6],[3.2,1.6,1.6]],{po:1,seed:4}));
   for(let i=0;i<30;i++){const x=(R()<.5?-1:1)*(1.9+R()*2.4),z=1.6-R()*16;I.push(put(box(.1+R()*.3,.06+R()*.16,.1+R()*.26,L.shuini([0x8f8a80,0x9a5f48][i%2],0),.01),x,.05,z,R()*3,R()*.5))}I.push(put(D.xiang('饼干',.5,.36,.4),-3.9,.16,-1.4,.5),put(D.xiang('矿泉水',.46,.34,.36),-4.3,.16,-2.0,-.3),put(D.youtong(0x7b3a2a),4.0,.16,-2.6),put(D.luntai(),3.7,.16,-.8),put(D.luntai(),3.74,.34,-.76,.4),put(D.tong(),-4.1,.16,.5),put(D.sui({w:7,d:9,n:300}),0,.02,-3));
