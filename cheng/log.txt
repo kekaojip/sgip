@@ -1,0 +1,8 @@
+渲了 0 帧
+cheng/p.mp4 4075 帧
+total 94584
+drwxr-xr-x 2 runner runner     4096 Jan  2 07:09 .
+drwxr-xr-x 7 runner runner     4096 Jan  2 07:06 ..
+-rw-r--r-- 1 runner runner 94371840 Jan  2 07:09 p.mp4.00
+-rw-r--r-- 1 runner runner  2380965 Jan  2 07:09 p.mp4.01
+-rw-r--r-- 1 runner runner    89680 Jan  2 07:09 zhen.txt
