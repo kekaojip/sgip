@@ -1,13 +1,13 @@
-# 《涨潮纪元》配音：改 breeze/job-*.json 推到 zhangchao-voice 分支就录，结果放 zhangchao-voice3-out
-name: zhangchao-voice
+# 《涨潮纪元》配音：改 breeze/job-*.json 推到 kaisuo-voice 分支就录，结果放 kaisuo-voice-out
+name: kaisuo-voice
 on:
   push:
-    branches: [zhangchao-voice]
+    branches: [kaisuo-voice]
     paths: ['breeze/job-*.json']
 permissions:
   contents: write
 concurrency:
-  group: zhangchao-voice
+  group: kaisuo-voice
 jobs:
   voice:
     runs-on: ubuntu-latest
@@ -35,6 +35,6 @@ jobs:
         if: always()
         run: |
           echo "${GITHUB_SHA}" > /tmp/bz/sha.txt
-          git checkout -q --orphan zhangchao-voice3-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A
-          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "涨潮纪元配音"
-          git push -qf origin zhangchao-voice3-out
+          git checkout -q --orphan kaisuo-voice-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "开锁异能配音"
+          git push -qf origin kaisuo-voice-out
