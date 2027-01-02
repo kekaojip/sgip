@@ -106,7 +106,7 @@ with sync_playwright() as p:
         print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}');ji('check',int(not bad and not gaps))
     elif A.ren:
         # 查人：每镜看 n 个时刻，同一类只报最重的那一下；再看整镜动了多少、脚滑不滑
-        g.evaluate("import('/engine/renjian.js').then(m=>{window.renjian=m.renjian;window.dongliang=m.dongliang;window.longjian=m.longjian})");tot=0;lei={};quan=set();ren_n=yong_n=0
+        g.evaluate("import('/engine/renjian.js').then(m=>{window.renjian=m.renjian;window.dongliang=m.dongliang;window.longjian=m.longjian;window.longshu=m.longshu})");tot=0;lei={};quan=set();ren_n=yong_n=0
         names=g.evaluate("film.shots.map(s=>[s.ming||'',s.jing||0,s.dong||0,s.bai||0])")
         for i,(x,y) in enumerate(shots):
             if y<=A.f or x>=to:continue
@@ -116,6 +116,8 @@ with sync_playwright() as p:
                 for r in g.evaluate('t=>renjian(st,t)',t):
                     k=(r['lei'],re.sub(r'[-\d.]+ 厘米.*|\[.*','',r['hua']))
                     if k not in best or r['zhong']>best[k][1]['zhong']:best[k]=(t,r)
+            for d in g.evaluate('([a,b])=>longshu(st,a,b)',[x,y]):
+                m={'yi':'异特龙','jian':'剑龙','wan':'腕龙','xiao':'小恐龙'}.get(d['k'],d['k']);best[('恐龙穿树',m,d['x'],d['z'])]=(d['t'],dict(lei='恐龙穿树',zhong=-d['m'],hua=f"{m} 的身子从 ({d['x']},{d['z']}) 的树或石头里穿过去 {-d['m']} 米，挪开路线"))
             for d in g.evaluate('([a,b])=>longjian(st,a,b)',[x,y]):
                 m={'yi':'异特龙','jian':'剑龙','wan':'腕龙','xiao':'小恐龙'}.get(d['k'],d['k'])
                 if d['hua']>.25:best[('恐龙打滑',m)]=(d['t'],dict(lei='恐龙打滑',zhong=d['hua'],hua=f"{m} 踩着地的脚滑了 {d['hua']} 米/秒。set 里的 lu 要跟 at 挪的米数一样，而且朝着 yaw 的方向挪"))
