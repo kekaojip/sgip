@@ -1,0 +1,8 @@
+第 0 份画了 0 帧，0 秒
+片子 cheng/p.mp4
+total 140308
+drwxr-xr-x  2 runner runner     4096 Jan  2 04:25 .
+drwxr-xr-x 11 runner runner     4096 Jan  2 04:23 ..
+-rw-r--r--  1 runner runner 94371840 Jan  2 04:25 p.mp4.00
+-rw-r--r--  1 runner runner 49257819 Jan  2 04:25 p.mp4.01
+-rw-r--r--  1 runner runner    36540 Jan  2 04:25 zhen.txt
