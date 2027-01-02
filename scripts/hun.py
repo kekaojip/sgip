@@ -15,9 +15,17 @@ t=np.arange(N)/R
 for a,b,v in J.get('jing',[]):di*=1-(1-v)*np.clip(np.minimum((t-a)/.15,(b-t)/.25),0,1)
 for f,s,v,*p in J.get('dian',[]):
     x=jian(du(f));p=p[0] if p else 0;i=int(s*R);n=min(x.shape[1],N-i);dian[:,i:i+n]+=x[:,:n]*v*np.array([[min(1,1-p)],[min(1,1+p)]])
-for f,s in J.get('pang',[]):x=du(f);x=x/(np.abs(x).max()+1e-9)*.8;i=int(s*R);n=min(x.shape[1],N-i);pang[:,i:i+n]+=x[:,:n]
+HC={}
+for f,s,*c in J.get('pang',[]):                 # [文件,放在第几秒,从录音第几秒,到第几秒]，不写后两个就是整条
+    if f not in HC:x=du(f);HC[f]=x/(np.abs(x).max()+1e-9)*.8
+    x=HC[f];x=x[:,int(c[0]*R):int(c[1]*R)].copy() if c else x.copy();k=480;x[:,:k]*=np.linspace(0,1,k);x[:,-k:]*=np.linspace(1,0,k);i=int(s*R);n=min(x.shape[1],N-i);pang[:,i:i+n]+=x[:,:n]
+if J.get('shuo'):                               # 只出音效条：人声先空着，但在他说话的地方照样压低
+    g=np.zeros(N)
+    for a,b in J['shuo']:g[int(a*R):int(b*R)]=1
+    k=int(.3*R);g=np.clip(np.convolve(g,np.ones(k)/k,'same')*1.5,0,1);di*=1-.6*g;dian*=1-.3*g
 if pang.any():   # 有人说话时，底噪压到四成、音效压到七成
     k=int(.05*R);g=np.sqrt(np.convolve((pang**2).mean(0),np.ones(k)/k,'same'));g=(g>.01).astype(float);k=int(.3*R);g=np.clip(np.convolve(g,np.ones(k)/k,'same')*1.5,0,1);di*=1-.6*g;dian*=1-.3*g
-x=(di+dian+pang).T;l=pn.Meter(R).integrated_loudness(x);x*=10**((-16-l)/20);x=np.tanh(x/.89)*.89;sf.write('/tmp/yin.wav',x,R)
+x=(di+dian+pang).T;l=pn.Meter(R).integrated_loudness(x);x*=10**((J.get('xiang',-16)-l)/20);x=np.tanh(x/.89)*.89;sf.write('/tmp/yin.wav',x,R)
 print('响度',round(l,1),'→',round(pn.Meter(R).integrated_loudness(x),1),'最高',round(float(np.abs(x).max()),2))
+if sys.argv[2]=='-':subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/yin.wav','-b:a','256k',sys.argv[3]],check=True);sys.exit()
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',sys.argv[2],'-i','/tmp/yin.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',sys.argv[3]],check=True)

@@ -328,3 +328,91 @@ def daofang(D,FPS,F):
         Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(o/f'{f:04d}.jpg',quality=94)
 SHOTS['4b_倒放']=dict(w=1920,h=1080,sec=1.75,pin=daofang)
 SHUNXU=['1_礼堂觉醒','2_她上豪车','2b_过渡','3_怪人降临','4_他站出来','4b_倒放','5_楼下分手','5b_对话','5c_气泡堆','6_项链','6b_围巾盒','6c_出局','7_撞碎气泡','7a_转身出门','7b_扑进怀里','7b2_抬头笑','7c_尾气喷脸']
+
+# ================= 加强版：近景半身像、光跟着情绪走、重音、气泡分轻重 =================
+@functools.lru_cache(None)
+def LIAN(n):
+    D=pathlib.Path(__file__).resolve().parent/'lian';return Image.open(D/f'{n}.png').convert('RGBA')
+LENG,NUAN=(.80,.80,1.10),(1.16,.98,.80)                                            # 他站冷处，她站暖处
+def gx(t,k=0.,**o):
+    """傍晚的屋子。k 0 夕阳还在，1 几乎全黑"""
+    g=dict(sun=(.30,.80,.34),sunc=(2.7*(1-.93*k),1.22*(1-.93*k),.50*(1-.90*k)),sky=(.17-.09*k,.20-.10*k,.44-.17*k),soft=.045,leaf=.45,ex=1.,focus=(.40,.26),blur=5.,vig=.55+.25*k,sat=.95,em=.55-.2*k,li=[[2010,1070,190,1.3*(1-k),.72*(1-k),.28*(1-k),130,14]]);g.update(o);return g
+def zhendong(im,t,T,d=18,f=.16):
+    """震屏：T 里每个重音震一下"""
+    a=sum(np.exp(-(t-q)/f)*(t>=q)*(t<q+.6) for q in T)*d
+    if a<.8:return im
+    n=int(t*24);R=np.random.default_rng(n);dx,dy=(R.random(2)*2-1)*a;dy=dy*1.2;dx,dy=int(dx//3*3),int(dy//3*3);return im.transform(im.size,Image.AFFINE,(1,0,dx,0,1,dy),0,fillcolor=(10,8,18,255)) if 0 else Image.fromarray(cv2.copyMakeBorder(np.array(im),60,60,60,60,cv2.BORDER_REPLICATE)[60+dy:60+dy+im.height,60+dx:60+dx+im.width])
+def shan(im,t,T,l=.13,c=(255,250,238)):
+    """闪白"""
+    a=max([max(0,1-(t-q)/l)*(t>=q) for q in T]+[0])
+    return Image.blend(im,Image.new('RGBA',im.size,(*c,255)),min(.92,a)) if a>.02 else im
+def daqi(im,zi,s,cx,cy,px,t,tx=None,ty=None,c=(255,250,236,255),dou=0.):
+    """大气泡：px 一个字点占几个屏幕像素。砸下来：大 → 小 → 正常。cx cy 屏幕像素"""
+    if t<0:return im
+    sz=(1920//px+1,1080//px+1);n=int(t*24);R=np.random.default_rng(n//2+len(s));j=(R.random(2)*2-1)*dou if dou else (0,0);x,y=(cx+j[0])/px,(cy+j[1])/px
+    b=zi.bub(sz,s,x,y,x if tx is None else tx/px,y+2 if ty is None else ty/px,c)
+    k=(1.55,1.22,.95)[n] if n<3 else 1
+    if k!=1:b=b.transform(b.size,Image.AFFINE,(1/k,0,x-x/k,0,1/k,y-y/k),0)
+    im.alpha_composite(b.resize((sz[0]*px,sz[1]*px),0).crop((0,0,1920,1080)));return im
+def banshen(im,n,t,bian,px=7,tint=(1,1,1),kai=0.,xs=0.,dy=0,jin=1.06,sec=2.,hu=7):
+    """近景：背景虚掉、压暗，半身像贴在 bian（左/右）。kai 进场时从侧面滑多少，xs 离边多远（像素）"""
+    a=np.array(im.convert('RGB'));a=cv2.resize(cv2.GaussianBlur(cv2.resize(a,(960,540),interpolation=cv2.INTER_AREA),(0,0),hu),(1920,1080)).astype(np.float32)*np.array(tint)*.74
+    P_=LIAN(n);w,h=P_.size;e=np.exp(-t/.07);br=round(np.sin(t*2.3)*.6);ox=int((xs-kai*e)//px*px) if bian=='左' else int((1920-xs-w*px+kai*e)//px*px);oy=1080-h*px+px*2+br*px+dy
+    A=np.array(P_.resize((w*px,h*px),0)).astype(np.float32);C=A[...,:3]*np.array(tint);al=A[...,3:]/255
+    # 脚下投一层虚影，人就不像贴上去的
+    sh=np.zeros((1080,1920),np.float32);x0,y0=max(0,ox),max(0,oy);x1,y1=min(1920,ox+w*px),min(1080,oy+h*px);S=np.s_[y0-oy:y1-oy,x0-ox:x1-ox];sh[y0:y1,x0:x1]=al[S][...,0];sh=cv2.GaussianBlur(sh,(0,0),38);a*=(1-.45*np.roll(sh,-30 if bian=='左' else 30,1))[...,None]
+    a[y0:y1,x0:x1]=a[y0:y1,x0:x1]*(1-al[S])+C[S]*al[S];u,v=np.meshgrid(np.linspace(-1,1,1920),np.linspace(-1,1,1080));a*=(1-.38*np.clip(u*u*.7+v*v*.5,0,1)**1.3)[...,None]
+    z=1+(jin-1)*ss(0,sec,t);cx=ox+w*px*.5;a=cv2.warpAffine(np.clip(a,0,255).astype(np.uint8),np.float32([[z,0,cx*(1-z)],[0,z,520*(1-z)]]),(1920,1080),borderMode=cv2.BORDER_REPLICATE)
+    return Image.fromarray(a).convert('RGBA')
+def chongji(im,t,cx,cy,c=(255,214,74),c2=(255,250,236)):
+    """冲击线：从外往里扎的像素尖条"""
+    L=Image.new('RGBA',(320,180));D=ImageDraw.Draw(L);R=np.random.default_rng(int(t*12)+5);x,y=cx/6,cy/6
+    for i in range(74):
+        an=i/74*6.283+R.random()*.06;r0=(66+R.random()*44)*(1.5 if abs(np.sin(an))<.35 else 1);w=.010+R.random()*.022;q=lambda a,r:(x+np.cos(a)*r,y+np.sin(a)*r*.72)
+        D.polygon([q(an,r0),q(an-w,420),q(an+w,420)],(*(c if i%3 else c2),235))
+    im.alpha_composite(L.resize((1920,1080),0));return im
+S3=lambda **k:dict(dict(place='dorm',w=640,h=360,zi=lambda P:[]),**k)
+HONG=[(255,250,236,255),(255,243,226,255),(255,232,214,255),(255,220,200,255),(255,206,188,255),(255,190,174,255),(255,172,158,255),(255,150,138,255)]
+SHOTS['x1_好聚好散']=S3(w=320,h=180,cam=(930,1392),sec=1.9,guang=lambda t:gx(t),hou=lambda im,t,P,zi:daqi(banshen(im,'lin0',t,'右',7,NUAN,420,150,sec=1.9),zi,'我们好聚好散',560,430,7,t-.25,1010,520))
+SHOTS['x2_停两秒']=S3(w=320,h=180,cam=(800,1392),sec=2.1,guang=lambda t:gx(t,.25+.35*ss(0,2,t)),hou=lambda im,t,P,zi:banshen(im,'jiang0',t,'左',7,tuple(np.array((1,1,1))*(1-ss(.1,1.4,t))+np.array(LENG)*.92*ss(.1,1.4,t)),0,420,jin=1.16,sec=2.1))
+def h3(im,t,P,zi):
+    im=banshen(im,'jiang1',t,'左',7,LENG,0,150,jin=1.05,sec=3.);im=daqi(im,zi,'所以，我们还没分手，',1310,330,6,t-.2,880,470);im=daqi(im,zi,'你就跟他在一起了？',1345,640,7,t-1.45,900,560,(255,226,120,255));return zhendong(im,t,[1.45],16)
+SHOTS['x3_质问']=S3(w=320,h=180,cam=(800,1392),sec=3.1,guang=lambda t:gx(t,.5),hou=h3)
+SHOTS['x4_嘴硬']=S3(w=320,h=180,cam=(930,1392),sec=1.7,guang=lambda t:gx(t,.15),hou=lambda im,t,P,zi:daqi(banshen(im,'lin1',t,'右',7,NUAN,300,130,sec=1.7),zi,'你非要说得这么难听吗？',590,380,6,t-.15,980,470))
+SHOTS['x5_说不得']=S3(w=320,h=180,cam=(800,1392),sec=1.8,guang=lambda t:gx(t,.6),hou=lambda im,t,P,zi:zhendong(daqi(banshen(im,'jiang1',t,'左',10,LENG,0,-60,dy=560,jin=1.06,sec=1.8),zi,'你做得，我说不得？',1390,400,7,t-.2,1000,480),t,[.2],12))
+# 八句话从四面砸过来：越来越大、越来越红、越来越快
+TX8=[.3,1.25,2.1,2.9,3.6,4.3,4.9,5.4];WEI=[(1180,530,4),(1360,405,4),(1290,280,4),(1150,650,5),(1430,770,4),(1290,1010,5),(640,140,5),(530,885,5)]
+def wei(zi,t,dou=0.):
+    L=Image.new('RGBA',(1920,1080))
+    for j,(x,y,p) in enumerate(WEI):daqi(L,zi,TA[j],x,y,p,t-TX8[j],c=HONG[j],dou=dou)
+    return L
+def h6(im,t,P,zi):
+    im.alpha_composite(wei(zi,t,7*ss(5.4,6.4,t)*(t<6.5)));return zhendong(im,t,TX8[3:],13)
+def g6(t):
+    k=ss(.3,5.6,t);return gx(t,k,li=[[1907,1172,230,.55*k,.75*k,1.5*k,95,10]],focus=(.42,.22),blur=6.)
+SHOTS['x6_围攻']=S3(cam=TB,sec=7.1,guang=g6,hou=h6,tui=(lambda t:1+.5*ss(.2,6.4,t),0,1907,1160,170))
+def h7(im,t,P,zi):
+    im=banshen(im,'jiang2',t,'左',8,(1.12,1.0,.86),260,60,jin=1.10,sec=.5,hu=14);a=np.array(im)
+    F=chongji(Image.new('RGBA',im.size,(0,0,0,0)),t,760,520);P_=LIAN('jiang2');im=Image.alpha_composite(im,F)
+    im=banshen_qian(im,'jiang2',t,8,60);im=daqi(im,zi,'林薇，出轨就是出轨',1010,800,11,t-.1,760,560,(255,214,74,255),dou=5*(t>.25));return shan(zhendong(im,t,[.1],42,.2),t,[0,.1],.1)
+def banshen_qian(im,n,t,px,xs):
+    """冲击线画完再把人盖回最上面"""
+    P_=LIAN(n);w,h=P_.size;e=np.exp(-t/.07);br=round(np.sin(t*2.3)*.6);ox=int((xs-260*e)//px*px);oy=1080-h*px+px*2+br*px;z=1+.10*ss(0,.5,t);cx=ox+w*px*.5;A=np.array(P_.resize((w*px,h*px),0));A[...,:3]=np.clip(A[...,:3]*np.array((1.12,1.0,.86)),0,255);L=np.zeros((1080,1920,4),np.uint8);x0,y0=max(0,ox),max(0,oy);x1,y1=min(1920,ox+w*px),min(1080,oy+h*px);L[y0:y1,x0:x1]=A[y0-oy:y1-oy,x0-ox:x1-ox]
+    L=cv2.warpAffine(L,np.float32([[z,0,cx*(1-z)],[0,z,520*(1-z)]]),(1920,1080),flags=0);im.alpha_composite(Image.fromarray(L));return im
+SHOTS['x7_出轨就是出轨']=S3(w=320,h=180,cam=(800,1392),sec=1.6,guang=lambda t:gx(t,.1),hou=h7)
+def g8(t):
+    k=np.exp(-t*2.6);return gx(t,.55*(1-ss(0,.7,t)),sunc=(2.0+2.2*k,1.25+1.5*k,.62+.8*k),li=[[1984,1150,205,9*k,6.4*k,2.6*k,420,20],[2010,1070,190,1.3,.72,.28,130,14]],ex=1.+.35*k)
+def h8(im,t,P,zi):
+    if t<1.9:u=max(0,t-.28)*.72;L=wei(zi,99).resize((640,360),0);im.alpha_composite((suipian(L,u,(225,190),260) if t>.28 else L).resize(im.size,0))
+    if .28<t<.52:im=chongji(im,t,680,560)
+    return shan(zhendong(im,t,[.28],34,.2),t,[.28],.16)
+SHOTS['x8_全碎']=S3(cam=TB,sec=2.1,guang=g8,hou=h8,tui=(lambda t:1.5-.5*ss(.15,.7,t),0,1907,1160,170))
+def h9(im,t,P,zi):
+    im=banshen(im,'lin2',t,'右',7,(1.06,1.0,.94),0,360,jin=1.10,sec=1.3)
+    L=Image.new('RGBA',(320,180));D=ImageDraw.Draw(L);R=np.random.default_rng(3)
+    for i in range(20):
+        x,y=R.random()*340-20+t*(R.random()*24+10),R.random()*190-40+t*(36+R.random()*46);s=3+R.random()*8;a=R.random()*6+t*(R.random()*5-2);q=[(x+np.cos(a+j*2.1+R.random()*.4)*s,y+np.sin(a+j*2.1)*s) for j in range(3)];D.polygon([(u+1,v+1) for u,v in q],(33,29,49,255));D.polygon(q,HONG[int(R.random()*8)])
+    im.alpha_composite(L.resize((1920,1080),0));return zhendong(im,t,[0],10)
+SHOTS['x9_她慌了']=S3(w=320,h=180,cam=(930,1392),sec=1.4,guang=lambda t:gx(t,0),hou=h9)
+QIANG=['x1_好聚好散','x2_停两秒','x3_质问','x4_嘴硬','x5_说不得','x6_围攻','x7_出轨就是出轨','x8_全碎','x9_她慌了']
+SHUNXU=QIANG

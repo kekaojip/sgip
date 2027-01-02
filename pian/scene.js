@@ -163,7 +163,11 @@ function animateCity(t,sites,{person,roadCar}){
  {const [a,b]=DORM,z=1+2*70+1
   const zou=(id,K,ting)=>zoulu(person,t,id,K,ting,a,b)
   const act={person,roadCar},che=(k,z=-1,d=0)=>changpeng(act,'zz',a+262+d,b+104,1,0,d,k,z),J=JING.split('_')[0]
-  if(J==='5'||J==='5b'||J==='0'){person(a+284,b-22,z,5,1,0,false,true);person(a+332,b-60,z,3,7,0,false,true);che(7)
+  if(J[0]==='x'){                 // 加强版：近景时两个人站原位；x6 一句一句把他顶到墙角；x8 他一步冲回来
+   const S=[.3,1.25,2.1,2.9,3.6,4.3,4.9,5.4];let q=0;for(const u of S)q+=Math.max(0,Math.min(1,(t-u)/.22));q=J==='x6'?q/8:0;const dong=J==='x6'&&S.some(u=>t>u&&t<u+.22)
+   if(J==='x8')zou(5,[[0,207,-20,z],[.3,284,-22,z]],2);else if(J==='x9')person(a+284,b-22,z,5,2,0,false,true);else if(!/x[2357]/.test(J))person(a+284-77*q,b-22+2*q,z,5,1,dong?11-Math.floor(t*20)%12:0,false,!dong)
+   if(!/x[149]/.test(J))person(a+332+(J==='x8'?Math.min(1,Math.max(0,(t-.35)/.2))*10:J==='x9'?10:0),b-60,z,3,7,0,false,true);che(7)
+  }else if(J==='5'||J==='5b'||J==='0'){person(a+284,b-22,z,5,1,0,false,true);person(a+332,b-60,z,3,7,0,false,true);che(7)
   }else if(J==='5c'){              // 她每说一句，他被顶得往墙角退一步
    let q=0;for(const s of TUI)q+=Math.max(0,Math.min(1,(t-s-.1)/.3));const dong=TUI.some(s=>t>s+.1&&t<s+.4);person(a+284-77*q/TUI.length,b-22+2*q/TUI.length,z,5,1,dong?11-Math.floor(t*16)%12:0,false,!dong);person(a+332,b-60,z,3,7,0,false,true);che(7)
   }else if(J==='6c'){person(a+207,b-20,z,5,1,0,false,true);person(a+332,b-60,z,3,7,0,false,true);che(7)
@@ -179,12 +183,12 @@ function animateCity(t,sites,{person,roadCar}){
   }else if(J==='7c'){               // 两人上车，起步，尾气拱上去
    person(a+262,b-12,z,5,0,0,false,true);const d=t<1.9?0:62*(t-1.9);if(t<1.6){roadCar({id:'zz',index:16,open:true,a:a+262,b:b+104,z:1,dx:1,dy:0,travel:0});if(t<.95)zou(3,[[0,275,71,3],[.25,275,71,3,12],[.95,265,112,6]],6);else person(a+265,b+112,6,3,1,0,false,true);zou(7,[[0,262,78,3],[.9,262,78,3,10],[1.5,265,96,6]],t<.9?1:1)}else che(7,3,d)}
   // 路上的车：靠楼这条往右开，对面往左开
-  const W=1500;(/^[567]/.test(JING)?[]:[[4,0,92],[2,520,84],[9,980,96]]).forEach(([k,o,v],i)=>{const q=((o+t*v)%W+W)%W;roadCar({id:'e'+i,index:k,a:a-500+q,b:b+158,z:1,dx:1,dy:0,travel:q})});
+  const W=1500;(/^[567x]/.test(JING)?[]:[[4,0,92],[2,520,84],[9,980,96]]).forEach(([k,o,v],i)=>{const q=((o+t*v)%W+W)%W;roadCar({id:'e'+i,index:k,a:a-500+q,b:b+158,z:1,dx:1,dy:0,travel:q})});
   [[5,200,88],[0,760,80],[11,1180,92]].forEach(([k,o,v],i)=>{const q=((o+t*v)%W+W)%W;roadCar({id:'w'+i,index:k,a:a+900-q,b:b+244,z:1,dx:-1,dy:0,travel:q})});
   // 打球的
   const u=t*.55%2,x=u<1?u:2-u;person(a+90+x*150,b-330,4,13,u<1?1:5,Math.floor(t*13)%12);person(a+120+x*130,b-296,4,24,u<1?1:5,Math.floor(t*12+4)%12);person(a+250,b-350,4,16,6,0,false,true);person(a+300,b-290,4,28,14,Math.floor(t*4)%4);person(a+70,b-380,4,21,1,0,false,true)
   // 买小吃的、等车的
   for(const [x,i,y] of [[-34,10,372],[-8,22,380],[84,27,374],[190,32,372],[214,35,382],[360,14,352],[392,26,356]])person(a+x,b+y,3,i,x>300?7:3,0,false,true)
-  if(!/^[567]/.test(JING)){const k=0;person(a+212+k,b+46,3,20,3,0,false,true);person(a+238+k,b+34,3,31,3,0,false,true)}person(a+470,b+40,3,12,5,0,false,true);person(a+446,b+54,3,18,5,4)
+  if(!/^[567x]/.test(JING)){const k=0;person(a+212+k,b+46,3,20,3,0,false,true);person(a+238+k,b+34,3,31,3,0,false,true)}person(a+470,b+40,3,12,5,0,false,true);person(a+446,b+54,3,18,5,4)
  }
 }
