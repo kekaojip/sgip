@@ -1,9 +1,9 @@
-# 整片在 GitHub 上渲。只改三处 kaisuo-xiangsu 和 env 的 MULU，放到 .github/workflows/xuan.yml
+# 整片在 GitHub 上渲。只改三处 kaisuo-ep1 和 env 的 MULU，放到 .github/workflows/xuan.yml
 name: xuan
-on: {push: {branches: [render-kaisuo-xiangsu]}}
+on: {push: {branches: [render-kaisuo-ep1]}}
 permissions: {contents: write}
-concurrency: {group: xuan-kaisuo-xiangsu, cancel-in-progress: true}
-env: {MULU: pian, OUT: render-kaisuo-xiangsu-out}
+concurrency: {group: xuan-kaisuo-ep1, cancel-in-progress: true}
+env: {MULU: pian, OUT: render-kaisuo-ep1-out}
 jobs:
   zhen:
     runs-on: ubuntu-latest
@@ -18,7 +18,7 @@ jobs:
         with: {name: "zhen-${{ matrix.k }}", path: "${{ env.MULU }}/zhen", retention-days: 3, compression-level: 0}
   he:
     needs: zhen
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

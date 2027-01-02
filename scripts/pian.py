@@ -104,7 +104,7 @@ def main():
             o=D/'zhen/_quan';shutil.rmtree(o,ignore_errors=True);os.makedirs(o);q=[D/'zhen'/k/f'{f:04d}.jpg' for k,f in X];que=[str(a) for a in q if not a.exists()]
             if que:sys.exit(f'缺 {len(que)} 帧，先跑 quan 0 1 补：{que[:3]}')
             [os.link(a,o/f'{i:05d}.jpg') for i,a in enumerate(q)];return he(D,o,nm,FPS,w=5)
-        i,n=int(nm),int(A[3]);X=X[len(X)*i//n:len(X)*(i+1)//n];url={};cur=p=None;t0=time.time();m=0
+        i,n=int(nm),int(A[3]);c=np.cumsum([{1920:4.,960:1.5}.get(F.SHOTS[k]['w'],1.) for k,f in X]);X=[x for x,v in zip(X,(c-.01)/c[-1]*n) if int(v)==i];url={};cur=p=None;t0=time.time();m=0
         for k,f in X:
             o=D/'zhen'/k/f'{f:04d}.jpg'
             if o.exists():continue
