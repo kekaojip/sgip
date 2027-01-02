@@ -1,6 +1,6 @@
 // 料子：全部代码现画，带凹凸。场景要真，人要平，这是整套画风的根子。
 import * as T from 'three';
-import {rng,clamp,lerp} from './core.js';
+import {rng,clamp,lerp,HUA} from './core.js';
 import {jie} from './guang.js';
 const N=new Map();
 function lattice(seed,p){const k=seed*8192+p;let q=N.get(k);if(q)return q;const r=rng(seed*131+p),a=new Float32Array(p*p);for(let i=0;i<a.length;i++)a[i]=r();N.set(k,a);return a}
@@ -16,8 +16,13 @@ float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 export const zang=(m,k=1)=>{m.onBeforeCompile=s=>{jie(s);s.fragmentShader=ZANG+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 w=transpose(mat3(viewMatrix))*(-vViewPosition)+cameraPosition;float a=nz(w*1.3)*.6+nz(w*3.7+7.)*.4,b=nz(w*vec3(9.,1.2,9.)),d=smoothstep(.55,.02,w.y+(a-.5)*.35);diffuseColor.rgb*=mix(1.,mix(.74,1.12,a)*mix(.9,1.04,b),float(${k.toFixed(2)}));diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.58,.53),d*float(${k.toFixed(2)})*step(abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y),.7));}`)};m.customProgramCacheKey=()=>'zang'+k;return m};
 // fn(u,v)->[r,g,b,h]：颜色 0~1，h 高度；一张能无缝重复的图
-function make(name,size,fn,{bump=1,rough=.92,metal=0,rep=1,dirt=.8}={}){if(MT[name])return MT[name];const n=size,C=new Uint8Array(n*n*4),H=new Float32Array(n*n),Q=new Uint8Array(n*n*4);
+// 手绘感：每点往周围平均色靠，只留大块深浅；比周围暗很多的（砖缝、板缝、裂纹）收成墨线
+function huihua(C,n,o1){const B=(src,r)=>{const o=new Float32Array(src.length),t=new Float32Array(src.length);for(const[hx,A,Z]of[[1,src,t],[0,t,o]])for(let y=0;y<n;y++){let s=0;const at=k=>{k=(k%n+n)%n;return hx?y*n+k:k*n+y};for(let k=-r;k<=r;k++)s+=A[at(k)];for(let x=0;x<n;x++){Z[at(x)]=s/(2*r+1);s+=A[at(x+r+1)]-A[at(x-r)]}}return o};
+  const ch=[0,1,2].map(c=>{const a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=C[i*4+c];return a}),r=Math.max(3,n>>6),S=ch.map(a=>B(B(a,r),r)),Z=ch.map(a=>B(B(a,n>>3),n>>3)),l=(a,i)=>a[0][i]*.3+a[1][i]*.59+a[2][i]*.11;
+  for(let i=0;i<n*n;i++){const d=l(ch,i)/Math.max(8,l(S,i))-1,k=clamp((-d-.2)/.16),m=l(S,i)/Math.max(8,l(Z,i))-1,q=Math.round(m*9)/9,p=clamp((Math.abs(m*9-Math.floor(m*9)-.5)-.08)*5),st=lerp(m,q,p);for(let c=0;c<3;c++){const b=Z[c][i]*(1+st*1.05)*.5+S[c][i]*.5,v=b*(1+clamp(d,-.25,.25)*.22);C[i*4+c]=clamp((v*(1-k*(o1??.72)))/255)*255}}}
+function make(name,size,fn,{bump=1,rough=.92,metal=0,rep=1,dirt=.8,...o0}={}){if(MT[name])return MT[name];const n=size,C=new Uint8Array(n*n*4),H=new Float32Array(n*n),Q=new Uint8Array(n*n*4);
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const [r,g,b,h]=fn(x/n,y/n),i=y*n+x;C[i*4]=clamp(r)*255;C[i*4+1]=clamp(g)*255;C[i*4+2]=clamp(b)*255;C[i*4+3]=255;H[i]=h}
+  if(HUA.k&&!o0.zhen){huihua(C,n,name.startsWith('shiban')?.5:undefined);bump*=.28;dirt*=.55}
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,dx=(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n])*bump*n/160,dy=(H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x])*bump*n/160,l=Math.hypot(dx,dy,1);Q[i*4]=(-dx/l*.5+.5)*255;Q[i*4+1]=(-dy/l*.5+.5)*255;Q[i*4+2]=(1/l*.5+.5)*255;Q[i*4+3]=255}
   const t=(d,srgb)=>{const q=new T.DataTexture(d,n,n);q.wrapS=q.wrapT=T.RepeatWrapping;q.magFilter=T.LinearFilter;q.minFilter=T.LinearMipmapLinearFilter;q.generateMipmaps=true;q.anisotropy=8;if(srgb)q.colorSpace=T.SRGBColorSpace;q.repeat.set(rep,rep);q.needsUpdate=true;return q};
   return MT[name]=zang(new T.MeshStandardMaterial({map:t(C,1),normalMap:t(Q),roughness:rough,metalness:metal}),dirt)}

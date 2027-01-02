@@ -9,7 +9,7 @@ const inkMats={};
 export function ink(w=1,color=INK){const key=w+'_'+color;if(inkMats[key])return inkMats[key];
   const m=new T.ShaderMaterial({side:T.BackSide,uniforms:{w:{value:w},c:{value:new T.Color(color)}},
     vertexShader:`uniform float w;void main(){vec3 n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);float d=-p.z;p.xyz+=n*w*(.006+.0027*d);gl_Position=projectionMatrix*p;}`,
-    fragmentShader:`uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}`});return inkMats[key]=m}
+    fragmentShader:`uniform vec3 c;void main(){gl_FragColor=vec4(c,0.);}`/* 透明度 0 是记号：这儿已经有黑边了，出图时不再描一遍 */});return inkMats[key]=m}
 // 有棱角的东西先把同一点的法线抹平，黑边才不会在角上断开
 const HU=new WeakMap();function hull(g){if(HU.has(g))return HU.get(g);const p=g.attributes.position,n=g.attributes.normal,M=new Map(),K=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*2e4)).join();for(let i=0;i<p.count;i++){const k=K(i),a=M.get(k)||[0,0,0,[]];const v=[n.getX(i),n.getY(i),n.getZ(i)];if(!a[3].some(q=>q[0]*v[0]+q[1]*v[1]+q[2]*v[2]>.999)){a[3].push(v);a[0]+=v[0];a[1]+=v[1];a[2]+=v[2]}M.set(k,a)}const N=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const a=M.get(K(i)),l=Math.hypot(a[0],a[1],a[2])||1;N[i*3]=a[0]/l;N[i*3+1]=a[1]/l;N[i*3+2]=a[2]/l}const h=new T.BufferGeometry();h.setAttribute('position',p);h.setAttribute('normal',new T.BufferAttribute(N,3));if(g.index)h.setIndex(g.index);HU.set(g,h);return h}
 export function outline(mesh,w=1,live=0){const o=new T.Mesh(live?mesh.geometry:hull(mesh.geometry),ink(w));o.castShadow=false;o.frustumCulled=false;o.userData.ink=1;mesh.add(o);return mesh}
@@ -17,7 +17,7 @@ export function outline(mesh,w=1,live=0){const o=new T.Mesh(live?mesh.geometry:h
 export function flat(color,o={}){const c=new T.Color(color);const m=new T.MeshStandardMaterial({color:o.map?0xffffff:c,roughness:1,metalness:0,map:o.map||null,...(o.p||{})});if(o.zhou){m.normalMap=o.zhou;m.normalScale.set(o.zs??.55,o.zs??.55)}
   m.emissive=o.map?new T.Color(0xffffff):c.clone();m.emissiveMap=o.map||null;m.emissiveIntensity=o.e??.10;
   m.onBeforeCompile=s=>{jie(s);// 压住打在人身上的光：再亮不糊、再暗不黑，灯的颜色只染一半
-    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`vec3 dc=max(diffuseColor.rgb,vec3(.012));vec3 ir=max(outgoingLight,vec3(0.))/dc;float il=dot(ir,vec3(.35,.45,.2));float rim=smoothstep(0.,.62,abs(dot(normal,normalize(vViewPosition))));ir=mix(vec3(il),ir,.62);ir=ir*1.5/(1.+.66*il)+.045;float ma=max(ir.r,max(ir.g,ir.b));ir/=pow(1.+pow(ma/1.18,4.),.25);/* 离灯再近脸也不糊白 */outgoingLight=dc*ir*mix(vec3(.6,.56,.6),vec3(1.),rim);\n#include <opaque_fragment>`)};return m}
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`vec3 dc=max(diffuseColor.rgb,vec3(.012));vec3 ir=max(outgoingLight,vec3(0.))/dc;float il=dot(ir,vec3(.35,.45,.2));float rim=smoothstep(0.,.62,abs(dot(normal,normalize(vViewPosition))));ir=mix(vec3(il),ir,.62);ir=ir*1.5/(1.+.66*il)+.045;float ma=max(ir.r,max(ir.g,ir.b));ir/=pow(1.+pow(ma/1.18,4.),.25);/* 离灯再近脸也不糊白 */outgoingLight=dc*ir*mix(vec3(.6,.56,.6),vec3(1.),rim);\n#include <opaque_fragment>\ngl_FragColor.a=0.;`)};return m}
 export class Sweep{
   constructor(rings,seg,mat,{ink:w=1,shadow=true}={}){this.n=rings;this.m=seg;const g=this.g=new T.BufferGeometry();g.userData.huo=1;const N=rings*(seg+1);this.P=new Float32Array(N*3);this.N=new Float32Array(N*3);const uv=new Float32Array(N*2),ix=[];
     for(let i=0;i<rings;i++)for(let j=0;j<=seg;j++){const q=i*(seg+1)+j;uv[q*2]=j/seg;uv[q*2+1]=1-i/(rings-1);if(i<rings-1&&j<seg)ix.push(q,q+seg+1,q+1,q+1,q+seg+1,q+seg+2)}

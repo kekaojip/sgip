@@ -16,7 +16,7 @@ jobs:
           python3 -m pip install -q --break-system-packages playwright Pillow numpy scipy; python3 -m playwright install --with-deps chromium >/dev/null
           X
           for i in 1 2 3; do timeout -k 5 420 bash /tmp/z.sh && exit 0; sudo pkill apt || true; sudo dpkg --configure -a || true; done; exit 1
-      - run: cd moshi && HKEY=v1 python3 chupian.py pian --out p${{ matrix.k }}.mp4 --part ${{ matrix.k }}/20
+      - run: cd moshi && HKEY=x1 python3 chupian.py pian --out p${{ matrix.k }}.mp4 --part ${{ matrix.k }}/20
       - uses: actions/upload-artifact@v4
         with: {name: "p-${{ matrix.k }}", path: "moshi/p*.mp4", retention-days: 2, compression-level: 0}
   he:

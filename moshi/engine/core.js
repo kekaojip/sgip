@@ -1,5 +1,9 @@
 // 数学小工具。随机一律走 rng(种子)，不许用 Math.random，不然跳帧画面对不上。
 import * as T from 'three';
+// 画风开关。k:0 写实场景（原来那套）；1 描线：场景描黑线、料子手绘感、人是大眼睛灯笼身子。film.js 写 hua:'xian' 就打开
+export const HUA={k:0};
+// 描得淡一点的东西（草、松针、碎石）：给料子套一层，k .5 不描 ~ 1 全描
+export const danxian=(m,k=.62)=>{if(!HUA.k)return m;const o=m.onBeforeCompile,y=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{o.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a='+k.toFixed(3)+';')};const c=(y?y.call(m):'')+'dx'+k;m.customProgramCacheKey=()=>c;return m};
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const lerp=(a,b,k)=>a+(b-a)*k;

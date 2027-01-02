@@ -1,6 +1,6 @@
 // 道具：都返回 Group，脚底在 y=0，正面朝 +z。单位米。
 import * as T from 'three';
-import {rng,V,lerp} from './core.js';
+import {rng,V,lerp,danxian} from './core.js';
 import {L,se,guang,zi,zib,zang} from './liao.js';
 import {jie} from './guang.js';
 import {outline} from './mian.js';
@@ -97,7 +97,7 @@ D.muban=(w=.18,l=1.2,c=0x7a5a3a)=>box(w,.022,l,L.mu(c),.004);
 D.cao=({w=4,d=3,n=1600,h=1.3,seed=1,c1=0x7d7338,c2=0xb3a35c}={})=>{const S=5,P=[],Id=[];for(let i=0;i<=S;i++){const k=i/S,ww=.5*(1-k**1.6)+.03;P.push(-ww,k,0,ww,k,0);if(i<S){const q=i*2;Id.push(q,q+1,q+2,q+1,q+3,q+2)}}const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(Id);g.instanceCount=n;const R=rng(seed),A=new Float32Array(n*4),B=new Float32Array(n*4);for(let i=0;i<n;i++){const st=R()<.25;A.set([(R()-.5)*w,(R()-.5)*d,R()*6.28,h*(st?.95+R()*.4:.45+R()*.6)],i*4);B.set([st?.05+R()*.12:(.3+R()*.9),R(),st?.016:.013+R()*.012,R()*6.28],i*4)}g.setAttribute('ia',new T.InstancedBufferAttribute(A,4));g.setAttribute('ib',new T.InstancedBufferAttribute(B,4));
   const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.95,side:T.DoubleSide}),U={t:{value:0},c1:{value:new T.Color(c1)},c2:{value:new T.Color(c2)},wind:{value:.05}};
   const vs=s=>{jie(s);Object.assign(s.uniforms,U);s.vertexShader='attribute vec4 ia,ib;uniform float t,wind;varying float vk;varying float vr;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`float ca=cos(ia.z),sa=sin(ia.z);vec3 objectNormal=normalize(vec3(sa*.35,.75,ca*.6));`).replace('#include <begin_vertex>',`float k=position.y;float bb=ib.x*k*k*1.5+wind*sin(t*1.7+ib.w+ia.x*1.3)*k*k;vec3 q=vec3(position.x*ib.z*2.,k*ia.w*(1.-.28*ib.x*k*k),bb*ia.w*.75);float c0=cos(ia.z),s0=sin(ia.z);vec3 transformed=vec3(c0*q.x+s0*q.z+ia.x,q.y,-s0*q.x+c0*q.z+ia.y);vk=k;vr=ib.y;`);if(s.fragmentShader.includes('#include <color_fragment>'))s.fragmentShader='uniform vec3 c1,c2;varying float vk,vr;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=mix(c1,c2,clamp(vr*.75+vk*.35,0.,1.))*mix(vec3(.42,.36,.3),vec3(1.04),smoothstep(0.,.6,vk))*(.8+.4*fract(vr*17.3));')};
-  m.onBeforeCompile=vs;const q=new T.Mesh(g,m);q.frustumCulled=false;q.receiveShadow=true;const o=G(q);
+  m.onBeforeCompile=vs;m.customProgramCacheKey=()=>'cao';danxian(m,.56);const q=new T.Mesh(g,m);q.frustumCulled=false;q.receiveShadow=true;const o=G(q);
   if(h>1){const k=Math.round(n*.035),sg=memo('sui',()=>{const g=new T.SphereGeometry(1,7,7);g.scale(.014,.085,.014);return g}),sm=new T.InstancedMesh(sg,se(0x8a6a3c,.95),k),O=new T.Object3D();for(let i=0;i<k;i++){const x=(R()-.5)*w,z=(R()-.5)*d,y=h*(.8+R()*.42);O.position.set(x,y,z);O.rotation.set((R()-.5)*.7,0,(R()-.5)*.7);O.scale.setScalar(.8+R()*.8);O.updateMatrix();sm.setMatrixAt(i,O.matrix)}sm.receiveShadow=true;const st=new T.InstancedMesh(memo('gan',()=>new T.CylinderGeometry(.004,.007,1,5)),se(0x9c8650,.95),k);for(let i=0;i<k;i++){sm.getMatrixAt(i,O.matrix);const e=O.matrix.elements;O.position.set(e[12],e[13]/2,e[14]);O.rotation.set(0,0,0);O.scale.set(1,e[13],1);O.updateMatrix();st.setMatrixAt(i,O.matrix)}o.add(sm,st)}
   o.userData.tick=t=>{U.t.value=t};return o};
 // 地上的零碎：石子、枯叶、土块

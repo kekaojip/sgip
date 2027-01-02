@@ -3,7 +3,7 @@
 //   yuanjing({ye:1})            一整圈远景：雪山、两层山、林带、田地、村子、电塔。ye 夜里，xue 下过雪，seed 换一张
 //   shulin([[x,z,大小],...])     一片松树，合成几个实例，几百棵也不慢；o.ye 夜里颜色，o.xue 挂雪
 import * as T from 'three';
-import {V,rng,lerp,ss,clamp} from './core.js';
+import {V,rng,lerp,ss,clamp,danxian} from './core.js';
 import {fbm,zang,L} from './liao.js';
 import {jie} from './guang.js';
 const hx=(c,k=1)=>{const r=(c>>16&255)*k,g=(c>>8&255)*k,b=(c&255)*k;return`rgb(${r|0},${g|0},${b|0})`},mx=(a,b,k)=>{const f=s=>Math.round(lerp(a>>s&255,b>>s&255,k));return f(16)<<16|f(8)<<8|f(0)};
@@ -20,7 +20,7 @@ const XG={};const xing=v=>{if(XG[v])return XG[v];const R=rng(v*53+7),P=[],N=[],U
   let lay=0;while(y<H-.12){const t=(y-.62)/(H-.62),r=r0*(1-t)**.86*(.88+R()*.24)+.12,n=Math.max(4,Math.round(lerp(9,5,t))),a0=R()*6.28;for(let i=0;i<n;i++){const l=r*(.78+R()*.36);card(y+(R()-.5)*.1,a0+i/n*6.283+(R()-.5)*.4,l,l*.62+.1,lerp(.52,.12,t)+R()*.12,(R()-.5)*.5,.8+R()*.4)}y+=lerp(.25,.15,t)*(.85+R()*.3);lay++}
   for(let i=0;i<4;i++){const a=i*1.57+.3,b=P.length/3;const s=V(-Math.sin(a),0,Math.cos(a));for(const[h,e]of[[H-.4,-.13],[H-.4,.13],[H+.22,-.05],[H+.22,.05]]){P.push(s.x*e,h,s.z*e);N.push(Math.cos(a)*.6,.8,Math.sin(a)*.6);U.push(h>H?1:.45,e<0?.25:.75);C.push(1,1,1)}I.push(b,b+1,b+2,b+1,b+3,b+2)}
   const g=new T.BufferGeometry();for(const[n,a,k]of[['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]])g.setAttribute(n,new T.Float32BufferAttribute(a,k));g.setIndex(I);return XG[v]=g};
-const YM={};const yecai=(ye,xue)=>{const k=(ye?1:0)+(xue?2:0);if(YM[k])return YM[k];const m=new T.MeshStandardMaterial({map:zhi(xue),vertexColors:true,alphaTest:.34,side:T.DoubleSide,roughness:1,color:ye?0xaebfcb:0xf2ecd2});m.onBeforeCompile=s=>{jie(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};m.customProgramCacheKey=()=>'songye';return YM[k]=m};
+const YM={};const yecai=(ye,xue)=>{const k=(ye?1:0)+(xue?2:0);if(YM[k])return YM[k];const m=new T.MeshStandardMaterial({map:zhi(xue),vertexColors:true,alphaTest:.34,side:T.DoubleSide,roughness:1,color:ye?0xaebfcb:0xf2ecd2});m.onBeforeCompile=s=>{jie(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};m.customProgramCacheKey=()=>'songye';return YM[k]=danxian(m,.66)};
 export function shulin(pts,o={}){const g=new T.Group(),R=rng(o.seed||3),B=[[],[],[]];pts.forEach((p,i)=>B[i%3].push(p));const q=new T.Object3D(),C=new T.Color();B.forEach((b,v)=>{if(!b.length)return;const A=new T.InstancedMesh(xing(v+1),yecai(o.ye,o.xue),b.length),G=new T.InstancedMesh(new T.CylinderGeometry(.025,.1,4.2,9),L.mu(0x4a3a2b),b.length);b.forEach(([x,z,s=1,y=0],i)=>{q.position.set(x,y,z);q.rotation.set((R()-.5)*.05,R()*6.28,(R()-.5)*.05);q.scale.set(s*(.88+R()*.24),s*(.95+R()*.3),s*(.88+R()*.24));q.updateMatrix();A.setMatrixAt(i,q.matrix);const k=.72+R()*.5;A.setColorAt(i,C.setRGB(k*(.92+R()*.2),k,k*(.86+R()*.16)));q.position.y+=2.05*q.scale.y;q.updateMatrix();G.setMatrixAt(i,q.matrix)});for(const m of[A,G]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m)}});return g}
 export const songshu=(s=1,seed=1,o={})=>shulin([[0,0,s]],{...o,seed});
 // ── 一整圈远景 ──
