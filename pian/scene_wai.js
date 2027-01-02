@@ -31,10 +31,13 @@ function paintCity(sites){
  Street.walk(-520,268,-120,268,4,3,8);Street.walk(60,272,520,272,4,3,8);Street.walk(-480,574,420,574,4,3,5)
 }
 function animateCity(t,sites,{person,roadCar}){
- const act={person,roadCar},guo=JING.startsWith('2b'),kai=5.3,d=t<kai?0:85*(t-kai)**2
+ const act={person,roadCar},guo=JING.startsWith('2b'),xie=JING.startsWith('2c'),kai=xie?0:5.3,d=t<kai?0:(xie?150:85)*(t-kai)**2+(xie?60*t:0),xu=JING.startsWith('2x')
  const ren=[[-130,240,12,1],[-108,256,31,1],[-150,262,24,1],[112,250,22,7],[134,262,35,7],[-10,196,16,0],[24,180,27,0],[-200,236,2,1]]
  person(-96,282,3,5,1,0,false,true)
- if(!guo){ // 她从他身边走开 → 上车 → 开走
+ if(xu){changpeng(act,'hao',20,330,1,0,0,7,-1);for(const [x,y,i,r] of ren)person(x,y,3,i,r,0,false,true)}else if(xie){ // 车开走，话掉在他脚边；接着一年飞快过去
+  if(d<1500)changpeng(act,'hao',20+d,330,1,0,d,7,3)
+  const n=Math.floor(t*6),R=k=>{const x=Math.sin(k*127.1+n*311.7)*43758.5;return x-Math.floor(x)};if(t<.95)for(const [x,y,i,r] of ren)person(x,y,3,i,r,0,false,true);else for(const {k,p:[[x,y]]} of sa('c'+n,14,(k,c)=>{const x=-330+R(k+c*41)*620,y=190+R(k+40+c*41)*96;return Math.hypot(x+96,y-282)<44?null:[[x,y]]},[],20))person(x,y,3,10+(k*7+n*3)%30,k%2?1:5,n%12)
+ }else if(!guo){ // 她从他身边走开 → 上车 → 开走
   if(t<3.15)zoulu(person,t,3,[[0,-70,288,3],[.5,-70,288,3],[2.5,10,312,3,0],[2.55,10,312,3,11],[3.15,23,338,6]],5)
   if(d<1400)changpeng(act,'hao',20+d,330,1,0,d,7,t<3.15?-1:3)
   for(const [x,y,i,r] of ren)person(x,y,3,i,r,0,false,true)

@@ -75,7 +75,7 @@ class Pai:
     def guan(s):
         if s.b:s.b.close();s.p.stop()
     def yuan(s,t):
-        r=s.g.evaluate(JS,[s.S['place'],*s.S['cam'],t,s.S.get('niao',1),s.S['ming']]);W,H_=r[:2];d=lambda q,ty:np.frombuffer(base64.b64decode(q),ty)
+        r=s.g.evaluate(JS,[s.S['place'],*s.S['cam'],s.S['tt'](t) if 'tt' in s.S else t,s.S.get('niao',1),s.S.get('jing',s.S['ming'])]);W,H_=r[:2];d=lambda q,ty:np.frombuffer(base64.b64decode(q),ty)
         return dict(c=d(r[4],np.uint8).reshape(H_,W,4)[...,:3],z=d(r[5],np.uint16).reshape(H_,W),m=d(r[6],np.uint8).reshape(H_,W),L=r[2],T=r[3])
     def zhen(s,t):
         S=s.S

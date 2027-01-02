@@ -19,7 +19,7 @@ def txt(t):
 def bub(size,t,cx,cy,tx,ty,c=PAPER):
     im=Image.new('RGBA',size);m=txt(t);w,h=m.width+15,m.height+11;cx=min(max(cx,w/2+4),size[0]-w/2-6);cy=min(max(cy,h/2+4),size[1]-h/2-6);x0,y0=int(cx-w/2),int(cy-h/2);d=ImageDraw.Draw(im);tx,ty=int(tx),int(ty)
     def rr(x,y,x1,y1,f):d.rectangle((x+2,y,x1-2,y1),f);d.rectangle((x+1,y+1,x1-1,y1-1),f);d.rectangle((x,y+2,x1,y1-2),f)
-    rr(x0+2,y0+3,x0+w+2,y0+h+3,(20,16,36,255));up=ty<y0;bx=int(min(max(tx,x0+12),x0+w-12));by=y0 if up else y0+h;D=max(1,abs(ty-by));L=min(72,D);s=-1 if up else 1
+    rr(x0+2,y0+3,x0+w+2,y0+h+3,(20,16,36,255));up=ty<y0;bx=int(min(max(tx,x0+12),x0+w-12));by=y0 if up else y0+h;ty=by+7 if y0<=ty<=y0+h+4 else ty;D=max(1,abs(ty-by));L=min(72,D);tx=int(min(max(tx,bx-D*1.1),bx+D*1.1));s=-1 if up else 1
     for g in(1,0):
         for k in range(L+1):q=k/L;x=round(bx+(tx-bx)*L/D*q);r=round(5*(1-q));d.line((x-r-g,by+s*k,x+r+g,by+s*k),INK if g else c)
         rr(x0,y0,x0+w,y0+h,INK) if g else rr(x0+1,y0+1,x0+w-1,y0+h-1,c)
