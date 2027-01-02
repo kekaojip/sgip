@@ -171,7 +171,7 @@ export class Ren{
   // hold(东西,{hand:0左/1右, two:另一只手也握着, dir:柄朝哪, spin:绕柄转, flip:掉头})
   hold(obj,o={}){this.held.push({obj,hand:1,...o});(this.base=this.base||[]).push([obj,o]);return this}
   // na([东西,{...}],...) 这一镜手里换成这些，其余收起来；na() 空手
-  na(...a){this.dirty=1;for(const h of this.held)h.obj.visible=false;this.held=a.map(([obj,o])=>({obj,hand:1,...o}));for(const h of this.held)h.obj.visible=true;return this}
+  na(...a){this.dirty=1;for(const h of this.held)h.obj.visible=false;this.held=a.map(([obj,o])=>({obj,hand:1,...o}));for(const h of this.held){h.obj.visible=true;if(h.obj.parent!==this.obj)this.obj.add(h.obj)}return this}
 }
 // ───────── 真人动作 ─────────
 const JX={};function qudz(n){if(JX[n])return JX[n];const d=DZ[n];if(!d)throw Error('没有这个动作：'+n+'。有：'+Object.keys(DZ).join('、'));const u=Uint8Array.from(atob(d[2]),c=>c.charCodeAt(0));return JX[n]={n:d[0],xun:d[1],a:new Int16Array(u.buffer),w:u.length/2/d[0]}}
@@ -210,7 +210,9 @@ zhan:(t=0,s=0)=>{const w=s%2?-1:1,n=['听人说','等人'][s%2],q=dz(n,lai(s*2.3
 zou:(dist,{v=1.1,arms=1,to=0,n,you}={})=>{const m=n||(v<1.25?'走':v<1.7?'快走':v<2.7?'慢跑':'跑'),L=luzi(m);let d=dist,cuo=0;if(to){const h=L.E/2,c=Math.max(1,Math.round(to/h));d=dist/to*c*h;cuo=L.bing}const p=zoulu(m,d,{cuo,you});if(to&&d!==dist)p.foot=p.foot.map(f=>[f[0],f[1],f[2]*(to/(Math.max(1,Math.round(to/(L.E/2)))*L.E/2)),f[3]]);
     if(arms!=1)p.hand=p.hand.map((h,i)=>mixA([i?-.2:.2,.75,.05],h,arms));if(v>1.7)p.pao=1;return p},
   // 走到 S 米停住：t 秒时走了多远 + 收步到站稳。返回 {s, p}，p 直接给 set，脚落在并拢的地方，不会一帧切成站姿
-  ting:(t,S,v=1.1,o={})=>{const d=Math.min(.5,S/v*.8),t1=(S-v*d/2)/v,x=Math.max(0,t-t1),s=Math.min(S,t<t1?v*Math.max(0,t):v*t1+v*x-v*x*x/2/d),e=x>d?S:s;const k=ss(S-.16,S,e)*ss(t1+d*.45,t1+d*1.25,t);return{s:e,dao:t1+d,p:mix(P.zou(e,{v,to:S,...o}),P.zhan(t,o.seed||0),k)}},
+  ting:(t,S,v=1.1,o={})=>{const d=Math.min(.5,S/v*.8),t1=(S-v*d/2)/v,x=Math.max(0,t-t1),s=Math.min(S,t<t1?v*Math.max(0,t):v*t1+v*x-v*x*x/2/d),e=x>d?S:s,T1=t1+d*.5,T2=t1+d+.42,k=ss(T1,T2,t),q=P.zou(e,{v,to:S,...o});if(k<=0)return{s:e,dao:T2,p:q};const z=P.zhan(t,o.seed||0),p=mix(q,z,k);delete p.zr;
+    // 收步：先落下抬着的那只，再把后面那只挪过来并拢，一只一只来，不贴地蹭
+    if(q.foot&&z.foot){const a=q.foot[0][1]>=q.foot[1][1]?0:1;p.foot=q.foot.map((f,j)=>{const g=z.foot[j],u=j==a?ss(T1,lerp(T1,T2,.5),t):ss(lerp(T1,T2,.5),T2,t),m=Math.hypot(f[0]-g[0],f[2]-g[2]);return[0,1,2,3].map(n=>lerp(f[n]||0,g[n]||0,u)+(n==1&&m>.03?Math.sin(u*Math.PI)*Math.min(.09,m*.35):0))})}return{s:e,dao:T2,p}},
   // 两手各拎一件重东西走：身子往下坠、左右晃，手不甩。东西用 tixie 摆
   ling:(dist,{v=1.1,to=0,z=1}={})=>{const q=zoulu('拎箱走',dist),sw=q.side*6;return{...q,lean:.1,side:q.side*2.2,hip:[q.hip[0]*1.6,q.hip[1]-.03*z,0],hand:[[.3,.64+.012*sw,.03],[-.3,.64-.012*sw,.03]],pole:null,head:[0,.08,q.head[2]*1.5]}},
   // 上下台阶、踩坑洼：gao(x,z) 给地面高低（都是这个人自己的坐标，z 朝前），脚不会插进台阶

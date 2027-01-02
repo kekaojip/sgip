@@ -85,7 +85,7 @@ with sync_playwright() as p:
     snap=lambda t:base64.b64decode(g.evaluate(f'snap({t})').split(',')[1])
     if A.check:
         import hashlib;bad=0
-        G=r'''(t=>{st.update(t);st.scene.updateMatrixWorld();st.cam.updateMatrixWorld();let o=[...st.cam.matrixWorld.elements],n=0;st.scene.traverse(x=>{if(x.isInstancedMesh&&x.count){let v=x;while(v&&v.visible)v=v.parent;if(v)return;const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh){let v=x;while(v&&v.visible)v=v.parent;if(!v){const e=x.matrixWorld.elements;o.push(e[12],e[13],e[14],e[5]);const p=x.geometry.attributes.position;if(p&&p.count<2000&&x.parent?.type=='Group')o.push(p.array[9]??0,p.array[p.array.length>>1])}}});return [o.every(Number.isFinite),o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7)]})'''
+        G=r'''(t=>{st.update(t);st.scene.updateMatrixWorld();st.cam.updateMatrixWorld();let o=[...st.cam.matrixWorld.elements],n=0,ok=1,S=0;const jie=()=>{ok=ok&&o.every(Number.isFinite);S=(S+o.reduce((h,v)=>(h*31+Math.round(v*1e4))|0,7))|0;o=[]};jie();st.scene.traverse(x=>{if(x.isInstancedMesh&&x.count){let v=x;while(v&&v.visible)v=v.parent;if(v)return;const a=x.instanceMatrix.array;for(let i=0;i<x.count*16;i+=7)o.push(a[i])}else if(x.isMesh){let v=x;while(v&&v.visible)v=v.parent;if(!v){const e=x.matrixWorld.elements;o.push(e[12],e[13],e[14],e[5]);const p=x.geometry.attributes.position;if(p&&p.count<2000&&x.parent?.type=='Group')o.push(p.array[9]??0,p.array[p.array.length>>1])}}jie()});return [!!ok,S]})'''
         ts=[t for x,y in shots for t in (x+.01,(x+y)/2,y-.05)];one=[g.evaluate(f'{G}({t})') for t in ts];two=[g.evaluate(f'{G}({t})') for t in reversed(ts)][::-1]
         for t,x,y in zip(ts,one,two):
             if not x[0]:print('有坏数',t);bad+=1
@@ -106,7 +106,7 @@ with sync_playwright() as p:
         print(f'{len(shots)} 镜 {len(ts)} 个点，问题 {bad} 处；镜头空档 {gaps or "无"}');ji('check',int(not bad and not gaps))
     elif A.ren:
         # 查人：每镜看 n 个时刻，同一类只报最重的那一下；再看整镜动了多少、脚滑不滑
-        g.evaluate("import('/engine/renjian.js').then(m=>{window.renjian=m.renjian;window.dongliang=m.dongliang})");tot=0;lei={};quan=set();ren_n=yong_n=0
+        g.evaluate("import('/engine/renjian.js').then(m=>{window.renjian=m.renjian;window.dongliang=m.dongliang;window.longjian=m.longjian})");tot=0;lei={};quan=set();ren_n=yong_n=0
         names=g.evaluate("film.shots.map(s=>[s.ming||'',s.jing||0,s.dong||0,s.bai||0])")
         for i,(x,y) in enumerate(shots):
             if y<=A.f or x>=to:continue
@@ -116,6 +116,11 @@ with sync_playwright() as p:
                 for r in g.evaluate('t=>renjian(st,t)',t):
                     k=(r['lei'],re.sub(r'[-\d.]+ 厘米.*|\[.*','',r['hua']))
                     if k not in best or r['zhong']>best[k][1]['zhong']:best[k]=(t,r)
+            for d in g.evaluate('([a,b])=>longjian(st,a,b)',[x,y]):
+                m={'yi':'异特龙','jian':'剑龙','wan':'腕龙','xiao':'小恐龙'}.get(d['k'],d['k'])
+                if d['hua']>.25:best[('恐龙打滑',m)]=(d['t'],dict(lei='恐龙打滑',zhong=d['hua'],hua=f"{m} 踩着地的脚滑了 {d['hua']} 米/秒。set 里的 lu 要跟 at 挪的米数一样，而且朝着 yaw 的方向挪"))
+                if d['piao']>.34:best[('恐龙飘',m)]=(x,dict(lei='恐龙飘',zhong=d['piao'],hua=f"{m} 有 {d['piao']*100:.0f}% 的时间没有脚踩着地"))
+                if d['xian']>.06 or d['chao']>.03:best[('恐龙脚没落地',m)]=(x,dict(lei='恐龙脚没落地',zhong=max(d['xian'],d['chao']),hua=f"{m} 脚陷下去 {d['xian']} 米、腿差 {d['chao']} 米够不着"))
             D=g.evaluate('([a,b])=>dongliang(st,a,b)',[x,y]);zu=[d for d in D if d['da']>.3]
             for d in D:
                 if d['hua']>(1.8 if d['zs'] else .5) and d['da']>.2:best[('打滑',d['ming'])]=(x,dict(lei='打滑',zhong=d['hua'],hua=f"{d['ming']} 脚贴着地滑 {d['hua']} 米/秒"))

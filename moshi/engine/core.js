@@ -17,7 +17,7 @@ export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const v3=a=>Array.isArray(a)?new T.Vector3(...a):a.clone();
 export const mixA=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
 // 任意姿势对象按 k 混合（数字、数组、嵌套对象都行，其他取后者）
-export function mix(a,b,k){if(k<=0)return a;if(k>=1)return{...a,...b};const o={...a};for(const q in b){const x=a[q],y=b[q];o[q]=typeof y=='number'&&typeof x=='number'?lerp(x,y,k):Array.isArray(y)&&Array.isArray(x)&&typeof y[0]=='number'?mixA(x,y,k):y&&x&&typeof y=='object'&&typeof x=='object'&&!Array.isArray(y)&&!y.isObject3D?mix(x,y,k):k<.5&&x!==undefined?x:y}return o}
+export function mix(a,b,k){if(k<=0)return a;if(k>=1)return{...a,...b};const o={...a};for(const q in b){const x=a[q],y=b[q];o[q]=typeof y=='number'&&typeof x=='number'?lerp(x,y,k):Array.isArray(y)&&Array.isArray(x)&&typeof y[0]=='number'?mixA(x,y,k):Array.isArray(y)&&Array.isArray(x)?y.map((v,i)=>{const w=x[i];return Array.isArray(v)&&Array.isArray(w)?Array.from({length:Math.max(v.length,w.length)},(_,j)=>lerp(w[j]||0,v[j]||0,k)):k<.5&&w!==undefined?w:v}):y&&x&&typeof y=='object'&&typeof x=='object'&&!Array.isArray(y)&&!y.isObject3D?mix(x,y,k):k<.5&&x!==undefined?x:y}return o}
 // 按时间表取姿势：keys=[[秒,姿势],...]，每个姿势保持到下一个，过渡 d 秒
 export function keys(t,ks,d=.28){let p=ks[0][1];for(let i=1;i<ks.length;i++){const D=ks[i][2]??d,q=ks[i][1],A=p.foot,B=q.foot,u=ss(ks[i][0],ks[i][0]+D,t);p=mix(p,q,u);
   // 换了站位就抬脚迈过去，不贴着地蹭
