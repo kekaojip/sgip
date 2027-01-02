@@ -11,6 +11,10 @@ def _f():
         if 'Sharp' in f.getname()[0]:return f
 FT=_f();INK=(33,29,49,255);PAPER=(255,250,236,255);YEL=(255,214,74,255)
 def txt(t):
+    if '\n' in t:   # 长句子分行
+        L=[txt(q) for q in t.split('\n')];m=Image.new('1',(max(q.width for q in L),19*len(L)-3))
+        for i,q in enumerate(L):m.paste(q,(0,i*19+max(0,(16-q.height)//2)))
+        return m
     w=int(FT.getlength(t));m=Image.new('1',(w+2,20));ImageDraw.Draw(m).text((0,1),t,1,font=FT);b=m.getbbox();return m.crop((b[0],b[1],b[2],b[3]))
 def bub(size,t,cx,cy,tx,ty,c=PAPER):
     im=Image.new('RGBA',size);m=txt(t);w,h=m.width+15,m.height+11;cx=min(max(cx,w/2+4),size[0]-w/2-6);cy=min(max(cy,h/2+4),size[1]-h/2-6);x0,y0=int(cx-w/2),int(cy-h/2);d=ImageDraw.Draw(im);tx,ty=int(tx),int(ty)

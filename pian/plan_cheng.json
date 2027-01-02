@@ -1,0 +1,1 @@
+{"engine": "studio", "title": "cheng", "seed": 9021, "bounds": [-1024, -512, 2048, 2048], "zhujue": [3, 5, 7, 9], "places": [{"id": "shi", "name": "shi", "at": [70, 70, 4], "aim": [0, 0], "fiction": true, "signature": "city"}], "checks": [{"place": "shi", "time": 1, "zoom": 1.6, "expect": ["person"]}]}

@@ -1,0 +1,1 @@
+{"engine": "studio", "title": "zhuo", "seed": 77, "bounds": [-512, -256, 1536, 1024], "zhujue": [], "places": [{"id": "he", "name": "he", "at": [200, 200, 4], "aim": [0, 0], "fiction": true, "signature": "box"}], "checks": [{"place": "he", "time": 1, "zoom": 1.6, "expect": ["person"]}]}
