@@ -164,9 +164,9 @@ function animateCity(t,sites,{person,roadCar}){
   const zou=(id,K,ting)=>zoulu(person,t,id,K,ting,a,b)
   const act={person,roadCar},che=(k,z=-1,d=0)=>changpeng(act,'zz',a+262+d,b+104,1,0,d,k,z),J=JING.split('_')[0]
   if(J[0]==='x'){                 // 加强版：近景时两个人站原位；x6 一句一句把他顶到墙角；x8 他一步冲回来
-   const S=[.3,1.25,2.1,2.9,3.6,4.3,4.9,5.4];let q=0;for(const u of S)q+=Math.max(0,Math.min(1,(t-u)/.22));q=J==='x6'?q/8:0;const dong=J==='x6'&&S.some(u=>t>u&&t<u+.22)
+   const S=J==='x6b'?[.1,1.95,3.8,5.5]:[.15,1.75];let q=J==='x6b'?4:0;for(const u of S)q+=Math.max(0,Math.min(1,(t-u)/.22));q=J==='x6'||J==='x6b'?q/8:0;const dong=(J==='x6'||J==='x6b')&&S.some(u=>t>u&&t<u+.22)
    if(J==='x8')zou(5,[[0,207,-20,z],[.3,284,-22,z]],2);else if(J==='x9')person(a+284,b-22,z,5,2,0,false,true);else if(!/x[2357]/.test(J))person(a+284-77*q,b-22+2*q,z,5,1,dong?11-Math.floor(t*20)%12:0,false,!dong)
-   if(!/x[149]/.test(J))person(a+332+(J==='x8'?Math.min(1,Math.max(0,(t-.35)/.2))*10:J==='x9'?10:0),b-60,z,3,7,0,false,true);che(7)
+   if(!/x[149]|x6m/.test(J))person(a+332+(J==='x8'?Math.min(1,Math.max(0,(t-.35)/.2))*10:J==='x9'?10:0),b-60,z,3,7,0,false,true);che(7)
   }else if(J==='5'||J==='5b'||J==='0'){person(a+284,b-22,z,5,1,0,false,true);person(a+332,b-60,z,3,7,0,false,true);che(7)
   }else if(J==='5c'){              // 她每说一句，他被顶得往墙角退一步
    let q=0;for(const s of TUI)q+=Math.max(0,Math.min(1,(t-s-.1)/.3));const dong=TUI.some(s=>t>s+.1&&t<s+.4);person(a+284-77*q/TUI.length,b-22+2*q/TUI.length,z,5,1,dong?11-Math.floor(t*16)%12:0,false,!dong);person(a+332,b-60,z,3,7,0,false,true);che(7)

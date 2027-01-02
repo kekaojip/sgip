@@ -376,30 +376,37 @@ HONG=[(255,250,236,255),(255,243,226,255),(255,232,214,255),(255,220,200,255),(2
 SHOTS['x1_好聚好散']=S3(w=320,h=180,cam=(930,1392),sec=1.9,guang=lambda t:gx(t),hou=lambda im,t,P,zi:daqi(banshen(im,'lin0',t,'右',7,NUAN,420,150,sec=1.9),zi,'我们好聚好散',560,430,7,t-.25,1010,520))
 SHOTS['x2_停两秒']=S3(w=320,h=180,cam=(800,1392),sec=2.1,guang=lambda t:gx(t,.25+.35*ss(0,2,t)),hou=lambda im,t,P,zi:banshen(im,'jiang0',t,'左',7,tuple(np.array((1,1,1))*(1-ss(.1,1.4,t))+np.array(LENG)*.92*ss(.1,1.4,t)),0,420,jin=1.16,sec=2.1))
 def h3(im,t,P,zi):
-    im=banshen(im,'jiang1',t,'左',7,LENG,0,150,jin=1.05,sec=3.);im=daqi(im,zi,'所以，我们还没分手，',1310,330,6,t-.2,880,470);im=daqi(im,zi,'你就跟他在一起了？',1345,640,7,t-1.45,900,560,(255,226,120,255));return zhendong(im,t,[1.45],16)
-SHOTS['x3_质问']=S3(w=320,h=180,cam=(800,1392),sec=3.1,guang=lambda t:gx(t,.5),hou=h3)
-SHOTS['x4_嘴硬']=S3(w=320,h=180,cam=(930,1392),sec=1.7,guang=lambda t:gx(t,.15),hou=lambda im,t,P,zi:daqi(banshen(im,'lin1',t,'右',7,NUAN,300,130,sec=1.7),zi,'你非要说得这么难听吗？',590,380,6,t-.15,980,470))
-SHOTS['x5_说不得']=S3(w=320,h=180,cam=(800,1392),sec=1.8,guang=lambda t:gx(t,.6),hou=lambda im,t,P,zi:zhendong(daqi(banshen(im,'jiang1',t,'左',10,LENG,0,-60,dy=560,jin=1.06,sec=1.8),zi,'你做得，我说不得？',1390,400,7,t-.2,1000,480),t,[.2],12))
+    im=banshen(im,'jiang1',t,'左',7,LENG,0,150,jin=1.07,sec=4.);im=daqi(im,zi,'所以，我们还没分手，',1310,330,6,t-.2,880,470);im=daqi(im,zi,'你就跟他在一起了？',1345,640,7,t-2.55,900,560,(255,226,120,255));return zhendong(im,t,[2.55],16)
+SHOTS['x3_质问']=S3(w=320,h=180,cam=(800,1392),sec=4.,guang=lambda t:gx(t,.5),hou=h3)
+SHOTS['x4_嘴硬']=S3(w=320,h=180,cam=(930,1392),sec=2.2,guang=lambda t:gx(t,.15),hou=lambda im,t,P,zi:daqi(banshen(im,'lin1',t,'右',7,NUAN,300,130,sec=2.2),zi,'你非要说得这么难听吗？',590,380,6,t-.15,980,470))
+SHOTS['x5_说不得']=S3(w=320,h=180,cam=(800,1392),sec=2.3,guang=lambda t:gx(t,.6),hou=lambda im,t,P,zi:zhendong(daqi(banshen(im,'jiang1',t,'左',10,LENG,0,-60,dy=560,jin=1.06,sec=1.8),zi,'你做得，我说不得？',1390,400,7,t-.2,1000,480),t,[1.33],12))
 # 八句话从四面砸过来：越来越大、越来越红、越来越快
-TX8=[.3,1.25,2.1,2.9,3.6,4.3,4.9,5.4];WEI=[(1180,530,4),(1360,405,4),(1290,280,4),(1150,650,5),(1430,770,4),(1290,1010,5),(640,140,5),(530,885,5)]
-def wei(zi,t,dou=0.):
+TXA=[.15,1.75]+[99]*6;TXB=[-9]*4+[.1,1.95,3.8,5.5];WEI=[(1180,530,4),(1360,405,4),(1290,280,4),(1150,650,5),(1430,770,4),(1290,1010,5),(640,140,5),(530,885,5)]
+def wei(zi,t,dou=0.,TX=TXB):
     L=Image.new('RGBA',(1920,1080))
-    for j,(x,y,p) in enumerate(WEI):daqi(L,zi,TA[j],x,y,p,t-TX8[j],c=HONG[j],dou=dou)
+    for j,(x,y,p) in enumerate(WEI):daqi(L,zi,TA[j],x,y,p,t-TX[j],c=HONG[j],dou=dou)
     return L
 def h6(im,t,P,zi):
-    im.alpha_composite(wei(zi,t,7*ss(5.4,6.4,t)*(t<6.5)));return zhendong(im,t,TX8[3:],13)
-def g6(t):
-    k=ss(.3,5.6,t);return gx(t,k,li=[[1907,1172,230,.55*k,.75*k,1.5*k,95,10]],focus=(.42,.22),blur=6.)
-SHOTS['x6_围攻']=S3(cam=TB,sec=7.1,guang=g6,hou=h6,tui=(lambda t:1+.5*ss(.2,6.4,t),0,1907,1160,170))
+    im.alpha_composite(wei(zi,t,0,TXA));return zhendong(im,t,TXA[:2],7)
+def g6(t,a,b,T):
+    k=a+(b-a)*ss(0,T,t);return gx(t,k,li=[[2010,1070,190,1.3*(1-k),.72*(1-k),.28*(1-k),130,14],[1907,1172,230,.55*k,.75*k,1.5*k,95,10]],focus=(.42,.22),blur=6.)
+SHOTS['x6_围攻']=S3(cam=TB,sec=3.65,guang=lambda t:g6(t,0,.3,3.6),hou=h6,tui=(lambda t:1+.16*ss(0,3.65,t),0,1907,1160,170))
+def h6m(im,t,P,zi):
+    """中间切她近景数落：后半句砸下来"""
+    im=banshen(im,'lin1',t,'右',8,(1.10,.92,.78),240,90,jin=1.10,sec=5.3);im=daqi(im,zi,'赵峥是C级异能，\n毕业就能进英雄协会',600,330,6,t-.1,1080,520,HONG[2]);im=daqi(im,zi,'你呢？F级开锁',600,720,9,t-3.35,1010,600,HONG[5]);return zhendong(im,t,[3.35],18)
+SHOTS['x6m_数落']=S3(w=320,h=180,cam=(930,1392),sec=5.35,guang=lambda t:gx(t,.3+.2*ss(0,5,t)),hou=h6m)
+def h6b(im,t,P,zi):
+    im.alpha_composite(wei(zi,t,7*ss(5.6,7.2,t)*(t<7.65)));return zhendong(im,t,TXB[4:],14)
+SHOTS['x6b_围死']=S3(cam=TB,sec=8.15,guang=lambda t:g6(t,.42,1.,6.),hou=h6b,tui=(lambda t:1.16+.34*ss(0,7.2,t),0,1907,1160,170))
 def h7(im,t,P,zi):
     im=banshen(im,'jiang2',t,'左',8,(1.12,1.0,.86),260,60,jin=1.10,sec=.5,hu=14);a=np.array(im)
     F=chongji(Image.new('RGBA',im.size,(0,0,0,0)),t,760,520);P_=LIAN('jiang2');im=Image.alpha_composite(im,F)
-    im=banshen_qian(im,'jiang2',t,8,60);im=daqi(im,zi,'林薇，出轨就是出轨',1010,800,11,t-.1,760,560,(255,214,74,255),dou=5*(t>.25));return shan(zhendong(im,t,[.1],42,.2),t,[0,.1],.1)
+    im=banshen_qian(im,'jiang2',t,8,60);im=daqi(im,zi,'林薇，',1210,420,10,t-.08,900,440,(255,214,74,255)) if t<.82 else daqi(im,zi,'林薇，出轨就是出轨',1010,800,11,t-.82,760,560,(255,214,74,255),dou=5*(t>.25));return shan(zhendong(im,t,[.1,.82],42,.2),t,[0,.82],.1)
 def banshen_qian(im,n,t,px,xs):
     """冲击线画完再把人盖回最上面"""
     P_=LIAN(n);w,h=P_.size;e=np.exp(-t/.07);br=round(np.sin(t*2.3)*.6);ox=int((xs-260*e)//px*px);oy=1080-h*px+px*2+br*px;z=1+.10*ss(0,.5,t);cx=ox+w*px*.5;A=np.array(P_.resize((w*px,h*px),0));A[...,:3]=np.clip(A[...,:3]*np.array((1.12,1.0,.86)),0,255);L=np.zeros((1080,1920,4),np.uint8);x0,y0=max(0,ox),max(0,oy);x1,y1=min(1920,ox+w*px),min(1080,oy+h*px);L[y0:y1,x0:x1]=A[y0-oy:y1-oy,x0-ox:x1-ox]
     L=cv2.warpAffine(L,np.float32([[z,0,cx*(1-z)],[0,z,520*(1-z)]]),(1920,1080),flags=0);im.alpha_composite(Image.fromarray(L));return im
-SHOTS['x7_出轨就是出轨']=S3(w=320,h=180,cam=(800,1392),sec=1.6,guang=lambda t:gx(t,.1),hou=h7)
+SHOTS['x7_出轨就是出轨']=S3(w=320,h=180,cam=(800,1392),sec=2.4,guang=lambda t:gx(t,.1),hou=h7)
 def g8(t):
     k=np.exp(-t*2.6);return gx(t,.55*(1-ss(0,.7,t)),sunc=(2.0+2.2*k,1.25+1.5*k,.62+.8*k),li=[[1984,1150,205,9*k,6.4*k,2.6*k,420,20],[2010,1070,190,1.3,.72,.28,130,14]],ex=1.+.35*k)
 def h8(im,t,P,zi):
@@ -414,5 +421,5 @@ def h9(im,t,P,zi):
         x,y=R.random()*340-20+t*(R.random()*24+10),R.random()*190-40+t*(36+R.random()*46);s=3+R.random()*8;a=R.random()*6+t*(R.random()*5-2);q=[(x+np.cos(a+j*2.1+R.random()*.4)*s,y+np.sin(a+j*2.1)*s) for j in range(3)];D.polygon([(u+1,v+1) for u,v in q],(33,29,49,255));D.polygon(q,HONG[int(R.random()*8)])
     im.alpha_composite(L.resize((1920,1080),0));return zhendong(im,t,[0],10)
 SHOTS['x9_她慌了']=S3(w=320,h=180,cam=(930,1392),sec=1.4,guang=lambda t:gx(t,0),hou=h9)
-QIANG=['x1_好聚好散','x2_停两秒','x3_质问','x4_嘴硬','x5_说不得','x6_围攻','x7_出轨就是出轨','x8_全碎','x9_她慌了']
+QIANG=['x1_好聚好散','x2_停两秒','x3_质问','x4_嘴硬','x5_说不得','x6_围攻','x6m_数落','x6b_围死','x7_出轨就是出轨','x8_全碎','x9_她慌了']
 SHUNXU=QIANG
