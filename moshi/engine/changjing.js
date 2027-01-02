@@ -4,7 +4,7 @@ import * as T from 'three';
 import {V,rng,lerp,wob} from './core.js';
 import D,{G,put,box,cyl,ball,face,guan,soft,lathe} from './daoju.js';
 import {L,se,guang,zib,fbm} from './liao.js';
-import {yuanjing} from './yuan.js';
+import {yuanjing,shulin} from './yuan.js';import {shanpo,gaodu,cheng,kuoye,yunduo} from './da.js';
 export function spot(p,to,c,i,{angle=.9,pen=.7,map=1536,radius=5,dist=0,bias=-.0006,near=.15,shadow=true}={}){const l=new T.SpotLight(c,i,dist,angle,pen,2);l.position.set(...p);l.target.position.set(...to);l.userData.i=i;if(shadow){l.castShadow=true;l.shadow.mapSize.set(map,map);l.shadow.radius=radius;l.shadow.bias=bias;l.shadow.normalBias=.02;l.shadow.camera.near=near;l.shadow.camera.far=16}return l}
 export const point=(p,c,i,d=0)=>{const l=new T.PointLight(c,i,d,2);l.position.set(...p);l.userData.i=i;return l};
 export const hemi=(a,b,i)=>{const l=new T.HemisphereLight(a,b,i);l.userData.i=i;return l};
@@ -33,6 +33,8 @@ export function zhuandao(o={}){const I=[dimian(2,16,L.shuini(0x6f675a),0,-4),gon
 export const tian=(a,b,cl=.5)=>{const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new T.Color(a)},b:{value:new T.Color(b)},n:{value:L.xue().map},k:{value:cl}},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a,b;uniform sampler2D n;uniform float k;varying vec3 d;void main(){vec3 q=normalize(d);float h=max(q.y,0.);vec2 u=q.xz/(h+.28)*.5;float c=texture2D(n,u).g+texture2D(n,u*2.3).g*.5;gl_FragColor=vec4(mix(b,a,pow(h,.55))*(1.+(c-1.25)*k),1.);}'});const s=new T.Mesh(new T.SphereGeometry(80,32,20),m);s.frustumCulled=false;s.userData.tian=1;return s};
 /* ── 野地 ── 阴天，黄草、砖墙、井口。站人的地方 x -2~2，z -1.5~1.5。草在 z<-2.2，墙在右后。xue:1 换雪天 */
 export function yedi(o={}){const sn=o.xue,R=rng(4),I=[tian(sn?0x7d8a99:0x6f7f8c,sn?0xc3cad0:0xb9bcb4),dimian(150,150,sn?L.xue():L.tu()),...(o.yuan===0?[]:[yuanjing({xue:sn,seed:o.seed||2})])];
+  // 中景远景：起伏的坡、杂树、松林、远处一片老楼。不要就写 da:0
+  if(o.da!==0){const so={seed:4,near:13,hi:8},gd=(x,z)=>gaodu(x,z,so),Q=rng(17),P=n=>[...Array(n)].map(()=>{const a=(Q()-.5)*4.6,r=15+Q()*34,x=Math.sin(a)*r,z=-Math.cos(a)*r;return[x,z,.9+Q()*.8,gd(x,z)]});I.push(shanpo({...so,...(sn?{c1:0xdde4ea,c2:0xc6d0d8,c3:0xe8edf0}:{c1:0x8d8048,c2:0x6f6c40,c3:0x9f8d55})}),shulin(P(60),{xue:sn,seed:6}),cheng(-34,34,-40,-58,{lx:'xian',po:1,seed:3,bu:7.5,s:.95,y:gd}),yunduo(6,{seed:5}));if(!sn)I.push(kuoye(P(16),{se1:'qiu',seed:3}))}
   I.push(put(D.cao({w:9,d:3.4,n:sn?1500:5200,h:1.55,c1:sn?0x6f6a5a:0x665a34,c2:sn?0xa79f8a:0x9f8a55}),-3.4,0,-4.2),put(D.cao({w:5,d:.8,n:sn?160:420,h:.42,seed:5,c1:0x6a6130,c2:0xa08f4c}),3.4,0,-3.05),put(D.cao({w:3,d:.7,n:200,h:.5,seed:7,c1:0x6a6130,c2:0xa08f4c}),-3.2,0,1.7));
   I.push(put(D.weiqiang(7,1.75),4.6,0,-3.7,-.12),put(D.wuding(6,3.2),5.6,1.9,-5.6,-.12),put(D.ganzi(5.5),.95,0,-4.6,.3),put(D.jingkou(),-1.75,0,-1.15),...(o.gai===0?[]:[put(D.tiegai(),-.98,.3,-1.75,.5,0,-.78)]),put(D.luntai(),3.3,0,-3.0),put(D.luntai(),3.36,.18,-2.96,.4),put(D.youtong(0x7b3a2a),2.6,0,-3.05),put(D.youtong(0x35606b),4.35,0,-2.95));
   for(let i=0;i<9;i++)I.push(put(D.shu(1.5+R()*1.0,i+1,sn?0x7d8580:0x66743c),-14+i*4+R()*2,-.4,-13-R()*6));for(let i=0;i<6;i++)I.push(put(box(5+R()*4,2.6+R()*2,3,L.qiang([0x8a8172,0x77604e,0x7c8078][i%3])),-16+i*7,1.4,-27),put(D.wuding(7,4,[0x474a50,0x7d3f30][i%2]),-16+i*7,3.4,-27));

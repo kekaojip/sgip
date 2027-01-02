@@ -125,6 +125,17 @@ with sync_playwright() as p:
                     # 说到才动，动完停住。打、爬、追、干活这种一直动的镜头写 dong:1
                     if d['mang']>.65 and y-x>=1.2 and not dong and not zou and not d['zh']:best[('一直在动',d['ming'])]=(x,dict(lei='一直在动',zhong=d['mang'],hua=f"{d['ming']} 整镜有 {d['mang']*100:.0f}% 的时间手没停，改用 P.yixia：说到那句动一下就停"))
                     if d['xing']>.35 and not d['bi'] and not d['zh'] and not bai and not zou:best[('没用真人动作',d['ming'])]=(x,dict(lei='没用真人动作',zhong=d['xing'],hua=f"{d['ming']} 的手走了 {d['xing']*100:.0f} 厘米，全是自己摆的，去 references/dongzuo.md 挑一段；库里真没有就写 bai:1"))
+                # 说话讲故事的镜头，一回只有一个人在动，别人端着姿势听
+                for d in zu:
+                    if not d['zs'] and d['shen']<=.5 and d['fan']>(4.5 if dong else 1.0):best[('来回抖',d['ming'])]=(x,dict(lei='来回抖',zhong=d['fan'],hua=f"{d['ming']} 的手或头一秒来回折返 {d['fan']} 次，像在发抖。换成一个姿势：P.yixia 摆到位停住，P.pai 分几下"))
+                if not dong:
+                    K={}
+                    for d in zu:
+                        if d['shen']<=.5 and not d['zs']:
+                            for t,v in d['ji']:
+                                if v>.35:K.setdefault(t,[]).append(d['ming'])
+                    tt=[t for t,v in K.items() if len(v)>1]
+                    if len(tt)/12>.45:best[('一起动',)]=(tt[0],dict(lei='一起动',zhong=len(tt)/12,hua=f"{'、'.join(sorted(set(sum((K[t] for t in tt),[]))))} 同时在动 {len(tt)/12:.1f} 秒，看不出该看谁。主角动，别人用 P.bai 端着"))
                 if not jing and max(d['lou'] for d in zu)<.006:best[('像照片',)]=(x,dict(lei='像照片',zhong=1,hua='这一镜所有人一点没动，连呼吸都没有，套上 P.xi'))
             for t,r in sorted(best.values(),key=lambda v:(v[1]['lei'],-v[1]['zhong'])):tot+=1;lei[r['lei']]=lei.get(r['lei'],0)+1;print(f"镜{i:02d} {t:6.2f}秒 {names[i][0]} 【{r['lei']}】{r['hua']}",flush=True)
         print(f'真人动作：有人的 {ren_n} 镜里 {yong_n} 镜用了，一共 {len(quan)} 种：'+'、'.join(sorted(quan)))

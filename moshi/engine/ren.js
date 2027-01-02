@@ -180,7 +180,10 @@ export const DT=n=>(qudz(n).n-1)/24;          // 这段多少秒
    o: su 快慢倍数，qi 从第几秒开始，jing 左右镜像，you 幅度（1 原样，.6 收一点，1.2 夸张一点），yuan 1=原地不走 */
 // 每段录像哪一截动得最厉害：很多段开头一两秒是站着等，直接从头取等于没动。不写 qi 就自动从最带劲的地方前 .25 秒起
 const RD={};export function redian(n,len=1.5){const k=n+len;if(RD[k]!==undefined)return RD[k];const c=qudz(n),g=(i,j)=>c.a[i*c.w+j]/1000,N=c.n,E=[0];for(let i=1;i<N;i++){let e=0;for(const j of[7,13])e+=Math.hypot(g(i,j)-g(i-1,j),g(i,j+1)-g(i-1,j+1),g(i,j+2)-g(i-1,j+2));e+=Math.abs(g(i,4)-g(i-1,4))*.8+Math.abs(g(i,3)-g(i-1,3))*2+Math.hypot(g(i,29)-g(i-1,29),g(i,30)-g(i-1,30))*.15;E.push(E[i-1]+e)}const L=Math.min(N-1,Math.round(len*24));let b=-1,q=0;for(let i=0;i+L<N;i++){const v=E[i+L]-E[i];if(v>b){b=v;q=i}}return RD[k]=Math.max(0,q/24-.25)}
-export function dz(n,t,o={}){const c=qudz(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.max(0,t)*(o.su||1),lap=0;if(c.xun){lap=Math.floor(u/D);u-=lap*D}else u=Math.min(u,D);const f=u*24,i=Math.min(c.n-2,Math.floor(f)),k=f-i,g=(r,j)=>c.a[r*c.w+j]/1000,v=j=>lerp(g(i,j),g(i+1,j),k);
+// 原样的录像带着真人的小哆嗦，套在大头短手的小人身上就像手抖。手、头、腰取前后一小段的加权平均，脚不动。rou:0 不抹
+const PJ=['lean','side','twist','hand','pole','head'];
+export function dz(n,t,o={}){const r=o.rou??(qudz(n).xun?.05:.15),Q=dz0(n,t,o);if(!r)return Q;const W=[[-1,.5],[-.66,.8],[-.33,.95],[.33,.95],[.66,.8],[1,.5]],L=W.map(([k,w])=>[dz0(n,Math.max(0,t+k*r/(o.su||1)),{...o,xian:1}).p,w]),S=1+W.reduce((a,b)=>a+b[1],0),av=(a,b)=>typeof a=='number'?(a+b.reduce((x,[v,w])=>x+v*w,0))/S:a.map((v,i)=>av(v,b.map(([q,w])=>[q[i],w])));const p={...Q.p};for(const k of PJ)p[k]=av(p[k],L.map(([q,w])=>[q[k],w]));if(p.zr)p.zr={...p.zr,h:p.hand};return{...Q,p}}
+function dz0(n,t,o={}){const c=qudz(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.max(0,t)*(o.su||1),lap=0;if(c.xun){lap=Math.floor(u/D);u-=lap*D}else u=Math.min(u,D);const f=u*24,i=Math.min(c.n-2,Math.floor(f)),k=f-i,g=(r,j)=>c.a[r*c.w+j]/1000,v=j=>lerp(g(i,j),g(i+1,j),k);
   let x=v(0),z=v(1),y=v(2);const st=(o.qi||0)*24%(c.n-1),i0=Math.min(c.n-2,Math.floor(st)),k0=st-i0,g0=j=>lerp(g(i0,j),g(i0+1,j),k0);
   if(c.xun&&lap){const E=[g(c.n-1,0)-g(0,0),g(c.n-1,1)-g(0,1)];x+=E[0]*lap;z+=E[1]*lap}
   {const a=-g0(2),X=x-g0(0),Z=z-g0(1);x=Math.cos(a)*X+Math.sin(a)*Z;z=-Math.sin(a)*X+Math.cos(a)*Z;y-=g0(2)}
@@ -194,10 +197,15 @@ export function dz(n,t,o={}){const c=qudz(n),D=(c.n-1)/24;let u=(o.qi||0)+Math.m
 const LZ={};function luzi(n){if(LZ[n])return LZ[n];const c=qudz(n),N=c.n-1,g=(i,j)=>c.a[i*c.w+j]/1000,ex=g(N,0)-g(0,0),ez=g(N,1)-g(0,1),E=Math.hypot(ex,ez),f=Math.atan2(ex,ez),dy=g(N,2)-g(0,2),S=[],X=[],Y=[];let m=-1;for(let i=0;i<=N;i++){const x=g(i,0)-g(0,0),z=g(i,1)-g(0,1);m=Math.max(m+1e-5,x*Math.sin(f)+z*Math.cos(f));S.push(m);X.push(x*Math.cos(f)-z*Math.sin(f));Y.push(g(i,2)-f-dy*i/N)}let b=9,bi=0;for(let i=0;i<N;i++){const q=Math.abs(g(i,21)-g(i,26))+g(i,20)+g(i,25);if(q<b){b=q;bi=i}}return LZ[n]={E,S,X,Y,N,k:S[N]/1,bing:S[bi]}}
 export function zoulu(n,dist,o={}){const L=luzi(n),s=((dist+(o.cuo||0))%L.E+L.E)%L.E*(L.S[L.N]/L.E);let i=0,j=L.N;while(j-i>1){const m=(i+j)>>1;L.S[m]<=s?i=m:j=m}const k=clamp((s-L.S[i])/(L.S[i+1]-L.S[i]||1)),p=dz(n,(i+k)/24-1e-7,{you:o.you,yuan:1}).p,a=lerp(L.Y[i],L.Y[i+1],k),x=lerp(L.X[i],L.X[i+1],k),C=Math.cos(a),Z=Math.sin(a),R=v=>[v[0]*C+v[2]*Z+x,v[1],-v[0]*Z+v[2]*C,...v.slice(3)],Q=v=>[v[0]*C+v[2]*Z,v[1],-v[0]*Z+v[2]*C];
   return{...p,zr:{n,w:1},hip:R(p.hip),hand:p.hand.map(R),foot:p.foot.map(R),pole:p.pole.map(Q),knee:p.knee.map(Q),toe:p.toe.map(v=>v+a),twist:p.twist+a,head:[p.head[0]+a*.3,p.head[1],p.head[2]]}}
+// 姿势词典：每个都是从真人录像里挑出来、缩到手机大小也看得懂的那一刻 [录像, 第几成]。P.yixia、P.pai、P.bai 写名字就行
+export const ZS={摊手:['解释',.955],解释:['解释',.955],耸肩:['解释',.955],指那边:['解释',.227],张开手:['发火',.045],大惊:['发火',.136],吓一跳:['发火',.136],发火:['发火',.136],捂嘴:['发火',.864],笑:['发火',.864],叉腰:['高兴',.318],神气走:['高兴',.318],生气:['高兴',.318],高兴:['高兴',.5],欢呼:['高兴',.5],背手:['等人',.227],听人说:['等人',.227],等人:['等人',.227],伸手:['等人',.591],安慰:['等人',.591],挂东西:['等人',.591],手搭额头:['等人',.682],张望:['等人',.682],缩手:['害怕',.682],害怕:['害怕',.682],躲开:['害怕',.682],抱手:['躲开',.318],攥拳:['生气',.864],举拳:['生气',.5],合手:['哭',.136],哭:['哭',.5],难过:['难过',.409],捂肚子:['捂肚子走',.773],捂肚子走:['捂肚子走',.773],护住:['护住',.409],挥手:['挥手',.227],吵架:['吵架',.773],伸懒腰:['伸懒腰',.318],够高处:['够高处',.5],喝水:['喝水',.5],喝汤:['喝汤',.5],推重物:['推重物',.5],放下:['放下',.5],冷:['冷',.591],穿外套:['穿外套',.5]};
+// 一段录像里最有样子的一刻：手伸得最开、身子摆得最明显，而且那会儿正好快停住
+const JZ={};export function jianke(n){if(JZ[n]!==undefined)return JZ[n];const c=qudz(n),N=c.n,g=(i,j)=>c.a[clamp(i,0,N-1)*c.w+j]/1000,R0=[.2,.74,.05,-.2,.74,.05];let b=-9,q=0;for(let i=Math.min(6,N>>2);i<N-Math.min(5,N>>2);i++){let d=0,v=0;for(const[k,j]of[[0,7],[3,13]]){d+=Math.hypot(g(i,j)-g(i,0)*0-R0[k],g(i,j+1)-R0[k+1],g(i,j+2)-R0[k+2]);v+=Math.hypot(g(i+3,j)-g(i-3,j),g(i+3,j+1)-g(i-3,j+1),g(i+3,j+2)-g(i-3,j+2))}d+=Math.abs(g(i,4))*.9+Math.abs(g(i,6))*.3+Math.abs(g(i,30))*.4;const z=d-v*1.1;if(z>b){b=z;q=i}}return JZ[n]=q/24}
+const ZI=(base,n,o)=>{const z=o.qi===undefined&&ZS[n],c=z?z[0]:n;return P.shang(base,c,0,{...o,qi:o.qi??(z?z[1]*DT(c):jianke(c)),rou:.2})};
 const lai=(t,D)=>{const u=((t%(2*D))+2*D)%(2*D);return u<D?u:2*D-u};          // 来回放，站多久都不断
 // ───────── 动作库：都返回姿势，能用 mix/keys 混 ─────────
 export const P={
-zhan:(t=0,s=0)=>{const w=s%2?-1:1,n=['听人说','等人'][s%2],q=dz(n,lai(t+s*2.3+1,DT(n)),{yuan:1,xian:1}).p,h=q.hip,k=.9;return{hip:[w*.02+h[0]*.0,D.hip-.012,0],lean:clamp(q.lean*k,-.1,.16),side:clamp(q.side*k,-.12,.12)-w*.02,twist:clamp(q.twist*k,-.35,.35),hand:q.hand.map((v,i)=>mixA([i?-.205:.205,.735,.05],[v[0]-h[0],v[1]-h[1]+D.hip-.012,v[2]-h[2]],.8)),foot:[[.085+(w<0?.025:0),0,w<0?.045:0],[-.085-(w>0?.025:0),0,w>0?.045:0]],toe:[w<0?.38:.18,w>0?-.38:-.18],head:q.head.map((v,i)=>clamp(v*.9,i==1?-.2:-.45,i==1?.18:.45))}},
+zhan:(t=0,s=0)=>{const w=s%2?-1:1,n=['听人说','等人'][s%2],q=dz(n,lai(s*2.3+1,DT(n)),{yuan:1,xian:1}).p,h=q.hip,k=.9;return{hip:[w*.02+h[0]*.0,D.hip-.012,0],lean:clamp(q.lean*k,-.1,.16),side:clamp(q.side*k,-.12,.12)-w*.02,twist:clamp(q.twist*k,-.35,.35),hand:q.hand.map((v,i)=>mixA([i?-.205:.205,.735,.05],[v[0]-h[0],v[1]-h[1]+D.hip-.012,v[2]-h[2]],.8)),foot:[[.085+(w<0?.025:0),0,w<0?.045:0],[-.085-(w>0?.025:0),0,w>0?.045:0]],toe:[w<0?.38:.18,w>0?-.38:-.18],head:q.head.map((v,i)=>clamp(v*.9,i==1?-.2:-.45,i==1?.18:.45))}},
   // 走路：dist 是走过的路程（米），脚不打滑；v 大于 1.8 就是跑
 zou:(dist,{v=1.1,arms=1,to=0,n,you}={})=>{const m=n||(v<1.25?'走':v<1.7?'快走':v<2.7?'慢跑':'跑'),L=luzi(m);let d=dist,cuo=0;if(to){const h=L.E/2,c=Math.max(1,Math.round(to/h));d=dist/to*c*h;cuo=L.bing}const p=zoulu(m,d,{cuo,you});if(to&&d!==dist)p.foot=p.foot.map(f=>[f[0],f[1],f[2]*(to/(Math.max(1,Math.round(to/(L.E/2)))*L.E/2)),f[3]]);
     if(arms!=1)p.hand=p.hand.map((h,i)=>mixA([i?-.2:.2,.75,.05],h,arms));if(v>1.7)p.pao=1;return p},
@@ -220,11 +228,16 @@ zou:(dist,{v=1.1,arms=1,to=0,n,you}={})=>{const m=n||(v<1.25?'走':v<1.7?'快走
   pi:()=>({twist:.15,pole:[[.6,-.7,-.2],[-.6,-.7,-.4]],hand:[[.05,.62,.42],[-.05,.78,.32]],lean:.55,hip:[0,.68,.05],foot:[[.1,0,.3],[-.1,0,-.2]],head:[0,.1,0]}),
   zhi:(x=0,y=1.1)=>({...P.zhan(),hand:[[.2,.74,.04],[-.1+x,y,.5]],pole:[null,[-.4,-1,0]]}),
   // 丧尸：身子歪着，胳膊往前够，一条腿拖着
-  shi:(dist,t,s=1)=>{const n=['丧尸走','丧尸走2','拖腿走','瘸走'][s%4],q=zoulu(n,dist+s*.37,{you:1.15}),j=wob(t,1.1,s)*.07,u=wob(t,.7,s+2)*.07;return{...q,lean:Math.max(.12,q.lean+.08),hand:[mixA(q.hand[0],[.13+u*.5,1.08+j,.42],.72),mixA(q.hand[1],[-.16+u*.5,1.0-j,.38+u],.72)],pole:[[.6,-.7,0],[-.6,-.7,0]],head:[clamp(q.head[0]+.2*wob(t,.5,s),-.5,.5),-.08,.24*Math.sin(s*5)+.13*wob(t,.9,s)]}},
+  shi:(dist,t,s=1)=>{const n=['丧尸走','丧尸走2','拖腿走','瘸走'][s%4],q=zoulu(n,dist+s*.37,{you:1.15}),j=wob(t,.35,s)*.06,u=wob(t,.25,s+2)*.06;return{...q,lean:Math.max(.12,q.lean+.08),hand:[mixA(q.hand[0],[.13+u*.5,1.08+j,.42],.72),mixA(q.hand[1],[-.16+u*.5,1.0-j,.38+u],.72)],pole:[[.6,-.7,0],[-.6,-.7,0]],head:[clamp(q.head[0]+.16*wob(t,.25,s),-.5,.5),-.08,.24*Math.sin(s*5)+.08*wob(t,.3,s)]}},
   // 呼吸：安静待着的时候只有这点起伏。p 是底下的姿势
   xi:(p,t,z=1)=>({...p,hip:[p.hip?.[0]||0,(p.hip?.[1]??D.hip)+.006*z*Math.sin(t*2.1),p.hip?.[2]||0],lean:(p.lean||0)+.014*z*Math.sin(t*2.1+.5)}),
-  // 说到那句才动一下：第 at 秒起手，演 jiu 秒录像，再用 hui 秒收回去安静待着。ding:1 停在最后那个姿势不收
-  yixia:(base,n,t,{at=.2,jiu=.7,hui=.5,ding=0,...o}={})=>{const B=P.xi(base,t),u=clamp(t-at,0,jiu),w=ss(at,at+.22,t)*(ding?1:1-ss(at+jiu,at+jiu+hui,t));return w<=0?B:mix(B,P.shang(B,n,u,{you:1.15,...o}),w)},
+  // 说到那句才动一下：从录像里挑「最有样子」的那个姿势，先往回收一点点，再利落地摆过去，停住，只剩呼吸。
+  // at 第几秒起手，kuai 摆过去用几秒；默认停到镜头结束，写了 hui 才在 jiu 秒以后收回来；qi 自己指定取录像第几秒
+  yixia:(base,n,t,{at=.2,jiu=.9,hui=0,ding=0,kuai=.26,qi,...o}={})=>{const B=P.xi(base,t),x=clamp((t-at)/kuai);let w=1-(1-x)**3;if(t<at)w=-.07*ss(at-.14,at-.03,t);else if(x<.3)w=Math.max(w,-.07*(1-x/.3)+w);if(hui&&!ding)w*=1-ss(at+jiu,at+jiu+hui,t);if(Math.abs(w)<1e-4)return B;const K=P.xi(ZI(base,n,{you:1.2,...o,qi}),t);delete K.ying;const r=mix(B,K,w);if(K.zr)r.zr={...K.zr,h:r.hand};return r},
+  // 一镜里要换两三个姿势（边说边比划）：[[第几秒,'动作名',{选项}],...]，每个都停住再换下一个，中间至少隔 .9 秒
+  pai:(base,L,t)=>{let p=P.xi(base,t);for(const[at,n,o={}]of L){if(t<at-.14)break;const x=clamp((t-at)/(o.kuai||.26)),w=1-(1-x)**3,K=P.xi(ZI(base,n,{you:1.2,...o}),t);delete K.ying;if(w>0){p=mix(p,K,w);if(K.zr)p.zr={...K.zr,h:p.hand}}}return p},
+  // 一开镜就已经摆好这个姿势，不动，只呼吸。旁边的人都用它
+  bai:(base,n,t,o={})=>{const K=P.xi(ZI(base,n,{you:1.1,...o}),t);delete K.ying;return K},
   dou:(p,t,a=.012)=>({...p,hip:[(p.hip?.[0]||0)+Math.sin(t*75)*a*.4,p.hip?.[1]??D.hip,p.hip?.[2]||0],head:[(p.head?.[0]||0)+Math.sin(t*68)*a*1.5,p.head?.[1]||0,p.head?.[2]||0]}),
   // 上半身演一段真人动作，下半身用 base（坐着、跪着、蹲着、站着不挪窝都行）。96 段动作坐着也能用。
   // P.shang(P.zuo(.48),'打电话',t,{you:1.3})；you 幅度，qi 从第几秒取，su 快慢，jing 左右反过来，tou:0 不要它的头，ping 开头几秒从 base 过渡进去
