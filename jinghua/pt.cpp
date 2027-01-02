@@ -217,17 +217,22 @@ static float prim(const Pr&q,V p){V l{q.M[0]*p.x+q.M[1]*p.y+q.M[2]*p.z+q.M[3],q.
   int n=P.size()/2;float d=1e9f;bool in=false;for(int i=0,j=n-1;i<n;j=i++){float ax=P[2*j],ay=P[2*j+1],bx=P[2*i],by=P[2*i+1],ex=bx-ax,ey=by-ay,wx=r-ax,wy=y-ay,t=cl((wx*ex+wy*ey)/(ex*ex+ey*ey+1e-12f));float dx=wx-ex*t,dy=wy-ey*t;if(!(ax<1e-6f&&bx<1e-6f))d=min(d,dx*dx+dy*dy);if((ay>y)!=(by>y)&&r<(bx-ax)*(y-ay)/(by-ay)+ax)in=!in;}d=sqrtf(d);float s=min(q.b,q.c);return (in?-d:d)*s*(q.f[0]>0?.8f:1.f);}
  return 1e9f;}
 static vector<V> gv,gn;static vector<float> gc;static vector<int> gt;
+static int DBG=0,DBAD=0;extern "C" int dbg(int k){int b=DBAD;DBG=k;DBAD=0;return b;}
 static double TT[6];extern "C" void tt(double*o){memcpy(o,TT,48);memset(TT,0,48);}
 extern "C" int sculpt(int np,const Pr*pr,const float*lo,const float*hi,float h,int*nt){auto F=[&](V p,float*c,const int*A=nullptr,int nA=0){float d=1e9f;float col[4]={0,0,0,0};bool f=true;float sd=0,sc_[4];for(int i_=0,N_=A?nA:np;i_<N_;i_++){int i=A?A[i_]:i_;if(pr[i].op==10){sd=d;memcpy(sc_,col,16);d=1e9f;f=true;continue;}if(pr[i].op==11){const Pr&q=pr[i];V l{p.x-q.M[3],p.y-q.M[7],p.z-q.M[11]};float g=cl(1.6f-1.6f*len(l)/q.a),w;g=min(1.f,g);float r=smin_(sd,d,q.k*g,w);if(c)for(int k=0;k<4;k++)col[k]=sc_[k]+(col[k]-sc_[k])*w;d=r;f=false;continue;}float e=prim(pr[i],p),w;if(pr[i].op==0){if(f){d=e;if(c)memcpy(col,pr[i].col,16);f=false;}else{d=smin_(d,e,pr[i].k,w);if(c)for(int k=0;k<4;k++)col[k]+=(pr[i].col[k]-col[k])*w;}}else if(pr[i].op==1){d=-smin_(-d,e,pr[i].k,w);if(c&&pr[i].col[3]>=0)for(int k=0;k<4;k++)col[k]+=(pr[i].col[k]-col[k])*w;}else if(pr[i].op==3){/* 贴身缠一圈：腰带、围裙 */float v=max(d-pr[i].d,e);if(v<d){d=v;if(c)memcpy(col,pr[i].col,16);}}else if(pr[i].op==2){/* 只上色 */if(c){w=cl(.5f-e/max(pr[i].k,1e-5f)*.5f);w=w*w*(3-2*w);for(int k=0;k<4;k++)col[k]+=(pr[i].col[k]-col[k])*w*pr[i].d;}}}if(c)memcpy(c,col,16);return d;};
- double t0=omp_get_wtime();
+ double t0=omp_get_wtime();float KM_=0;for(int i=0;i<np;i++)KM_=max(KM_,pr[i].k*1.25f);/* 融合最远能管多远：看全身最大的那个 */
  int nx=(hi[0]-lo[0])/h+2,ny=(hi[1]-lo[1])/h+2,nz=(hi[2]-lo[2])/h+2;vector<float> g((size_t)nx*ny*nz);const int b4x=nx/4+1,b4y=ny/4+1;vector<uint8_t> nr_((size_t)b4x*b4y*(nz/4+1),0);auto nrb=[&](int x,int y,int z)->uint8_t&{return nr_[((size_t)(z>>2)*b4y+(y>>2))*b4x+(x>>2)];};auto ix=[&](int x,int y,int z){return((size_t)z*ny+y)*nx+x;};
  #pragma omp parallel for schedule(dynamic,1)
  for(int bz=0;bz<nz;bz+=8)for(int by=0;by<ny;by+=8)for(int bx=0;bx<nx;bx+=8){int ex=min(nx,bx+8),ey=min(ny,by+8),ez=min(nz,bz+8);float d=F({lo[0]+(bx+3.5f)*h,lo[1]+(by+3.5f)*h,lo[2]+(bz+3.5f)*h},nullptr);
   if(fabsf(d)>12*h){for(int z=bz;z<ez;z++)for(int y=by;y<ey;y++)for(int x=bx;x<ex;x++)g[ix(x,y,z)]=d;continue;}
-  V m8{lo[0]+(bx+3.5f)*h,lo[1]+(by+3.5f)*h,lo[2]+(bz+3.5f)*h};float R8=6.2f*h*1.35f+.022f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op==2)continue;if(pr[i].op>=10){A[nA++]=i;continue;}float e=prim(pr[i],m8);if(e<R8+pr[i].k*1.2f+pr[i].d*(pr[i].op==3))A[nA++]=i;}
+  V m8{lo[0]+(bx+3.5f)*h,lo[1]+(by+3.5f)*h,lo[2]+(bz+3.5f)*h};float R8=6.2f*h*1.5f+.045f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op==2)continue;if(pr[i].op>=10){A[nA++]=i;continue;}float e=prim(pr[i],m8);if(e<R8+KM_+pr[i].d*(pr[i].op==3))A[nA++]=i;}
   for(int cz=bz;cz<ez;cz+=4)for(int cy=by;cy<ey;cy+=4)for(int cx=bx;cx<ex;cx+=4){int fx=min(ex,cx+4),fy=min(ey,cy+4),fz=min(ez,cz+4);float e=F({lo[0]+(cx+1.5f)*h,lo[1]+(cy+1.5f)*h,lo[2]+(cz+1.5f)*h},nullptr,A,nA);bool far_=fabsf(e)>5.5f*h;nrb(cx,cy,cz)=!far_;
    for(int z=cz;z<fz;z++)for(int y=cy;y<fy;y++)for(int x=cx;x<fx;x++)g[ix(x,y,z)]=far_?e:F({lo[0]+x*h,lo[1]+y*h,lo[2]+z*h},nullptr,A,nA);}}
-TT[0]+=omp_get_wtime()-t0;t0=omp_get_wtime();TT[4]+=(double)nx*ny*nz;
+if(DBG){
+ #pragma omp parallel for schedule(dynamic,1)
+ for(int z=0;z<nz;z+=2)for(int y=0;y<ny;y+=2)for(int x=0;x<nx;x+=2){float b=F({lo[0]+x*h,lo[1]+y*h,lo[2]+z*h},nullptr);if((b<0)!=(g[ix(x,y,z)]<0)&&fabsf(b)>max(.0015f,h*.05f)){
+ #pragma omp atomic
+ DBAD++;}}}TT[0]+=omp_get_wtime()-t0;t0=omp_get_wtime();TT[4]+=(double)nx*ny*nz;
  // 表面网：每个跨面的格子出一个点
  vector<int> vi((size_t)nx*ny*nz,-1);gv.clear();gn.clear();gc.clear();gt.clear();
  for(int z=0;z<nz-1;z++)for(int y=0;y<ny-1;y++)for(int x=0;x<nx-1;x++){if(!nrb(x,y,z)){x|=3;continue;}float c[8];int m=0;for(int k=0;k<8;k++){c[k]=g[ix(x+(k&1),y+(k>>1&1),z+(k>>2))];if(c[k]<0)m|=1<<k;}if(m==0||m==255)continue;V s{0,0,0};int n=0;static const int E[12][2]={{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}};for(auto&e:E){int a=e[0],b=e[1];if((c[a]<0)==(c[b]<0))continue;float t=c[a]/(c[a]-c[b]);V A{float(a&1),float(a>>1&1),float(a>>2)},B{float(b&1),float(b>>1&1),float(b>>2)};s+=mix(A,B,t);n++;}s=s*(1.f/n);vi[ix(x,y,z)]=gv.size();gv.push_back({lo[0]+(x+s.x)*h,lo[1]+(y+s.y)*h,lo[2]+(z+s.z)*h});}
@@ -240,8 +245,10 @@ TT[0]+=omp_get_wtime()-t0;t0=omp_get_wtime();TT[4]+=(double)nx*ny*nz;
  // 点按小方块分堆：离这块远的零件不用算，结果一样，快好几倍
  {int C_=5,cx=nx/C_+1,cy=ny/C_+1,cz=nz/C_+1;vector<vector<int>> bk((size_t)cx*cy*cz);for(int i=0;i<n;i++){V q=(gv[i]-V{lo[0],lo[1],lo[2]})*(1/(h*C_));bk[((size_t)min(cz-1,(int)q.z)*cy+min(cy-1,(int)q.y))*cx+min(cx-1,(int)q.x)].push_back(i);}
  #pragma omp parallel for schedule(dynamic,4)
- for(size_t b_=0;b_<bk.size();b_++){if(bk[b_].empty())continue;int X=b_%cx,Y=(b_/cx)%cy,Z=b_/((size_t)cx*cy);V m{lo[0]+(X+.5f)*C_*h,lo[1]+(Y+.5f)*C_*h,lo[2]+(Z+.5f)*C_*h};float R=C_*h*.87f*1.35f+.022f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op>=10||fabsf(prim(pr[i],m))<R+pr[i].k*1.2f+pr[i].d*(pr[i].op==3)||prim(pr[i],m)<0)A[nA++]=i;}
-  for(int i:bk[b_]){V p=gv[i];float e=h*.6f;V q;static const V S[4]={{1,-1,-1},{-1,-1,1},{-1,1,-1},{1,1,1}};for(int it=0;it<2;it++){q={0,0,0};for(const V&s:S)q+=s*F(p+s*e,nullptr,A,nA);if(it==0){float d=F(p,nullptr,A,nA),l=len(q);if(l>1e-9f&&fabsf(d)<h)p=p-q*(d*.9f/(l*l)*4*e);}}gv[i]=p;gn[i]=nrm(q);F(p,&gc[4*i],A,nA);}}}
+ for(size_t b_=0;b_<bk.size();b_++){if(bk[b_].empty())continue;int X=b_%cx,Y=(b_/cx)%cy,Z=b_/((size_t)cx*cy);V m{lo[0]+(X+.5f)*C_*h,lo[1]+(Y+.5f)*C_*h,lo[2]+(Z+.5f)*C_*h};float R=C_*h*.87f*1.5f+.045f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op>=10||fabsf(prim(pr[i],m))<R+KM_+pr[i].d*(pr[i].op==3)||prim(pr[i],m)<0)A[nA++]=i;}
+  for(int i:bk[b_]){V p=gv[i];float e=h*.6f;V q;static const V S[4]={{1,-1,-1},{-1,-1,1},{-1,1,-1},{1,1,1}};for(int it=0;it<2;it++){q={0,0,0};for(const V&s:S)q+=s*F(p+s*e,nullptr,A,nA);if(it==0){float d=F(p,nullptr,A,nA),l=len(q);if(l>1e-9f&&fabsf(d)<h)p=p-q*(d*.9f/(l*l)*4*e);}}gv[i]=p;gn[i]=nrm(q);F(p,&gc[4*i],A,nA);if(DBG){float a=F(p,nullptr,A,nA),b=F(p,nullptr);if(fabsf(a-b)>max(.0015f,h*.1f)){
+ #pragma omp atomic
+ DBAD++;}}}}}
  TT[2]+=omp_get_wtime()-t0;
  *nt=gt.size()/3;return n;}
 extern "C" void sculpt_get(float*v,float*n,float*c,int*t){memcpy(v,gv.data(),gv.size()*12);memcpy(n,gn.data(),gn.size()*12);memcpy(c,gc.data(),gc.size()*4);memcpy(t,gt.data(),gt.size()*4);}
