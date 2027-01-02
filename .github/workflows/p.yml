@@ -1,0 +1,11 @@
+name: peiyin
+on: {push: {branches: [fanren-ting]}}
+permissions: {contents: write}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q --break-system-packages faster-whisper && for i in 1 2 3; do python3 breeze/ting.py ting_in && break; sleep 20; done
+      - run: cp ting_in/ting.json /tmp/t.json && git checkout -q --orphan fanren-ting-out && git rm -rfq . && cp /tmp/t.json ting.json && git add -f ting.json && git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm ting && git push -qf origin fanren-ting-out
