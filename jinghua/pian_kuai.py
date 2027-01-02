@@ -1,7 +1,7 @@
 # 示范片：县城街上几十个丧尸，八个镜头。新片照这个文件另写一份，只要给三样：SH 机位表、scene_ 搭景、dyn 会动的。
 #   python3 pian_shifan.py base A 1920 1080 64      没人的底图，SEED=1,2,3 各画一遍会自动平均
 #   python3 pian_shifan.py f 0 360 20 1920 1080 8   出帧到 zhen/，起 止 步
-import kuai,kuai2
+import kuai,kuai2,zhigan
 from kuai2 import *
 import json,xian,jie,gou,ren as RN
 from xian import *
@@ -69,6 +69,8 @@ def scene_(c):
     guang.CL=2 if c in'BCF' else 1
     RN.BELT=0;jie.NOPIPE=1;SKIPB.add((1,1,2));start();s=Scn(near=1 if c=='D' else 0);mat('石砖','石砖',bump=1.6);mat('瓦','灰墙',ro=.9,bump=2.);mat('污',c='#1d1a17',ro=.35);mat('车漆',ro=.35,coat=.6);mat('板','铁漆',ro=.7);L.grime(C.c_float(1.))
     for n in('包子铺','小炒','面包房','文具'):mat(n,n)
+    yuan=c!='D'
+    if yuan:c!='F' and mat('皮肤',ro=.75,f0=.03,sss=0.);mat('石砖','铺路砖',c='#c9cdd4',bump=1.2)
     jie.outmats();guang.scene(s);balcony(s);stall(s,-4.9,3.3,PI/2+.08,('#5a9a30','#d8c23a','#b8402a'),'#2f6a5a',('#2f6f9a','#f0ead8'),0,2)
     if c!='A':
         for q in ST:stall_t(s,*q[:-1],1.,1.)
@@ -76,9 +78,10 @@ def scene_(c):
     if c in'EFGQ':
         chair_(s,1.6,.6,.55,0);paperbits(s,-6,6,-5,4,Y+.01,46,('启事','报纸'));q=np.random.default_rng(4)
         for i in range(13):x,z=q.random()*10-5,q.random()*8-4.6;g=s.at(x,Y+.05,z,0,q.random()*6);g.add('黑胶' if i%2 else '布',soft(.12,.09,.27,1.,0,i,.015),['#d8d4cc','#20242a','#8a3a30'][i%3])
-    s.flush();k1=c=='D';f_=1. if k1 else 1.2;sky((.42*f_,.40*f_,.37*f_),(.74*f_,.82*f_,.96*f_),0.);D=nz([-.46,.62,.62]) if k1 else nz([-.50,.80,-.36]);cc=np.array([0,Y,0])+D*90;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*1.6,-v*1.6 if np.cross(u,v)@D>0 else v*1.6,(1.,.70,.42) if k1 else (1.,.67,.38),11500.*(.8 if k1 else 1));L.gob(C.c_float({'D':.25,'E':.62,'F':.2,'G':.62,'Q':.62,'A':.62}.get(c,.55)),fp(f32(D)))
+    s.flush();k1=c=='D';f_=1. if k1 else 1.2;a_,b_=(.42*f_,.40*f_,.37*f_),(.74*f_,.82*f_,.96*f_);a_,b_=zhigan.tian(a_,b_) if yuan else (a_,b_);sky(a_,b_,0.);D=nz([-.46,.62,.62]) if k1 else nz([-.50,.80,-.36]);cc=np.array([0,Y,0])+D*90;u=nz(np.cross([0,1,0],D));v=np.cross(D,u);rect_light(cc,u*1.6,-v*1.6 if np.cross(u,v)@D>0 else v*1.6,(1.,.70,.42) if k1 else zhigan.SUN if yuan else (1.,.67,.38),11500.*(.8 if k1 else zhigan.SUNK if yuan else 1));L.gob(C.c_float({'D':.25,'F':.45}.get(c,.85)),fp(f32(D)))
     for x,z,I in((-1.2,-10.3,700),(-11.5,-4.6,260),(-11.5,2.,260),(14.3,.3,420),(14.3,-6.6,260)):sph_light((x,Y+2.6,z),.05,(1.,.62,.28),I)
     if c!='D':dog(T(BX-.12,BF+.463,BZ1-.44)@R('y',.5)@Sc(1.16))
+    if yuan:[sph_light((x,Y+2.3,z),.06,(1.,.55,.22),I) for x,z,I in((-1.2,-9.6,2600),(-3.,-9.6,1800),(1.,-9.6,1800),(12.9,-6.,1500),(12.9,0.,1500),(-11.,-4.,1200))] # 店里暖灯
     L.neeall(1);print(L.build(),flush=True);L.freeze()
 def dyn(c,f):
     s=Scn(near=0);t=f/FPS;pr=json.loads(str(np.load(f'{HERE}/dong/f{f:03d}.npz')['props']));
@@ -91,4 +94,4 @@ def dyn(c,f):
                 k=np.clip((t-q[-1])/.42,0,1);k=k*k if k<1 else 1.;b=np.clip((t-q[-1]-.42)/.3,0,1);k=k-.07*np.sin(b*PI)*(b>0);stall_t(s,*q[:-1],float(k),float(np.clip((t-q[-1]-.16)/1.0,0,1)))
     s.flush()
 QP=[(62,92,-6,'等等我！',44,90,90),(98,130,-5,'快上来！',40,110,88),(251,264,(BX+.5,BF+1.22,BZ1-.05),'汪！',84,150,110)]
-if __name__=='__main__':kuai2.run(SH,scene_,dyn,same=lambda c:'Q' if c in'EG' else c)
+if __name__=='__main__':kuai2.run(SH,scene_,dyn,same=lambda c:'Q' if c in'EG' else c,se=lambda c:{'D':None,'F':zhigan.JIN,'B':zhigan.ZHONG,'C':zhigan.ZHONG}.get(c,zhigan.YUAN))

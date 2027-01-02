@@ -47,11 +47,11 @@ def balcony(s,wet=1):
     g.b('铁漆',W+.35,.035,d+.35,0,2.72,zc+.05,rx=.07,c='#5f8a78',bv=.004);[g.b('铁漆',.03,.05,d+.33,x,2.735,zc+.05,rx=.07,c='#4f7a68',bv=.004) for x in np.arange(-W/2-.1,W/2+.15,.16)]
     y=2.22;zl=z1-.42;g.t('铁',np.stack([np.linspace(-W/2+.05,W/2-.05,30),y-.05*np.sin(np.linspace(0,PI,30)),0*np.linspace(0,1,30)+zl],-1),.007);[g.t('铁',[(e*(W/2-.05),y,zl),(e*(W/2-.05),2.55,zl)],.010) for e in(-1,1)]
     q=np.random.default_rng(5)
-    for i,(x,w,L_,c,k) in enumerate(((1.66,.27,.78,'#4a6f92',0),(1.17,.31,.62,'#cfcabc',1),(.68,.30,.68,'#8a4a40',1))):
-        u,v=np.meshgrid(np.linspace(-1,1,36),np.linspace(0,1,40),indexing='ij');hw=np.where((v<.32)&(k==1),1.45-1.0*v,.88+.08*v);p=np.stack([x+u*w*hw*.62,y-.03-v*L_-(np.abs(u)>.72)*(k==1)*.05,zl+.035*np.sin(u*6+i)*v+.02*np.sin(u*13+v*5)+.05*v],-1);g.add('布',sheet(p),c);g.b('塑',.014,.07,.02,x-w*.45,y+.0,zl,c='#e0c040');g.b('塑',.014,.07,.02,x+w*.45,y+.0,zl,c='#40a0c0')
+    for i,(x,w,L_,c,k) in enumerate(((1.72,.27,.78,'#4a6f92',0),(1.13,.31,.62,'#cfcabc',1),(.53,.30,.68,'#8a4a40',1))):
+        u,v=np.meshgrid(np.linspace(-1,1,110),np.linspace(0,1,130),indexing='ij');hw=np.where((v<.32)&(k==1),1.45-1.0*v,.88+.08*v);p=np.stack([x+u*w*hw*.62,y-.03-v*L_-(np.abs(u)>.72)*(k==1)*.05,zl+.035*np.sin(u*6+i)*v+.02*np.sin(u*13+v*5)+.05*v],-1);import yi as Y_;Y_.texs();p,c_=Y_.liang(p,u,v,c,k==1,i);g.add('斜纹',sheet(p,c=c_));g.b('塑',.014,.07,.02,x-w*.45,y+.0,zl,c='#e0c040');g.b('塑',.014,.07,.02,x+w*.45,y+.0,zl,c='#40a0c0')
     b=g.at(-.12,0,z1-.44);b.b('漆木',1.25,.045,.50,0,.44,0,c='#a4703f',bv=.01);[b.b('漆木',.05,.43,.05,a*.50,.215,c_*.17,c='#8a5a30') for a in(-1,1) for c_ in(-1,1)];b.b('漆木',.95,.04,.03,0,.18,.17,c='#8a5a30')
     pot(s,BX+1.55,BZ1-.30,.42,3,y=BF,flower=1);pot(s,BX+1.15,BZ1-.26,.36,8,'#8a8a88',y=BF);pot(s,BX-1.72,BZ1-.28,.45,12,y=BF,flower=1)
-    g.l('塑',[(0,0),(.17,0),(.23,.16),(.24,.17),(.225,.17),(.165,.02),(0,.02)],-1.02,0,z1-1.02,c='#d8506a',seg=32);[g.add('布',soft(.20,.10,.20,1.,0,i,.02),['#e0dccf','#5a7fa8','#c8a040'][i],T(-1.02+.07*(i-1),.13+.03*i,z1-1.02+.05*(i%2))) for i in range(3)]
+    g.l('塑',[(0,0),(.17,0),(.23,.16),(.24,.17),(.225,.17),(.165,.02),(0,.02)],-1.02,0,z1-1.42,c='#d8506a',seg=32);[g.add('布',soft(.20,.10,.20,1.,0,i,.02),['#e0dccf','#5a7fa8','#c8a040'][i],T(-1.02+.07*(i-1),.13+.03*i,z1-1.42+.05*(i%2))) for i in range(3)]
 from guang import pot
 def fruits(P,r0,c,q):
     m=lathe([(0,-1),(.6,-.8),(.95,-.3),(.95,.3),(.6,.8),(.12,.95),(0,.9)],10);n=len(P);v=(m.v[None]*(r0*(.85+.3*q.random((n,1,1))))+np.asarray(P)[:,None]);nn=np.repeat(m.n[None],n,0);cc=np.ones((n,len(m.v),4));cc[...,:3]=(hexc(c)*(.7+.6*q.random((n,1))))[:,None];t=(m.t[None]+np.arange(n)[:,None,None]*len(m.v)).reshape(-1,3);return Mesh(v.reshape(-1,3),nn.reshape(-1,3),np.zeros((n*len(m.v),2)),t,cc.reshape(-1,4))

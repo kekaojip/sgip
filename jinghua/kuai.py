@@ -42,7 +42,7 @@ def ai(a):
     f=lambda q:np.ascontiguousarray(q,np.float32);al=f(pyoidn.denoise(f(np.clip(a[1],0,1))));return np.asarray(pyoidn.denoise(f(a[0]),albedo=al,normal=f(a[2]),hdr=True))
 def quan(S,put_,W,H,spp=4,mb=3,fine=None,all_=False):
     """整张重画一帧。S 机位（可以每帧不同，能慢推），put_() 放会动的、会变的灯也放这里。all_ 镜头外的人也捏"""
-    L.thaw();ready(S,W,H,fine)
+    L.thaw();ready(S,W,H,fine);RN.DA=1.65/(2*S[3]*np.tan(np.radians(S[6]/2)))>.28
     if all_:RN.KEEP=None
     put_();L.build_dyn();e,t,fv,ap,fd,_=cam(S);return ai(shoot(e,t,fv,W,H,spp,ap,fd,seed=7,mb=mb))
 def cun(f,x,ex,sat=1.06):os.makedirs(f'{HERE}/zhen',exist_ok=True);cv2.imwrite(f'{HERE}/zhen/{f:04d}.jpg',crisp(film(x,ex*1.02,bloom=.05,sat=sat),.8)[...,::-1],[1,96])

@@ -6,7 +6,7 @@ import sys,os,time,json
 _B=sys.argv[:]
 import zc
 from zc import *
-import kuai
+import kuai,kuai2
 from scipy.interpolate import PchipInterpolator as PC
 sys.argv=_B
 FPS=24;CUT=89;B0=5.0;B2=12.2;RN.BELT=0
