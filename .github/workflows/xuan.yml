@@ -1,0 +1,35 @@
+# 整片在 GitHub 上渲。把 saodi-3 全部换成片名（英文），放到 .github/workflows/xuan.yml
+name: xuan
+on: {push: {branches: [render-saodi-3]}}
+permissions: {contents: write}
+concurrency: {group: xuan-saodi-3, cancel-in-progress: true}
+env: {MULU: pian, OUT: render-saodi-3-out}
+jobs:
+  zhen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - {name: 装工具, timeout-minutes: 8, run: "for i in 1 2 3 4; do timeout 100 sudo apt-get update -qq; timeout 100 sudo apt-get install -y -qq fonts-noto-cjk ffmpeg && break; done; for i in 1 2 3; do timeout 90 python3 -m pip install -q --break-system-packages Pillow playwright && break; done"}
+      - run: for i in 1 2 3; do python3 scripts/xuan.py $MULU quan ${{ matrix.k }} 20 && break; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "zhen-${{ matrix.k }}", path: "${{ env.MULU }}/zhen", retention-days: 3, compression-level: 0}
+  he:
+    needs: zhen
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - {uses: actions/download-artifact@v4, with: {pattern: "zhen-*", path: "${{ env.MULU }}/zhen", merge-multiple: true}}
+      - run: "for i in 1 2 3 4; do timeout 100 sudo apt-get update -qq; timeout 100 sudo apt-get install -y -qq fonts-noto-cjk ffmpeg && break; done; python3 -m pip install -q --break-system-packages Pillow playwright"
+      - name: 补缺帧、合片、送回
+        env: {TOK: "${{ github.token }}"}
+        run: |
+          set +e; mkdir -p cheng
+          ( python3 scripts/xuan.py $MULU quan 0 1; python3 scripts/xuan.py $MULU hequan cheng/p.mp4
+            [ $(stat -c %s cheng/p.mp4) -gt 95000000 ] && { split -b 90M -d cheng/p.mp4 cheng/p.mp4.; rm cheng/p.mp4; }; find $MULU/zhen -name "*.jpg" > cheng/zhen.txt; ls -la cheng ) > /tmp/log.txt 2>&1
+          mv /tmp/log.txt cheng/log.txt; tail -20 cheng/log.txt; mkdir /tmp/o; cp -r cheng /tmp/o/; cd /tmp/o; git init -q; git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "成片"; git push -f "https://x-access-token:$TOK@github.com/${{ github.repository }}" HEAD:refs/heads/$OUT
