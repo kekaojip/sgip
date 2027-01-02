@@ -225,7 +225,7 @@ extern "C" int sculpt(int np,const Pr*pr,const float*lo,const float*hi,float h,i
  #pragma omp parallel for schedule(dynamic,1)
  for(int bz=0;bz<nz;bz+=8)for(int by=0;by<ny;by+=8)for(int bx=0;bx<nx;bx+=8){int ex=min(nx,bx+8),ey=min(ny,by+8),ez=min(nz,bz+8);float d=F({lo[0]+(bx+3.5f)*h,lo[1]+(by+3.5f)*h,lo[2]+(bz+3.5f)*h},nullptr);
   if(fabsf(d)>12*h){for(int z=bz;z<ez;z++)for(int y=by;y<ey;y++)for(int x=bx;x<ex;x++)g[ix(x,y,z)]=d;continue;}
-  V m8{lo[0]+(bx+3.5f)*h,lo[1]+(by+3.5f)*h,lo[2]+(bz+3.5f)*h};float R8=6.2f*h*1.5f+.045f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op==2)continue;if(pr[i].op>=10){A[nA++]=i;continue;}float e=prim(pr[i],m8);if(e<R8+KM_+pr[i].d*(pr[i].op==3))A[nA++]=i;}
+  V m8{lo[0]+(bx+3.5f)*h,lo[1]+(by+3.5f)*h,lo[2]+(bz+3.5f)*h};float R8=6.2f*h*1.5f+.045f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op==2)continue;if(pr[i].op>=10){A[nA++]=i;continue;}float e=prim(pr[i],m8);if(e<R8+KM_+pr[i].d*(pr[i].op==3)+(pr[i].ty==4?.05f+pr[i].f[0]:0))A[nA++]=i;}
   for(int cz=bz;cz<ez;cz+=4)for(int cy=by;cy<ey;cy+=4)for(int cx=bx;cx<ex;cx+=4){int fx=min(ex,cx+4),fy=min(ey,cy+4),fz=min(ez,cz+4);float e=F({lo[0]+(cx+1.5f)*h,lo[1]+(cy+1.5f)*h,lo[2]+(cz+1.5f)*h},nullptr,A,nA);bool far_=fabsf(e)>5.5f*h;nrb(cx,cy,cz)=!far_;
    for(int z=cz;z<fz;z++)for(int y=cy;y<fy;y++)for(int x=cx;x<fx;x++)g[ix(x,y,z)]=far_?e:F({lo[0]+x*h,lo[1]+y*h,lo[2]+z*h},nullptr,A,nA);}}
 if(DBG){
@@ -245,7 +245,7 @@ if(DBG){
  // 点按小方块分堆：离这块远的零件不用算，结果一样，快好几倍
  {int C_=5,cx=nx/C_+1,cy=ny/C_+1,cz=nz/C_+1;vector<vector<int>> bk((size_t)cx*cy*cz);for(int i=0;i<n;i++){V q=(gv[i]-V{lo[0],lo[1],lo[2]})*(1/(h*C_));bk[((size_t)min(cz-1,(int)q.z)*cy+min(cy-1,(int)q.y))*cx+min(cx-1,(int)q.x)].push_back(i);}
  #pragma omp parallel for schedule(dynamic,4)
- for(size_t b_=0;b_<bk.size();b_++){if(bk[b_].empty())continue;int X=b_%cx,Y=(b_/cx)%cy,Z=b_/((size_t)cx*cy);V m{lo[0]+(X+.5f)*C_*h,lo[1]+(Y+.5f)*C_*h,lo[2]+(Z+.5f)*C_*h};float R=C_*h*.87f*1.5f+.045f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op>=10||fabsf(prim(pr[i],m))<R+KM_+pr[i].d*(pr[i].op==3)||prim(pr[i],m)<0)A[nA++]=i;}
+ for(size_t b_=0;b_<bk.size();b_++){if(bk[b_].empty())continue;int X=b_%cx,Y=(b_/cx)%cy,Z=b_/((size_t)cx*cy);V m{lo[0]+(X+.5f)*C_*h,lo[1]+(Y+.5f)*C_*h,lo[2]+(Z+.5f)*C_*h};float R=C_*h*.87f*1.5f+.045f;int A[256],nA=0;for(int i=0;i<np&&nA<256;i++){if(pr[i].op>=10||fabsf(prim(pr[i],m))<R+KM_+pr[i].d*(pr[i].op==3)+(pr[i].ty==4?.05f+pr[i].f[0]:0)||prim(pr[i],m)<0)A[nA++]=i;}
   for(int i:bk[b_]){V p=gv[i];float e=h*.6f;V q;static const V S[4]={{1,-1,-1},{-1,-1,1},{-1,1,-1},{1,1,1}};for(int it=0;it<2;it++){q={0,0,0};for(const V&s:S)q+=s*F(p+s*e,nullptr,A,nA);if(it==0){float d=F(p,nullptr,A,nA),l=len(q);if(l>1e-9f&&fabsf(d)<h)p=p-q*(d*.9f/(l*l)*4*e);}}gv[i]=p;gn[i]=nrm(q);F(p,&gc[4*i],A,nA);if(DBG){float a=F(p,nullptr,A,nA),b=F(p,nullptr);if(fabsf(a-b)>max(.0015f,h*.1f)){
  #pragma omp atomic
  DBAD++;}}}}}

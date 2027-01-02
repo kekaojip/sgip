@@ -18,6 +18,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.c == 'A'
         with: {name: tie, path: "jinghua/tc_*.pkl", retention-days: 3, compression-level: 1}
+      - run: mkdir -p zi && cp /usr/share/fonts/opentype/noto/*CJK*.ttc zi/
+        if: matrix.c == 'A'
+      - uses: actions/upload-artifact@v4
+        if: matrix.c == 'A'
+        with: {name: zi, path: "zi/*", retention-days: 3, compression-level: 0}
   zhen:
     needs: di
     if: always()
@@ -26,10 +31,11 @@ jobs:
     strategy: {fail-fast: false, matrix: {k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
     steps:
       - uses: actions/checkout@v4
-      - {name: 装工具, timeout-minutes: 5, run: bash zhuang.sh}
+      - {uses: actions/download-artifact@v4, continue-on-error: true, with: {name: zi, path: zi}}
+      - {name: 装工具, timeout-minutes: 5, continue-on-error: true, run: bash zhuang.sh}
       - {uses: actions/download-artifact@v4, continue-on-error: true, with: {pattern: "di-*", path: jinghua/di, merge-multiple: true}}
       - {uses: actions/download-artifact@v4, continue-on-error: true, with: {name: tie, path: jinghua}}
-      - run: cd jinghua && python3 $PIAN fen ${{ matrix.k }} 20 $KUAN $GAO | tee ri${{ matrix.k }}.txt
+      - run: cd jinghua && for i in 1 2 3; do python3 $PIAN fen ${{ matrix.k }} 20 $KUAN $GAO >> ri${{ matrix.k }}.txt && break; done; cat ri${{ matrix.k }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "zhen-${{ matrix.k }}", path: "jinghua/[zr][hi]*", retention-days: 3, compression-level: 0}
@@ -43,12 +49,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "zhen-*", path: jinghua, merge-multiple: true}
       - {uses: actions/download-artifact@v4, continue-on-error: true, with: {pattern: "di-*", path: jinghua/di, merge-multiple: true}}
+      - {uses: actions/download-artifact@v4, continue-on-error: true, with: {name: zi, path: zi}}
+      - {uses: actions/download-artifact@v4, continue-on-error: true, with: {name: tie, path: jinghua}}
       - run: bash zhuang.sh
       - name: 补画缺的帧、合片、送回
         env: {TOK: "${{ github.token }}"}
         run: |
           set +e; mkdir -p cheng; cat jinghua/ri*.txt > cheng/ri.txt
-          ( cd jinghua; for f in $(seq 0 $((ZHEN-1))); do [ -s zhen/$(printf %04d $f).jpg ] || { echo 补 $f; python3 $PIAN f $f $((f+1)) 1 $KUAN $GAO; }; done
+          ( cd jinghua; for i in 1 2 3; do python3 $PIAN f 0 $ZHEN 1 $KUAN $GAO && break; done  # 已有的跳过，缺的按机位一口气补完
             FF=$(which ffmpeg || python3 -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
             $FF -y -loglevel error -framerate 24 -pattern_type glob -i 'zhen/*.jpg' -c:v libx264 -crf 17 -maxrate 30M -bufsize 30M -preset medium -pix_fmt yuv420p ../cheng/p.mp4
             # GitHub 单个文件不能过 100MB，长片切成几段送回

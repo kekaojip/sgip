@@ -35,7 +35,7 @@ def run(SH,scene,dyn,same=lambda c:c,spp=3,jing=16,cu=2.4,nl=1):
     if A[1]=='fen':
         a,n=int(A[2]),int(A[3]);o=[f for g in sorted({same(c) for c in SH}) for c in SH if same(c)==g for f in range(*SH[c][:2])];F=o[len(o)*a//n:len(o)*(a+1)//n]
     else:F=range(*map(int,A[2:5]))
-    cur=None
+    cur=None;F=[f for f in F if not os.path.exists(f'{HERE}/zhen/{f:04d}.jpg')]
     for f in F:
         if os.path.exists(f'{HERE}/zhen/{f:04d}.jpg'):continue
         c=[k for k,v in SH.items() if v[0]<=f<v[1]][0]
