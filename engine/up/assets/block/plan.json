@@ -1,0 +1,10 @@
+{
+  "title": "Lantern Row",
+  "lang": "en",
+  "bounds": [-1280, -880, 2560, 1640],
+  "places": [
+    {"id":"coffee","name":"Corner café","fiction":true,"at":[0,0,2],"aim":[-15,-64]},
+    {"id":"books","name":"Bookshop","fiction":true,"at":[-223,0,2],"aim":[0,-70]},
+    {"id":"market","name":"Market","fiction":true,"at":[218,0,2],"aim":[0,-75]}
+  ]
+}

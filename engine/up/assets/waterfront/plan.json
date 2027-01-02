@@ -1,0 +1,10 @@
+{
+  "title": "Canal Walk",
+  "lang": "en",
+  "bounds": [-1120,-810,2240,1620],
+  "water": {"sunX":-104},
+  "places": [
+    {"id":"span","name":"Lantern Bridge","fiction":true,"at":[0,0,46],"aim":[0,38]},
+    {"id":"quay","name":"Canal steps","fiction":true,"at":[-212,161,5],"aim":[56,38]}
+  ]
+}
