@@ -1,0 +1,40 @@
+# 《穿越凡人》配音：改 breeze/job-*.json 推到 fanren-voice 分支就录，结果放 fanren-voice-out
+name: fanren-voice
+on:
+  push:
+    branches: [fanren-voice]
+
+permissions:
+  contents: write
+concurrency:
+  group: fanren-voice
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 核对声音名字
+        env:
+          BREEZE_API_KEY: ${{ secrets.BREEZE_API_KEY }}
+        run: |
+          mkdir -p /tmp/bz; echo '{"mode":"list"}' > /tmp/l.json; python3 breeze/make.py /tmp/l.json /tmp/l
+          python3 - <<'P'
+          import json
+          v = json.load(open('breeze/voices.json'))['xiang']; n = [q['name'] for q in json.load(open('/tmp/l/log.json'))['mine'] if q['voice_id'] == v]; print(n); json.dump(n, open('/tmp/bz/name.json', 'w'), ensure_ascii=False)
+          assert n and '向之礼' in n[0], '声音名字对不上，不录'
+          P
+      - name: 配音
+        env:
+          BREEZE_API_KEY: ${{ secrets.BREEZE_API_KEY }}
+        run: |
+          for l in zh; do python3 breeze/make.py breeze/job-$l.json /tmp/bz; mv /tmp/bz/log.json /tmp/bz/log-$l.json; done
+      - name: 听写核对
+        run: pip install -q --break-system-packages faster-whisper && python3 breeze/ting.py /tmp/bz
+      - name: 放结果
+        if: always()
+        run: |
+          echo "${GITHUB_SHA}" > /tmp/bz/sha.txt
+          git checkout -q --orphan fanren-voice-out && git rm -rfq . && cp -r /tmp/bz/. . && git add -A
+          git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "穿越凡人配音"
+          git push -qf origin fanren-voice-out
