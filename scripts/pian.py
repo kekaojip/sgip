@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """像素微缩出片。片子目录里要有 film.py scene.js plan.json
   pian.py 目录 tu 镜头 秒[,秒…]        出样图（1080P）
+  pian.py 目录 jian 镜头                查穿模：谁进了楼、车、家具，谁叠着谁
   pian.py 目录 pian 镜头 出.mp4 [--cao]  渲一个镜头；--cao 草稿，隔帧、小图
   pian.py 目录 fen 镜头 i n            只渲第 i 份（共 n 份）到 zhen/，云上并行用
   pian.py 目录 he 镜头 出.mp4           把 zhen/ 里的帧接成片子，同目录有 sound.wav 就合进去
@@ -16,6 +17,7 @@ def bm(t):
 def zao(D,F,C=''):
     """搭城：复制引擎、写中文招牌点阵、关掉引擎自己的斜影子、加敞篷车。C 是哪座城：scene_C.js 和 plan_C.json"""
     w='_'+C if C else '';c=D/('_city'+w);shutil.rmtree(c,ignore_errors=True);shutil.copytree(UP/'assets/studio',c)
+    jizhang(c)
     p=c/'pixel.js';s=p.read_text();a="  shadow[p]=max(shadow[p],78);shadow[p+1]=max(shadow[p+1],78)\n  shadow[p+W]=max(shadow[p+W],78);shadow[p+W+1]=max(shadow[p+W+1],78)\n";assert a in s;p.write_text(s.replace(a,''))
     q=c/'road-cars.js';s=q.read_text();i=s.index('   // Wraparound glass');j=s.index('   // Both mirrors are visible');s=s[:i]+'if(!car.open){\n'+s[i:j]+CP+s[j:];s=s.replace(" const cache=new Map()"," fleet.push({...fleet[1],open:true,paint:0xe02f34})\n const cache=new Map()",1);q.write_text(s)
     (c/'scene.js').write_text('const ZH='+json.dumps({t:bm(t) for t in F.ZHAOPAI},ensure_ascii=False)+'\n'+(H/'ku.js').read_text()+(D/f'scene{w}.js').read_text());shutil.copy(D/f'plan{w}.json',c/'plan.json')
@@ -30,6 +32,37 @@ CP='''}else{ // 敞篷：深色车厢、两排座椅、挡风框
    }
 '''
 JS='''([k,x,y,t,niao,jing])=>{globalThis.JING=jing;walkingShadow=()=>{};if(!niao)birds=()=>{};if(!window.__ok){window.__ok=1;const no=PLAN.zhujue||[];for(const [k,v] of outfits)if(Array.isArray(v)&&typeof v[0]==='number')outfits.set(k,v.map(i=>no.includes(i)?(i+20)%40:i));else if(no.includes(v))outfits.set(k,(v+20)%40)}atlas.seek(k,t,0,1/Math.min(Math.max(innerWidth/2120,innerHeight/1390,.62),1.4));cam.x=x;cam.y=y;dirty=true;paint();const f=q=>{const u=new Uint8Array(q.buffer,q.byteOffset,q.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};return [W,H,L,T,f(pixels),f(depth),f(waterFrame.mask)]}'''
+# 记账：谁在哪、占多大，给 jian 查穿模用，不影响画面
+def jizhang(c):
+    for f,a,b in (('pixel.js','function box(a,b,z,w,d,h,c,l=dark(c,.12),r=dark(c,.34)){','(globalThis.__box??=[]).push([a,b,z,w,d,h]);'),('engine.js','function person(a,b,z,id,row,frame,flip=false,idle=false,walker=null,visitor=null){','if(!visitor?.inside)(globalThis.__ren??=[]).push([id,a,b,z,row,!!walker?.seated]);'),
+      ('routes.js','function roadCar({id,a,b,z=1,dx,dy,index=0,travel=0,braking=false,signal=0}){','(globalThis.__che??=[]).push([String(id),a,b,dx,dy,RoadCars.fleet[index].l,RoadCars.fleet[index].w]);'),('streets.js','function lamp(a,b){','(globalThis.__box??=[]).push([a-3,b-3,0,6,6,60]);')):
+        q=c/f;t=q.read_text();assert a in t,f;q.write_text(t.replace(a,a+b,1))
+def jian(p,S,nm,bu=.25):
+    """查穿模：人进楼、进车、进家具，人叠人，车叠车。只报画面里看得见的"""
+    BX=None;R={};n=int(S['sec']/bu)+1
+    for i in range(n):
+        t=min(i*bu,S['sec']-.01);p.g.evaluate('()=>{globalThis.__ren=[];globalThis.__che=[]}');te=min(t,S.get('ding',1e9));d=p.yuan(te);BX=BX or [q for q in p.g.evaluate('__box') if not(-26<q[1]<-22 and -95<q[0]<-80)];ren=p.g.evaluate('__ren');che=p.g.evaluate('__che');W,H_=S['w'],S['h']
+        kan=lambda a,b,z:0<a-b-d['L']<W and 0<(a+b)/2-z-d['T']<H_+20
+        def bao(k,a,b):R.setdefault(k,[]).append((round(t,2),round(a),round(b)))
+        che=list({c[0]:c for c in che}.values())
+        q=list({tuple(x) for x in ren});q=[x for x in q if kan(*x[1:4])]
+        for id_,a,b,z,row,_ in q:
+            if _ or row in(8,9,10):continue                                            # 坐着的
+            for x,y,bz,w,dd,h in BX:
+                if x+2<a<x+w-2 and y+2<b<y+dd-2 and bz+h>z+9 and bz<z+34:bao(f'人{id_} 进了东西 {[round(v) for v in(x,y,bz,w,dd,h)]}',a,b);break
+            for c,x,y,dx,dy,l,w in che:
+                u=(a-x)*dx+(b-y)*dy;v=-(a-x)*dy+(b-y)*dx
+                if abs(u)<l+2 and abs(v)<w+1 and z<5:bao(f'人{id_} 进了车 {c}',a,b)
+        for i1 in range(len(q)):
+            for j in range(i1):
+                A,B=q[i1],q[j]
+                if abs(A[3]-B[3])<12 and np.hypot(A[1]-B[1],A[2]-B[2])<8 and {A[0],B[0]}!={3,7}:bao(f'人{A[0]} 叠着 人{B[0]}',A[1],A[2])
+        for i1 in range(len(che)):
+            for j in range(i1):
+                A,B=che[i1],che[j];hx=lambda c:(c[5]*abs(c[3])+c[6]*abs(c[4]),c[5]*abs(c[4])+c[6]*abs(c[3]))
+                (x1,y1),(x2,y2)=hx(A),hx(B)
+                if abs(A[1]-B[1])<x1+x2-4 and abs(A[2]-B[2])<y1+y2-4 and kan(A[1],A[2],0):bao(f'车{A[0]} 撞着 车{B[0]}',A[1],A[2])
+    print(f'== {nm}：{len(R)} 处');[print('  ',k,f'{len(v)*bu:.1f}秒',v[0]) for k,v in sorted(R.items(),key=lambda x:-len(x[1]))[:30]]
 class Pai:
     def __init__(s,url,S):
         s.S=S;s.p=s.b=None
@@ -83,6 +116,7 @@ def main():
     S=F.SHOTS[nm];Zd=D/'zhen'/nm
     if cmd=='he':return he(D,Zd,A[3],FPS)
     p=Pai(None if 'hua' in S else zao(D,F,S.get('cheng','')),S);N=round(S['sec']*FPS)
+    if cmd=='jian':return jian(p,S,nm)
     if cmd=='tu':
         for t in A[3].split(','):p.zhen(float(t)).save(D/f'{nm}_{t}.png');print('出图',nm,t)
         return

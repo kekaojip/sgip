@@ -54,3 +54,17 @@ function changpeng(act,id,a,b,dx,dy,travel,kai,zuo=-1,row=null){
 // 一个人沿着几个点走：K=[[秒,a,b,高,跳多高],…]，朝向自己算，停下朝 ting 站着
 function zoulu(person,t,id,K,ting,a=0,b=0){let n=0;while(n<K.length-1&&t>=K[n+1][0])n++;const p=K[n],q=K[n+1];if(!q||(p[1]===q[1]&&p[2]===q[2]))return person(a+p[1],b+p[2],p[3],id,ting,0,false,true)
  const u=Math.max(0,Math.min(1,(t-p[0])/(q[0]-p[0]))),L=(k)=>p[k]+(q[k]-p[k])*u,da=q[1]-p[1],db=q[2]-p[2],an=Math.atan2((da+db)/2,da-db),r=[2,1,0,7,6,5,4,3][((Math.round(an/(Math.PI/4))%8)+8)%8];person(a+L(1),b+L(2),L(3)+(p[4]?Math.sin(u*3.14)*p[4]:0),id,r,Math.floor(t*13)%12)}
+// 这个点能不能站人：不在楼、家具、树、车里。che=[[a,b,沿a吗],…]
+let KB=null
+function kong(x,y,z=1,che=[],pad=5){
+ KB??=(globalThis.__box||[]).filter(([a,b,bz,w,d,h])=>!(b>-26&&b<-22&&a<-80&&a>-95)&&bz+h>z+9&&bz<z+34)
+ for(const [a,b,,w,d] of KB)if(x>a-pad&&x<a+w+pad&&y>b-pad&&y<b+d+pad)return false
+ for(const [a,b,h] of che)if(Math.abs(x-a)<(h?52:28)&&Math.abs(y-b)<(h?28:52))return false
+ return true
+}
+// 撒一群人：gei(k,第几次试) 给出这个人要经过的几个点，全都站得下、又不贴着别人才要。只算一次
+const SA={}
+function sa(ming,n,gei,che=[],jian=15){
+ if(SA[ming])return SA[ming];const o=[];for(let k=0;k<n;k++)for(let c=0;c<40;c++){const p=gei(k,c);if(!p||!p.every(([x,y])=>kong(x,y,1,che)))continue;if(o.some(q=>p.some(([x,y],i)=>Math.hypot(x-q.p[i][0],y-q.p[i][1])<jian)))continue;o.push({k,p});break}
+ return SA[ming]=o
+}

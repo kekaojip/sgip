@@ -21,15 +21,18 @@ function animateCity(t,sites,{person,roadCar}){
  // 逃命的人：往画面下边、两边跑
  const R=(k,s)=>{const x=Math.sin(k*127.1+s*311.7)*43758.5453;return x-Math.floor(x)}
  if(!zhan){
-  for(let k=0;k<190;k++){const along=k%2,c=(Math.floor(R(k,1)*5)-2)*520,o=12+R(k,2)*116,v=52+R(k,3)*34,s=(R(k,4)*2200-900)+Math.max(0,t-.9-R(k,5)*.7)*v;const go=t>.9+R(k,5)*.7
+  for(let k=0;k<190;k++){const along=k%2,c=(k%5-2)*520,o=[8,14,66,74,126,132][k%6],v=52+R(k%30,3)*34,s=-900+Math.floor(k/30)*330+R(k,4)*130+Math.max(0,t-.9-R(k,5)*.7)*v;const go=t>.9+R(k,5)*.7
    person(along?c+o:s,along?s:c+o,1,k%40,along?7:1,go?Math.floor(t*14+k)%12:0,false,!go)}
-  for(let k=0;k<16;k++){const along=k%2,c=(k%5-2)*520,o=(k>>1)%2?40:100,d=o===40?1:-1;roadCar({id:'c'+k,index:[0,2,3,4,5,6,9,13][k%8],a:along?c+o:-800+R(k,7)*1700,b:along?-800+R(k,7)*1700:c+o,z:1,dx:along?0:(d>0?-1:1),dy:along?(d>0?1:-1):0,travel:0,braking:true})}
+  const ting=k=>(Math.floor(R(k,7)*4)-2)*520+230+R(k,8)*200   // 车停在两个路口中间
+  for(let k=0;k<16;k++){const along=k%2,c=(k%5-2)*520,o=(k>>1)%2?40:100,d=o===40?1:-1;roadCar({id:'c'+k,index:[0,2,3,4,5,6,9,13][k%8],a:along?c+o:ting(k),b:along?ting(k):c+o,z:1,dx:along?0:(d>0?-1:1),dy:along?(d>0?1:-1):0,travel:0,braking:true})}
  }else{
   // 他沿着大路往镜头走，别人往两边和后面退
   const w=Math.max(0,Math.min(1,t/3.2)),d=w*70,ting=t>3.2
   person(70+d*.5,40+d*.5,1,5,0,ting?0:Math.floor(t*11)%12,false,ting)
-  for(let k=0;k<46;k++){const an=R(k,1)*6.283,r=86+R(k,2)*190,q=Math.min(1,Math.max(0,(t-.1-R(k,3)*.5)/2.2))*34;let x=105+Math.cos(an)*(r+q),y=75+Math.sin(an)*(r+q);if(x+y>300&&Math.abs(x-y)<150)continue
-   const hx=105-x,hy=75-y,row=((Math.round(Math.atan2(hx-hy,hx+hy)/(Math.PI/4))%8)+8)%8;person(x,y,x>140&&y>140?3:1,k%40===5?25:k%40===3?23:k%40===7?27:k%40,row,q>0&&q<34?11-Math.floor(t*9+k)%12:0,false,!(q>0&&q<34))}
+  const CHE=[[-60,98,1],[98,-90,0],[300,40,1],[40,330,0]]
+  for(const {k,p} of sa('wei',46,(k,c)=>{const an=R(k,1+c*9)*6.283,r=86+R(k,2+c*9)*190,f=q=>[105+Math.cos(an)*(r+q),75+Math.sin(an)*(r+q)],[x,y]=f(34);return x+y>300&&Math.abs(x-y)<150?null:[f(0),f(11),f(22),f(34)]},CHE)){
+   const q=Math.min(1,Math.max(0,(t-.1-R(k,3)*.5)/2.2)),[x0,y0]=p[0],[x1,y1]=p[3],x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,hx=105-x,hy=75-y,row=((Math.round(Math.atan2(hx-hy,hx+hy)/(Math.PI/4))%8)+8)%8,zou=q>0&&q<1
+   person(x,y,x>140&&y>140?3:1,k%40===5?25:k%40===3?23:k%40===7?27:k%40,row,zou?11-Math.floor(t*9+k)%12:0,false,!zou)}
   for(const [i,a,b,x,y] of [[9,-60,98,-1,0],[5,98,-90,0,1],[2,300,40,1,0],[13,40,330,0,1]])roadCar({id:'s'+i,index:i,a,b,z:1,dx:x,dy:y,travel:0,braking:true})
  }
 }

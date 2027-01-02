@@ -28,7 +28,7 @@ function paintCity(sites){
  road_(-1500,760,W,140);for(const [x,y,w,d,n,c,o] of [[-760,950,250,160,2,0xe8b184,{tile:0xc4523a}],[-470,950,230,160,3,0xcfd8d6,{solar:1}],[-200,950,260,160,2,0xe8dcc0,{tile:0x3f7f86}],[100,950,240,160,3,0xdd9f7c,{}],[380,950,260,160,2,0xe6c08e,{tile:0xb4472f}],[-620,1180,260,170,3,0xe9d3a6,{}],[-320,1180,240,170,2,0xe0a884,{tile:0xc4523a}],[-40,1180,260,170,3,0xd9c3a8,{solar:1}],[260,1180,250,170,2,0xe8b184,{tile:0x3f7f86}],[-1040,640,230,100,2,0xe6c08e,{tile:0xb4472f}],[-1060,950,250,160,3,0xe8dcc0,{}],[-900,440,1,1,1,0xe8dcc0,{}]].slice(0,11))lou(x,y,w,d,n,c,o)
  for(const [x,y,t] of [[-800,740,1],[-560,738,0],[-300,740,3],[-60,738,1],[200,740,0],[450,738,1],[-500,922,0],[-215,924,1],[85,922,0],[360,924,3],[-820,560,0],[-900,620,1],[-660,1140,1],[-60,1145,0]])Street.tree(x,y,t)
  Street.walk(-700,745,500,745,8,3,8);Street.walk(-700,925,500,925,8,3,9)
- Street.walk(-520,268,-120,268,4,3,8);Street.walk(60,272,520,272,4,3,8);Street.walk(-500,500,420,560,4,3,8)
+ Street.walk(-520,268,-120,268,4,3,8);Street.walk(60,272,520,272,4,3,8);Street.walk(-480,574,420,574,4,3,5)
 }
 function animateCity(t,sites,{person,roadCar}){
  const act={person,roadCar},guo=JING.startsWith('2b'),kai=5.3,d=t<kai?0:85*(t-kai)**2
@@ -39,7 +39,7 @@ function animateCity(t,sites,{person,roadCar}){
   if(d<1400)changpeng(act,'hao',20+d,330,1,0,d,7,t<3.15?-1:3)
   for(const [x,y,i,r] of ren)person(x,y,3,i,r,0,false,true)
  }else{    // 一年飞快过去：路人来来去去，只有他站着
-  const n=Math.floor(t*5),R=k=>{const x=Math.sin(k*127.1+n*311.7)*43758.5;return x-Math.floor(x)};if(t<.7)for(const [x,y,i,r] of ren)person(x,y,3,i,r,0,false,true);else for(let k=0;k<16;k++){const x=-330+R(k)*620,y=190+R(k+40)*100;if(Math.hypot(x+96,y-282)>46)person(x,y,3,10+(k*7+n*3)%30,k%2?1:5,n%12)}
+  const n=Math.floor(t*5),R=k=>{const x=Math.sin(k*127.1+n*311.7)*43758.5;return x-Math.floor(x)};if(t<.7)for(const [x,y,i,r] of ren)person(x,y,3,i,r,0,false,true);else for(const {k,p:[[x,y]]} of sa('ren'+n,14,(k,c)=>{const x=-330+R(k+c*41)*620,y=190+R(k+40+c*41)*96;return Math.hypot(x+96,y-282)<40?null:[[x,y]]},[],20))person(x,y,3,10+(k*7+n*3)%30,k%2?1:5,n%12)
  }
  for(const [k,o,v,i] of [[5,200,90,0],[9,900,84,1]]){const q=((o+(guo?8.4+t*(1+t*2):t)*v)%1700+1700)%1700;roadCar({id:'w'+i,index:k,a:850-q,b:428,z:1,dx:-1,dy:0,travel:q})}
 }

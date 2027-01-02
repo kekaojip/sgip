@@ -87,7 +87,7 @@ function dorm(a,b){
  box(a+330,b+330,2,120,4,58,0xb9d4dc,0x8fc0cf,0x5f8ea3);box(a+322,b+318,62,136,34,5,0xe8f0ee,0x3a78a0,0x2c5a7c);Street.bench(a+370,b+326,0,false,2)
  for(const [x,w] of [[-240,230],[30,250],[310,240],[580,260]]){box(a+x,b+430,1,w,110,46,0xe8cfa4,0xd9b184,0xa97a5c);Buildings.tileRoof(a+x-8,b+422,47,w+16,126,46,pick([0xc4523a,0xb4472f,0x3f7f86]),18)}
  for(const x of [-470,560]){for(let k=0;k<9;k++)flat(a+x,b+72+k*26,64,15,0,0xfff3e0)}
- Street.walk(a-330,b+38,a-20,b+38,3,3,8);Street.walk(a+380,b+44,a+670,b+44,2,3,7);Street.walk(a-300,b-170,a+640,b-170,5,3,9);Street.walk(a-38,b-560,a-38,b-20,3,3,8);Street.walk(a-180,b+376,a+620,b+376,6,3,9)
+ Street.walk(a-330,b+38,a-20,b+38,3,3,8);Street.walk(a+500,b+52,a+670,b+52,1,3,2);Street.walk(a-300,b-170,a+640,b-170,5,3,9);Street.walk(a-38,b-560,a-38,b-20,3,3,8);Street.walk(a-180,b+376,a+620,b+376,6,3,9)
  // 一二层楼
  const wl=0xe8b184
  box(a,b-D,1,W,D,2*F,0xf6e2bd,wl,0xb6775f)
@@ -185,6 +185,6 @@ function animateCity(t,sites,{person,roadCar}){
   const u=t*.55%2,x=u<1?u:2-u;person(a+90+x*150,b-330,4,13,u<1?1:5,Math.floor(t*13)%12);person(a+120+x*130,b-296,4,24,u<1?1:5,Math.floor(t*12+4)%12);person(a+250,b-350,4,16,6,0,false,true);person(a+300,b-290,4,28,14,Math.floor(t*4)%4);person(a+70,b-380,4,21,1,0,false,true)
   // 买小吃的、等车的
   for(const [x,i,y] of [[-34,10,372],[-8,22,380],[84,27,374],[190,32,372],[214,35,382],[360,14,352],[392,26,356]])person(a+x,b+y,3,i,x>300?7:3,0,false,true)
-  if(!/^[567]/.test(JING)){const k=0;person(a+212+k,b+46,3,20,3,0,false,true);person(a+238+k,b+34,3,31,3,0,false,true)}person(a+470,b+40,3,12,5,0,false,true);person(a+446,b+52,3,18,5,4)
+  if(!/^[567]/.test(JING)){const k=0;person(a+212+k,b+46,3,20,3,0,false,true);person(a+238+k,b+34,3,31,3,0,false,true)}person(a+470,b+40,3,12,5,0,false,true);person(a+446,b+54,3,18,5,4)
  }
 }
